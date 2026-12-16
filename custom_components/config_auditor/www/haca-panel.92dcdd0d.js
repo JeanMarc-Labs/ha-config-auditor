@@ -1,4 +1,4 @@
-// HACA-BUILD: 49110bef  2026-10-17T06:41:00Z
+// HACA-BUILD: 92dcdd0d  2026-12-16T07:42:55Z
 // ── config_tab.js ──────────────────────────────────────────
 // ── config_tab.js ─────────────────────────────────────────────────────────
 // Onglet Configuration du panel HACA
@@ -597,7 +597,7 @@ function _updateTypeCounts(el) {
 (function () {
   'use strict';
   if (customElements.get('haca-panel')) return; // already loaded, skip entirely
-  const HACA_VERSION = '1.8.2'; // build marker
+  const HACA_VERSION = '1.8.3'; // build marker
 
   // Dans l'iframe (embed_iframe:true), ha-icon n'est pas enregistré.
   // On copie la définition depuis le document parent où HA l'a déjà défini.

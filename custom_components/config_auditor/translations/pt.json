@@ -103,7 +103,7 @@
   "panel": {
     "title": "H.A.C.A",
     "subtitle": "Auditor de Configuração do Home Assistant",
-    "version": "v1.8.2",
+    "version": "v1.8.3",
     "buttons": {
       "scan_all": "Verificação Completa",
       "automations": "Automações",
