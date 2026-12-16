@@ -41,7 +41,7 @@ from .const import (
     SERVICE_PURGE_GHOSTS,
     SERVICE_FUZZY_SUGGESTIONS,
 )
-from .health_score import calculate_health_score
+from .issue_lists import counts_of, health_score_of, is_scene_issue, scene_issues_of, tag_all
 from .conversation import explain_issue_ai, analyze_complexity_ai
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -155,6 +155,23 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
     _scan_lock = asyncio.Lock()
 
+    def _store_partial_scan(coordinator, automation_analyzer, lists: dict) -> None:
+        """Hand the coordinator a partial scan's lists, finished as the full
+        scan finishes its own: haca_ids, the ten counts and their total, and
+        the health score over every category (it used to be four)."""
+        updated_data = {**(coordinator.data or {}), **lists}
+        tag_all(updated_data)
+        updated_data.update(counts_of(updated_data))
+        updated_data["health_score"] = health_score_of(
+            updated_data,
+            total_entities=len(list(hass.states.async_all())),
+            total_automations=(
+                len(automation_analyzer.automation_configs)
+                + len(automation_analyzer.script_configs)
+            ),
+        )
+        coordinator.async_set_updated_data(updated_data)
+
     async def handle_scan_all(call: ServiceCall) -> None:
         """Handle scan_all service."""
         if _scan_lock.locked():
@@ -193,47 +210,20 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
             await automation_analyzer.analyze_all()
             # Same filter as the full scan: excluded types, haca_ignore_<type>.
             _filter = await async_issue_filter(hass, entry.options)
-            automation_issues = _filter(automation_analyzer.automation_issues)
-            script_issues = _filter(automation_analyzer.script_issues)
-            scene_issues = _filter(automation_analyzer.scene_issues)
-            blueprint_issues = _filter(automation_analyzer.blueprint_issues)
-
-            # Mettre à jour le coordinator avec les nouvelles données séparées
-            current_data = coordinator.data or {}
-            updated_data = {
-                **current_data,
-                "automation_issues": len(automation_issues),
-                "automation_issue_list": automation_issues,
-                "script_issues": len(script_issues),
-                "script_issue_list": script_issues,
-                "scene_issues": len(scene_issues),
-                "scene_issue_list": scene_issues,
-                "blueprint_issues": len(blueprint_issues),
-                "blueprint_issue_list": blueprint_issues,
-            }
-            
-            # Recalculer le health_score avec les 4 catégories
-            auto_issues = updated_data.get("automation_issue_list", [])
-            entity_issues = updated_data.get("entity_issue_list", [])
-            perf_issues = updated_data.get("performance_issue_list", [])
-            sec_issues = updated_data.get("security_issue_list", [])
-            
-            _n_ent  = len(list(hass.states.async_all()))
-            _n_auto = (len(automation_analyzer.automation_configs)
-                       + len(automation_analyzer.script_configs))
-            updated_data["health_score"] = calculate_health_score(
-                auto_issues, entity_issues, perf_issues, sec_issues,
-                total_entities=_n_ent, total_automations=_n_auto,
+            # The Scenes tab also holds the entity analyzer's scene.* issues;
+            # they come from its last run and stay, as in the full scan.
+            entity_side = (
+                [] if "entities" in set(entry.options.get("excluded_categories") or ())
+                else getattr(data.get("entity_analyzer"), "issues", None) or []
             )
-            updated_data["total_issues"] = (
-                len(auto_issues)
-                + len(updated_data.get("script_issue_list", []))
-                + len(updated_data.get("scene_issue_list", []))
-                + len(updated_data.get("blueprint_issue_list", []))
-                + len(entity_issues) + len(perf_issues) + len(sec_issues)
-            )
-
-            coordinator.async_set_updated_data(updated_data)
+            _store_partial_scan(coordinator, automation_analyzer, {
+                "automation_issue_list": _filter(automation_analyzer.automation_issues),
+                "script_issue_list": _filter(automation_analyzer.script_issues),
+                "scene_issue_list": _filter(
+                    scene_issues_of(automation_analyzer.scene_issues, entity_side)
+                ),
+                "blueprint_issue_list": _filter(automation_analyzer.blueprint_issues),
+            })
             hass.bus.async_fire("haca_scan_complete", {
                 "entry_id": entry.entry_id,
                 "success": True,
@@ -265,49 +255,14 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
             _filter = await async_issue_filter(hass, entry.options)
             issues = _filter(issues)
 
-            # Mettre à jour le coordinator avec les nouvelles données
-            current_data = coordinator.data or {}
-
-            # Route scene.* issues from entity_analyzer into scene_issue_list
-            entity_scene_issues = [i for i in issues if i.get("entity_id", "").startswith("scene.")]
-            pure_entity_issues  = [i for i in issues if not i.get("entity_id", "").startswith("scene.")]
-            merged_scene_issues = current_data.get("scene_issue_list", []) + entity_scene_issues
-
-            # Separate helper issues (already split by entity_analyzer.analyze_all)
-            helper_issues = _filter(getattr(entity_analyzer, "helper_issues", []))
-
-            updated_data = {
-                **current_data,
-                "entity_issues": len(pure_entity_issues),
-                "entity_issue_list": pure_entity_issues,
-                "helper_issues": len(helper_issues),
-                "helper_issue_list": helper_issues,
-                "scene_issues": len(merged_scene_issues),
-                "scene_issue_list": merged_scene_issues,
-            }
-            
-            # Recalculer le health_score
-            auto_issues = updated_data.get("automation_issue_list", [])
-            entity_issues = updated_data.get("entity_issue_list", [])
-            perf_issues = updated_data.get("performance_issue_list", [])
-            sec_issues = updated_data.get("security_issue_list", [])
-            
-            _n_ent  = len(list(hass.states.async_all()))
-            _n_auto = (len(automation_analyzer.automation_configs)
-                       + len(automation_analyzer.script_configs))
-            updated_data["health_score"] = calculate_health_score(
-                auto_issues, entity_issues, perf_issues, sec_issues,
-                total_entities=_n_ent, total_automations=_n_auto,
-            )
-            updated_data["total_issues"] = (
-                len(updated_data.get("automation_issue_list", []))
-                + len(updated_data.get("script_issue_list", []))
-                + len(updated_data.get("scene_issue_list", []))
-                + len(updated_data.get("blueprint_issue_list", []))
-                + len(entity_issues) + len(helper_issues) + len(perf_issues) + len(sec_issues)
-            )
-
-            coordinator.async_set_updated_data(updated_data)
+            _store_partial_scan(coordinator, automation_analyzer, {
+                "entity_issue_list": [i for i in issues if not is_scene_issue(i)],
+                # Helper issues were split off by entity_analyzer.analyze_all.
+                "helper_issue_list": _filter(getattr(entity_analyzer, "helper_issues", [])),
+                # Both analyzers' latest runs; it used to be the previous list
+                # with this run's scene.* issues appended, a duplicate per click.
+                "scene_issue_list": scene_issues_of(_filter(automation_analyzer.scene_issues), issues),
+            })
             hass.bus.async_fire("haca_scan_complete", {
                 "entry_id": entry.entry_id,
                 "success": True,

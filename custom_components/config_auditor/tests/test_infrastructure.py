@@ -80,18 +80,18 @@ class TestVersion:
 # ══════════════════════════════════════════════════════════════════════════════
 
 class TestHealthScoreIntegration:
-    def test_health_score_importable_from_services(self):
-        from custom_components.config_auditor.services import calculate_health_score
-        assert callable(calculate_health_score)
-
     def test_health_score_importable_standalone(self):
         from custom_components.config_auditor.health_score import calculate_health_score
         assert callable(calculate_health_score)
 
     def test_same_function_both_paths(self):
-        from custom_components.config_auditor.health_score import calculate_health_score as hs1
-        from custom_components.config_auditor.services import calculate_health_score as hs2
-        assert hs1 is hs2
+        """The full scan and the panel's partial scans score through one function."""
+        import custom_components.config_auditor as integration
+        from custom_components.config_auditor import health_score, issue_lists, services
+
+        assert integration.health_score_of is issue_lists.health_score_of
+        assert services.health_score_of is issue_lists.health_score_of
+        assert issue_lists.calculate_health_score is health_score.calculate_health_score
 
 
 # ══════════════════════════════════════════════════════════════════════════════

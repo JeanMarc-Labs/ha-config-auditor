@@ -5,7 +5,7 @@ All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 Versioning: [Semantic Versioning](https://semver.org/)
 ---
-## [1.8.3] — 2026-12-16 — An automation stopped by its conditions no longer reported as never triggered, one check can be turned off for one entity with a label
+## [1.8.3] — 2026-12-16 — An automation stopped by its conditions no longer reported as never triggered, one check can be turned off for one entity with a label, the panel's partial scans aligned with the full scan
 
 ### Added
 
@@ -15,6 +15,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 
 - **An automation stopped by its conditions was reported as never triggered** — Home Assistant sets `last_triggered` only when the conditions pass, so an automation that fires at every start and finds nothing to do never gets one. H.A.C.A now also reads the automation's traces, which record those runs; the 90-day *ghost automation* check reads the same date.
 - **The panel's *Automations* and *Entities* scans brought back the issue types turned off in Configuration** — they stored their results without that filter until the next full scan. Both apply it now, and the new labels too.
+- **After the panel's *Automations* or *Entities* scan, the score moved, issue IDs disappeared and scene issues were duplicated** — those two scans rebuilt their results by hand: a score from four categories out of ten, no IDs, so an ID copied from the panel no longer worked in the MCP tools, and each *Entities* click appended the scene issues to the previous ones while *Automations* dropped them. They now build their results the way the full scan does.
 
 ---
 ## [1.8.2] — 2026-11-16 — Automations disabled in the entity registry no longer audited as if they ran, an option to ignore automations that are off, Repairs no longer recreated on every scan, MCP dashboard, logbook, history and explain tools repaired
