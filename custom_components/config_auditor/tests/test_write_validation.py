@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import re
 import sys
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
@@ -33,6 +34,11 @@ pytest.importorskip("ruamel.yaml", reason="the write path round-trips through ru
 pytest.importorskip("homeassistant", reason="the validators are Home Assistant's own")
 
 import voluptuous as vol  # after Home Assistant, which may alias it
+
+# What Home Assistant's own validator says about a bare `to: off`. Before
+# 2026.12 it named the key alone, "expected str at 'to'"; since, the whole
+# path: "expected str at 'triggers[0].to'".
+_BARE_OFF = re.compile(r"expected str at '(triggers\[0\]\.)?to'")
 
 
 @contextlib.asynccontextmanager
@@ -95,7 +101,7 @@ class TestHomeAssistantsVerdict:
         # checked as HA reads it, not as HACA holds it (the strings).
         ("automation", "a", lambda tmp: _from_file(
             tmp, "- id: a\n  triggers:\n    - trigger: state\n      entity_id: light.x\n      to: off\n  actions: []\n",
-        ), "expected str at 'to'"),
+        ), _BARE_OFF),
         ("automation", "a", lambda tmp: _from_file(
             tmp, "- id: a\n  triggers:\n    - trigger: time\n      at: 22:00:00\n  actions: []\n",
         ), "at[0]"),
@@ -112,7 +118,11 @@ class TestHomeAssistantsVerdict:
         entry = document[0] if isinstance(document, list) else document
         async with _real_hass(tmp_path) as hass:
             error = await yw.async_validation_error(hass, domain, yaml, entry, key)
-        assert error is not None and expected in error, error
+        assert error is not None, error
+        if isinstance(expected, re.Pattern):
+            assert expected.search(error), error
+        else:
+            assert expected in error, error
 
     @pytest.mark.asyncio
     async def test_a_validator_that_cannot_run_does_not_block_the_write(self):
@@ -771,5 +781,5 @@ class TestOptimizer:
             result = await AutomationOptimizer(hass).apply("automation.clima", rewritten)
 
         assert result["success"] is False, result
-        assert "expected str at 'to'" in result["error"]
+        assert _BARE_OFF.search(result["error"]), result["error"]
         assert (tmp_path / "automations.yaml").read_text(encoding="utf-8") == AUTOMATIONS
