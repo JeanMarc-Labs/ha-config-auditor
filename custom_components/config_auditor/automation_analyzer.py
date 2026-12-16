@@ -32,6 +32,27 @@ from .yaml_sources import (
 _LOGGER = logging.getLogger(__name__)
 
 
+def _as_utc(value: Any) -> datetime | None:
+    """A timestamp as an aware datetime: a ``last_triggered`` or a trace's start.
+
+    Home Assistant hands over a datetime while it runs and an ISO string once it
+    has been through storage (a restored state, a restored trace); both forms,
+    with or without an offset, end up here. None for anything unreadable.
+    """
+    if not value:
+        return None
+    try:
+        if isinstance(value, datetime):
+            return value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
+        # Accepts both "2024-01-15T12:00:00+00:00" and "2024-01-15T12:00:00"
+        ts = str(value).rstrip("Z")
+        if "+" not in ts and ts.count("-") < 3:
+            ts += "+00:00"
+        return datetime.fromisoformat(ts)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 # Blueprints are written with `!input <name>` throughout, and SafeLoader
 # refuses a tag it does not know. The checks below only need the shape of the
 # file — which inputs exist, which are required, which take an entity — never
@@ -1753,6 +1774,49 @@ class AutomationAnalyzer:
                 "fix_available": True,
             })
 
+    async def _last_fired_from_traces(self) -> dict[str, datetime]:
+        """When each automation's triggers last fired, by its stored traces.
+
+        ``last_triggered`` does not say that: Home Assistant sets it only once
+        the conditions pass and the actions start. A run its conditions stop is
+        still traced, with ``script_execution`` set to ``failed_conditions`` — so
+        an automation whose conditions have always said no, a storm warning
+        checked at every start, has fired at every start and still has no
+        ``last_triggered``. Reported in #74 as "never triggered".
+
+        Keyed by the automation's ``id``, as Home Assistant keys its traces. A
+        trace marked ``not_triggered`` records a trigger that was evaluated and
+        did not fire, so it does not count. Home Assistant keeps the last few
+        traces of each automation (five by default) across restarts, the
+        newest among them. The trace integration is internal: when it cannot
+        be read, the result is empty and ``last_triggered`` alone decides, as
+        before.
+        """
+        try:
+            try:
+                from homeassistant.components.trace.util import async_list_traces
+            except ImportError:  # before the trace helpers moved to util.py
+                from homeassistant.components.trace import async_list_traces
+            traces = await async_list_traces(self.hass, "automation", None)
+        except Exception as err:  # noqa: BLE001 — see the docstring
+            _LOGGER.debug("[HACA] Automation traces unavailable: %s", err)
+            return {}
+
+        fired: dict[str, datetime] = {}
+        for trace in traces or ():
+            if not isinstance(trace, dict):
+                continue
+            if trace.get("not_triggered") or trace.get("script_execution") == "not_triggered":
+                continue
+            item_id = trace.get("item_id")
+            start = _as_utc((trace.get("timestamp") or {}).get("start"))
+            if not item_id or start is None:
+                continue
+            item_id = str(item_id)
+            if item_id not in fired or start > fired[item_id]:
+                fired[item_id] = start
+        return fired
+
     async def _check_never_triggered(self) -> None:
         """Detect ghost automations: active but never/not triggered in GHOST_DAYS days.
 
@@ -1761,10 +1825,15 @@ class AutomationAnalyzer:
         1. Active & never triggered at all          → never_triggered (LOW)
         2. Active & triggered but not in 90 days    → ghost_automation  (MEDIUM)
         3. Ghost + all trigger entities unavailable → ghost_automation  (HIGH — likely cause identified)
+
+        "Triggered" means a trigger fired: the later of ``last_triggered`` and
+        the newest trace, since a run stopped by the conditions sets only the
+        trace — see :meth:`_last_fired_from_traces`.
         """
         t = self._translator.t
         GHOST_DAYS = 90
         cutoff = datetime.now(timezone.utc) - timedelta(days=GHOST_DAYS)
+        fired_by_trace = await self._last_fired_from_traces()
 
         for entity_id in list(self.hass.states.async_entity_ids("automation")):
             state = self.hass.states.get(entity_id)
@@ -1779,25 +1848,19 @@ class AutomationAnalyzer:
             if state.state == "off":
                 continue
 
-            alias         = state.attributes.get("friendly_name", entity_id)
-            last_triggered = state.attributes.get("last_triggered")  # ISO str or None
+            alias   = state.attributes.get("friendly_name", entity_id)
+            last_dt = _as_utc(state.attributes.get("last_triggered"))
 
-            # ── Parse last_triggered timestamp ───────────────────────────────
-            last_dt: datetime | None = None
-            if last_triggered:
-                try:
-                    if isinstance(last_triggered, datetime):
-                        last_dt = last_triggered
-                        if last_dt.tzinfo is None:
-                            last_dt = last_dt.replace(tzinfo=timezone.utc)
-                    else:
-                        # Accepts both "2024-01-15T12:00:00+00:00" and "2024-01-15T12:00:00"
-                        ts = str(last_triggered).rstrip("Z")
-                        if "+" not in ts and ts.count("-") < 3:
-                            ts += "+00:00"
-                        last_dt = datetime.fromisoformat(ts)
-                except Exception:
-                    last_dt = None
+            # A run the conditions stopped leaves a trace and no last_triggered.
+            # The `id` attribute is the automation's id, the traces' key; one
+            # without an id has neither, and is judged on last_triggered alone.
+            item_id = (
+                state.attributes.get("id")
+                or (self._automation_configs.get(entity_id) or {}).get("id")
+            )
+            traced = fired_by_trace.get(str(item_id)) if item_id else None
+            if traced is not None and (last_dt is None or traced > last_dt):
+                last_dt = traced
 
             # ── Tier 1: never triggered ───────────────────────────────────────
             if last_dt is None:
