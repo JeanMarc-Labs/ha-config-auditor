@@ -116,6 +116,14 @@ Deux moyens, cumulables :
 
 Le label ne peut se poser que sur quelque chose que Home Assistant connaît. Une carte qui pointe vers une entité supprimée, ou un appareil éteint volontairement dont l'intégration ne démarre donc jamais, n'a aucune entrée dans le registre — il n'y a rien à étiqueter. Un pattern, lui, se compare à l'`entity_id` brut : il couvre aussi ces cas. Sur une anomalie *entité manquante*, *indisponible* ou *zombie*, le bouton **Ignorer l'entité** ajoute l'entity_id à la liste pour vous.
 
+### Ignorer un seul contrôle sur une entité
+
+Pour garder une entité dans l'audit tout en coupant un contrôle pour elle seule, donnez-lui un label dont l'ID est `haca_ignore_` suivi du type d'anomalie — le type qui figure dans l'ID de l'anomalie, en minuscules. Tous les autres contrôles continuent de s'appliquer.
+
+Une alerte tempête ou fuite d'eau censée rester muette des mois : `HACA-AUTO-NEVER_TRIGGERED-8c1a6908` → label `haca_ignore_never_triggered`. Ajoutez aussi `haca_ignore_ghost_automation` pour le jour où, après s'être déclenchée une fois, elle restera muette 90 jours.
+
+Home Assistant dérive l'ID d'un label du nom donné à sa création : un label nommé *HACA ignore never triggered* fonctionne donc aussi ; le renommer ensuite ne change pas son ID. Un label posé sur un appareil couvre toutes ses entités. Les anomalies ainsi écartées ne comptent ni dans le score ni dans les Réparations. Pour couper un contrôle partout, utilisez plutôt *Configuration → Types d'issues à détecter*.
+
 ---
 
 ## Intelligence Artificielle

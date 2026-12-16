@@ -151,7 +151,7 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
             DOMAIN, service, _admin_only(hass, handler), **kwargs
         )
     
-    from .translation_utils import begin_haca_ignore_scan
+    from .translation_utils import async_issue_filter, begin_haca_ignore_scan
 
     _scan_lock = asyncio.Lock()
 
@@ -191,19 +191,25 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
             # Fresh registry walk for this scan — see begin_haca_ignore_scan.
             begin_haca_ignore_scan(hass)
             await automation_analyzer.analyze_all()
-            
+            # Same filter as the full scan: excluded types, haca_ignore_<type>.
+            _filter = await async_issue_filter(hass, entry.options)
+            automation_issues = _filter(automation_analyzer.automation_issues)
+            script_issues = _filter(automation_analyzer.script_issues)
+            scene_issues = _filter(automation_analyzer.scene_issues)
+            blueprint_issues = _filter(automation_analyzer.blueprint_issues)
+
             # Mettre à jour le coordinator avec les nouvelles données séparées
             current_data = coordinator.data or {}
             updated_data = {
                 **current_data,
-                "automation_issues": len(automation_analyzer.automation_issues),
-                "automation_issue_list": automation_analyzer.automation_issues,
-                "script_issues": len(automation_analyzer.script_issues),
-                "script_issue_list": automation_analyzer.script_issues,
-                "scene_issues": len(automation_analyzer.scene_issues),
-                "scene_issue_list": automation_analyzer.scene_issues,
-                "blueprint_issues": len(automation_analyzer.blueprint_issues),
-                "blueprint_issue_list": automation_analyzer.blueprint_issues,
+                "automation_issues": len(automation_issues),
+                "automation_issue_list": automation_issues,
+                "script_issues": len(script_issues),
+                "script_issue_list": script_issues,
+                "scene_issues": len(scene_issues),
+                "scene_issue_list": scene_issues,
+                "blueprint_issues": len(blueprint_issues),
+                "blueprint_issue_list": blueprint_issues,
             }
             
             # Recalculer le health_score avec les 4 catégories
@@ -255,7 +261,10 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
                 automation_analyzer.script_configs,
                 automation_analyzer.off_automation_ids,
             )
-            
+            # Same filter as the full scan: excluded types, haca_ignore_<type>.
+            _filter = await async_issue_filter(hass, entry.options)
+            issues = _filter(issues)
+
             # Mettre à jour le coordinator avec les nouvelles données
             current_data = coordinator.data or {}
 
@@ -265,7 +274,7 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
             merged_scene_issues = current_data.get("scene_issue_list", []) + entity_scene_issues
 
             # Separate helper issues (already split by entity_analyzer.analyze_all)
-            helper_issues = getattr(entity_analyzer, "helper_issues", [])
+            helper_issues = _filter(getattr(entity_analyzer, "helper_issues", []))
 
             updated_data = {
                 **current_data,

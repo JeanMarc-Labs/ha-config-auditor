@@ -738,9 +738,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         recorder_wasted_mb: float = recorder_result[1]
 
         # ── Post-parallel filtering ───────────────────────────────────────
-        excluded_types: set = set(entry.options.get("excluded_issue_types", []))
-        if excluded_types and compliance_issues:
-            compliance_issues = [i for i in compliance_issues if i.get("type", "") not in excluded_types]
+        # The issue types switched off in the Configuration tab, and the
+        # haca_ignore_<type> labels — before the score, the counts and Repairs.
+        from .translation_utils import async_issue_filter
+        with timer.stage("ignore labels"):
+            _filter = await async_issue_filter(hass, entry.options)
+        compliance_issues = _filter(compliance_issues)
 
         # Get separated issue lists from automation analyzer
         automation_only_issues = automation_analyzer.automation_issues
@@ -758,19 +761,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entity_issues       = [i for i in entity_issues if not i.get("entity_id", "").startswith("scene.")]
         scene_issues        = scene_issues + entity_scene_issues
 
-        # Filtrage par type d'issue (configuré dans le panel HACA → onglet Configuration)
-        if excluded_types:
-            def _filter(lst):
-                return [i for i in lst if i.get("type", "") not in excluded_types]
-            automation_only_issues = _filter(automation_only_issues)
-            script_issues          = _filter(script_issues)
-            scene_issues           = _filter(scene_issues)
-            blueprint_issues       = _filter(blueprint_issues)
-            entity_issues          = _filter(entity_issues)
-            helper_issues          = _filter(helper_issues)
-            performance_issues     = _filter(performance_issues)
-            security_issues        = _filter(security_issues)
-            dashboard_issues       = _filter(dashboard_issues)
+        # Filtrage par type d'issue (onglet Configuration) et labels haca_ignore_<type>
+        automation_only_issues = _filter(automation_only_issues)
+        script_issues          = _filter(script_issues)
+        scene_issues           = _filter(scene_issues)
+        blueprint_issues       = _filter(blueprint_issues)
+        entity_issues          = _filter(entity_issues)
+        helper_issues          = _filter(helper_issues)
+        performance_issues     = _filter(performance_issues)
+        security_issues        = _filter(security_issues)
+        dashboard_issues       = _filter(dashboard_issues)
 
         # ── Tag each issue with a stable haca_id for frontend display ─────
         # Built from invariant fields only (entity_id/alias, type, location)

@@ -288,8 +288,9 @@ class ComplianceAnalyzer:
                             used_label_ids.add(label_id)
 
             for label in label_reg.async_list_labels():
-                # Ne pas flaguer haca_ignore lui-même
-                if label.label_id == "haca_ignore":
+                # Ne pas flaguer haca_ignore lui-même, ni ses variantes par règle
+                # (haca_ignore_<type>) : on les crée d'avance, avant de s'en servir.
+                if label.label_id == "haca_ignore" or label.label_id.startswith("haca_ignore_"):
                     continue
                 if label.label_id not in used_label_ids:
                     label_name = getattr(label, "name", label.label_id)

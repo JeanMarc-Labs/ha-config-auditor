@@ -116,6 +116,14 @@ Two ways, and they add up:
 
 The label can only be put on something Home Assistant knows about. A card pointing at an entity you deleted, or a device you power down on purpose whose integration therefore never starts, has no registry entry at all — there is nothing to label. A pattern is tested on the `entity_id` itself, so it covers those too. On a *missing*, *unavailable* or *zombie entity* issue, the **Ignore entity** button adds that entity_id to the list for you.
 
+### Ignoring one check on one entity
+
+To keep an entity in the audit but turn one check off for it, give it a label whose ID is `haca_ignore_` followed by the issue type — the type in the issue's ID, in lower case. Every other check keeps running on it.
+
+A storm or leak alert meant to stay quiet for months: `HACA-AUTO-NEVER_TRIGGERED-8c1a6908` → label `haca_ignore_never_triggered`. Add `haca_ignore_ghost_automation` as well for when, having run once, it stays quiet for 90 days.
+
+Home Assistant derives a label's ID from the name it is created with, so a label named *HACA ignore never triggered* works too; renaming it afterwards does not change its ID. A label on a device covers all its entities. The issues it removes count neither in the score nor in Repairs. To turn a check off everywhere, use *Configuration → Issue types to detect* instead.
+
 ---
 
 ## Artificial Intelligence
