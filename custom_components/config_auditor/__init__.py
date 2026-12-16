@@ -50,7 +50,14 @@ from .history_manager import HistoryManager
 from .custom_panel import async_register_panel, async_unregister_panel, async_register_cards
 from .websocket import async_register_websocket_handlers
 from .conversation import async_setup_conversation
-from .health_score import calculate_health_score
+from .issue_lists import (
+    counts_of,
+    health_score_of,
+    is_scene_issue,
+    scene_issues_of,
+    tag_all,
+    tag_haca_ids,
+)
 from .event_monitor import async_setup_event_monitor
 from .repairs import async_update_repairs
 from .services import async_setup_services
@@ -757,9 +764,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         # Route scene.* issues from entity_analyzer into scene_issue_list
         # (entity_analyzer produces unavailable/stale/zombie issues for scene.* that
         #  belong in the Scenes tab, not the Entities tab)
-        entity_scene_issues = [i for i in entity_issues if i.get("entity_id", "").startswith("scene.")]
-        entity_issues       = [i for i in entity_issues if not i.get("entity_id", "").startswith("scene.")]
-        scene_issues        = scene_issues + entity_scene_issues
+        scene_issues  = scene_issues_of(scene_issues, entity_issues)
+        entity_issues = [i for i in entity_issues if not is_scene_issue(i)]
 
         # Filtrage par type d'issue (onglet Configuration) et labels haca_ignore_<type>
         automation_only_issues = _filter(automation_only_issues)
@@ -772,34 +778,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         security_issues        = _filter(security_issues)
         dashboard_issues       = _filter(dashboard_issues)
 
-        # ── Tag each issue with a stable haca_id for frontend display ─────
-        # Built from invariant fields only (entity_id/alias, type, location)
-        # so the same logical issue keeps the same id across scans and
-        # language switches. The id is used for click-to-copy badges in the
-        # panel and to identify issues in the AI explain / redundancy /
-        # compliance views — it is NOT used to drive any dismissal feature.
-        import hashlib as _hl
-
-        def _tag_ids(issue_list: list, cat_code: str) -> list:
-            for issue in issue_list:
-                eid = issue.get("entity_id") or issue.get("alias") or "unknown"
-                itype = (issue.get("type") or "unknown").upper()
-                loc = issue.get("location") or ""
-                signature = f"{eid}|{itype}|{loc}"
-                h = _hl.md5(signature.encode("utf-8", "replace")).hexdigest()[:8]
-                issue["haca_id"] = f"HACA-{cat_code}-{itype}-{h}"
-            return issue_list
-
-        _tag_ids(automation_only_issues, "AUTO")
-        _tag_ids(script_issues, "SCRIPT")
-        _tag_ids(scene_issues, "SCENE")
-        _tag_ids(blueprint_issues, "BP")
-        _tag_ids(entity_issues, "ENT")
-        _tag_ids(helper_issues, "HELPER")
-        _tag_ids(performance_issues, "PERF")
-        _tag_ids(security_issues, "SEC")
-        _tag_ids(dashboard_issues, "DASH")
-        _tag_ids(compliance_issues, "COMPL")
+        # ── The ten lists, each issue tagged with its stable haca_id ──────
+        # issue_lists builds them the same way for the panel's partial scans.
+        scan_lists = {
+            "automation_issue_list":  automation_only_issues,
+            "script_issue_list":      script_issues,
+            "scene_issue_list":       scene_issues,
+            "blueprint_issue_list":   blueprint_issues,
+            "entity_issue_list":      entity_issues,
+            "helper_issue_list":      helper_issues,
+            "performance_issue_list": performance_issues,
+            "security_issue_list":    security_issues,
+            "dashboard_issue_list":   dashboard_issues,
+            "compliance_issue_list":  compliance_issues,
+        }
+        tag_all(scan_lists)
 
         # ── v1.5.0 — Battery prediction ───────────────────────────────────
         battery_predictions: list = []
@@ -858,7 +851,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             item["message"] = f"Trigger overlap with {item.get('alias_b', '?')}: {item.get('trigger_sig', '?')}"
             item["recommendation"] = "Review both automations to determine if they conflict or should be merged"
             redundancy_issue_list.append(item)
-        _tag_ids(redundancy_issue_list, "REDUND")
+        tag_haca_ids(redundancy_issue_list, "REDUND")
 
         # Build recorder-impact data BEFORE the ignore-marking pass so its
         # exclude_suggestions can also be tagged and dismissed individually.
@@ -876,16 +869,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         # ── Health score, stat-card counts, history snapshot ─────────────
         total_entities     = len(hass.states.async_all())
         total_automations  = len(automation_analyzer.automation_configs) + len(automation_analyzer.script_configs)
-        health_score = calculate_health_score(
-            automation_only_issues, entity_issues,
-            performance_issues, security_issues, dashboard_issues,
+        health_score = health_score_of(
+            scan_lists,
             total_entities=total_entities,
             total_automations=total_automations,
-            helper_issues=helper_issues,
-            compliance_issues=compliance_issues,
-            script_issues=script_issues,
-            scene_issues=scene_issues,
-            blueprint_issues=blueprint_issues,
         )
         _LOGGER.info(
             "Health Score Calculation: Automation=%d, Scripts=%d, Blueprints=%d, Entities=%d, Helpers=%d, Performance=%d, Dashboard=%d. Score=%d%%",
@@ -949,35 +936,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
         return {
             "health_score": health_score,
-            "automation_issues": len(automation_only_issues),
-            "script_issues":     len(script_issues),
-            "scene_issues":      len(scene_issues),
-            "blueprint_issues":  len(blueprint_issues),
-            "entity_issues":     len(entity_issues),
-            "helper_issues":     len(helper_issues),
-            "performance_issues": len(performance_issues),
-            "security_issues":   len(security_issues),
-            "dashboard_issues":  len(dashboard_issues),
-            "total_issues":      len(automation_only_issues) + len(script_issues)
-                               + len(scene_issues) + len(blueprint_issues)
-                               + len(entity_issues) + len(helper_issues)
-                               + len(performance_issues) + len(security_issues)
-                               + len(dashboard_issues) + len(compliance_issues),
-            "compliance_issues": len(compliance_issues),
-            "compliance_issue_list": compliance_issues,
-            "automation_issue_list": automation_only_issues,
-            "complexity_scores":        sorted(automation_analyzer.complexity_scores, key=lambda x: x["score"], reverse=True) if automation_analyzer else [],
+            # The ten counts and total_issues, then the ten lists.
+            **counts_of(scan_lists),
+            **scan_lists,
+            "complexity_scores":       sorted(automation_analyzer.complexity_scores, key=lambda x: x["score"], reverse=True) if automation_analyzer else [],
             "script_complexity_scores": automation_analyzer.script_complexity_scores if automation_analyzer else [],
             "scene_stats":              automation_analyzer.scene_stats if automation_analyzer else [],
             "blueprint_stats":          automation_analyzer.blueprint_stats if automation_analyzer else [],
-            "script_issue_list": script_issues,
-            "scene_issue_list": scene_issues,
-            "blueprint_issue_list": blueprint_issues,
-            "entity_issue_list": entity_issues,
-            "helper_issue_list": helper_issues,
-            "performance_issue_list": performance_issues,
-            "security_issue_list": security_issues,
-            "dashboard_issue_list": dashboard_issues,
             "recorder_orphans": recorder_orphans,
             "recorder_orphan_count": len(recorder_orphans),
             "recorder_wasted_mb": recorder_wasted_mb,

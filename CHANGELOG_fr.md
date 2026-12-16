@@ -5,7 +5,7 @@ Toutes les modifications notables de ce projet sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 ---
-## [1.8.3] — 2026-12-16 — Une automatisation arrêtée par ses conditions n'est plus signalée comme jamais déclenchée, un label coupe un seul contrôle pour une seule entité
+## [1.8.3] — 2026-12-16 — Une automatisation arrêtée par ses conditions n'est plus signalée comme jamais déclenchée, un label coupe un seul contrôle pour une seule entité, les scans partiels du panel alignés sur le scan complet
 
 ### Ajouté
 
@@ -15,6 +15,7 @@ Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 
 - **Une automatisation arrêtée par ses conditions était signalée comme jamais déclenchée** — Home Assistant ne renseigne `last_triggered` que si les conditions passent : une automatisation qui se déclenche à chaque démarrage sans rien avoir à faire n'en a donc jamais. H.A.C.A lit désormais aussi les traces de l'automatisation, qui enregistrent ces exécutions ; le contrôle *automatisation fantôme* à 90 jours lit la même date.
 - **Les scans *Automatisations* et *Entités* du panel faisaient revenir les types d'anomalies désactivés dans Configuration** — ils enregistraient leurs résultats sans ce filtre jusqu'au scan complet suivant. Les deux l'appliquent désormais, ainsi que les nouveaux labels.
+- **Après un scan *Automatisations* ou *Entités* du panel, le score bougeait, les ID d'anomalie disparaissaient et les anomalies de scènes se dupliquaient** — ces deux scans reconstruisaient leurs résultats à la main : un score sur quatre catégories sur dix, aucun ID (un ID copié depuis le panel ne fonctionnait donc plus dans les outils MCP), et chaque clic sur *Entités* ajoutait les anomalies de scènes aux précédentes quand *Automatisations* les supprimait. Ils construisent désormais leurs résultats comme le scan complet.
 
 ---
 ## [1.8.2] — 2026-11-16 — Les automatisations désactivées dans le registre des entités ne sont plus auditées comme si elles tournaient, une option pour ignorer les automatisations éteintes, les Réparations ne sont plus recréées à chaque scan, outils MCP de tableau de bord, journal, historique et explication réparés
