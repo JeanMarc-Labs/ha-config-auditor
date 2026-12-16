@@ -5,6 +5,7 @@ import fnmatch
 import json
 import logging
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 _LOGGER = logging.getLogger(__name__)
@@ -429,3 +430,96 @@ async def async_get_haca_ignored_entity_ids(hass) -> set[str]:
         len(ignored), len(patterns), patterns or "",
     )
     return result
+
+
+# A label whose id is this prefix followed by an issue type spares an entity
+# that one check, where `haca_ignore` spares it every check.
+HACA_IGNORE_RULE_PREFIX = "haca_ignore_"
+
+
+def _ignored_rules_of(labels) -> set[str]:
+    """The issue types named by the per-rule labels among ``labels``."""
+    return {
+        label[len(HACA_IGNORE_RULE_PREFIX):]
+        for label in (labels or ())
+        if isinstance(label, str)
+        and label.startswith(HACA_IGNORE_RULE_PREFIX)
+        and len(label) > len(HACA_IGNORE_RULE_PREFIX)
+    }
+
+
+async def async_get_haca_ignored_rules(hass) -> dict[str, frozenset[str]]:
+    """Which checks each entity is spared, by its per-rule labels.
+
+    ``haca_ignore`` takes an entity out of every check. A label whose id is
+    ``haca_ignore_`` followed by an issue type takes it out of that check
+    only: ``haca_ignore_never_triggered`` on an automation meant to stay quiet
+    for months — a storm, smoke or leak alert — keeps all its other checks
+    (#75). The type is the one in the issue's ID, in lower case:
+    ``HACA-AUTO-NEVER_TRIGGERED-8c1a6908`` → ``never_triggered``.
+
+    Home Assistant fixes a label's id when the label is created, by slugifying
+    its name, so a label created as "HACA ignore never triggered" works as
+    well; renaming it later does not change its id. As with ``haca_ignore``, a
+    label on a device covers each of its entities.
+
+    Returns ``{entity_id: frozenset(issue types)}``, only for entities that
+    carry such a label. Read once per scan, by the coordinator, which drops the
+    matching issues before the score and Repairs see them.
+    """
+    from homeassistant.helpers import entity_registry as er, device_registry as dr
+
+    from .registry_utils import iter_devices
+
+    rules: dict[str, set[str]] = {}
+    try:
+        ent_reg = er.async_get(hass)
+        dev_reg = dr.async_get(hass)
+
+        for entry in ent_reg.entities.values():
+            if found := _ignored_rules_of(entry.labels):
+                rules.setdefault(entry.entity_id, set()).update(found)
+
+        for device in iter_devices(dev_reg):
+            if found := _ignored_rules_of(getattr(device, "labels", None)):
+                for entry in ent_reg.entities.get_entries_for_device_id(device.id):
+                    rules.setdefault(entry.entity_id, set()).update(found)
+    except Exception as exc:  # noqa: BLE001 — an unreadable registry ignores nothing
+        _LOGGER.warning("[HACA] Error reading the haca_ignore_<type> labels: %s", exc)
+        return {}
+
+    if rules:
+        _LOGGER.debug("[HACA] haca_ignore_<type> labels on %d entity_ids", len(rules))
+    return {entity_id: frozenset(types) for entity_id, types in rules.items()}
+
+
+def is_rule_ignored(issue: dict, ignored_rules: dict[str, frozenset[str]]) -> bool:
+    """True when the issue's entity carries the label for the issue's type."""
+    types = ignored_rules.get(issue.get("entity_id") or "")
+    return bool(types) and (issue.get("type") or "") in types
+
+
+async def async_issue_filter(hass, options) -> Callable[[list], list]:
+    """The filter a scan runs on its issue lists before it stores them.
+
+    It drops the issue types switched off in the panel's Configuration tab
+    (``excluded_issue_types``), everywhere, and the types an entity's
+    ``haca_ignore_<type>`` labels switch off for that entity alone. The full
+    scan and the panel's two partial scans (automations, entities) share it:
+    the partial scans used to store their lists unfiltered, so a type switched
+    off came back at the first click on *Automations*, until the next full
+    scan. The labels are read when this is called, once per scan.
+    """
+    excluded_types = set((options or {}).get("excluded_issue_types") or ())
+    ignored_rules = await async_get_haca_ignored_rules(hass)
+
+    def _filter(issues: list) -> list:
+        if not excluded_types and not ignored_rules:
+            return issues
+        return [
+            i for i in issues
+            if (i.get("type") or "") not in excluded_types
+            and not is_rule_ignored(i, ignored_rules)
+        ]
+
+    return _filter
