@@ -5,7 +5,7 @@ All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 Versioning: [Semantic Versioning](https://semver.org/)
 ---
-## [1.8.3] — 2026-12-16 — An automation stopped by its conditions no longer reported as never triggered, one check can be turned off for one entity with a label, the panel's partial scans aligned with the full scan
+## [1.8.3] — 2026-12-20 — An automation stopped by its conditions no longer reported as never triggered, one check can be turned off for one entity with a label, the panel's partial scans aligned with the full scan
 
 ### Added
 

@@ -5,7 +5,7 @@ Toutes les modifications notables de ce projet sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 ---
-## [1.8.3] — 2026-12-16 — Une automatisation arrêtée par ses conditions n'est plus signalée comme jamais déclenchée, un label coupe un seul contrôle pour une seule entité, les scans partiels du panel alignés sur le scan complet
+## [1.8.3] — 2026-12-20 — Une automatisation arrêtée par ses conditions n'est plus signalée comme jamais déclenchée, un label coupe un seul contrôle pour une seule entité, les scans partiels du panel alignés sur le scan complet
 
 ### Ajouté
 
