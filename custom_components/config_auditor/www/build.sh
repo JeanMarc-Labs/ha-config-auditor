@@ -36,6 +36,7 @@ MODULES=(
   reports.js
   issues.js
   ignores.js
+  score.js
   battery.js
   battery_predict.js
   area_heatmap.js

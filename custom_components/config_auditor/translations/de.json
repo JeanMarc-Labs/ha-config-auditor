@@ -139,6 +139,17 @@
       "integrations": "Integrationen",
       "integrations_desc": "Installierte Komponenten"
     },
+    "score": {
+      "start_title": "Womit anfangen",
+      "start_hint": "Diese Korrekturen heben den Score am stärksten.",
+      "points": "{n} Pkt.",
+      "gain_title": "Was der Gesundheitsscore gewinnt, sobald das behoben ist",
+      "show_all": "Alle anzeigen",
+      "help_title": "So wird der Score berechnet",
+      "help_cost": "Jedes Problem kostet Punkte je nach Schweregrad und Kategorie, im Verhältnis zur Größe Ihrer Installation. Je mehr Probleme eine Kategorie schon hat, desto weniger kostet jedes weitere, bis zu einem Höchstwert pro Kategorie.",
+      "help_critical": "Ein schweres Sicherheitsproblem, etwa ein Geheimnis im Klartext, setzt das Maximum des Scores auf 74. Eine fehlende, aber noch verwendete Entität setzt es auf 84.",
+      "help_free": "Fehlende Namen und Beschreibungen sowie der gesamte Tab „Konformität“ kosten nichts, ebenso wenig ein ignoriertes Problem."
+    },
     "tabs": {
       "all": "Alle",
       "automations": "Automatisierungen",
@@ -664,7 +675,9 @@
       "diff_cat_performance": "Perf",
       "diff_cat_security": "Security",
       "diff_cat_blueprint": "Blueprint",
-      "diff_cat_dashboard": "Dashboard"
+      "diff_cat_dashboard": "Dashboard",
+      "model_change": "Neue Score-Berechnung",
+      "model_change_note": "Zwischen diesen beiden Scans hat sich die Berechnung des Scores geändert: Die beiden Werte sind nicht vergleichbar."
     },
     "pagination": {
       "show": "Anzeigen:",

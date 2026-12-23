@@ -139,6 +139,17 @@
       "integrations": "集成",
       "integrations_desc": "已安装的组件"
     },
+    "score": {
+      "start_title": "从哪里开始",
+      "start_hint": "解决这些问题最能提高评分。",
+      "points": "{n} 分",
+      "gain_title": "解决后健康评分可增加的分数",
+      "show_all": "显示全部",
+      "help_title": "评分的计算方式",
+      "help_cost": "每个问题按严重程度和类别扣分，并与您的安装规模成比例。某个类别的问题越多，每个新问题扣的分就越少，且每个类别都有上限。",
+      "help_critical": "严重的安全问题（例如明文密钥）会使满分降为 74 分。仍在使用但已不存在的实体会使满分降为 84 分。",
+      "help_free": "缺少名称或描述以及整个“合规性”选项卡都不扣分，已忽略的问题也不扣分。"
+    },
     "tabs": {
       "all": "全部",
       "automations": "自动化",
@@ -664,7 +675,9 @@
       "diff_cat_performance": "Perf",
       "diff_cat_security": "Security",
       "diff_cat_blueprint": "Blueprint",
-      "diff_cat_dashboard": "Dashboard"
+      "diff_cat_dashboard": "Dashboard",
+      "model_change": "评分计算方式已更新",
+      "model_change_note": "这两次扫描之间评分的计算方式发生了变化，两者的评分无法比较。"
     },
     "pagination": {
       "show": "显示：",

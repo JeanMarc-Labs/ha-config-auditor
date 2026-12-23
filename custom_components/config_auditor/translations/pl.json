@@ -139,6 +139,17 @@
       "integrations": "Integracje",
       "integrations_desc": "Zainstalowane komponenty"
     },
+    "score": {
+      "start_title": "Od czego zacząć",
+      "start_hint": "Te poprawki najbardziej podnoszą wynik.",
+      "points": "{n} pkt",
+      "gain_title": "Ile zyska wynik zdrowia po naprawieniu",
+      "show_all": "Pokaż wszystko",
+      "help_title": "Jak obliczany jest wynik",
+      "help_cost": "Każdy problem kosztuje punkty zależnie od wagi i kategorii, w stosunku do wielkości instalacji. Im więcej problemów ma już kategoria, tym mniej kosztuje każdy kolejny, aż do maksimum dla kategorii.",
+      "help_critical": "Poważny problem bezpieczeństwa, na przykład sekret zapisany jawnym tekstem, obniża maksymalny wynik do 74. Brakująca encja, która jest nadal używana, obniża go do 84.",
+      "help_free": "Brakujące nazwy i opisy oraz cała karta Zgodność nic nie kosztują, podobnie jak zignorowany problem."
+    },
     "tabs": {
       "all": "Wszystkie",
       "automations": "Automatyzacje",
@@ -664,7 +675,9 @@
       "diff_cat_performance": "Perf",
       "diff_cat_security": "Security",
       "diff_cat_blueprint": "Blueprint",
-      "diff_cat_dashboard": "Dashboard"
+      "diff_cat_dashboard": "Dashboard",
+      "model_change": "Nowy sposób liczenia wyniku",
+      "model_change_note": "Sposób obliczania wyniku zmienił się między tymi dwoma skanami: ich wyników nie można porównywać."
     },
     "pagination": {
       "show": "Pokaż:",

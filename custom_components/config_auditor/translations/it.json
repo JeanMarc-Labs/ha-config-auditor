@@ -139,6 +139,17 @@
       "integrations": "Integrazioni",
       "integrations_desc": "Componenti installati"
     },
+    "score": {
+      "start_title": "Da dove iniziare",
+      "start_hint": "Sono le correzioni che fanno salire di più il punteggio.",
+      "points": "{n} pt",
+      "gain_title": "Quanto guadagna il punteggio di salute una volta risolto",
+      "show_all": "Mostra tutto",
+      "help_title": "Come si calcola il punteggio",
+      "help_cost": "Ogni problema costa punti in base alla gravità e alla categoria, in rapporto alle dimensioni dell'installazione. Più problemi ha già una categoria, meno costa ciascuno di quelli nuovi, fino a un massimo per categoria.",
+      "help_critical": "Un problema di sicurezza grave, come un segreto in chiaro, porta il punteggio su 74 invece che su 100. Un'entità scomparsa ma ancora usata lo porta su 84.",
+      "help_free": "I nomi e le descrizioni mancanti e l'intera scheda Conformità non costano nulla, e nemmeno un problema ignorato."
+    },
     "tabs": {
       "all": "Tutti",
       "automations": "Automazioni",
@@ -664,7 +675,9 @@
       "diff_cat_performance": "Perf",
       "diff_cat_security": "Security",
       "diff_cat_blueprint": "Blueprint",
-      "diff_cat_dashboard": "Dashboard"
+      "diff_cat_dashboard": "Dashboard",
+      "model_change": "Nuovo calcolo del punteggio",
+      "model_change_note": "Il calcolo del punteggio è cambiato tra queste due scansioni: i due punteggi non sono confrontabili."
     },
     "pagination": {
       "show": "Mostra:",

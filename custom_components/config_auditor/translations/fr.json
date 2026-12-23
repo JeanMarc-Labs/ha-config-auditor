@@ -139,6 +139,17 @@
       "integrations": "Intégrations",
       "integrations_desc": "Composants installés"
     },
+    "score": {
+      "start_title": "Par où commencer",
+      "start_hint": "Ce sont les corrections qui font le plus monter le score.",
+      "points": "{n} pts",
+      "gain_title": "Ce que le score de santé gagne une fois la correction faite",
+      "show_all": "Tout afficher",
+      "help_title": "Comment le score est calculé",
+      "help_cost": "Chaque problème coûte des points selon sa gravité et sa catégorie, rapportés à la taille de votre installation. Plus une catégorie a déjà de problèmes, moins chaque nouveau coûte, jusqu'à un maximum par catégorie.",
+      "help_critical": "Un problème de sécurité grave, comme un secret en clair, fait passer le score sur 74 au lieu de 100. Une entité disparue encore utilisée le fait passer sur 84.",
+      "help_free": "Les noms et descriptions manquants et tout l'onglet Conformité ne coûtent rien, pas plus qu'un problème ignoré."
+    },
     "tabs": {
       "all": "Toutes",
       "automations": "Automatisations",
@@ -664,7 +675,9 @@
       "diff_cat_performance": "Perf",
       "diff_cat_security": "Sécurité",
       "diff_cat_blueprint": "Blueprint",
-      "diff_cat_dashboard": "Dashboard"
+      "diff_cat_dashboard": "Dashboard",
+      "model_change": "Nouveau calcul du score",
+      "model_change_note": "Le calcul du score a changé entre ces deux scans : leurs scores ne se comparent pas."
     },
     "pagination": {
       "show": "Afficher :",

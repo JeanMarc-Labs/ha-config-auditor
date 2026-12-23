@@ -53,6 +53,7 @@
     'gauge': 'M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12C20,14.4 19,16.5 17.3,18C15.9,16.7 14,16 12,16C10,16 8.2,16.7 6.7,18C5,16.5 4,14.4 4,12A8,8 0 0,1 12,4M14,5.89C13.62,5.9 13.26,6.15 13.1,6.54L11.81,9.77L11.71,10C11,10.13 10.41,10.6 10.14,11.26C9.73,12.29 10.23,13.45 11.26,13.86C12.29,14.27 13.45,13.77 13.86,12.74C14.12,12.08 14,11.32 13.57,10.76L13.67,10.5L14.96,7.29L14.97,7.26C15.17,6.75 14.92,6.17 14.41,5.96C14.28,5.91 14.15,5.89 14,5.89M10,6A1,1 0 0,0 9,7A1,1 0 0,0 10,8A1,1 0 0,0 11,7A1,1 0 0,0 10,6M7,9A1,1 0 0,0 6,10A1,1 0 0,0 7,11A1,1 0 0,0 8,10A1,1 0 0,0 7,9M17,9A1,1 0 0,0 16,10A1,1 0 0,0 17,11A1,1 0 0,0 18,10A1,1 0 0,0 17,9Z',
     'ghost-outline': 'M12 2C7.03 2 3 6.03 3 11V22L6 19L9 22L12 19L15 22L18 19L21 22V11C21 6.03 16.97 2 12 2M19 17.17L18 16.17L16.59 17.59L15 19.17L13.41 17.59L12 16.17L10.59 17.59L9 19.17L7.41 17.59L6 16.17L5 17.17V11C5 7.14 8.14 4 12 4S19 7.14 19 11V17.17M11 10C11 11.11 10.11 12 9 12S7 11.11 7 10 7.9 8 9 8 11 8.9 11 10M17 10C17 11.11 16.11 12 15 12S13 11.11 13 10 13.9 8 15 8 17 8.9 17 10Z',
     'graph': 'M19.5 17C19.37 17 19.24 17 19.11 17.04L17.5 13.79C17.95 13.34 18.25 12.71 18.25 12C18.25 10.62 17.13 9.5 15.75 9.5C15.62 9.5 15.5 9.5 15.36 9.54L13.73 6.29C14.21 5.84 14.5 5.21 14.5 4.5C14.5 3.12 13.38 2 12 2S9.5 3.12 9.5 4.5C9.5 5.21 9.79 5.84 10.26 6.29L8.64 9.54C8.5 9.5 8.38 9.5 8.25 9.5C6.87 9.5 5.75 10.62 5.75 12C5.75 12.71 6.05 13.34 6.5 13.79L4.89 17.04C4.76 17 4.63 17 4.5 17C3.12 17 2 18.12 2 19.5C2 20.88 3.12 22 4.5 22S7 20.88 7 19.5C7 18.8 6.71 18.16 6.24 17.71L7.86 14.46C8 14.5 8.12 14.5 8.25 14.5C8.38 14.5 8.5 14.5 8.64 14.46L10.27 17.71C9.8 18.16 9.5 18.8 9.5 19.5C9.5 20.88 10.62 22 12 22S14.5 20.88 14.5 19.5C14.5 18.12 13.38 17 12 17C11.87 17 11.74 17 11.61 17.04L10 13.79C10.46 13.34 10.75 12.71 10.75 12S10.46 10.66 10 10.21L11.61 6.96C11.74 7 11.87 7 12 7S12.26 7 12.39 6.96L14 10.21C13.55 10.66 13.25 11.3 13.25 12C13.25 13.38 14.37 14.5 15.75 14.5C15.88 14.5 16 14.5 16.14 14.46L17.77 17.71C17.3 18.16 17 18.8 17 19.5C17 20.88 18.12 22 19.5 22S22 20.88 22 19.5C22 18.12 20.88 17 19.5 17Z',
+    'help-circle-outline': 'M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z',
     'history': 'M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3',
     'image': 'M8.5,13.5L11,16.5L14.5,12L19,18H5M21,19V5C21,3.89 20.1,3 19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19Z',
     'image-outline': 'M19,19H5V5H19M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M13.96,12.29L11.21,15.83L9.25,13.47L6.5,17H17.5L13.96,12.29Z',
@@ -1093,6 +1094,29 @@
         .stat-value { font-size: 38px; font-weight: 700; color: var(--primary-text-color); margin-top: 2px; }
         .stat-desc { font-size: 12px; color: var(--secondary-text-color); }
 
+        /* ── THE SCORE — gains, "Where to start", one object's issues ── */
+        .score-help { display: inline-flex; padding: 2px; border: none; border-radius: 50%; background: none; color: var(--secondary-text-color); vertical-align: middle; }
+        .gain-pill {
+          display: inline-flex; align-items: center; justify-content: center;
+          padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 700; line-height: 18px; white-space: nowrap;
+          color: var(--primary-text-color); background: rgba(76,175,80,0.16); border: 1px solid rgba(76,175,80,0.5);
+        }
+        .start-here { background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 16px; margin-bottom: 28px; }
+        .start-here > summary { padding: 14px 20px; cursor: pointer; font-size: 15px; font-weight: 700; color: var(--primary-text-color); }
+        .start-hint { font-size: 12px; font-weight: 400; color: var(--secondary-text-color); margin-left: 8px; }
+        .start-list { display: flex; flex-direction: column; padding: 0 12px 12px; }
+        .start-row { width: 100%; gap: 12px; padding: 8px; border: none; background: none; text-align: left; white-space: normal; }
+        .start-row:hover { background: var(--secondary-background-color); color: var(--primary-text-color); transform: none; box-shadow: none; }
+        .start-row .gain-pill { min-width: 64px; }
+        .start-what { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .start-name { font-size: 14px; font-weight: 600; word-break: break-word; }
+        .start-types { font-size: 12px; font-weight: 400; color: var(--secondary-text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .start-count { font-size: 12px; font-weight: 400; color: var(--secondary-text-color); white-space: nowrap; }
+        .object-banner { scroll-margin-top: 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding: 10px 14px; border-radius: 12px; font-size: 13px; color: var(--secondary-text-color); background: var(--secondary-background-color); }
+        .object-name { font-weight: 700; color: var(--primary-text-color); word-break: break-word; }
+        .object-banner button { margin-left: auto; padding: 6px 12px; font-size: 12px; background: var(--card-background-color); }
+        .object-banner button:hover { background: var(--primary-color); }
+
         /* ── TABS (top-level) ─────────────────────── */
         .tabs-container {
           margin-bottom: 20px;
@@ -1393,6 +1417,10 @@
           .issue-btns { width: 100%; }
           .issue-btns button { flex: 1; justify-content: center; }
           .ignored-row { flex-direction: column; align-items: stretch; }
+          .start-hint { display: block; margin: 4px 0 0; }
+          .start-row { flex-wrap: wrap; gap: 4px 10px; }
+          .start-row .start-what { flex-basis: calc(100% - 110px); }
+          .start-row > svg { display: none !important; }
           .issue-title { font-size: 14px; }
           .issue-message { font-size: 13px; }
 
@@ -1607,7 +1635,9 @@
         <div class="stats">
           <div class="stat-card" style="grid-column: span 2; min-width:0; overflow:hidden;" id="health-score-card">
             <div class="stat-header">
-              <span class="stat-label">${this.t('stats.health_score')}</span>
+              <span class="stat-label">${this.t('stats.health_score')}
+                <button class="score-help" id="score-help" title="${this.t('score.help_title')}" aria-label="${this.t('score.help_title')}">${_icon("help-circle-outline", 16)}</button>
+              </span>
               ${_icon("chart-line")}
             </div>
             <div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;">
@@ -1719,7 +1749,12 @@
             <div class="stat-desc">${this.t('stats.integrations_desc')}</div>
           </div>
         </div>
-        
+
+        <details id="start-here" class="start-here" hidden>
+          <summary>${this.t('score.start_title')} <span class="start-hint">${this.t('score.start_hint')}</span></summary>
+          <div class="start-list"></div>
+        </details>
+
         <div class="tabs-container">
           <div class="tabs">
             <button class="tab active" data-tab="issues" title="${this.t('tab_tooltips.issues')}">
@@ -2596,6 +2631,8 @@
 
       // Recorder stat-card → navigate to recorder tab
       this.shadowRoot.querySelector('#recorder-stat-btn')?.addEventListener('click', () => this.switchTab('recorder'));
+
+      this._initScoreBlock();
 
       // Summary stat-cards → jump to Issues tab with matching subtab
       this.shadowRoot.querySelectorAll('.stat-card[data-category]').forEach(card => {
@@ -3777,6 +3814,8 @@
           issuesTab.appendChild(badge);
         }
       }
+
+      this._renderStartHere(data.top_gains || []);
 
       // Load sparkline (async, non-blocking)
       this._loadSparkline();

@@ -56,6 +56,8 @@ def _issues_by_key(issues: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
             "haca_id": issue.get("haca_id"),
             "type": issue.get("type"),
             "entity_id": issue.get("entity_id") or issue.get("alias"),
+            # What it costs, so what it explains of the score's move.
+            "score_gain": issue.get("score_gain"),
         }
         for issue in issues
     }
@@ -242,6 +244,7 @@ class HistoryManager:
             "script":      int(data.get("script_issues", 0)),
             "scene":       int(data.get("scene_issues", 0)),
             "entity":      int(data.get("entity_issues", 0)),
+            "helper":      int(data.get("helper_issues", 0)),
             "performance": int(data.get("performance_issues", 0)),
             "security":    int(data.get("security_issues", 0)),
             "blueprint":   int(data.get("blueprint_issues", 0)),
@@ -257,7 +260,8 @@ class HistoryManager:
 
         Empty when there is nothing to compare with, which is not the same as
         two empty lists. An issue the user has just ignored has gone from the
-        lists without being solved, and says so.
+        lists without being solved, and says so. The costliest come first, and
+        are the ones kept when there are too many.
         """
         if (issues := data.get("issues")) is None:
             return {}
@@ -272,11 +276,14 @@ class HistoryManager:
             {**issue, "ignored": True} if key in ignored else issue
             for key, issue in last.items() if key not in current
         ]
+        for issues_moved in (added, removed):
+            issues_moved.sort(key=lambda issue: issue.get("score_gain") or 0, reverse=True)
         return {
             "added": added[:MAX_DIFF_ISSUES],
             "removed": removed[:MAX_DIFF_ISSUES],
             "added_count": len(added),
             "removed_count": len(removed),
+            "ignored_count": sum(1 for issue in removed if issue.get("ignored")),
         }
 
     # ── Regression detection ──────────────────────────────────────────────

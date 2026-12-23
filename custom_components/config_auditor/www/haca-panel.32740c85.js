@@ -1,4 +1,4 @@
-// HACA-BUILD: d54cdbba  2026-12-23T12:21:08Z
+// HACA-BUILD: 32740c85  2026-12-23T13:21:24Z
 // ── config_tab.js ──────────────────────────────────────────
 // ── config_tab.js ─────────────────────────────────────────────────────────
 // Onglet Configuration du panel HACA
@@ -675,6 +675,7 @@ function _updateTypeCounts(el) {
     'gauge': 'M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12C20,14.4 19,16.5 17.3,18C15.9,16.7 14,16 12,16C10,16 8.2,16.7 6.7,18C5,16.5 4,14.4 4,12A8,8 0 0,1 12,4M14,5.89C13.62,5.9 13.26,6.15 13.1,6.54L11.81,9.77L11.71,10C11,10.13 10.41,10.6 10.14,11.26C9.73,12.29 10.23,13.45 11.26,13.86C12.29,14.27 13.45,13.77 13.86,12.74C14.12,12.08 14,11.32 13.57,10.76L13.67,10.5L14.96,7.29L14.97,7.26C15.17,6.75 14.92,6.17 14.41,5.96C14.28,5.91 14.15,5.89 14,5.89M10,6A1,1 0 0,0 9,7A1,1 0 0,0 10,8A1,1 0 0,0 11,7A1,1 0 0,0 10,6M7,9A1,1 0 0,0 6,10A1,1 0 0,0 7,11A1,1 0 0,0 8,10A1,1 0 0,0 7,9M17,9A1,1 0 0,0 16,10A1,1 0 0,0 17,11A1,1 0 0,0 18,10A1,1 0 0,0 17,9Z',
     'ghost-outline': 'M12 2C7.03 2 3 6.03 3 11V22L6 19L9 22L12 19L15 22L18 19L21 22V11C21 6.03 16.97 2 12 2M19 17.17L18 16.17L16.59 17.59L15 19.17L13.41 17.59L12 16.17L10.59 17.59L9 19.17L7.41 17.59L6 16.17L5 17.17V11C5 7.14 8.14 4 12 4S19 7.14 19 11V17.17M11 10C11 11.11 10.11 12 9 12S7 11.11 7 10 7.9 8 9 8 11 8.9 11 10M17 10C17 11.11 16.11 12 15 12S13 11.11 13 10 13.9 8 15 8 17 8.9 17 10Z',
     'graph': 'M19.5 17C19.37 17 19.24 17 19.11 17.04L17.5 13.79C17.95 13.34 18.25 12.71 18.25 12C18.25 10.62 17.13 9.5 15.75 9.5C15.62 9.5 15.5 9.5 15.36 9.54L13.73 6.29C14.21 5.84 14.5 5.21 14.5 4.5C14.5 3.12 13.38 2 12 2S9.5 3.12 9.5 4.5C9.5 5.21 9.79 5.84 10.26 6.29L8.64 9.54C8.5 9.5 8.38 9.5 8.25 9.5C6.87 9.5 5.75 10.62 5.75 12C5.75 12.71 6.05 13.34 6.5 13.79L4.89 17.04C4.76 17 4.63 17 4.5 17C3.12 17 2 18.12 2 19.5C2 20.88 3.12 22 4.5 22S7 20.88 7 19.5C7 18.8 6.71 18.16 6.24 17.71L7.86 14.46C8 14.5 8.12 14.5 8.25 14.5C8.38 14.5 8.5 14.5 8.64 14.46L10.27 17.71C9.8 18.16 9.5 18.8 9.5 19.5C9.5 20.88 10.62 22 12 22S14.5 20.88 14.5 19.5C14.5 18.12 13.38 17 12 17C11.87 17 11.74 17 11.61 17.04L10 13.79C10.46 13.34 10.75 12.71 10.75 12S10.46 10.66 10 10.21L11.61 6.96C11.74 7 11.87 7 12 7S12.26 7 12.39 6.96L14 10.21C13.55 10.66 13.25 11.3 13.25 12C13.25 13.38 14.37 14.5 15.75 14.5C15.88 14.5 16 14.5 16.14 14.46L17.77 17.71C17.3 18.16 17 18.8 17 19.5C17 20.88 18.12 22 19.5 22S22 20.88 22 19.5C22 18.12 20.88 17 19.5 17Z',
+    'help-circle-outline': 'M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z',
     'history': 'M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3',
     'image': 'M8.5,13.5L11,16.5L14.5,12L19,18H5M21,19V5C21,3.89 20.1,3 19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19Z',
     'image-outline': 'M19,19H5V5H19M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M13.96,12.29L11.21,15.83L9.25,13.47L6.5,17H17.5L13.96,12.29Z',
@@ -1715,6 +1716,29 @@ function _updateTypeCounts(el) {
         .stat-value { font-size: 38px; font-weight: 700; color: var(--primary-text-color); margin-top: 2px; }
         .stat-desc { font-size: 12px; color: var(--secondary-text-color); }
 
+        /* ── THE SCORE — gains, "Where to start", one object's issues ── */
+        .score-help { display: inline-flex; padding: 2px; border: none; border-radius: 50%; background: none; color: var(--secondary-text-color); vertical-align: middle; }
+        .gain-pill {
+          display: inline-flex; align-items: center; justify-content: center;
+          padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 700; line-height: 18px; white-space: nowrap;
+          color: var(--primary-text-color); background: rgba(76,175,80,0.16); border: 1px solid rgba(76,175,80,0.5);
+        }
+        .start-here { background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 16px; margin-bottom: 28px; }
+        .start-here > summary { padding: 14px 20px; cursor: pointer; font-size: 15px; font-weight: 700; color: var(--primary-text-color); }
+        .start-hint { font-size: 12px; font-weight: 400; color: var(--secondary-text-color); margin-left: 8px; }
+        .start-list { display: flex; flex-direction: column; padding: 0 12px 12px; }
+        .start-row { width: 100%; gap: 12px; padding: 8px; border: none; background: none; text-align: left; white-space: normal; }
+        .start-row:hover { background: var(--secondary-background-color); color: var(--primary-text-color); transform: none; box-shadow: none; }
+        .start-row .gain-pill { min-width: 64px; }
+        .start-what { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .start-name { font-size: 14px; font-weight: 600; word-break: break-word; }
+        .start-types { font-size: 12px; font-weight: 400; color: var(--secondary-text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .start-count { font-size: 12px; font-weight: 400; color: var(--secondary-text-color); white-space: nowrap; }
+        .object-banner { scroll-margin-top: 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding: 10px 14px; border-radius: 12px; font-size: 13px; color: var(--secondary-text-color); background: var(--secondary-background-color); }
+        .object-name { font-weight: 700; color: var(--primary-text-color); word-break: break-word; }
+        .object-banner button { margin-left: auto; padding: 6px 12px; font-size: 12px; background: var(--card-background-color); }
+        .object-banner button:hover { background: var(--primary-color); }
+
         /* ── TABS (top-level) ─────────────────────── */
         .tabs-container {
           margin-bottom: 20px;
@@ -2015,6 +2039,10 @@ function _updateTypeCounts(el) {
           .issue-btns { width: 100%; }
           .issue-btns button { flex: 1; justify-content: center; }
           .ignored-row { flex-direction: column; align-items: stretch; }
+          .start-hint { display: block; margin: 4px 0 0; }
+          .start-row { flex-wrap: wrap; gap: 4px 10px; }
+          .start-row .start-what { flex-basis: calc(100% - 110px); }
+          .start-row > svg { display: none !important; }
           .issue-title { font-size: 14px; }
           .issue-message { font-size: 13px; }
 
@@ -2229,7 +2257,9 @@ function _updateTypeCounts(el) {
         <div class="stats">
           <div class="stat-card" style="grid-column: span 2; min-width:0; overflow:hidden;" id="health-score-card">
             <div class="stat-header">
-              <span class="stat-label">${this.t('stats.health_score')}</span>
+              <span class="stat-label">${this.t('stats.health_score')}
+                <button class="score-help" id="score-help" title="${this.t('score.help_title')}" aria-label="${this.t('score.help_title')}">${_icon("help-circle-outline", 16)}</button>
+              </span>
               ${_icon("chart-line")}
             </div>
             <div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;">
@@ -2341,7 +2371,12 @@ function _updateTypeCounts(el) {
             <div class="stat-desc">${this.t('stats.integrations_desc')}</div>
           </div>
         </div>
-        
+
+        <details id="start-here" class="start-here" hidden>
+          <summary>${this.t('score.start_title')} <span class="start-hint">${this.t('score.start_hint')}</span></summary>
+          <div class="start-list"></div>
+        </details>
+
         <div class="tabs-container">
           <div class="tabs">
             <button class="tab active" data-tab="issues" title="${this.t('tab_tooltips.issues')}">
@@ -3218,6 +3253,8 @@ function _updateTypeCounts(el) {
 
       // Recorder stat-card → navigate to recorder tab
       this.shadowRoot.querySelector('#recorder-stat-btn')?.addEventListener('click', () => this.switchTab('recorder'));
+
+      this._initScoreBlock();
 
       // Summary stat-cards → jump to Issues tab with matching subtab
       this.shadowRoot.querySelectorAll('.stat-card[data-category]').forEach(card => {
@@ -4400,6 +4437,8 @@ function _updateTypeCounts(el) {
         }
       }
 
+      this._renderStartHere(data.top_gains || []);
+
       // Load sparkline (async, non-blocking)
       this._loadSparkline();
       safeSetText('auto-count',     data.automation_issues || 0);
@@ -5255,6 +5294,19 @@ function _updateTypeCounts(el) {
     }
   }
 
+  // The line and the area of a score curve. It is cut where the score model
+  // changes: a line across would draw a fall, or a rise, that never happened.
+  _scorePaths(history, xs, ys, bottom) {
+    const cut = i => i > 0 && !this._sameScoreModel(history[i - 1], history[i]);
+    let line = '', area = '';
+    xs.forEach((x, i) => {
+      const first = i === 0 || cut(i), last = i === xs.length - 1 || cut(i + 1);
+      line += `${first ? 'M' : 'L'}${x},${ys[i]} `;
+      area += `${first ? `M${x},${bottom} ` : ''}L${x},${ys[i]} ${last ? `L${x},${bottom} Z ` : ''}`;
+    });
+    return { line, area };
+  }
+
   _renderSparkline(history) {
     const svg = this.shadowRoot.querySelector('#sparkline-svg');
     if (!svg || history.length < 2) return;
@@ -5270,8 +5322,7 @@ function _updateTypeCounts(el) {
     const xs = scores.map((_, i) => pad + (i / (scores.length - 1)) * (W - pad * 2));
     const ys = scores.map(s => H - pad - ((s - minS) / range) * (H - pad * 2));
 
-    const pts = xs.map((x, i) => `${x},${ys[i]}`).join(' ');
-    const area = `M${xs[0]},${H} ` + xs.map((x, i) => `L${x},${ys[i]}`).join(' ') + ` L${xs[xs.length-1]},${H} Z`;
+    const { line, area } = this._scorePaths(history, xs, ys, H);
 
     const col = 'var(--primary-color)';
     svg.innerHTML = `
@@ -5282,7 +5333,7 @@ function _updateTypeCounts(el) {
         </linearGradient>
       </defs>
       <path d="${area}" fill="url(#sparkGrad)"/>
-      <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="${line}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
       ${xs.map((x, i) => `<circle cx="${x}" cy="${ys[i]}" r="2.5" fill="${col}" opacity="0.7"/>`).join('')}
     `;
   }
@@ -5290,10 +5341,12 @@ function _updateTypeCounts(el) {
   _renderHealthTrend(history) {
     const el = this.shadowRoot.querySelector('#health-score-trend');
     if (!el || history.length < 2) return;
-    const last  = history[history.length - 1].score;
-    const prev  = history[history.length - 2].score;
-    const delta = last - prev;
-    if (delta === 0) {
+    const [prev, last] = history.slice(-2);
+    const delta = last.score - prev.score;
+    if (!this._sameScoreModel(prev, last)) {
+      el.textContent = this.t('history.model_change');
+      el.style.color = 'var(--secondary-text-color)';
+    } else if (delta === 0) {
       el.textContent = this.t('history.stable');
       el.style.color = 'var(--secondary-text-color)';
     } else if (delta > 0) {
@@ -5346,9 +5399,18 @@ function _updateTypeCounts(el) {
           fill="var(--secondary-text-color)" dominant-baseline="middle">${v}</text>`;
     }).join('');
 
-    const area = `M${xs[0]},${H - padB} ` + xs.map((x, i) => `L${x},${ys[i]}`).join(' ')
-      + ` L${xs[xs.length-1]},${H - padB} Z`;
-    const line = xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${x},${ys[i]}`).join(' ');
+    const { line, area } = this._scorePaths(history, xs, ys, H - padB);
+
+    // Where the score model changes, between the two scans
+    const marks = xs.map((x, i) => {
+      if (i === 0 || this._sameScoreModel(history[i - 1], history[i])) return '';
+      const at = (xs[i - 1] + x) / 2;
+      const left = at > W / 2;
+      return `<line class="hist-model" x1="${at}" y1="${padT}" x2="${at}" y2="${H - padB}"
+        stroke="var(--secondary-text-color)" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <text x="${left ? at - 6 : at + 6}" y="${H - padB - 6}" text-anchor="${left ? 'end' : 'start'}" font-size="11"
+          fill="var(--secondary-text-color)">${this.t('history.model_change')}</text>`;
+    }).join('');
 
     // Dots with hit areas
     const dots = xs.map((x, i) => {
@@ -5374,6 +5436,7 @@ function _updateTypeCounts(el) {
         <path d="${area}" fill="url(#chartGrad)"/>
         <path d="${line}" fill="none" stroke="var(--primary-color)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
       </g>
+      ${marks}
       ${dots}
     `;
 
@@ -5404,8 +5467,9 @@ function _updateTypeCounts(el) {
         tooltip.style.display = 'block';
         tooltip.innerHTML = `
           <div style="font-weight:700;margin-bottom:4px;">${entry.date} ${entry.time}</div>
-          <div>${this.t('history.score_tooltip')} <strong style="color:${scores[idx] >= 80 ? '#4caf50' : scores[idx] >= 50 ? '#ffa726' : '#ef5350'}">${entry.score}%</strong></div>
-          <div style="color:var(--secondary-text-color);font-size:11px;margin-top:2px;">${this.t('history.issues_total').replace('{total}', entry.total)}</div>`;
+          <div>${this.t('history.score_tooltip')} <strong style="color:${scores[idx] >= 80 ? '#4caf50' : scores[idx] >= 50 ? '#ffa726' : '#ef5350'}">${entry.score}%</strong>${this._scoreDelta(entry, history[idx - 1])}</div>
+          <div style="color:var(--secondary-text-color);font-size:11px;margin-top:2px;">${this.t('history.issues_total').replace('{total}', entry.total)}</div>
+          ${this._scoreMoves(entry, history[idx - 1])}`;
         _posTooltip(e);
       });
       dot.addEventListener('mousemove', (e) => { if (tooltip.style.display !== 'none') _posTooltip(e); });
@@ -5431,16 +5495,36 @@ function _updateTypeCounts(el) {
     }
   }
 
+  // Why a point is not where the one before it is.
+  _scoreDelta(entry, previous) {
+    if (!previous || !this._sameScoreModel(previous, entry)) return '';
+    const delta = entry.score - previous.score;
+    return delta ? ` (${delta > 0 ? '+' : ''}${delta})` : '';
+  }
+
+  _scoreMoves(entry, previous) {
+    const lines = [];
+    if (previous && !this._sameScoreModel(previous, entry)) lines.push(this.t('history.model_change'));
+    // Not recorded before 1.9.0: unknown, which is not "nothing moved".
+    const ignored = entry.ignored_count || 0;
+    const solved = (entry.removed_count || 0) - ignored;
+    if (entry.added_count) lines.push(`+${entry.added_count} ${this.t('history.diff_new_issues')}`);
+    if (solved) lines.push(`−${solved} ${this.t('history.diff_resolved')}`);
+    if (ignored) lines.push(`−${ignored} ${this.t('ignore.list_title')}`);
+    return lines.map(line => `<div style="font-size:11px;margin-top:2px;">${line}</div>`).join('');
+  }
+
   _renderHistorySummary(history) {
     const el = this.shadowRoot.querySelector('#history-summary');
     if (!el || history.length === 0) return;
 
-    const scores = history.map(h => h.score);
     const latest = history[history.length - 1];
+    // The best score of an older model says nothing about this one.
+    const scores = history.filter(h => this._sameScoreModel(h, latest)).map(h => h.score);
     const best   = Math.max(...scores);
     const worst  = Math.min(...scores);
     const avg    = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
-    const trend7 = history.length >= 7
+    const trend7 = scores.length >= 7
       ? latest.score - history[history.length - 7].score : null;
 
     const card = (icon, label, value, color='var(--primary-text-color)') =>
@@ -5479,17 +5563,19 @@ function _updateTypeCounts(el) {
     const PAG_ID = 'history-tbody';
     const st = this._pagState(PAG_ID);
     const paged = this._pagSlice(reversed, st.page, st.pageSize);
+    const offset = st.page * st.pageSize;
 
     tbody.innerHTML = paged.map((entry, i) => {
-      const prev = reversed[i + 1];
+      const prev = reversed[offset + i + 1];
       const delta = prev ? entry.score - prev.score : null;
       const deltaStr = delta === null ? '—'
+        : !this._sameScoreModel(prev, entry) ? `<span title="${this.t('history.model_change')}" style="color:var(--secondary-text-color)">≠</span>`
         : delta > 0 ? `<span style="color:#4caf50">▲ +${delta}</span>`
         : delta < 0 ? `<span style="color:#ef5350">▼ ${delta}</span>`
         : '<span style="color:var(--secondary-text-color)">→</span>';
 
       const scoreCol = entry.score >= 80 ? '#4caf50' : entry.score >= 50 ? '#ffa726' : '#ef5350';
-      const bg = i === 0 ? 'background:rgba(var(--rgb-primary-color,33,150,243),0.05);' : '';
+      const bg = offset + i === 0 ? 'background:rgba(var(--rgb-primary-color,33,150,243),0.05);' : '';
       const tsEsc = (entry.ts || '').replace(/"/g, '&quot;');
 
       return `<tr style="${bg}border-bottom:1px solid var(--divider-color);">
@@ -5649,16 +5735,14 @@ function _updateTypeCounts(el) {
   }
 
   _renderHistoryDiff(data) {
-    const modal = modal_el => this.shadowRoot.querySelector(modal_el);
     const body = this.shadowRoot.querySelector('#diff-modal-body');
     if (!body) return;
 
     const target = data.target;
     const pred   = data.predecessor;
     const diff   = data.diff || {};
-    const newIssues = data.new_issues || [];
-    const resolved  = data.resolved_issues || [];
-    const scoreDelta = data.score_delta || 0;
+    // null when the two scores come from two models
+    const scoreDelta = data.score_delta;
 
     if (!pred) {
       body.innerHTML = `<div style="padding:16px;color:var(--secondary-text-color);">${this.t('history.diff_no_predecessor')}</div>`;
@@ -5666,7 +5750,7 @@ function _updateTypeCounts(el) {
     }
 
     const deltaColor = scoreDelta > 0 ? '#4caf50' : scoreDelta < 0 ? '#ef5350' : 'var(--secondary-text-color)';
-    const deltaStr   = scoreDelta > 0 ? `▲ +${scoreDelta}` : scoreDelta < 0 ? `▼ ${scoreDelta}` : '→ 0';
+    const deltaStr   = scoreDelta === null ? '≠' : scoreDelta > 0 ? `▲ +${scoreDelta}` : scoreDelta < 0 ? `▼ ${scoreDelta}` : '→ 0';
 
     // Header
     const headerHtml = `
@@ -5680,6 +5764,7 @@ function _updateTypeCounts(el) {
           <div style="font-size:11px;color:var(--secondary-text-color);margin-bottom:4px;">${target.date} ${target.time}</div>
           <div style="font-size:28px;font-weight:800;color:${target.score >= 80 ? '#4caf50' : target.score >= 50 ? '#ffa726' : '#ef5350'};">${target.score}%</div>
         </div>
+        ${scoreDelta === null ? `<div style="flex-basis:100%;font-size:13px;color:var(--secondary-text-color);">${this.t('history.model_change_note')}</div>` : ''}
       </div>`;
 
     // Category diff grid
@@ -5688,6 +5773,7 @@ function _updateTypeCounts(el) {
       script:     this.t('history.diff_cat_script'),
       scene:      this.t('history.diff_cat_scene'),
       entity:     this.t('history.diff_cat_entity'),
+      helper:     this.t('tabs.helpers'),
       performance:this.t('history.diff_cat_performance'),
       security:   this.t('history.diff_cat_security'),
       blueprint:  this.t('history.diff_cat_blueprint'),
@@ -5704,35 +5790,26 @@ function _updateTypeCounts(el) {
       </div>`;
     }).join('');
 
-    // New / resolved issues
-    const issueTag = (i, type) => {
-      const bg = type === 'new' ? 'rgba(239,83,80,0.12)' : 'rgba(76,175,80,0.12)';
-      const col = type === 'new' ? '#ef5350' : '#4caf50';
-      const icon = type === 'new' ? 'plus-circle-outline' : 'check-circle-outline';
-      return `<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:${bg};border-radius:6px;margin-bottom:4px;">
-        ${_icon(icon, 16, col)}
-        <div style="flex:1;min-width:0;">
-          <span style="font-weight:600;font-size:13px;">${this.escapeHtml(i.entity_id || '—')}</span>
-          <span style="font-size:11px;color:var(--secondary-text-color);margin-left:6px;">${this.escapeHtml(i.type || '')}</span>
-          ${i.severity ? `<span style="background:${col};color:#fff;border-radius:4px;font-size:10px;padding:1px 5px;margin-left:6px;">${i.severity}</span>` : ''}
-        </div>
+    const { came, solved, ignored, known } = this._issuesMoved(target);
+    const column = (title, icon, color, sign, moved) => `
+      <div style="flex:1 1 260px;min-width:0;">
+        <h5 style="margin:0 0 8px;color:${color};display:flex;align-items:center;gap:6px;">
+          ${_icon(icon, 16)} ${title} (${moved.length < moved.total ? `${moved.length} / ` : ''}${moved.total})
+        </h5>
+        ${moved.map(i => `
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--secondary-background-color);border-left:3px solid ${color};border-radius:6px;margin-bottom:4px;">
+          <div style="flex:1;min-width:0;word-break:break-word;">
+            <div style="font-weight:600;font-size:13px;">${this.escapeHtml(i.entity_id || '—')}</div>
+            <div style="font-size:11px;color:var(--secondary-text-color);">${this.escapeHtml(this._issueTypeLabel(i.type || ''))}</div>
+          </div>
+          ${i.score_gain ? `<span style="font-size:12px;font-weight:700;white-space:nowrap;color:${color};">${this.escapeHtml(this._points(i.score_gain, sign))}</span>` : ''}
+        </div>`).join('') || `<div style="color:var(--secondary-text-color);font-size:13px;">${this.t('history.diff_none')}</div>`}
       </div>`;
-    };
-
-    const issuesHtml = (newIssues.length || resolved.length) ? `
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;">
-        <div>
-          <h5 style="margin:0 0 8px;color:#ef5350;display:flex;align-items:center;gap:6px;">
-            ${_icon('plus-circle-outline', 16, '#ef5350')} ${this.t('history.diff_new_issues')} (${newIssues.length})
-          </h5>
-          ${newIssues.length ? newIssues.map(i => issueTag(i, 'new')).join('') : `<div style="color:var(--secondary-text-color);font-size:13px;">${this.t('history.diff_none')}</div>`}
-        </div>
-        <div>
-          <h5 style="margin:0 0 8px;color:#4caf50;display:flex;align-items:center;gap:6px;">
-            ${_icon('check-circle-outline', 16, '#4caf50')} ${this.t('history.diff_resolved')} (${resolved.length})
-          </h5>
-          ${resolved.length ? resolved.map(i => issueTag(i, 'resolved')).join('') : `<div style="color:var(--secondary-text-color);font-size:13px;">${this.t('history.diff_none')}</div>`}
-        </div>
+    const issuesHtml = known ? `
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;">
+        ${column(this.t('history.diff_new_issues'), 'plus', '#ef5350', '−', came)}
+        ${column(this.t('history.diff_resolved'), 'check-circle-outline', '#4caf50', '+', solved)}
+        ${ignored.total ? column(this.t('ignore.list_title'), 'eye-off', 'var(--secondary-text-color)', '+', ignored) : ''}
       </div>` : '';
 
     // Export buttons
@@ -5753,23 +5830,42 @@ function _updateTypeCounts(el) {
     if (mdBtn) mdBtn.onclick = () => this._exportDiffMarkdown(data);
   }
 
+  // The issues that came and went with a scan, the costliest first. Each list
+  // is cut at 50 by the server; `total` counts them all.
+  _issuesMoved(target) {
+    const removed = target.removed || [];
+    const list = (issues, total) => Object.assign([...issues], { total });
+    const ignored = target.ignored_count || 0;
+    return {
+      known: Array.isArray(target.added),
+      came: list(target.added || [], target.added_count || 0),
+      solved: list(removed.filter(i => !i.ignored), (target.removed_count || 0) - ignored),
+      ignored: list(removed.filter(i => i.ignored), ignored),
+    };
+  }
+
   _exportDiffMarkdown(data) {
     const t = data.target;
     const p = data.predecessor;
     const diff = data.diff || {};
-    let md = `# HACA Audit Diff\n\n**${p.date}** → **${t.date}**\n\n`;
-    md += `| Score | ${p.score}% | → | ${t.score}% | Delta: ${data.score_delta > 0 ? '+' : ''}${data.score_delta} pts |\n|---|---|---|---|---|\n\n`;
-    md += `## Catégories\n\n| Catégorie | Avant | Après | Delta |\n|---|---|---|---|\n`;
+    const { came, solved, ignored } = this._issuesMoved(t);
+    const signed = (n) => `${n > 0 ? '+' : ''}${n}`;
+    let md = `# HACA Audit Diff\n\n| | ${p.date} ${p.time} | ${t.date} ${t.time} | Δ |\n|---|---|---|---|\n`;
+    md += `| **${this.t('history.score_label')}** | ${p.score}% | ${t.score}% | ${data.score_delta === null ? '≠' : signed(data.score_delta)} |\n`;
     for (const [cat, d] of Object.entries(diff)) {
-      md += `| ${cat} | ${d.old} | ${d.new} | ${d.delta > 0 ? '+' : ''}${d.delta} |\n`;
+      md += `| ${cat} | ${d.old} | ${d.new} | ${signed(d.delta)} |\n`;
     }
-    if (data.new_issues?.length) {
-      md += `\n## Nouveaux problèmes\n\n`;
-      data.new_issues.forEach(i => { md += `- 🔴 **${i.entity_id}** \`${i.type}\` (${i.severity}): ${i.message || ''}\n`; });
-    }
-    if (data.resolved_issues?.length) {
-      md += `\n## Problèmes résolus\n\n`;
-      data.resolved_issues.forEach(i => { md += `- ✅ **${i.entity_id}** \`${i.type}\`\n`; });
+    if (data.score_delta === null) md += `\n${this.t('history.model_change_note')}\n`;
+    for (const [title, sign, moved] of [
+      [this.t('history.diff_new_issues'), '−', came],
+      [this.t('history.diff_resolved'), '+', solved],
+      [this.t('ignore.list_title'), '+', ignored],
+    ]) {
+      if (!moved.total) continue;
+      md += `\n## ${title} (${moved.total})\n\n`;
+      moved.forEach(i => {
+        md += `- **${i.entity_id || '—'}** \`${i.type}\`${i.score_gain ? ` (${this._points(i.score_gain, sign)})` : ''}\n`;
+      });
     }
     const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -9110,6 +9206,12 @@ function _updateTypeCounts(el) {
     if (this._excluded && this._excluded.scan === this._lastData?.last_scan) {
       issues = issues.filter(i => !this._excluded.keys.has(i.ignore_key));
     }
+    // "All", down to the object picked in "Where to start" — see score.js
+    const oneObject = containerId === 'issues-all' && !!this._shownObject;
+    if (oneObject) issues = issues.filter(i => this._objectOf(i) === this._shownObject);
+    const banner = oneObject ? this._objectBanner(issues) : '';
+    const wireBanner = () => container.querySelector('.object-banner button')
+      ?.addEventListener('click', () => this._showObject(null));
 
     // ── Extended filter: type-based shortcuts ────────────────────────────
     const GHOST_TYPES     = new Set(['ghost_automation', 'never_triggered']);
@@ -9127,14 +9229,15 @@ function _updateTypeCounts(el) {
     }
 
     if (filtered.length === 0) {
-      const msg = (severityFilter && severityFilter !== 'all')
+      const msg = (oneObject || (severityFilter && severityFilter !== 'all'))
         ? this.t('messages.no_issues_filtered')
         : this.t('messages.no_issues');
-      container.innerHTML = `
+      container.innerHTML = `${banner}
         <div class="empty-state">
             ${_icon("check-decagram-outline")}
             <p>${msg}</p>
         </div>`;
+      wireBanner();
       this._renderIgnoredFooter(container, containerId);
       return;
     }
@@ -9153,7 +9256,7 @@ function _updateTypeCounts(el) {
     // Store paged list by index — buttons use data-idx, never raw JSON in DOM
     container._renderedIssues = paged;
 
-    container.innerHTML = paged.map((i, idx) => {
+    container.innerHTML = banner + paged.map((i, idx) => {
       const isFixable = ['device_id_in_trigger', 'device_id_in_action', 'device_id_in_target', 'device_trigger_platform', 'device_id_in_condition', 'device_condition_platform', 'incorrect_mode_motion_single', 'template_simple_state', 'no_description', 'no_alias', 'broken_device_reference', 'zombie_entity'].includes(i.type) || i.fix_available;
       const icon = i.severity === 'high' ? 'mdi:alert-decagram' : (i.severity === 'medium' ? 'mdi:alert' : 'mdi:information');
       const isGhost     = i.type === 'ghost_automation' || i.type === 'never_triggered';
@@ -9204,6 +9307,7 @@ function _updateTypeCounts(el) {
                       ? `<span style="font-size:9px;background:var(--success-color,#4caf50);color:white;border-radius:4px;padding:2px 7px;font-weight:700;display:inline-flex;align-items:center;gap:3px;line-height:16px;">${_icon('wrench',10)} ${this.t('issues.fixable')}</span>`
                       : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:16px;">${_icon('wrench-off',10)} ${this.t('issues.not_fixable')}</span>`
                     }
+                    ${this._gainPill(i.score_gain)}
                 </div>
                 ${i.type === 'zombie_entity' && (i.automation_names || i.source_name) ? `
                 <div style="font-size:12px;color:var(--secondary-text-color);margin-top:4px;display:flex;align-items:center;gap:4px;">
@@ -9312,6 +9416,7 @@ function _updateTypeCounts(el) {
         ` : ''}
       </div>
     `}).join('');
+    wireBanner();
 
     container.querySelectorAll('.fix-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -9703,9 +9808,10 @@ function _updateTypeCounts(el) {
       'issues-dashboards':  'dashboard_issue_list',
       'compliance-list':    'compliance_issue_list',
     }[containerId];
-    return (this._lastData?.ignored_issues || []).filter(
-      i => (list ? i.issue_list === list : i.issue_list !== 'compliance_issue_list')
-    );
+    return (this._lastData?.ignored_issues || []).filter(i => (list
+      ? i.issue_list === list
+      : i.issue_list !== 'compliance_issue_list' && (!this._shownObject || this._objectOf(i) === this._shownObject)
+    ));
   }
 
   // Folded at the bottom of the list. The rows are built when it is opened:
@@ -9895,6 +10001,111 @@ function _updateTypeCounts(el) {
         target?.focus?.({ preventScroll: true });
       });
     });
+  }
+
+// ── score.js ──────────────────────────────────────────
+  // ═══════════════════════════════════════════════════════════════════
+  //  THE SCORE — what each solved issue brings, "Where to start" under
+  //  the tiles, and how the score is calculated.
+  // ═══════════════════════════════════════════════════════════════════
+
+  // "+3.1 pts". One issue in a large house is worth a few hundredths of a
+  // point: two decimals below 1, so that it does not read as nothing.
+  _points(gain, sign = '+') {
+    const format = (n) => n.toLocaleString(this._language, { maximumFractionDigits: n < 1 ? 2 : 1 });
+    return this.t('score.points', { n: gain < 0.01 ? '< ' + format(0.01) : sign + format(gain) });
+  }
+
+  // Nothing for what costs nothing: a cosmetic issue, or a gain not recorded.
+  _gainPill(gain, sign = '+') {
+    if (!gain) return '';
+    return `<span class="gain-pill" title="${this.t('score.gain_title')}">${this.escapeHtml(this._points(gain, sign))}</span>`;
+  }
+
+  // What an issue is about. The server groups the same way (object_of in
+  // health_score.py): a line below announces the issues found with this.
+  _objectOf(issue) {
+    return issue.entity_id || issue.alias || issue.haca_id || '';
+  }
+
+  // Scores of two models do not compare. None before 1.9.0.
+  _sameScoreModel(a, b) {
+    return (a?.score_model || 0) === (b?.score_model || 0);
+  }
+
+  // ── "Where to start" ──────────────────────────────────────────────────
+
+  _initScoreBlock() {
+    this.shadowRoot.querySelector('#score-help')?.addEventListener('click', () => this._showScoreHelp());
+
+    const block = this.shadowRoot.querySelector('#start-here');
+    if (!block) return;
+    // The browser may refuse its storage (private window): open, then.
+    const KEY = 'haca_start_here';
+    try { block.open = localStorage.getItem(KEY) !== 'closed'; } catch (_) { block.open = true; }
+    block.addEventListener('toggle', () => {
+      try { localStorage.setItem(KEY, block.open ? 'open' : 'closed'); } catch (_) { /* not remembered */ }
+    });
+  }
+
+  _renderStartHere(lines) {
+    const block = this.shadowRoot.querySelector('#start-here');
+    if (!block) return;
+    block.hidden = !lines.length;
+    const list = block.querySelector('.start-list');
+    list.innerHTML = lines.map((line, idx) => `
+      <button class="start-row" data-idx="${idx}">
+        ${this._gainPill(line.score_gain)}
+        <span class="start-what">
+          <span class="start-name">${this.escapeHtml(line.alias || line.object)}</span>
+          <span class="start-types">${this.escapeHtml(line.types.map(type => this._issueTypeLabel(type || '')).join(' · '))}</span>
+        </span>
+        <span class="start-count">${this.t('history.issues_total', { total: Number(line.issue_count) })}</span>
+        ${_icon('chevron-right', 18)}
+      </button>`).join('');
+    list.querySelectorAll('.start-row').forEach(row => {
+      row.addEventListener('click', () => this._showObject(lines[row.dataset.idx].object));
+    });
+  }
+
+  // ── The issues of one object, in Issues › All ─────────────────────────
+
+  // null shows everything again.
+  _showObject(object) {
+    this._shownObject = object;
+    this._pagSet('issues-all', { page: 0 }, () => {});
+    this._restoreFilterChip('issues-all', 'all');
+    this.renderIssues(this.shadowRoot.querySelector('#issues-all')?._allIssues || [], 'issues-all');
+    if (object === null) return;
+    this.switchTab('issues');
+    this.switchSubtab('all');
+    const banner = this.shadowRoot.querySelector('.object-banner');
+    banner?.querySelector('button').focus({ preventScroll: true });
+    // The line clicked is above the list. After the scroll switchTab() asks for
+    // in the same way, which stops at the top of the tab.
+    requestAnimationFrame(() => banner?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }
+
+  // Above the list, so that a short one is not taken for the whole.
+  _objectBanner(issues) {
+    const name = issues.find(i => i.alias)?.alias || this._shownObject;
+    return `
+      <div class="object-banner">
+        <span class="object-name">${this.escapeHtml(name)}</span>
+        <span>${this.t('history.issues_total', { total: issues.length })}</span>
+        <button>${_icon('close', 14)} ${this.t('score.show_all')}</button>
+      </div>`;
+  }
+
+  // ── How the score is calculated ───────────────────────────────────────
+
+  _showScoreHelp() {
+    const card = this.createModal(`
+      <div style="padding:24px;overflow-y:auto;font-size:14px;line-height:1.6;color:var(--primary-text-color);">
+        <h2 style="margin:0 0 12px;padding-right:36px;font-size:18px;">${this.t('score.help_title')}</h2>
+        ${['score.help_cost', 'score.help_critical', 'score.help_free'].map(key => `<p style="margin:0 0 12px;">${this.t(key)}</p>`).join('')}
+      </div>`);
+    if (window.innerWidth > 600) card.style.maxWidth = '520px';
   }
 
 // ── battery.js ──────────────────────────────────────────

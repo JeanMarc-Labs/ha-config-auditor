@@ -139,6 +139,17 @@
       "integrations": "Integrationer",
       "integrations_desc": "Installerede komponenter"
     },
+    "score": {
+      "start_title": "Hvor skal man starte",
+      "start_hint": "Disse rettelser hæver scoren mest.",
+      "points": "{n} point",
+      "gain_title": "Hvad sundhedsscoren vinder, når dette er løst",
+      "show_all": "Vis alle",
+      "help_title": "Sådan beregnes scoren",
+      "help_cost": "Hvert problem koster point efter alvor og kategori, set i forhold til installationens størrelse. Jo flere problemer en kategori allerede har, jo mindre koster hvert nyt, op til et maksimum pr. kategori.",
+      "help_critical": "Et alvorligt sikkerhedsproblem, f.eks. en hemmelighed i klartekst, sætter scorens maksimum til 74. En manglende enhed, der stadig er i brug, sætter det til 84.",
+      "help_free": "Manglende navne og beskrivelser og hele fanen Overholdelse koster ingenting, og det gør et ignoreret problem heller ikke."
+    },
     "tabs": {
       "all": "Alle",
       "automations": "Automatiseringer",
@@ -664,7 +675,9 @@
       "diff_cat_performance": "Perf",
       "diff_cat_security": "Security",
       "diff_cat_blueprint": "Blueprint",
-      "diff_cat_dashboard": "Dashboard"
+      "diff_cat_dashboard": "Dashboard",
+      "model_change": "Ny beregning af scoren",
+      "model_change_note": "Beregningen af scoren blev ændret mellem disse to scanninger: deres scorer kan ikke sammenlignes."
     },
     "pagination": {
       "show": "Vis:",
