@@ -5,22 +5,25 @@ Toutes les modifications notables de ce projet sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 ---
-## [1.9.0] — 2026-12-23 — Une anomalie précise peut être ignorée, avec une raison et une échéance, et une page montre tout ce que H.A.C.A ignore
+## [1.9.0] — 2026-12-23 — Une anomalie précise peut être ignorée, avec une raison et une échéance, une page montre tout ce que H.A.C.A ignore, et le panel dit par où commencer
 
 ### Ajouté
 
+- **Un bloc *Par où commencer* sous le score** — la liste des anomalies ne disait pas lesquelles comptent. Le bloc nomme les cinq objets (une automatisation, une entité…) dont la correction fait le plus monter le score, avec les points que chacun rapporte ; un clic n'affiche que les anomalies de cet objet. Chaque carte d'anomalie montre désormais son propre gain, et le **?** à côté du score explique comment il est calculé.
 - **Une anomalie précise peut être ignorée, avec une raison et une échéance facultatives** — jusqu'ici, seuls une entité entière ou un type d'anomalie entier pouvaient l'être. Le nouveau bouton **Ignorer** de chaque anomalie la retire aussitôt du score, des capteurs, des Réparations, des notifications et des outils MCP ; elle reste ignorée si son automatisation est renommée, et revient au premier scan qui suit son échéance. Les anomalies ignorées sont repliées en bas de leur liste, où chacune peut être rétablie.
 - **Une page *Ce que HACA ignore*, en tête de l'onglet Configuration** — anomalies ignorées, types désactivés, éléments portant un label `haca_ignore`, étages, patterns et automatisations éteintes se réglaient à des endroits différents, et rien ne les montrait ensemble. Chaque ligne mène au réglage à modifier.
 - **Une pièce ou un étage entier peut être exclu de l'audit** — `haca_ignore` posé sur une pièce couvre désormais ses appareils et ses entités ; la documentation l'annonçait déjà, mais le label n'y avait aucun effet. Les étages, qui ne peuvent pas porter de label, se cochent dans l'onglet Configuration. Les automatisations, scripts et scènes qui y sont rangés restent audités, sauf si le label nomme un contrôle (`haca_ignore_<type>`).
 
 ### Modifié
 
-- **Le score de santé est calculé autrement, le vôtre change donc avec cette mise à jour** — dans une catégorie arrivée à son plafond, corriger une anomalie ne rapportait rien ; chacune rapporte désormais quelque chose. Les noms et descriptions manquants et tout l'onglet Conformité ne coûtent plus de points, tandis qu'un secret en clair ou une entité disparue encore utilisée fait passer le score sur 74 ou sur 84 au lieu de 100. Le capteur de score a un nouvel attribut `score_model` (`4` désormais), qui repère le changement dans vos statistiques.
+- **Le score de santé est calculé autrement, le vôtre change donc avec cette mise à jour** — dans une catégorie arrivée à son plafond, corriger une anomalie ne rapportait rien ; chacune rapporte désormais quelque chose. Les noms et descriptions manquants et tout l'onglet Conformité ne coûtent plus de points, tandis qu'un secret en clair ou une entité disparue encore utilisée fait passer le score sur 74 ou sur 84 au lieu de 100. Le capteur de score a un nouvel attribut `score_model` (`4` désormais), qui repère le changement dans vos statistiques ; dans l'onglet Historique, un trait pointillé le marque, et les scores d'avant et d'après ne sont plus comparés entre eux.
 - **Les boutons *Ignorer l'entité* et *Ignorer (bruit)* deviennent des choix du bouton *Ignorer*** — leur effet ne change pas.
 - **L'option inutilisée `ignored_issues` est retirée de la configuration** — plus rien ne la lisait depuis la 1.7.4.
 
 ### Corrigé
 
+- **L'onglet Historique ne disait jamais quelles anomalies étaient apparues ou résolues** — comparer deux scans ne donnait que des nombres par catégorie, les listes d'anomalies restant toujours vides. Il les nomme désormais, les plus coûteuses d'abord, avec les points que chacune a pris ou rendus, et le survol d'un point du graphique les résume. Cela commence au deuxième scan après la mise à jour.
+- **À partir de la deuxième page du tableau de l'historique, la colonne Δ était fausse** — elle comparait chaque scan à un scan de la première page.
 - **Un nom contenant un `&` s'affichait avec `&amp;` dans l'onglet Conformité** — le texte était échappé deux fois.
 
 ---

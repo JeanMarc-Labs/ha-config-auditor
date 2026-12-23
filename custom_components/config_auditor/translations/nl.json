@@ -139,6 +139,17 @@
       "integrations": "Integraties",
       "integrations_desc": "Geïnstalleerde componenten"
     },
+    "score": {
+      "start_title": "Waar te beginnen",
+      "start_hint": "Deze oplossingen verhogen de score het meest.",
+      "points": "{n} pt",
+      "gain_title": "Wat de gezondheidsscore wint zodra dit is opgelost",
+      "show_all": "Alles tonen",
+      "help_title": "Hoe de score wordt berekend",
+      "help_cost": "Elk probleem kost punten naargelang de ernst en de categorie, in verhouding tot de grootte van je installatie. Hoe meer problemen een categorie al heeft, hoe minder elk nieuw probleem kost, tot een maximum per categorie.",
+      "help_critical": "Een ernstig beveiligingsprobleem, zoals een geheim in leesbare tekst, brengt het maximum van de score op 74. Een verdwenen entiteit die nog wordt gebruikt, brengt het op 84.",
+      "help_free": "Ontbrekende namen en beschrijvingen en het hele tabblad Conformiteit kosten niets, en een genegeerd probleem ook niet."
+    },
     "tabs": {
       "all": "Alles",
       "automations": "Automatiseringen",
@@ -664,7 +675,9 @@
       "diff_cat_performance": "Perf",
       "diff_cat_security": "Security",
       "diff_cat_blueprint": "Blueprint",
-      "diff_cat_dashboard": "Dashboard"
+      "diff_cat_dashboard": "Dashboard",
+      "model_change": "Nieuwe scoreberekening",
+      "model_change_note": "De berekening van de score is tussen deze twee scans veranderd: de scores zijn niet te vergelijken."
     },
     "pagination": {
       "show": "Toon:",

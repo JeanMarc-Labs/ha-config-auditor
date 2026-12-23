@@ -139,6 +139,17 @@
       "integrations": "Integrations",
       "integrations_desc": "Installed components"
     },
+    "score": {
+      "start_title": "Where to start",
+      "start_hint": "Solving these raises the score the most.",
+      "points": "{n} pts",
+      "gain_title": "What the health score gains once this is solved",
+      "show_all": "Show all",
+      "help_title": "How the score is calculated",
+      "help_cost": "Each issue costs points according to its severity and its category, relative to the size of your installation. The more issues a category already has, the less each new one costs, up to a maximum per category.",
+      "help_critical": "A serious security issue, such as a secret in plain text, puts the score out of 74 instead of 100. A missing entity still in use puts it out of 84.",
+      "help_free": "Missing names and descriptions and the whole Compliance tab cost nothing, and neither does an ignored issue."
+    },
     "tabs": {
       "all": "All",
       "automations": "Automations",
@@ -664,7 +675,9 @@
       "diff_cat_performance": "Perf",
       "diff_cat_security": "Security",
       "diff_cat_blueprint": "Blueprint",
-      "diff_cat_dashboard": "Dashboard"
+      "diff_cat_dashboard": "Dashboard",
+      "model_change": "New score calculation",
+      "model_change_note": "The way the score is calculated changed between these two scans: their scores cannot be compared."
     },
     "pagination": {
       "show": "Show:",

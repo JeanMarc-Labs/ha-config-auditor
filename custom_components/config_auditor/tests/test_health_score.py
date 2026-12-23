@@ -204,7 +204,7 @@ class TestGains:
         apply_score(data, total_entities=300)
         without = calculate_health_score({**data, "security_issue_list": []}, total_entities=300)
         assert data["security_issue_list"][0]["score_gain"] == pytest.approx(without - data["health_score"], abs=1)
-        assert data["top_gains"][0]["type"] == "hardcoded_secret"
+        assert data["top_gains"][0]["types"] == ["hardcoded_secret"]
 
     def test_several_criticals_share_what_lifting_the_ceiling_brings(self):
         """Solving one of them lifts nothing: only the last one does."""
@@ -232,7 +232,7 @@ class TestGains:
         apply_score(data, total_entities=100)
         assert data["ignored_issues"][0]["score_gain"] == 0
         assert data["health_score"] > 84
-        assert [i["type"] for i in data["top_gains"]] == ["test"]
+        assert [o["types"] for o in data["top_gains"]] == [["test"]]
 
     def test_scoring_twice_changes_nothing(self):
         data, size = _random_house(3)
@@ -242,23 +242,77 @@ class TestGains:
         assert data == once
 
 
-class TestTopGains:
-    def test_the_five_best_first(self):
-        data = {"automation_issue_list": _issues("low", 4) + _issues("high", 3), "dashboard_issue_list": _issues("high", 9)}
-        apply_score(data, total_entities=200)
-        gains = [issue["score_gain"] for issue in data["top_gains"]]
-        assert len(gains) == 5 and gains == sorted(gains, reverse=True)
-        assert [issue["severity"] for issue in data["top_gains"][:3]] == ["high"] * 3
-        every = [i["score_gain"] for key in ("automation_issue_list", "dashboard_issue_list") for i in data[key]]
-        assert gains == sorted(every, reverse=True)[:5]
+def _about(entity_id: str, *severities: str, issue_type: str = "test") -> list[dict]:
+    return [{"severity": sev, "type": issue_type, "entity_id": entity_id, "alias": entity_id.upper()} for sev in severities]
 
-    def test_what_each_one_carries(self):
-        """What the panel needs to name the issue and open it."""
+
+class TestTopGains:
+    """"Where to start": objects, each with what solving all its issues brings."""
+
+    def test_one_object_is_one_line_whatever_the_lists(self):
+        data = {
+            "automation_issue_list": _about("automation.a", "low", "high") + _about("automation.b", "medium"),
+            "performance_issue_list": _about("automation.a", "medium", issue_type="slow"),
+        }
+        apply_score(data, total_entities=200)
+        assert [(o["object"], o["issue_count"], o["types"]) for o in data["top_gains"]] == [
+            ("automation.a", 3, ["test", "slow"]), ("automation.b", 1, ["test"]),
+        ]
+
+    def test_the_five_best_first(self):
+        data = {"automation_issue_list": [i for n in range(9) for i in _about(f"automation.{n}", *["low"] * (n + 1))]}
+        apply_score(data, total_entities=200)
+        assert [o["object"] for o in data["top_gains"]] == [f"automation.{n}" for n in (8, 7, 6, 5, 4)]
+        gains = [o["score_gain"] for o in data["top_gains"]]
+        assert gains == sorted(gains, reverse=True)
+
+    @pytest.mark.parametrize("seed", range(25))
+    def test_the_gain_is_what_the_score_earns(self, seed):
+        """Checked against the score without the object, wherever its issues are."""
+        data, size = _random_house(seed)
+        data["entity_issue_list"] = [i for i in data["entity_issue_list"] if i["type"] != "zombie_entity"]
+        data["security_issue_list"] = [i for i in data["security_issue_list"] if i["severity"] != "high"]
+        if seed % 2:
+            # All the critical issues on one object: it carries the whole lift.
+            data["entity_issue_list"] += [{**ZOMBIE, "entity_id": "x.0"}, {**ZOMBIE, "entity_id": "x.0"}]
+        if seed % 4 == 1:
+            data["security_issue_list"].append({**SECRET, "entity_id": "x.0"})
+        apply_score(data, total_entities=size)
+        assert data["top_gains"]
+        for line in data["top_gains"]:
+            rest = {key: [i for i in issues if i["entity_id"] != line["object"]]
+                    for key, issues in data.items() if key.endswith("_issue_list")}
+            assert line["score_gain"] == pytest.approx(_exact(rest, size) - _exact(data, size), rel=0.006)
+
+    def test_two_objects_with_a_secret_share_the_lift(self):
+        data = {"security_issue_list": [{**SECRET, "entity_id": "automation.a"}, {**SECRET, "entity_id": "automation.b"}]}
+        apply_score(data, total_entities=100_000)
+        assert [o["score_gain"] for o in data["top_gains"]] == [pytest.approx(13, abs=0.1)] * 2
+
+    def test_cosmetic_issues_count_in_the_line_but_do_not_make_one(self):
+        """They are in the list the line opens: "2 issues" must show two cards."""
+        data = {"automation_issue_list": (
+            _about("automation.a", "low", issue_type="no_description") + _about("automation.a", "high")
+            + _about("automation.b", "medium", issue_type="no_alias")
+        )}
+        apply_score(data, total_entities=100)
+        [line] = data["top_gains"]
+        assert (line["object"], line["issue_count"], line["types"]) == ("automation.a", 2, ["test", "no_description"])
+
+    def test_an_issue_with_no_entity_is_named_by_its_alias(self):
+        data = {"automation_issue_list": [
+            {"severity": "high", "type": "a", "alias": "Hall"}, {"severity": "low", "type": "b", "entity_id": "", "alias": "Hall"},
+            {"severity": "low", "type": "c", "haca_id": "HACA-1"},
+        ]}
+        apply_score(data, total_entities=100)
+        assert [(o["object"], o["issue_count"]) for o in data["top_gains"]] == [("Hall", 2), ("HACA-1", 1)]
+
+    def test_what_each_line_carries(self):
+        """What the panel needs to name the object and open its issues."""
         issue = {**ZOMBIE, "alias": "Gone", "haca_id": "HACA-ENT-ZOMBIE_ENTITY-1", "ignore_key": "k", "message": "long"}
         data = {"entity_issue_list": [issue]}
         apply_score(data, total_entities=100)
         assert data["top_gains"] == [{
-            "issue_list": "entity_issue_list", "haca_id": "HACA-ENT-ZOMBIE_ENTITY-1", "ignore_key": "k",
-            "type": "zombie_entity", "severity": "high", "entity_id": "light.gone", "alias": "Gone",
-            "score_gain": issue["score_gain"],
+            "object": "light.gone", "entity_id": "light.gone", "alias": "Gone",
+            "types": ["zombie_entity"], "issue_count": 1, "score_gain": issue["score_gain"],
         }]

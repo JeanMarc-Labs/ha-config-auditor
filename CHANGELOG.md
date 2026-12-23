@@ -5,22 +5,25 @@ All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 Versioning: [Semantic Versioning](https://semver.org/)
 ---
-## [1.9.0] — 2026-12-23 — One precise issue can be ignored, with a reason and an end date, and one page shows everything H.A.C.A ignores
+## [1.9.0] — 2026-12-23 — One precise issue can be ignored, with a reason and an end date, one page shows everything H.A.C.A ignores, and the panel says where to start
 
 ### Added
 
+- **A *Where to start* block under the score** — the list of issues did not say which ones matter. The block names the five objects (an automation, an entity…) that raise the score the most once solved, with the points each brings; a click shows only the issues of that object. Every issue card now shows its own gain, and the **?** next to the score explains how it is calculated.
 - **One precise issue can be ignored, with an optional reason and end date** — until now only a whole entity or a whole issue type could be. The new **Ignore** button on each issue takes it out of the score, the sensors, Repairs, the notifications and the MCP tools at once; it stays ignored when its automation is renamed, and comes back with the first scan after its end date. Ignored issues are folded at the bottom of their list, where each can be brought back.
 - **A *What HACA ignores* page, at the top of the Configuration tab** — ignored issues, issue types turned off, what carries a `haca_ignore` label, floors, patterns and turned-off automations were set in different places, and nothing showed them together. Each line leads to where it is changed.
 - **A whole area or a whole floor can be left out of the audit** — `haca_ignore` on an area now covers its devices and entities; the documentation already said so, but the label had no effect there. Floors, which cannot carry a label, are ticked in the Configuration tab. The automations, scripts and scenes filed there stay audited, unless the label names one check (`haca_ignore_<type>`).
 
 ### Changed
 
-- **The health score is computed differently, so yours changes with this update** — in a category that had reached its cap, solving an issue brought nothing; every one now brings something. Missing names and descriptions and the whole Compliance tab no longer cost points, while a secret in plain text or a missing entity still in use puts the score out of 74 or 84 instead of 100. The score sensor has a new `score_model` attribute (`4` from now on), which marks the change in your statistics.
+- **The health score is computed differently, so yours changes with this update** — in a category that had reached its cap, solving an issue brought nothing; every one now brings something. Missing names and descriptions and the whole Compliance tab no longer cost points, while a secret in plain text or a missing entity still in use puts the score out of 74 or 84 instead of 100. The score sensor has a new `score_model` attribute (`4` from now on), which marks the change in your statistics; in the History tab, a dashed line marks it, and scores from before and after it are no longer compared.
 - **The *Ignore entity* and *Ignore (noisy)* buttons are now choices of the *Ignore* button** — they do the same thing as before.
 - **The unused `ignored_issues` option is removed from the configuration** — nothing has read it since 1.7.4.
 
 ### Fixed
 
+- **The History tab never said which issues had appeared or been solved** — comparing two scans only gave counts per category, the lists of issues always staying empty. It now names them, the costliest first, with the points each took or gave back, and hovering over a point of the chart sums it up. This starts with the second scan after the update.
+- **From the second page of the history table on, the Δ column was wrong** — it compared each scan with one from the first page.
 - **A name with an `&` showed it as `&amp;` in the Compliance tab** — the text was escaped twice.
 
 ---

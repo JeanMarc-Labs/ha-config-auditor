@@ -217,9 +217,10 @@
       'issues-dashboards':  'dashboard_issue_list',
       'compliance-list':    'compliance_issue_list',
     }[containerId];
-    return (this._lastData?.ignored_issues || []).filter(
-      i => (list ? i.issue_list === list : i.issue_list !== 'compliance_issue_list')
-    );
+    return (this._lastData?.ignored_issues || []).filter(i => (list
+      ? i.issue_list === list
+      : i.issue_list !== 'compliance_issue_list' && (!this._shownObject || this._objectOf(i) === this._shownObject)
+    ));
   }
 
   // Folded at the bottom of the list. The rows are built when it is opened:

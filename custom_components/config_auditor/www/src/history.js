@@ -17,6 +17,19 @@
     }
   }
 
+  // The line and the area of a score curve. It is cut where the score model
+  // changes: a line across would draw a fall, or a rise, that never happened.
+  _scorePaths(history, xs, ys, bottom) {
+    const cut = i => i > 0 && !this._sameScoreModel(history[i - 1], history[i]);
+    let line = '', area = '';
+    xs.forEach((x, i) => {
+      const first = i === 0 || cut(i), last = i === xs.length - 1 || cut(i + 1);
+      line += `${first ? 'M' : 'L'}${x},${ys[i]} `;
+      area += `${first ? `M${x},${bottom} ` : ''}L${x},${ys[i]} ${last ? `L${x},${bottom} Z ` : ''}`;
+    });
+    return { line, area };
+  }
+
   _renderSparkline(history) {
     const svg = this.shadowRoot.querySelector('#sparkline-svg');
     if (!svg || history.length < 2) return;
@@ -32,8 +45,7 @@
     const xs = scores.map((_, i) => pad + (i / (scores.length - 1)) * (W - pad * 2));
     const ys = scores.map(s => H - pad - ((s - minS) / range) * (H - pad * 2));
 
-    const pts = xs.map((x, i) => `${x},${ys[i]}`).join(' ');
-    const area = `M${xs[0]},${H} ` + xs.map((x, i) => `L${x},${ys[i]}`).join(' ') + ` L${xs[xs.length-1]},${H} Z`;
+    const { line, area } = this._scorePaths(history, xs, ys, H);
 
     const col = 'var(--primary-color)';
     svg.innerHTML = `
@@ -44,7 +56,7 @@
         </linearGradient>
       </defs>
       <path d="${area}" fill="url(#sparkGrad)"/>
-      <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="${line}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
       ${xs.map((x, i) => `<circle cx="${x}" cy="${ys[i]}" r="2.5" fill="${col}" opacity="0.7"/>`).join('')}
     `;
   }
@@ -52,10 +64,12 @@
   _renderHealthTrend(history) {
     const el = this.shadowRoot.querySelector('#health-score-trend');
     if (!el || history.length < 2) return;
-    const last  = history[history.length - 1].score;
-    const prev  = history[history.length - 2].score;
-    const delta = last - prev;
-    if (delta === 0) {
+    const [prev, last] = history.slice(-2);
+    const delta = last.score - prev.score;
+    if (!this._sameScoreModel(prev, last)) {
+      el.textContent = this.t('history.model_change');
+      el.style.color = 'var(--secondary-text-color)';
+    } else if (delta === 0) {
       el.textContent = this.t('history.stable');
       el.style.color = 'var(--secondary-text-color)';
     } else if (delta > 0) {
@@ -108,9 +122,18 @@
           fill="var(--secondary-text-color)" dominant-baseline="middle">${v}</text>`;
     }).join('');
 
-    const area = `M${xs[0]},${H - padB} ` + xs.map((x, i) => `L${x},${ys[i]}`).join(' ')
-      + ` L${xs[xs.length-1]},${H - padB} Z`;
-    const line = xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${x},${ys[i]}`).join(' ');
+    const { line, area } = this._scorePaths(history, xs, ys, H - padB);
+
+    // Where the score model changes, between the two scans
+    const marks = xs.map((x, i) => {
+      if (i === 0 || this._sameScoreModel(history[i - 1], history[i])) return '';
+      const at = (xs[i - 1] + x) / 2;
+      const left = at > W / 2;
+      return `<line class="hist-model" x1="${at}" y1="${padT}" x2="${at}" y2="${H - padB}"
+        stroke="var(--secondary-text-color)" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <text x="${left ? at - 6 : at + 6}" y="${H - padB - 6}" text-anchor="${left ? 'end' : 'start'}" font-size="11"
+          fill="var(--secondary-text-color)">${this.t('history.model_change')}</text>`;
+    }).join('');
 
     // Dots with hit areas
     const dots = xs.map((x, i) => {
@@ -136,6 +159,7 @@
         <path d="${area}" fill="url(#chartGrad)"/>
         <path d="${line}" fill="none" stroke="var(--primary-color)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
       </g>
+      ${marks}
       ${dots}
     `;
 
@@ -166,8 +190,9 @@
         tooltip.style.display = 'block';
         tooltip.innerHTML = `
           <div style="font-weight:700;margin-bottom:4px;">${entry.date} ${entry.time}</div>
-          <div>${this.t('history.score_tooltip')} <strong style="color:${scores[idx] >= 80 ? '#4caf50' : scores[idx] >= 50 ? '#ffa726' : '#ef5350'}">${entry.score}%</strong></div>
-          <div style="color:var(--secondary-text-color);font-size:11px;margin-top:2px;">${this.t('history.issues_total').replace('{total}', entry.total)}</div>`;
+          <div>${this.t('history.score_tooltip')} <strong style="color:${scores[idx] >= 80 ? '#4caf50' : scores[idx] >= 50 ? '#ffa726' : '#ef5350'}">${entry.score}%</strong>${this._scoreDelta(entry, history[idx - 1])}</div>
+          <div style="color:var(--secondary-text-color);font-size:11px;margin-top:2px;">${this.t('history.issues_total').replace('{total}', entry.total)}</div>
+          ${this._scoreMoves(entry, history[idx - 1])}`;
         _posTooltip(e);
       });
       dot.addEventListener('mousemove', (e) => { if (tooltip.style.display !== 'none') _posTooltip(e); });
@@ -193,16 +218,36 @@
     }
   }
 
+  // Why a point is not where the one before it is.
+  _scoreDelta(entry, previous) {
+    if (!previous || !this._sameScoreModel(previous, entry)) return '';
+    const delta = entry.score - previous.score;
+    return delta ? ` (${delta > 0 ? '+' : ''}${delta})` : '';
+  }
+
+  _scoreMoves(entry, previous) {
+    const lines = [];
+    if (previous && !this._sameScoreModel(previous, entry)) lines.push(this.t('history.model_change'));
+    // Not recorded before 1.9.0: unknown, which is not "nothing moved".
+    const ignored = entry.ignored_count || 0;
+    const solved = (entry.removed_count || 0) - ignored;
+    if (entry.added_count) lines.push(`+${entry.added_count} ${this.t('history.diff_new_issues')}`);
+    if (solved) lines.push(`−${solved} ${this.t('history.diff_resolved')}`);
+    if (ignored) lines.push(`−${ignored} ${this.t('ignore.list_title')}`);
+    return lines.map(line => `<div style="font-size:11px;margin-top:2px;">${line}</div>`).join('');
+  }
+
   _renderHistorySummary(history) {
     const el = this.shadowRoot.querySelector('#history-summary');
     if (!el || history.length === 0) return;
 
-    const scores = history.map(h => h.score);
     const latest = history[history.length - 1];
+    // The best score of an older model says nothing about this one.
+    const scores = history.filter(h => this._sameScoreModel(h, latest)).map(h => h.score);
     const best   = Math.max(...scores);
     const worst  = Math.min(...scores);
     const avg    = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
-    const trend7 = history.length >= 7
+    const trend7 = scores.length >= 7
       ? latest.score - history[history.length - 7].score : null;
 
     const card = (icon, label, value, color='var(--primary-text-color)') =>
@@ -241,17 +286,19 @@
     const PAG_ID = 'history-tbody';
     const st = this._pagState(PAG_ID);
     const paged = this._pagSlice(reversed, st.page, st.pageSize);
+    const offset = st.page * st.pageSize;
 
     tbody.innerHTML = paged.map((entry, i) => {
-      const prev = reversed[i + 1];
+      const prev = reversed[offset + i + 1];
       const delta = prev ? entry.score - prev.score : null;
       const deltaStr = delta === null ? '—'
+        : !this._sameScoreModel(prev, entry) ? `<span title="${this.t('history.model_change')}" style="color:var(--secondary-text-color)">≠</span>`
         : delta > 0 ? `<span style="color:#4caf50">▲ +${delta}</span>`
         : delta < 0 ? `<span style="color:#ef5350">▼ ${delta}</span>`
         : '<span style="color:var(--secondary-text-color)">→</span>';
 
       const scoreCol = entry.score >= 80 ? '#4caf50' : entry.score >= 50 ? '#ffa726' : '#ef5350';
-      const bg = i === 0 ? 'background:rgba(var(--rgb-primary-color,33,150,243),0.05);' : '';
+      const bg = offset + i === 0 ? 'background:rgba(var(--rgb-primary-color,33,150,243),0.05);' : '';
       const tsEsc = (entry.ts || '').replace(/"/g, '&quot;');
 
       return `<tr style="${bg}border-bottom:1px solid var(--divider-color);">
@@ -411,16 +458,14 @@
   }
 
   _renderHistoryDiff(data) {
-    const modal = modal_el => this.shadowRoot.querySelector(modal_el);
     const body = this.shadowRoot.querySelector('#diff-modal-body');
     if (!body) return;
 
     const target = data.target;
     const pred   = data.predecessor;
     const diff   = data.diff || {};
-    const newIssues = data.new_issues || [];
-    const resolved  = data.resolved_issues || [];
-    const scoreDelta = data.score_delta || 0;
+    // null when the two scores come from two models
+    const scoreDelta = data.score_delta;
 
     if (!pred) {
       body.innerHTML = `<div style="padding:16px;color:var(--secondary-text-color);">${this.t('history.diff_no_predecessor')}</div>`;
@@ -428,7 +473,7 @@
     }
 
     const deltaColor = scoreDelta > 0 ? '#4caf50' : scoreDelta < 0 ? '#ef5350' : 'var(--secondary-text-color)';
-    const deltaStr   = scoreDelta > 0 ? `▲ +${scoreDelta}` : scoreDelta < 0 ? `▼ ${scoreDelta}` : '→ 0';
+    const deltaStr   = scoreDelta === null ? '≠' : scoreDelta > 0 ? `▲ +${scoreDelta}` : scoreDelta < 0 ? `▼ ${scoreDelta}` : '→ 0';
 
     // Header
     const headerHtml = `
@@ -442,6 +487,7 @@
           <div style="font-size:11px;color:var(--secondary-text-color);margin-bottom:4px;">${target.date} ${target.time}</div>
           <div style="font-size:28px;font-weight:800;color:${target.score >= 80 ? '#4caf50' : target.score >= 50 ? '#ffa726' : '#ef5350'};">${target.score}%</div>
         </div>
+        ${scoreDelta === null ? `<div style="flex-basis:100%;font-size:13px;color:var(--secondary-text-color);">${this.t('history.model_change_note')}</div>` : ''}
       </div>`;
 
     // Category diff grid
@@ -450,6 +496,7 @@
       script:     this.t('history.diff_cat_script'),
       scene:      this.t('history.diff_cat_scene'),
       entity:     this.t('history.diff_cat_entity'),
+      helper:     this.t('tabs.helpers'),
       performance:this.t('history.diff_cat_performance'),
       security:   this.t('history.diff_cat_security'),
       blueprint:  this.t('history.diff_cat_blueprint'),
@@ -466,35 +513,26 @@
       </div>`;
     }).join('');
 
-    // New / resolved issues
-    const issueTag = (i, type) => {
-      const bg = type === 'new' ? 'rgba(239,83,80,0.12)' : 'rgba(76,175,80,0.12)';
-      const col = type === 'new' ? '#ef5350' : '#4caf50';
-      const icon = type === 'new' ? 'plus-circle-outline' : 'check-circle-outline';
-      return `<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:${bg};border-radius:6px;margin-bottom:4px;">
-        ${_icon(icon, 16, col)}
-        <div style="flex:1;min-width:0;">
-          <span style="font-weight:600;font-size:13px;">${this.escapeHtml(i.entity_id || '—')}</span>
-          <span style="font-size:11px;color:var(--secondary-text-color);margin-left:6px;">${this.escapeHtml(i.type || '')}</span>
-          ${i.severity ? `<span style="background:${col};color:#fff;border-radius:4px;font-size:10px;padding:1px 5px;margin-left:6px;">${i.severity}</span>` : ''}
-        </div>
+    const { came, solved, ignored, known } = this._issuesMoved(target);
+    const column = (title, icon, color, sign, moved) => `
+      <div style="flex:1 1 260px;min-width:0;">
+        <h5 style="margin:0 0 8px;color:${color};display:flex;align-items:center;gap:6px;">
+          ${_icon(icon, 16)} ${title} (${moved.length < moved.total ? `${moved.length} / ` : ''}${moved.total})
+        </h5>
+        ${moved.map(i => `
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--secondary-background-color);border-left:3px solid ${color};border-radius:6px;margin-bottom:4px;">
+          <div style="flex:1;min-width:0;word-break:break-word;">
+            <div style="font-weight:600;font-size:13px;">${this.escapeHtml(i.entity_id || '—')}</div>
+            <div style="font-size:11px;color:var(--secondary-text-color);">${this.escapeHtml(this._issueTypeLabel(i.type || ''))}</div>
+          </div>
+          ${i.score_gain ? `<span style="font-size:12px;font-weight:700;white-space:nowrap;color:${color};">${this.escapeHtml(this._points(i.score_gain, sign))}</span>` : ''}
+        </div>`).join('') || `<div style="color:var(--secondary-text-color);font-size:13px;">${this.t('history.diff_none')}</div>`}
       </div>`;
-    };
-
-    const issuesHtml = (newIssues.length || resolved.length) ? `
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;">
-        <div>
-          <h5 style="margin:0 0 8px;color:#ef5350;display:flex;align-items:center;gap:6px;">
-            ${_icon('plus-circle-outline', 16, '#ef5350')} ${this.t('history.diff_new_issues')} (${newIssues.length})
-          </h5>
-          ${newIssues.length ? newIssues.map(i => issueTag(i, 'new')).join('') : `<div style="color:var(--secondary-text-color);font-size:13px;">${this.t('history.diff_none')}</div>`}
-        </div>
-        <div>
-          <h5 style="margin:0 0 8px;color:#4caf50;display:flex;align-items:center;gap:6px;">
-            ${_icon('check-circle-outline', 16, '#4caf50')} ${this.t('history.diff_resolved')} (${resolved.length})
-          </h5>
-          ${resolved.length ? resolved.map(i => issueTag(i, 'resolved')).join('') : `<div style="color:var(--secondary-text-color);font-size:13px;">${this.t('history.diff_none')}</div>`}
-        </div>
+    const issuesHtml = known ? `
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;">
+        ${column(this.t('history.diff_new_issues'), 'plus', '#ef5350', '−', came)}
+        ${column(this.t('history.diff_resolved'), 'check-circle-outline', '#4caf50', '+', solved)}
+        ${ignored.total ? column(this.t('ignore.list_title'), 'eye-off', 'var(--secondary-text-color)', '+', ignored) : ''}
       </div>` : '';
 
     // Export buttons
@@ -515,23 +553,42 @@
     if (mdBtn) mdBtn.onclick = () => this._exportDiffMarkdown(data);
   }
 
+  // The issues that came and went with a scan, the costliest first. Each list
+  // is cut at 50 by the server; `total` counts them all.
+  _issuesMoved(target) {
+    const removed = target.removed || [];
+    const list = (issues, total) => Object.assign([...issues], { total });
+    const ignored = target.ignored_count || 0;
+    return {
+      known: Array.isArray(target.added),
+      came: list(target.added || [], target.added_count || 0),
+      solved: list(removed.filter(i => !i.ignored), (target.removed_count || 0) - ignored),
+      ignored: list(removed.filter(i => i.ignored), ignored),
+    };
+  }
+
   _exportDiffMarkdown(data) {
     const t = data.target;
     const p = data.predecessor;
     const diff = data.diff || {};
-    let md = `# HACA Audit Diff\n\n**${p.date}** → **${t.date}**\n\n`;
-    md += `| Score | ${p.score}% | → | ${t.score}% | Delta: ${data.score_delta > 0 ? '+' : ''}${data.score_delta} pts |\n|---|---|---|---|---|\n\n`;
-    md += `## Catégories\n\n| Catégorie | Avant | Après | Delta |\n|---|---|---|---|\n`;
+    const { came, solved, ignored } = this._issuesMoved(t);
+    const signed = (n) => `${n > 0 ? '+' : ''}${n}`;
+    let md = `# HACA Audit Diff\n\n| | ${p.date} ${p.time} | ${t.date} ${t.time} | Δ |\n|---|---|---|---|\n`;
+    md += `| **${this.t('history.score_label')}** | ${p.score}% | ${t.score}% | ${data.score_delta === null ? '≠' : signed(data.score_delta)} |\n`;
     for (const [cat, d] of Object.entries(diff)) {
-      md += `| ${cat} | ${d.old} | ${d.new} | ${d.delta > 0 ? '+' : ''}${d.delta} |\n`;
+      md += `| ${cat} | ${d.old} | ${d.new} | ${signed(d.delta)} |\n`;
     }
-    if (data.new_issues?.length) {
-      md += `\n## Nouveaux problèmes\n\n`;
-      data.new_issues.forEach(i => { md += `- 🔴 **${i.entity_id}** \`${i.type}\` (${i.severity}): ${i.message || ''}\n`; });
-    }
-    if (data.resolved_issues?.length) {
-      md += `\n## Problèmes résolus\n\n`;
-      data.resolved_issues.forEach(i => { md += `- ✅ **${i.entity_id}** \`${i.type}\`\n`; });
+    if (data.score_delta === null) md += `\n${this.t('history.model_change_note')}\n`;
+    for (const [title, sign, moved] of [
+      [this.t('history.diff_new_issues'), '−', came],
+      [this.t('history.diff_resolved'), '+', solved],
+      [this.t('ignore.list_title'), '+', ignored],
+    ]) {
+      if (!moved.total) continue;
+      md += `\n## ${title} (${moved.total})\n\n`;
+      moved.forEach(i => {
+        md += `- **${i.entity_id || '—'}** \`${i.type}\`${i.score_gain ? ` (${this._points(i.score_gain, sign)})` : ''}\n`;
+      });
     }
     const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });
     const url = URL.createObjectURL(blob);

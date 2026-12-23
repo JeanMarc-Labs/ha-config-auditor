@@ -139,6 +139,17 @@
       "integrations": "インテグレーション",
       "integrations_desc": "インストール済みコンポーネント"
     },
+    "score": {
+      "start_title": "どこから始めるか",
+      "start_hint": "スコアが最も上がる修正です。",
+      "points": "{n} 点",
+      "gain_title": "解決するとヘルススコアが上がる点数",
+      "show_all": "すべて表示",
+      "help_title": "スコアの計算方法",
+      "help_cost": "問題はそれぞれ、重大度とカテゴリに応じて、環境の規模に対する割合で減点されます。カテゴリ内の問題が多いほど、新しい問題 1 件あたりの減点は小さくなり、カテゴリごとに上限があります。",
+      "help_critical": "平文のシークレットなど重大なセキュリティの問題があると、スコアは 74 点満点になります。使用中なのに存在しないエンティティがあると、84 点満点になります。",
+      "help_free": "名前や説明の不足と「コンプライアンス」タブの項目は減点されません。無視した問題も同じです。"
+    },
     "tabs": {
       "all": "すべて",
       "automations": "オートメーション",
@@ -664,7 +675,9 @@
       "diff_cat_performance": "Perf",
       "diff_cat_security": "Security",
       "diff_cat_blueprint": "Blueprint",
-      "diff_cat_dashboard": "Dashboard"
+      "diff_cat_dashboard": "Dashboard",
+      "model_change": "スコアの計算方法を変更",
+      "model_change_note": "この 2 回のスキャンの間でスコアの計算方法が変わったため、スコアは比較できません。"
     },
     "pagination": {
       "show": "表示:",

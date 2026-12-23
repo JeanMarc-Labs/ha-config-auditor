@@ -139,6 +139,17 @@
       "integrations": "Integrationer",
       "integrations_desc": "Installerade komponenter"
     },
+    "score": {
+      "start_title": "Var ska man börja",
+      "start_hint": "De här åtgärderna höjer poängen mest.",
+      "points": "{n} poäng",
+      "gain_title": "Vad hälsopoängen vinner när detta är löst",
+      "show_all": "Visa alla",
+      "help_title": "Så räknas poängen ut",
+      "help_cost": "Varje problem kostar poäng efter allvarlighetsgrad och kategori, i förhållande till installationens storlek. Ju fler problem en kategori redan har, desto mindre kostar varje nytt, upp till ett högsta värde per kategori.",
+      "help_critical": "Ett allvarligt säkerhetsproblem, till exempel en hemlighet i klartext, sänker maxpoängen till 74. En saknad entitet som fortfarande används sänker den till 84.",
+      "help_free": "Namn och beskrivningar som saknas och hela fliken Efterlevnad kostar ingenting, och det gör inte heller ett ignorerat problem."
+    },
     "tabs": {
       "all": "Alla",
       "automations": "Automationer",
@@ -664,7 +675,9 @@
       "diff_cat_performance": "Perf",
       "diff_cat_security": "Security",
       "diff_cat_blueprint": "Blueprint",
-      "diff_cat_dashboard": "Instrumentpanel"
+      "diff_cat_dashboard": "Instrumentpanel",
+      "model_change": "Ny poängberäkning",
+      "model_change_note": "Sättet att räkna ut poängen ändrades mellan dessa två skanningar: deras poäng kan inte jämföras."
     },
     "pagination": {
       "show": "Visa:",

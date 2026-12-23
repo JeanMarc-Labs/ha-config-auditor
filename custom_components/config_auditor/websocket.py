@@ -236,8 +236,8 @@ async def handle_get_data(
         payload = {
             "health_score":         cdata.get("health_score", 0),
             "score_model":          SCORE_MODEL,
-            # The five issues whose solving brings the most points. Each issue
-            # of the lists below has its own `score_gain`.
+            # The five objects whose issues, once solved, bring the most points.
+            # Each issue of the lists below has its own `score_gain`.
             "top_gains":            cdata.get("top_gains", []),
             "automation_issues":    cdata.get("automation_issues", 0),
             "script_issues":        cdata.get("script_issues", 0),
@@ -2209,6 +2209,11 @@ async def handle_get_integrations(
 
 # ── History diff ───────────────────────────────────────────────────────────────
 
+_HISTORY_CATEGORIES = (
+    "automation", "script", "scene", "entity", "helper",
+    "performance", "security", "blueprint", "dashboard",
+)
+
 @websocket_api.websocket_command({
     vol.Required("type"): "haca/get_history_diff",
     vol.Required("ts"): str,      # timestamp of the scan to diff
@@ -2220,7 +2225,12 @@ async def handle_get_history_diff(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Return diff between a scan and its predecessor (new/resolved issues)."""
+    """Return one scan, the one before it, and what moved between the two.
+
+    ``target`` names the issues that came and went (``added`` / ``removed``,
+    see ``HistoryManager``); snapshots older than 1.9.0 do not have them, which
+    is not "nothing moved". ``score_delta`` is None between two score models.
+    """
     try:
         entries = hass.config_entries.async_entries(DOMAIN)
         if not entries:
@@ -2243,45 +2253,33 @@ async def handle_get_history_diff(
             return
 
         target_idx = history.index(target)
-        predecessor = history[target_idx - 1] if target_idx > 0 else None
-
-        if not predecessor:
+        if target_idx == 0:
             connection.send_result(msg["id"], {
                 "target": target,
                 "predecessor": None,
                 "diff": None,
             })
             return
-
-        # Compute diff on issue counts per category
-        categories = ["automation", "script", "scene", "entity", "performance",
-                      "security", "blueprint", "dashboard"]
-        diff = {}
-        for cat in categories:
-            old_val = predecessor.get(cat, 0)
-            new_val = target.get(cat, 0)
-            diff[cat] = {
-                "old": old_val,
-                "new": new_val,
-                "delta": new_val - old_val,
-            }
-
-        # Top issues diff (new issues vs resolved)
-        prev_top_ids = {i.get("entity_id") + i.get("type", "") for i in (predecessor.get("top_issues") or [])}
-        curr_top     = target.get("top_issues") or []
-
-        new_issues      = [i for i in curr_top if (i.get("entity_id", "") + i.get("type", "")) not in prev_top_ids]
-        prev_top        = predecessor.get("top_issues") or []
-        curr_top_ids    = {i.get("entity_id") + i.get("type", "") for i in curr_top}
-        resolved_issues = [i for i in prev_top if (i.get("entity_id", "") + i.get("type", "")) not in curr_top_ids]
+        predecessor = history[target_idx - 1]
 
         connection.send_result(msg["id"], {
             "target":      target,
             "predecessor": predecessor,
-            "diff":        diff,
-            "new_issues":      new_issues,
-            "resolved_issues": resolved_issues,
-            "score_delta": target.get("score", 0) - predecessor.get("score", 0),
+            # The counts per category. One that a snapshot does not have
+            # (helpers, before 1.9.0) is left out: it is unknown, not 0.
+            "diff": {
+                cat: {
+                    "old": predecessor[cat],
+                    "new": target[cat],
+                    "delta": target[cat] - predecessor[cat],
+                }
+                for cat in _HISTORY_CATEGORIES
+                if cat in predecessor and cat in target
+            },
+            "score_delta": (
+                target.get("score", 0) - predecessor.get("score", 0)
+                if target.get("score_model") == predecessor.get("score_model") else None
+            ),
         })
     except Exception as exc:
         _LOGGER.warning("History diff error: %s", exc)

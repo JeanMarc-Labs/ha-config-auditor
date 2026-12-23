@@ -93,6 +93,12 @@
     if (this._excluded && this._excluded.scan === this._lastData?.last_scan) {
       issues = issues.filter(i => !this._excluded.keys.has(i.ignore_key));
     }
+    // "All", down to the object picked in "Where to start" — see score.js
+    const oneObject = containerId === 'issues-all' && !!this._shownObject;
+    if (oneObject) issues = issues.filter(i => this._objectOf(i) === this._shownObject);
+    const banner = oneObject ? this._objectBanner(issues) : '';
+    const wireBanner = () => container.querySelector('.object-banner button')
+      ?.addEventListener('click', () => this._showObject(null));
 
     // ── Extended filter: type-based shortcuts ────────────────────────────
     const GHOST_TYPES     = new Set(['ghost_automation', 'never_triggered']);
@@ -110,14 +116,15 @@
     }
 
     if (filtered.length === 0) {
-      const msg = (severityFilter && severityFilter !== 'all')
+      const msg = (oneObject || (severityFilter && severityFilter !== 'all'))
         ? this.t('messages.no_issues_filtered')
         : this.t('messages.no_issues');
-      container.innerHTML = `
+      container.innerHTML = `${banner}
         <div class="empty-state">
             ${_icon("check-decagram-outline")}
             <p>${msg}</p>
         </div>`;
+      wireBanner();
       this._renderIgnoredFooter(container, containerId);
       return;
     }
@@ -136,7 +143,7 @@
     // Store paged list by index — buttons use data-idx, never raw JSON in DOM
     container._renderedIssues = paged;
 
-    container.innerHTML = paged.map((i, idx) => {
+    container.innerHTML = banner + paged.map((i, idx) => {
       const isFixable = ['device_id_in_trigger', 'device_id_in_action', 'device_id_in_target', 'device_trigger_platform', 'device_id_in_condition', 'device_condition_platform', 'incorrect_mode_motion_single', 'template_simple_state', 'no_description', 'no_alias', 'broken_device_reference', 'zombie_entity'].includes(i.type) || i.fix_available;
       const icon = i.severity === 'high' ? 'mdi:alert-decagram' : (i.severity === 'medium' ? 'mdi:alert' : 'mdi:information');
       const isGhost     = i.type === 'ghost_automation' || i.type === 'never_triggered';
@@ -187,6 +194,7 @@
                       ? `<span style="font-size:9px;background:var(--success-color,#4caf50);color:white;border-radius:4px;padding:2px 7px;font-weight:700;display:inline-flex;align-items:center;gap:3px;line-height:16px;">${_icon('wrench',10)} ${this.t('issues.fixable')}</span>`
                       : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:16px;">${_icon('wrench-off',10)} ${this.t('issues.not_fixable')}</span>`
                     }
+                    ${this._gainPill(i.score_gain)}
                 </div>
                 ${i.type === 'zombie_entity' && (i.automation_names || i.source_name) ? `
                 <div style="font-size:12px;color:var(--secondary-text-color);margin-top:4px;display:flex;align-items:center;gap:4px;">
@@ -295,6 +303,7 @@
         ` : ''}
       </div>
     `}).join('');
+    wireBanner();
 
     container.querySelectorAll('.fix-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {

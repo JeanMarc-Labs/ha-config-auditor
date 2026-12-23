@@ -27,7 +27,8 @@ is stored, and must move with any change to what follows.
 """
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections import Counter
+from collections.abc import Iterable, Iterator, Mapping
 from typing import Any
 
 SCORE_MODEL = 4
@@ -65,6 +66,21 @@ def is_cosmetic(issue: Mapping[str, Any]) -> bool:
     return issue_type in COSMETIC_TYPES or issue_type.startswith("compliance_")
 
 
+def object_of(issue: Mapping[str, Any]) -> str:
+    """What the issue is about: the thing to open to solve it.
+
+    The panel groups the same way (``_objectOf`` in ``score.js``): the two must
+    agree, or a line of "Where to start" opens a list with other issues in it.
+    """
+    return issue.get("entity_id") or issue.get("alias") or issue.get("haca_id") or ""
+
+
+def _rounded(gain: float) -> float:
+    """Three significant digits: one low issue in a large house is worth a few
+    hundredths of a point, and must not read as nothing."""
+    return float(f"{gain:.3g}")
+
+
 def _ceiling_of(list_key: str, issue: Mapping[str, Any]) -> float:
     """What the score is out of while this issue is there; 1 for most."""
     if list_key == "security_issue_list" and issue.get("severity") == "high":
@@ -81,45 +97,56 @@ class _Rating:
         self._data = data
         self._size = max(size, _MIN_SIZE)
         self._loads = dict.fromkeys(_CATEGORIES, 0.0)
-        ceilings: list[float] = []
-        for list_key, issue in self._scored():
+        # How many issues put the score out of each ceiling.
+        self._ceilings: Counter[float] = Counter()
+        for list_key, issue in self.scored():
             self._loads[list_key] += self._load(list_key, issue)
-            ceilings.append(_ceiling_of(list_key, issue))
+            self._ceilings[_ceiling_of(list_key, issue)] += 1
 
         self._base = 100 - sum(
             cap * self._loads[key] / (self._loads[key] + cap)
             for key, (_divisor, cap) in _CATEGORIES.items()
         )
-        self._ceiling = min(ceilings, default=1.0)
-        self._at_ceiling = ceilings.count(self._ceiling)
-        # Once everything that sets this ceiling is solved.
-        self._next_ceiling = min((c for c in ceilings if c > self._ceiling), default=1.0)
+        self._ceiling = min(self._ceilings, default=1.0)
 
     @property
     def score(self) -> float:
         return self._base * self._ceiling
 
-    def gains(self) -> Iterator[tuple[str, dict[str, Any], float]]:
-        """Each scored issue with the points that solving it brings.
+    def gain_of(self, issues: Iterable[tuple[str, Mapping[str, Any]]]) -> float:
+        """The points that solving these issues, all of them, brings.
 
-        Exact for one issue solved alone, except when several of them set the
-        ceiling: it only lifts with the last one, so what it brings is shared
-        between them. Counted for the last one alone, two secrets would each
-        look like a detail, when solving both is what matters most.
+        More than the sum of what each brings alone: the first ones solved in a
+        category make the next ones worth more. Exact, except when others set
+        the ceiling too: it only lifts with the last one, so what it brings is
+        shared between them. Counted for the last one alone, two secrets would
+        each look like a detail, when solving both is what matters most.
         """
-        for list_key, issue in self._scored():
-            cap = _CATEGORIES[list_key][1]
-            load, own = self._loads[list_key], self._load(list_key, issue)
-            # penalty(load) − penalty(load − own), written so that it cannot
-            # round down to zero in a category that is far past its cap.
-            points = cap * cap * own / ((load + cap) * (load - own + cap))
-            gain = points * self._ceiling
-            if self._ceiling < 1 and _ceiling_of(list_key, issue) == self._ceiling:
-                lift = self._next_ceiling - self._ceiling
-                gain += (self._base + points) * lift / self._at_ceiling
-            yield list_key, issue, gain
+        own: Counter[str] = Counter()
+        own_ceilings: Counter[float] = Counter()
+        for list_key, issue in issues:
+            if not is_cosmetic(issue):
+                own[list_key] += self._load(list_key, issue)
+                own_ceilings[_ceiling_of(list_key, issue)] += 1
 
-    def _scored(self) -> Iterator[tuple[str, dict[str, Any]]]:
+        points = 0.0
+        for list_key, load in own.items():
+            cap, before = _CATEGORIES[list_key][1], self._loads[list_key]
+            # penalty(before) − penalty(before − load), written so that it
+            # cannot round down to zero in a category far past its cap.
+            points += cap * cap * load / ((before + cap) * (before - load + cap))
+        gain = points * self._ceiling
+        if self._ceiling < 1 and own_ceilings[self._ceiling]:
+            # Once everything that sets this ceiling is solved, these included.
+            following = min(
+                (c for c, count in self._ceilings.items() if c > self._ceiling and count > own_ceilings[c]),
+                default=1.0,
+            )
+            share = own_ceilings[self._ceiling] / self._ceilings[self._ceiling]
+            gain += (self._base + points) * (following - self._ceiling) * share
+        return gain
+
+    def scored(self) -> Iterator[tuple[str, dict[str, Any]]]:
         for list_key in _CATEGORIES:
             for issue in self._data.get(list_key) or ():
                 if not is_cosmetic(issue):
@@ -148,30 +175,50 @@ def apply_score(
     """Score ``data`` in place: ``health_score``, ``top_gains``, and
     ``score_gain`` on every issue, ignored ones included.
 
-    A gain keeps three significant digits: one low issue in a large house is
-    worth a few hundredths of a point, and must not read as nothing. It is 0
-    for what costs nothing: a cosmetic issue, or one the user ignores.
+    The gain is 0 for what costs nothing: a cosmetic issue, or one the user
+    ignores.
     """
     rating = _Rating(data, total_entities + total_automations)
     for list_key in (*_CATEGORIES, "compliance_issue_list", "ignored_issues"):
         for issue in data.get(list_key) or ():
             issue["score_gain"] = 0.0
 
-    scored = []
-    for list_key, issue, gain in rating.gains():
-        issue["score_gain"] = float(f"{gain:.3g}")
-        scored.append((list_key, issue))
+    for list_key, issue in rating.scored():
+        issue["score_gain"] = _rounded(rating.gain_of([(list_key, issue)]))
 
-    # Stable: at equal gain, the order of the lists.
-    scored.sort(key=lambda item: item[1]["score_gain"], reverse=True)
-    data["top_gains"] = [
-        {
-            "issue_list": list_key,
-            **{
-                field: issue.get(field)
-                for field in ("haca_id", "ignore_key", "type", "severity", "entity_id", "alias", "score_gain")
-            },
-        }
-        for list_key, issue in scored[:TOP_GAINS]
-    ]
+    data["top_gains"] = _top_gains(data, rating)
     data["health_score"] = round(rating.score)
+
+
+def _top_gains(data: Mapping[str, Any], rating: _Rating) -> list[dict[str, Any]]:
+    """The objects whose issues, solved together, bring the most points.
+
+    Objects and not issues: one is one thing to open, and five issues of the
+    same automation would otherwise take the whole list.
+    """
+    objects: dict[str, list[tuple[str, dict[str, Any]]]] = {}
+    for list_key in _CATEGORIES:
+        for issue in data.get(list_key) or ():
+            objects.setdefault(object_of(issue), []).append((list_key, issue))
+
+    gains = {key: rating.gain_of(issues) for key, issues in objects.items()}
+    # Stable: at equal gain, the order of the lists.
+    best = sorted((key for key in gains if gains[key] > 0), key=gains.__getitem__, reverse=True)
+    return [
+        _summary(key, [issue for _list_key, issue in objects[key]], gains[key])
+        for key in best[:TOP_GAINS]
+    ]
+
+
+def _summary(key: str, issues: list[dict[str, Any]], gain: float) -> dict[str, Any]:
+    """One object of ``top_gains``. The cosmetic issues count in it too: they
+    are in the list the panel opens."""
+    issues = sorted(issues, key=lambda issue: issue["score_gain"], reverse=True)
+    return {
+        "object": key,
+        "entity_id": issues[0].get("entity_id"),
+        "alias": issues[0].get("alias"),
+        "types": list(dict.fromkeys(issue.get("type") for issue in issues)),
+        "issue_count": len(issues),
+        "score_gain": _rounded(gain),
+    }
