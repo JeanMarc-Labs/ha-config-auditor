@@ -35,6 +35,7 @@ MODULES=(
   fixes.js
   reports.js
   issues.js
+  ignores.js
   battery.js
   battery_predict.js
   area_heatmap.js

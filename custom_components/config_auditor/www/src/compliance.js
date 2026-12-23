@@ -33,6 +33,19 @@ var COMPLIANCE_TYPE_TEXT_COLORS = {
   compliance_yaml_file_not_loaded:      '#8d6e00',
 };
 
+/**
+ * Le texte d'une anomalie, dans la langue du panneau, non échappé : la clé et
+ * ses paramètres {name}, {alias}… plutôt que le texte anglais du backend.
+ */
+function complianceMessage(issue, t) {
+  if (!issue.message_key) return issue.message || '';
+  var raw = t('compliance_messages.' + issue.message_key) || issue.message || '';
+  var params = issue.message_params || {};
+  return raw.replace(/\{(\w+)\}/g, function(_, k) {
+    return String(params[k] !== undefined ? params[k] : '{' + k + '}');
+  });
+}
+
 function _complianceOpenUrl(issue) {
   var type = (issue.type || '');
   // A file on disk has no HA page to open — the row links nowhere.
@@ -122,15 +135,7 @@ function renderComplianceTab(items, t, sortBy, filterBy, pagHtml, counts, scanni
     var color    = sevColor[sev] || 'var(--secondary-text-color)';
     var alias    = esc(issue.alias || issue.entity_id || '');
     var eid      = esc(issue.entity_id || '');
-    var msg;
-    if (issue.message_key) {
-      // Traduction côté JS avec remplacement des paramètres {name}, {alias}, etc.
-      var raw = t('compliance_messages.' + issue.message_key) || issue.message || '';
-      var params = issue.message_params || {};
-      msg = esc(raw.replace(/\{(\w+)\}/g, function(_, k) { return esc(String(params[k] !== undefined ? params[k] : '{' + k + '}')); }));
-    } else {
-      msg = esc(issue.message || '');
-    }
+    var msg      = esc(complianceMessage(issue, t));
     var itype    = issue.type || '';
     var typeBg   = COMPLIANCE_TYPE_COLORS[itype]      || 'var(--secondary-background-color)';
     var typeTxt  = COMPLIANCE_TYPE_TEXT_COLORS[itype] || 'var(--secondary-text-color)';
@@ -182,6 +187,14 @@ function renderComplianceTab(items, t, sortBy, filterBy, pagHtml, counts, scanni
                  'border:1px solid var(--divider-color);text-decoration:none;display:inline-flex;align-items:center;gap:3px;">' +
               _i('open-in-new', 12) + t('compliance.btn_open') +
             '</a>'
+          : '') +
+          (issue.ignore_key ?
+            '<button class="compliance-ignore-btn" data-key="' + esc(issue.ignore_key) + '" ' +
+               'style="padding:4px 9px;border-radius:7px;font-size:11px;font-weight:600;' +
+                 'background:var(--secondary-background-color);color:var(--primary-text-color);' +
+                 'border:1px solid var(--divider-color);cursor:pointer;display:inline-flex;align-items:center;gap:3px;">' +
+              _i('eye-off', 12) + t('ignore.button') +
+            '</button>'
           : '') +
         '</div>' +
       '</td>' +

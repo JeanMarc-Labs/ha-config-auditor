@@ -213,6 +213,9 @@ function renderConfigTab(options, lang, t) {
     '</div>' +
     '</div>' +
 
+    // ── What HACA ignores ── filled by _loadIgnoredPage (ignores.js)
+    '<div id="ignored-page" class="cfg-section"></div>' +
+
     // ── Section : Scan ──
     '<div class="cfg-section">' +
     '<div class="cfg-section-title">' + _icon("magnify-scan", 18) + t('config.automatic_scan') + '</div>' +
@@ -367,7 +370,7 @@ function renderConfigTab(options, lang, t) {
     '</div>' +
 
     // ── Ignore label section (outside cfg-actions) ──
-    `<div class="cfg-section" style="padding:16px 20px;">
+    `<div id="cfg-ignore-label" class="cfg-section" style="padding:16px 20px;">
       <div class="cfg-section-title">${_icon("label-off-outline", 18)}${t('config.haca_ignore_title')}</div>
       <div class="cfg-row-hint" style="margin-top:8px;line-height:1.6;">${t('config.haca_ignore_info')}</div>
       <div class="cfg-row-hint" style="margin-top:6px;">

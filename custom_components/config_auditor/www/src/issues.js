@@ -44,15 +44,19 @@
     return null;
   }
 
-  // Mark a noisy_entity issue card as excluded after a successful recorder-exclude.
-  // Disables all buttons inside the card, fades it out, then removes it from the
-  // DOM after a short transition. The next scan will drop the issue from the
-  // underlying data, so removing it from the rendered list keeps the panel in
-  // sync without waiting for that round-trip.
+  // Mark an issue card as excluded after its entity was added to an exclusion
+  // list (Recorder, or the ignore patterns). Disables all buttons inside the
+  // card, fades it out, then removes it from the DOM after a short transition.
+  // The next scan will drop the issue from the underlying data; until then the
+  // lists may be drawn again from it, so renderIssues leaves the issue out.
   _markIssueExcluded(triggerEl) {
     if (!triggerEl) return;
     const card = triggerEl.closest('.issue-item');
     if (!card) return;
+    const issue = card.parentElement?._renderedIssues?.[card.dataset.idx];
+    const scan = this._lastData?.last_scan;
+    if (this._excluded?.scan !== scan) this._excluded = { scan, keys: new Set() };
+    if (issue?.ignore_key) this._excluded.keys.add(issue.ignore_key);
     // Disable interaction immediately
     card.querySelectorAll('button, a').forEach(el => {
       el.setAttribute('disabled', 'true');
@@ -86,6 +90,9 @@
     if (!container) return;
 
     container._allIssues = issues;
+    if (this._excluded && this._excluded.scan === this._lastData?.last_scan) {
+      issues = issues.filter(i => !this._excluded.keys.has(i.ignore_key));
+    }
 
     // ── Extended filter: type-based shortcuts ────────────────────────────
     const GHOST_TYPES     = new Set(['ghost_automation', 'never_triggered']);
@@ -111,6 +118,7 @@
             ${_icon("check-decagram-outline")}
             <p>${msg}</p>
         </div>`;
+      this._renderIgnoredFooter(container, containerId);
       return;
     }
 
@@ -122,7 +130,7 @@
     }
     container._filteredIssues = filtered; // pour re-render depuis paginator
 
-    const st = this._pagState(containerId);
+    const st = this._pagClamp(containerId, filtered.length);
     const paged = this._pagSlice(filtered, st.page, st.pageSize);
 
     // Store paged list by index — buttons use data-idx, never raw JSON in DOM
@@ -164,7 +172,7 @@
       const isNonStandardSource = sourceFile && sourceFile !== 'automations.yaml';
 
       return `
-      <div class="issue-item ${i.severity}" style="${isSecurity ? 'border-left-color: var(--error-color, #ef5350);' : ''}">
+      <div class="issue-item ${i.severity}" data-idx="${idx}" style="${isSecurity ? 'border-left-color: var(--error-color, #ef5350);' : ''}">
         <div class="issue-main">
             <div class="issue-info">
                 <div class="issue-header-row">
@@ -215,8 +223,7 @@
                 ${isFixable ? `<button class="fix-btn" data-idx="${idx}">${_icon("magic-staff")} ${this.t('actions.fix')}</button>` : ''}
                 ${isBlueprintCandidate ? `<button class="blueprint-ai-btn" data-idx="${idx}" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);color:white;border:none;display:flex;align-items:center;gap:4px;" title="${this.t('actions.generate_blueprint')}">${_icon("robot", 15)} ${this.t('actions.generate_blueprint')}</button>` : ''}
                 ${i.type === 'noisy_entity' && i.entity_id ? `<button class="recorder-exclude-btn" data-entity-id="${this.escapeHtml(i.entity_id)}" title="${this.t('actions.recorder_exclude_title')}" style="background:linear-gradient(135deg,#16a34a,#15803d);color:white;border:none;display:flex;align-items:center;gap:4px;">${_icon('database-off-outline', 15)} ${this.t('actions.recorder_exclude')}</button>` : ''}
-                ${i.type === 'noisy_entity' && i.entity_id ? `<button class="noisy-ignore-btn" data-entity-id="${this.escapeHtml(i.entity_id)}" title="${this.t('actions.noisy_ignore_title')}" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white;border:none;display:flex;align-items:center;gap:4px;">${_icon('volume-mute', 15)} ${this.t('actions.noisy_ignore')}</button>` : ''}
-                ${['dashboard_missing_entity', 'unavailable_entity', 'zombie_entity'].includes(i.type) && i.entity_id ? `<button class="entity-ignore-btn" data-entity-id="${this.escapeHtml(i.entity_id)}" title="${this.t('actions.entity_ignore_title')}" style="background:linear-gradient(135deg,#64748b,#475569);color:white;border:none;display:flex;align-items:center;gap:4px;">${_icon('eye-off', 15)} ${this.t('actions.entity_ignore')}</button>` : ''}
+                ${i.ignore_key ? `<button class="ignore-btn" data-idx="${idx}" style="background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);">${_icon('eye-off')} ${this.t('ignore.button')}</button>` : ''}
             </div>
         </div>
         <div class="issue-message">${this.escapeHtml(i.message || '')}</div>
@@ -346,72 +353,12 @@
       });
     });
 
-    // ── Pattern-ignore buttons ──────────────────────────────────────────
-    // Both add the literal entity_id to a pattern list in the options:
-    //   .noisy-ignore-btn  → noisy_scan_exclude_patterns (noisy scan only)
-    //   .entity-ignore-btn → haca_ignore_patterns        (every scan)
-    // Dedup: if a pattern in the list already matches the entity_id (literal
-    // or glob), we no-op and name the pattern that covered it.
-    const wireIgnoreButton = (selector, optionKey, keys) => {
-      container.querySelectorAll(selector).forEach(btn => {
-        btn.addEventListener('click', async (e) => {
-          e.stopPropagation();
-          const entityId = e.currentTarget.dataset.entityId;
-          if (!entityId) return;
-          btn.disabled = true;
-          const orig = btn.innerHTML;
-          btn.innerHTML = `${_icon('loading', 14)} ...`;
-          try {
-            const opts = await this.hass.callWS({ type: 'haca/get_options' });
-            const current = (opts?.options?.[optionKey]) || [];
-            const list = Array.isArray(current) ? current.slice() : [];
-            const matched = list.find(p => {
-              try { return window._hacaGlobToRegex(p).test(entityId); } catch (_) { return false; }
-            });
-            if (matched) {
-              this._showToast?.(
-                this.t(keys.already, {entity: entityId, pattern: matched}),
-                'info',
-              );
-              this._markIssueExcluded?.(btn);
-              return;
-            }
-            list.push(entityId);
-            const save = await this.hass.callWS({
-              type: 'haca/save_options',
-              options: { [optionKey]: list },
-            });
-            if (save?.success) {
-              this._showToast?.(
-                this.t(keys.success, {entity: entityId}),
-                'success',
-              );
-              this._markIssueExcluded?.(btn);
-            } else {
-              this._showToast?.(this.t(keys.error), 'error');
-            }
-          } catch (err) {
-            const msg = (err && (err.message || err.code || JSON.stringify(err))) || 'unknown';
-            this._showToast?.(this.t(keys.error) + ': ' + msg, 'error');
-          } finally {
-            btn.disabled = false;
-            btn.innerHTML = orig;
-          }
-        });
+    // ── Ignore button: this issue, or its entity — see ignores.js ────────
+    container.querySelectorAll('.ignore-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const issue = container._renderedIssues?.[btn.dataset.idx];
+        if (issue) this._openIgnoreDialog(issue, btn);
       });
-    };
-    // The key names are spelled out rather than built from a prefix: a key
-    // assembled at runtime leaves no literal trace, and scripts/check_translation_keys.py
-    // would report all six as dead and fail the build.
-    wireIgnoreButton('.noisy-ignore-btn', 'noisy_scan_exclude_patterns', {
-      already: 'actions.noisy_ignore_already',
-      success: 'actions.noisy_ignore_success',
-      error:   'actions.noisy_ignore_error',
-    });
-    wireIgnoreButton('.entity-ignore-btn', 'haca_ignore_patterns', {
-      already: 'actions.entity_ignore_already',
-      success: 'actions.entity_ignore_success',
-      error:   'actions.entity_ignore_error',
     });
 
     // Click-to-copy for HACA issue IDs
@@ -487,6 +434,7 @@
       // Restaurer l'état du chip actif (renderIssues ne touche pas aux chips)
       this._restoreFilterChip(containerId, container._lastFilter || 'all');
     });
+    this._renderIgnoredFooter(container, containerId);
   }
 
   exportCSV(issues, containerId) {

@@ -231,7 +231,11 @@ class IssueIgnores:
             issue = current.get(key)
             seen = {
                 field: issue[field]
-                for field in ("entity_id", "alias", "location", "severity", "message", "haca_id")
+                for field in (
+                    "entity_id", "alias", "location", "severity", "haca_id",
+                    # A compliance issue's text is translated by the panel.
+                    "message", "message_key", "message_params",
+                )
                 if issue and issue.get(field) is not None
             }
             listed.append({"ignore_key": key, **record, **seen, "reported": issue is not None})

@@ -171,6 +171,7 @@ def async_register_websocket_handlers(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, handle_ignore_issue)
     websocket_api.async_register_command(hass, handle_unignore_issue)
     websocket_api.async_register_command(hass, handle_list_ignored)
+    websocket_api.async_register_command(hass, handle_list_ignore_sources)
     _LOGGER.info("[HACA] WebSocket handlers registered")
 
 
@@ -2397,3 +2398,48 @@ async def handle_list_ignored(
     except Exception as exc:
         _LOGGER.error("HACA list_ignored error: %s", exc)
         connection.send_error(msg["id"], "ignore_error", str(exc))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "haca/list_ignore_sources"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def handle_list_ignore_sources(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """What HACA leaves out of its scans, besides the issues ignored one by one.
+
+    ``labels``: the entities and devices that carry a ``haca_ignore*`` label,
+    as they are now. ``off_automations``: those the last scan skipped because
+    they are turned off. The types switched off and the patterns are options,
+    which `haca/get_options` already gives. A source that cannot be read is
+    logged and named in ``failed``; the others are still sent.
+    """
+    from .translation_utils import labelled_ignore_sources
+
+    _entry, data = _get_entry_data(hass)
+    if not data:
+        connection.send_error(msg["id"], "not_ready", "HACA not initialized")
+        return
+
+    def _off_automations() -> list[dict[str, str]]:
+        automations = []
+        for entity_id in data["automation_analyzer"].off_automation_ids:
+            state = hass.states.get(entity_id)
+            name = state.attributes.get("friendly_name") if state else None
+            automations.append({"entity_id": entity_id, "name": name or entity_id})
+        return sorted(automations, key=lambda automation: automation["name"].casefold())
+
+    result: dict[str, Any] = {"failed": []}
+    for source, read in (
+        ("labels", lambda: labelled_ignore_sources(hass)),
+        ("off_automations", _off_automations),
+    ):
+        try:
+            result[source] = read()
+        except Exception as exc:  # noqa: BLE001 — see the docstring
+            _LOGGER.error("[HACA] Could not list what is ignored (%s): %s", source, exc)
+            result[source] = []
+            result["failed"].append(source)
+    connection.send_result(msg["id"], result)

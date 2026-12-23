@@ -5,8 +5,9 @@ import fnmatch
 import json
 import logging
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import Any
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -372,6 +373,86 @@ def _ignore_cache_store(hass) -> dict | None:
     return None
 
 
+# A label whose id is this prefix followed by an issue type spares an entity
+# that one check, where `haca_ignore` spares it every check.
+HACA_IGNORE_LABEL = "haca_ignore"
+HACA_IGNORE_RULE_PREFIX = "haca_ignore_"
+
+# What `haca_ignore` itself stands for among the issue types of the others.
+ALL_CHECKS = "*"
+
+
+def _ignored_rules_of(labels) -> set[str]:
+    """The issue types named by the per-rule labels among ``labels``."""
+    return {
+        label[len(HACA_IGNORE_RULE_PREFIX):]
+        for label in (labels or ())
+        if isinstance(label, str)
+        and label.startswith(HACA_IGNORE_RULE_PREFIX)
+        and len(label) > len(HACA_IGNORE_RULE_PREFIX)
+    }
+
+
+def iter_ignore_labels(ent_reg, dev_reg) -> Iterator[tuple[str, Any, set[str], list[str]]]:
+    """Everything that carries a ``haca_ignore*`` label, and what it covers.
+
+    The one place that reads these labels: the scans take from it what they
+    skip, and the panel's "What HACA ignores" page what it lists, so the page
+    cannot show a label the scans do not apply, nor miss one they do.
+
+    Yields ``(kind, entry, checks, entity_ids)``: ``kind`` is ``entity`` or
+    ``device``; ``checks`` the issue types it is spared, ``ALL_CHECKS`` for
+    ``haca_ignore``; ``entity_ids`` the entities concerned, a label on a device
+    covering all of its own.
+    """
+    from .registry_utils import iter_devices
+
+    def _checks(labels) -> set[str]:
+        if not labels:
+            return set()
+        found = _ignored_rules_of(labels)
+        if HACA_IGNORE_LABEL in labels:
+            found.add(ALL_CHECKS)
+        return found
+
+    for entry in ent_reg.entities.values():
+        if checks := _checks(entry.labels):
+            yield "entity", entry, checks, [entry.entity_id]
+
+    for device in iter_devices(dev_reg):
+        if checks := _checks(getattr(device, "labels", None)):
+            covered = ent_reg.entities.get_entries_for_device_id(device.id)
+            yield "device", device, checks, [entry.entity_id for entry in covered]
+
+
+def labelled_ignore_sources(hass) -> list[dict[str, Any]]:
+    """What carries a ``haca_ignore*`` label, as the panel lists it."""
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+    def _name(kind: str, entry) -> str:
+        if kind == "device":
+            return getattr(entry, "name_by_user", None) or getattr(entry, "name", None) or entry.id
+        state = hass.states.get(entry.entity_id)
+        return (
+            (state.attributes.get("friendly_name") if state else None)
+            or getattr(entry, "name", None)
+            or getattr(entry, "original_name", None)
+            or entry.entity_id
+        )
+
+    sources = [
+        {
+            "kind": kind,
+            "id": entry.id if kind == "device" else entry.entity_id,
+            "name": _name(kind, entry),
+            "checks": sorted(checks),
+            "entity_count": len(entity_ids),
+        }
+        for kind, entry, checks, entity_ids in iter_ignore_labels(er.async_get(hass), dr.async_get(hass))
+    ]
+    return sorted(sources, key=lambda source: (source["kind"], source["name"].casefold()))
+
+
 async def async_get_haca_ignored_entity_ids(hass) -> set[str]:
     """Return everything HACA must skip: the labelled ids, and the patterns.
 
@@ -392,8 +473,6 @@ async def async_get_haca_ignored_entity_ids(hass) -> set[str]:
     """
     from homeassistant.helpers import entity_registry as er, device_registry as dr
 
-    from .registry_utils import iter_devices
-
     store = _ignore_cache_store(hass)
     if store is not None and store[_IGNORE_CACHE_KEY] is not None:
         return store[_IGNORE_CACHE_KEY]
@@ -401,20 +480,11 @@ async def async_get_haca_ignored_entity_ids(hass) -> set[str]:
     ignored: set[str] = set()
     patterns = _get_haca_ignore_patterns(hass)
     try:
-        ent_reg = er.async_get(hass)
-        dev_reg = dr.async_get(hass)
-
-        # 1. Entities labeled directly
-        for entry in ent_reg.entities.values():
-            if "haca_ignore" in (entry.labels or set()):
-                ignored.add(entry.entity_id)
-
-        # 2. Devices labeled → all their entities are ignored
-        for device in iter_devices(dev_reg):
-            if "haca_ignore" in (getattr(device, "labels", None) or set()):
-                for entry in ent_reg.entities.get_entries_for_device_id(device.id):
-                    ignored.add(entry.entity_id)
-
+        for _kind, _entry, checks, entity_ids in iter_ignore_labels(
+            er.async_get(hass), dr.async_get(hass)
+        ):
+            if ALL_CHECKS in checks:
+                ignored.update(entity_ids)
     except Exception as exc:
         _LOGGER.warning("[HACA] Error building haca_ignore set: %s", exc)
 
@@ -430,22 +500,6 @@ async def async_get_haca_ignored_entity_ids(hass) -> set[str]:
         len(ignored), len(patterns), patterns or "",
     )
     return result
-
-
-# A label whose id is this prefix followed by an issue type spares an entity
-# that one check, where `haca_ignore` spares it every check.
-HACA_IGNORE_RULE_PREFIX = "haca_ignore_"
-
-
-def _ignored_rules_of(labels) -> set[str]:
-    """The issue types named by the per-rule labels among ``labels``."""
-    return {
-        label[len(HACA_IGNORE_RULE_PREFIX):]
-        for label in (labels or ())
-        if isinstance(label, str)
-        and label.startswith(HACA_IGNORE_RULE_PREFIX)
-        and len(label) > len(HACA_IGNORE_RULE_PREFIX)
-    }
 
 
 async def async_get_haca_ignored_rules(hass) -> dict[str, frozenset[str]]:
@@ -469,21 +523,14 @@ async def async_get_haca_ignored_rules(hass) -> dict[str, frozenset[str]]:
     """
     from homeassistant.helpers import entity_registry as er, device_registry as dr
 
-    from .registry_utils import iter_devices
-
     rules: dict[str, set[str]] = {}
     try:
-        ent_reg = er.async_get(hass)
-        dev_reg = dr.async_get(hass)
-
-        for entry in ent_reg.entities.values():
-            if found := _ignored_rules_of(entry.labels):
-                rules.setdefault(entry.entity_id, set()).update(found)
-
-        for device in iter_devices(dev_reg):
-            if found := _ignored_rules_of(getattr(device, "labels", None)):
-                for entry in ent_reg.entities.get_entries_for_device_id(device.id):
-                    rules.setdefault(entry.entity_id, set()).update(found)
+        for _kind, _entry, checks, entity_ids in iter_ignore_labels(
+            er.async_get(hass), dr.async_get(hass)
+        ):
+            if found := checks - {ALL_CHECKS}:
+                for entity_id in entity_ids:
+                    rules.setdefault(entity_id, set()).update(found)
     except Exception as exc:  # noqa: BLE001 — an unreadable registry ignores nothing
         _LOGGER.warning("[HACA] Error reading the haca_ignore_<type> labels: %s", exc)
         return {}

@@ -5,15 +5,21 @@ All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 Versioning: [Semantic Versioning](https://semver.org/)
 ---
-## [1.9.0] — 2026-12-23 — One precise issue can be ignored, with a reason and an end date
+## [1.9.0] — 2026-12-23 — One precise issue can be ignored, with a reason and an end date, and one page shows everything H.A.C.A ignores
 
 ### Added
 
-- **One precise issue can be ignored, with an optional reason and end date** — until now only a whole entity or a whole issue type could be. The ignored issue leaves the score, the sensors, Repairs, the notifications and the MCP tools at once, stays ignored when its automation is renamed, and comes back with the first scan after its end date. Administrators reach it through the WebSocket commands `haca/ignore_issue`, `haca/unignore_issue` and `haca/list_ignored`.
+- **One precise issue can be ignored, with an optional reason and end date** — until now only a whole entity or a whole issue type could be. The new **Ignore** button on each issue takes it out of the score, the sensors, Repairs, the notifications and the MCP tools at once; it stays ignored when its automation is renamed, and comes back with the first scan after its end date. Ignored issues are folded at the bottom of their list, where each can be brought back.
+- **A *What HACA ignores* page, at the top of the Configuration tab** — ignored issues, issue types turned off, entities and devices with a `haca_ignore` label, patterns and turned-off automations were set in different places, and nothing showed them together. Each line leads to where it is changed.
 
 ### Changed
 
+- **The *Ignore entity* and *Ignore (noisy)* buttons are now choices of the *Ignore* button** — they do the same thing as before.
 - **The unused `ignored_issues` option is removed from the configuration** — nothing has read it since 1.7.4.
+
+### Fixed
+
+- **A name with an `&` showed it as `&amp;` in the Compliance tab** — the text was escaped twice.
 
 ---
 ## [1.8.3] — 2026-12-20 — An automation stopped by its conditions no longer reported as never triggered, one check can be turned off for one entity with a label, the panel's partial scans aligned with the full scan

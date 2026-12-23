@@ -906,8 +906,7 @@ class TestIgnorePatternsWiring:
     def test_panel_sources_read_and_write_the_option(self):
         www = Path(__file__).parent.parent / "www" / "src"
         config_tab = (www / "config_tab.js").read_text(encoding="utf-8")
-        issues = (www / "issues.js").read_text(encoding="utf-8")
+        dialog = (www / "ignores.js").read_text(encoding="utf-8")
         assert "haca_ignore_patterns" in config_tab
         assert "cfg-ignore-patterns" in config_tab
-        assert "haca_ignore_patterns" in issues
-        assert "entity-ignore-btn" in issues
+        assert "'haca_ignore_patterns'" in dialog
