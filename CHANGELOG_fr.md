@@ -5,15 +5,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 ---
-## [1.9.0] — 2026-12-23 — Une anomalie précise peut être ignorée, avec une raison et une échéance
+## [1.9.0] — 2026-12-23 — Une anomalie précise peut être ignorée, avec une raison et une échéance, et une page montre tout ce que H.A.C.A ignore
 
 ### Ajouté
 
-- **Une anomalie précise peut être ignorée, avec une raison et une échéance facultatives** — jusqu'ici, seuls une entité entière ou un type d'anomalie entier pouvaient l'être. L'anomalie ignorée quitte aussitôt le score, les capteurs, les Réparations, les notifications et les outils MCP, le reste si son automatisation est renommée, et revient au premier scan qui suit son échéance. Les administrateurs y accèdent par les commandes WebSocket `haca/ignore_issue`, `haca/unignore_issue` et `haca/list_ignored`.
+- **Une anomalie précise peut être ignorée, avec une raison et une échéance facultatives** — jusqu'ici, seuls une entité entière ou un type d'anomalie entier pouvaient l'être. Le nouveau bouton **Ignorer** de chaque anomalie la retire aussitôt du score, des capteurs, des Réparations, des notifications et des outils MCP ; elle reste ignorée si son automatisation est renommée, et revient au premier scan qui suit son échéance. Les anomalies ignorées sont repliées en bas de leur liste, où chacune peut être rétablie.
+- **Une page *Ce que HACA ignore*, en tête de l'onglet Configuration** — anomalies ignorées, types désactivés, entités et appareils portant un label `haca_ignore`, patterns et automatisations éteintes se réglaient à des endroits différents, et rien ne les montrait ensemble. Chaque ligne mène au réglage à modifier.
 
 ### Modifié
 
+- **Les boutons *Ignorer l'entité* et *Ignorer (bruit)* deviennent des choix du bouton *Ignorer*** — leur effet ne change pas.
 - **L'option inutilisée `ignored_issues` est retirée de la configuration** — plus rien ne la lisait depuis la 1.7.4.
+
+### Corrigé
+
+- **Un nom contenant un `&` s'affichait avec `&amp;` dans l'onglet Conformité** — le texte était échappé deux fois.
 
 ---
 ## [1.8.3] — 2026-12-20 — Une automatisation arrêtée par ses conditions n'est plus signalée comme jamais déclenchée, un label coupe un seul contrôle pour une seule entité, les scans partiels du panel alignés sur le scan complet

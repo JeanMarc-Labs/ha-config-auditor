@@ -542,7 +542,9 @@ class TestInHomeAssistant:
 
 
 class TestTheCommands:
-    @pytest.mark.parametrize("handler", ["handle_ignore_issue", "handle_unignore_issue", "handle_list_ignored"])
+    @pytest.mark.parametrize("handler", [
+        "handle_ignore_issue", "handle_unignore_issue", "handle_list_ignored", "handle_list_ignore_sources",
+    ])
     def test_each_is_registered(self, handler):
         hass = MagicMock()
         with patch.object(ws.websocket_api, "async_register_command") as register:

@@ -1,4 +1,4 @@
-// HACA-BUILD: 528a493a  2026-12-23T11:35:01Z
+// HACA-BUILD: bcc845f9  2026-12-23T12:00:34Z
 // ── config_tab.js ──────────────────────────────────────────
 // ── config_tab.js ─────────────────────────────────────────────────────────
 // Onglet Configuration du panel HACA
@@ -215,6 +215,9 @@ function renderConfigTab(options, lang, t) {
     '</div>' +
     '</div>' +
 
+    // ── What HACA ignores ── filled by _loadIgnoredPage (ignores.js)
+    '<div id="ignored-page" class="cfg-section"></div>' +
+
     // ── Section : Scan ──
     '<div class="cfg-section">' +
     '<div class="cfg-section-title">' + _icon("magnify-scan", 18) + t('config.automatic_scan') + '</div>' +
@@ -369,7 +372,7 @@ function renderConfigTab(options, lang, t) {
     '</div>' +
 
     // ── Ignore label section (outside cfg-actions) ──
-    `<div class="cfg-section" style="padding:16px 20px;">
+    `<div id="cfg-ignore-label" class="cfg-section" style="padding:16px 20px;">
       <div class="cfg-section-title">${_icon("label-off-outline", 18)}${t('config.haca_ignore_title')}</div>
       <div class="cfg-row-hint" style="margin-top:8px;line-height:1.6;">${t('config.haca_ignore_info')}</div>
       <div class="cfg-row-hint" style="margin-top:6px;">
@@ -1850,6 +1853,26 @@ function _updateTypeCounts(el) {
           background: rgba(0,0,0,0.03); padding: 8px 12px; border-radius: 8px;
         }
 
+        /* ── IGNORED ISSUES — under each list, and in Configuration ── */
+        .ignored-block { border-top: 1px solid var(--divider-color); }
+        .issue-list > .ignored-block, #tab-compliance > .ignored-block { margin-top: 12px; }
+        .ignored-block > summary { padding: 12px 20px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--secondary-text-color); }
+        .ignored-block[open] > summary { color: var(--primary-text-color); }
+        .ignored-body { padding: 0 20px 14px; display: flex; flex-direction: column; gap: 8px; }
+        .ignored-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--divider-color); }
+        .ignored-row:last-child { border-bottom: none; }
+        .ignored-info { flex: 1; min-width: 0; word-break: break-word; }
+        .ignored-name { font-size: 14px; font-weight: 600; color: var(--primary-text-color); }
+        .ignored-what { font-size: 12px; color: var(--secondary-text-color); margin-top: 2px; }
+        .ignored-why { font-size: 12px; font-style: italic; color: var(--primary-text-color); margin-top: 2px; }
+        .ignored-btns { display: flex; gap: 8px; flex-shrink: 0; }
+        .ignored-btns a { text-decoration: none; }
+        .ignored-btns button { padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 8px; cursor: pointer; background: var(--secondary-background-color); color: var(--primary-text-color); border: 1px solid var(--divider-color); }
+        .ignored-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .ignored-chip { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 14px; background: var(--secondary-background-color); color: var(--primary-text-color); border: 1px solid var(--divider-color); word-break: break-word; text-align: left; }
+        button.ignored-chip { cursor: pointer; }
+        .ignored-empty { font-size: 13px; color: var(--secondary-text-color); }
+
         .fix-btn {
           background: var(--primary-color); color: white;
           padding: 8px 14px; font-size: 12px; font-weight: 600;
@@ -1968,6 +1991,7 @@ function _updateTypeCounts(el) {
           .issue-main { flex-direction: column; gap: 10px; }
           .issue-btns { width: 100%; }
           .issue-btns button { flex: 1; justify-content: center; }
+          .ignored-row { flex-direction: column; align-items: stretch; }
           .issue-title { font-size: 14px; }
           .issue-message { font-size: 13px; }
 
@@ -3816,6 +3840,7 @@ function _updateTypeCounts(el) {
 
         el.innerHTML = renderConfigTab(options, lang, this.t.bind(this));
         this._attachConfigListeners(el, options);
+        this._loadIgnoredPage();
 
         // ── v1.4.0 : Section MCP + Agent ───────────────────────────────
         const mcpContainer = el.querySelector('#mcp-section-container');
@@ -3942,7 +3967,7 @@ function _updateTypeCounts(el) {
       };
 
       const filtered = this._complianceSortedFiltered();
-      const st    = this._pagState(PAG_ID);
+      const st    = this._pagClamp(PAG_ID, filtered.length);
       const paged = this._pagSlice(filtered, st.page, st.pageSize);
       const pagHtml = this._pagHTML(PAG_ID, filtered.length, st.page, st.pageSize);
 
@@ -3980,6 +4005,15 @@ function _updateTypeCounts(el) {
           if (eid) this._openMoreInfo(eid);
         });
       });
+
+      // Ignorer une anomalie, et celles qui le sont déjà en bas de la page
+      el.querySelectorAll('.compliance-ignore-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const issue = all.find(i => i.ignore_key === btn.dataset.key);
+          if (issue) this._openIgnoreDialog(issue);
+        });
+      });
+      this._renderIgnoredFooter(el, PAG_ID);
 
       // Click-to-copy for HACA issue IDs in compliance tab
       el.querySelectorAll('.haca-id-badge-compl').forEach(badge => {
@@ -4161,6 +4195,7 @@ function _updateTypeCounts(el) {
       try {
         const options = collectFormOptions(el);
         await this.saveConfig(options);
+        this._loadIgnoredPage();
 
         if (statusEl) {
           // Vérifier si event_monitoring a changé (nécessite un redémarrage HA pour s'appliquer)
@@ -4360,6 +4395,9 @@ function _updateTypeCounts(el) {
       if (this._activeTab === 'carte') {
         this._renderDepGraph(this._graphData);
       }
+
+      // ── What HACA ignores (the rest of the tab is a form: left as is) ──
+      if (this._activeTab === 'config') this._loadIgnoredPage();
 
       // ── Battery monitor ───────────────────────────────────────────────
       this._renderBatteryTables(data.battery_list || []);
@@ -5061,6 +5099,13 @@ function _updateTypeCounts(el) {
     const st = this._pagState(id);
     Object.assign(st, patch);
     rerenderFn();
+  }
+
+  /** L'état, ramené à la dernière page qui existe : la liste a pu raccourcir. */
+  _pagClamp(id, total) {
+    const st = this._pagState(id);
+    st.page = Math.min(st.page, Math.max(0, Math.ceil(total / st.pageSize) - 1));
+    return st;
   }
 
   /** Tranche d'items pour la page courante. */
@@ -8987,15 +9032,19 @@ function _updateTypeCounts(el) {
     return null;
   }
 
-  // Mark a noisy_entity issue card as excluded after a successful recorder-exclude.
-  // Disables all buttons inside the card, fades it out, then removes it from the
-  // DOM after a short transition. The next scan will drop the issue from the
-  // underlying data, so removing it from the rendered list keeps the panel in
-  // sync without waiting for that round-trip.
+  // Mark an issue card as excluded after its entity was added to an exclusion
+  // list (Recorder, or the ignore patterns). Disables all buttons inside the
+  // card, fades it out, then removes it from the DOM after a short transition.
+  // The next scan will drop the issue from the underlying data; until then the
+  // lists may be drawn again from it, so renderIssues leaves the issue out.
   _markIssueExcluded(triggerEl) {
     if (!triggerEl) return;
     const card = triggerEl.closest('.issue-item');
     if (!card) return;
+    const issue = card.parentElement?._renderedIssues?.[card.dataset.idx];
+    const scan = this._lastData?.last_scan;
+    if (this._excluded?.scan !== scan) this._excluded = { scan, keys: new Set() };
+    if (issue?.ignore_key) this._excluded.keys.add(issue.ignore_key);
     // Disable interaction immediately
     card.querySelectorAll('button, a').forEach(el => {
       el.setAttribute('disabled', 'true');
@@ -9029,6 +9078,9 @@ function _updateTypeCounts(el) {
     if (!container) return;
 
     container._allIssues = issues;
+    if (this._excluded && this._excluded.scan === this._lastData?.last_scan) {
+      issues = issues.filter(i => !this._excluded.keys.has(i.ignore_key));
+    }
 
     // ── Extended filter: type-based shortcuts ────────────────────────────
     const GHOST_TYPES     = new Set(['ghost_automation', 'never_triggered']);
@@ -9054,6 +9106,7 @@ function _updateTypeCounts(el) {
             ${_icon("check-decagram-outline")}
             <p>${msg}</p>
         </div>`;
+      this._renderIgnoredFooter(container, containerId);
       return;
     }
 
@@ -9065,7 +9118,7 @@ function _updateTypeCounts(el) {
     }
     container._filteredIssues = filtered; // pour re-render depuis paginator
 
-    const st = this._pagState(containerId);
+    const st = this._pagClamp(containerId, filtered.length);
     const paged = this._pagSlice(filtered, st.page, st.pageSize);
 
     // Store paged list by index — buttons use data-idx, never raw JSON in DOM
@@ -9107,7 +9160,7 @@ function _updateTypeCounts(el) {
       const isNonStandardSource = sourceFile && sourceFile !== 'automations.yaml';
 
       return `
-      <div class="issue-item ${i.severity}" style="${isSecurity ? 'border-left-color: var(--error-color, #ef5350);' : ''}">
+      <div class="issue-item ${i.severity}" data-idx="${idx}" style="${isSecurity ? 'border-left-color: var(--error-color, #ef5350);' : ''}">
         <div class="issue-main">
             <div class="issue-info">
                 <div class="issue-header-row">
@@ -9158,8 +9211,7 @@ function _updateTypeCounts(el) {
                 ${isFixable ? `<button class="fix-btn" data-idx="${idx}">${_icon("magic-staff")} ${this.t('actions.fix')}</button>` : ''}
                 ${isBlueprintCandidate ? `<button class="blueprint-ai-btn" data-idx="${idx}" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);color:white;border:none;display:flex;align-items:center;gap:4px;" title="${this.t('actions.generate_blueprint')}">${_icon("robot", 15)} ${this.t('actions.generate_blueprint')}</button>` : ''}
                 ${i.type === 'noisy_entity' && i.entity_id ? `<button class="recorder-exclude-btn" data-entity-id="${this.escapeHtml(i.entity_id)}" title="${this.t('actions.recorder_exclude_title')}" style="background:linear-gradient(135deg,#16a34a,#15803d);color:white;border:none;display:flex;align-items:center;gap:4px;">${_icon('database-off-outline', 15)} ${this.t('actions.recorder_exclude')}</button>` : ''}
-                ${i.type === 'noisy_entity' && i.entity_id ? `<button class="noisy-ignore-btn" data-entity-id="${this.escapeHtml(i.entity_id)}" title="${this.t('actions.noisy_ignore_title')}" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white;border:none;display:flex;align-items:center;gap:4px;">${_icon('volume-mute', 15)} ${this.t('actions.noisy_ignore')}</button>` : ''}
-                ${['dashboard_missing_entity', 'unavailable_entity', 'zombie_entity'].includes(i.type) && i.entity_id ? `<button class="entity-ignore-btn" data-entity-id="${this.escapeHtml(i.entity_id)}" title="${this.t('actions.entity_ignore_title')}" style="background:linear-gradient(135deg,#64748b,#475569);color:white;border:none;display:flex;align-items:center;gap:4px;">${_icon('eye-off', 15)} ${this.t('actions.entity_ignore')}</button>` : ''}
+                ${i.ignore_key ? `<button class="ignore-btn" data-idx="${idx}" style="background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);">${_icon('eye-off')} ${this.t('ignore.button')}</button>` : ''}
             </div>
         </div>
         <div class="issue-message">${this.escapeHtml(i.message || '')}</div>
@@ -9289,72 +9341,12 @@ function _updateTypeCounts(el) {
       });
     });
 
-    // ── Pattern-ignore buttons ──────────────────────────────────────────
-    // Both add the literal entity_id to a pattern list in the options:
-    //   .noisy-ignore-btn  → noisy_scan_exclude_patterns (noisy scan only)
-    //   .entity-ignore-btn → haca_ignore_patterns        (every scan)
-    // Dedup: if a pattern in the list already matches the entity_id (literal
-    // or glob), we no-op and name the pattern that covered it.
-    const wireIgnoreButton = (selector, optionKey, keys) => {
-      container.querySelectorAll(selector).forEach(btn => {
-        btn.addEventListener('click', async (e) => {
-          e.stopPropagation();
-          const entityId = e.currentTarget.dataset.entityId;
-          if (!entityId) return;
-          btn.disabled = true;
-          const orig = btn.innerHTML;
-          btn.innerHTML = `${_icon('loading', 14)} ...`;
-          try {
-            const opts = await this.hass.callWS({ type: 'haca/get_options' });
-            const current = (opts?.options?.[optionKey]) || [];
-            const list = Array.isArray(current) ? current.slice() : [];
-            const matched = list.find(p => {
-              try { return window._hacaGlobToRegex(p).test(entityId); } catch (_) { return false; }
-            });
-            if (matched) {
-              this._showToast?.(
-                this.t(keys.already, {entity: entityId, pattern: matched}),
-                'info',
-              );
-              this._markIssueExcluded?.(btn);
-              return;
-            }
-            list.push(entityId);
-            const save = await this.hass.callWS({
-              type: 'haca/save_options',
-              options: { [optionKey]: list },
-            });
-            if (save?.success) {
-              this._showToast?.(
-                this.t(keys.success, {entity: entityId}),
-                'success',
-              );
-              this._markIssueExcluded?.(btn);
-            } else {
-              this._showToast?.(this.t(keys.error), 'error');
-            }
-          } catch (err) {
-            const msg = (err && (err.message || err.code || JSON.stringify(err))) || 'unknown';
-            this._showToast?.(this.t(keys.error) + ': ' + msg, 'error');
-          } finally {
-            btn.disabled = false;
-            btn.innerHTML = orig;
-          }
-        });
+    // ── Ignore button: this issue, or its entity — see ignores.js ────────
+    container.querySelectorAll('.ignore-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const issue = container._renderedIssues?.[btn.dataset.idx];
+        if (issue) this._openIgnoreDialog(issue, btn);
       });
-    };
-    // The key names are spelled out rather than built from a prefix: a key
-    // assembled at runtime leaves no literal trace, and scripts/check_translation_keys.py
-    // would report all six as dead and fail the build.
-    wireIgnoreButton('.noisy-ignore-btn', 'noisy_scan_exclude_patterns', {
-      already: 'actions.noisy_ignore_already',
-      success: 'actions.noisy_ignore_success',
-      error:   'actions.noisy_ignore_error',
-    });
-    wireIgnoreButton('.entity-ignore-btn', 'haca_ignore_patterns', {
-      already: 'actions.entity_ignore_already',
-      success: 'actions.entity_ignore_success',
-      error:   'actions.entity_ignore_error',
     });
 
     // Click-to-copy for HACA issue IDs
@@ -9430,6 +9422,7 @@ function _updateTypeCounts(el) {
       // Restaurer l'état du chip actif (renderIssues ne touche pas aux chips)
       this._restoreFilterChip(containerId, container._lastFilter || 'all');
     });
+    this._renderIgnoredFooter(container, containerId);
   }
 
   exportCSV(issues, containerId) {
@@ -9459,6 +9452,406 @@ function _updateTypeCounts(el) {
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 200);
+  }
+
+// ── ignores.js ──────────────────────────────────────────
+  // ═══════════════════════════════════════════════════════════════════
+  //  IGNORING — the dialog behind every "Ignore" button, the ignored
+  //  issues folded under each list, and the "What HACA ignores" page.
+  // ═══════════════════════════════════════════════════════════════════
+
+  // ── Small helpers ─────────────────────────────────────────────────────
+
+  // A compliance issue carries a key and its parameters, not a final text.
+  _issueMessage(issue) {
+    return issue.message_key ? complianceMessage(issue, this.t.bind(this)) : (issue.message || '');
+  }
+
+  _issueTypeLabel(type) {
+    const key = 'issue_types.types.' + type;
+    const label = this.t(key);
+    return label === key ? type : label;
+  }
+
+  // A day in Home Assistant's time zone, which is the one the end date is
+  // read in, as YYYY-MM-DD: what Swedish writes, and what a date input takes.
+  _haDay(instant, locale = 'sv-SE') {
+    return new Date(instant).toLocaleDateString(locale, { timeZone: this.hass?.config?.time_zone });
+  }
+
+  _dayFromNow(days) {
+    return this._haDay(Date.now() + days * 86400000);
+  }
+
+  // "Until the 15th" is stored as the midnight that ends the 15th.
+  _lastIgnoredDay(until, locale) {
+    return this._haDay(Date.parse(until) - 1, locale);
+  }
+
+  // ── The dialog ────────────────────────────────────────────────────────
+
+  // On some issues the entity itself can be ignored, by adding its entity_id
+  // to a pattern list: one a label cannot reach (missing, or its device is
+  // off), or one that is only too talkative. The key names are spelled out:
+  // scripts/check_translation_keys.py cannot see one assembled at runtime.
+  _entityIgnoreOf(issue) {
+    if (!issue.entity_id) return null;
+    if (issue.type === 'noisy_entity') {
+      return {
+        option:  'noisy_scan_exclude_patterns',
+        label:   this.t('actions.noisy_ignore'),
+        hint:    this.t('actions.noisy_ignore_title'),
+        already: 'actions.noisy_ignore_already',
+        success: 'actions.noisy_ignore_success',
+        error:   'actions.noisy_ignore_error',
+      };
+    }
+    if (['dashboard_missing_entity', 'unavailable_entity', 'zombie_entity'].includes(issue.type)) {
+      return {
+        option:  'haca_ignore_patterns',
+        label:   this.t('actions.entity_ignore'),
+        hint:    this.t('actions.entity_ignore_title'),
+        already: 'actions.entity_ignore_already',
+        success: 'actions.entity_ignore_success',
+        error:   'actions.entity_ignore_error',
+      };
+    }
+    return null;
+  }
+
+  // `trigger` is the button clicked, on an issue's card. On an issue already
+  // ignored the dialog changes its reason and its date, and nothing else.
+  _openIgnoreDialog(issue, trigger = null) {
+    const editing = !!issue.ignored_at;
+    const entity = editing ? null : this._entityIgnoreOf(issue);
+    const lastDay = issue.ignore_until ? this._lastIgnoredDay(issue.ignore_until) : '';
+    const field = 'width:100%;box-sizing:border-box;margin-top:6px;padding:9px 12px;border:1px solid var(--divider-color);'
+      + 'border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit;font-size:14px;';
+    const button = 'padding:9px 18px;border-radius:8px;font-size:14px;font-weight:600;';
+    const choice = (value, label, hint, checked) => `
+      <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;">
+        <input type="radio" name="scope" value="${value}"${checked ? ' checked' : ''} style="margin-top:3px;">
+        <span><b>${label}</b>${hint ? `<br><span style="font-size:12px;color:var(--secondary-text-color);">${hint}</span>` : ''}</span>
+      </label>`;
+
+    const card = this.createModal(`
+      <form style="padding:24px;overflow-y:auto;display:flex;flex-direction:column;gap:18px;font-size:14px;color:var(--primary-text-color);">
+        <div style="padding-right:36px;">
+          <h2 style="margin:0 0 6px;font-size:18px;">${this.t('ignore.button')}</h2>
+          <div style="font-weight:600;word-break:break-word;">${this.escapeHtml(issue.alias || issue.entity_id || '')}</div>
+          <div style="font-size:13px;color:var(--secondary-text-color);word-break:break-word;">${this.escapeHtml(this._issueMessage(issue))}</div>
+        </div>
+        ${entity ? `
+        <div role="radiogroup" style="display:flex;flex-direction:column;gap:10px;">
+          ${choice('issue', this.t('ignore.scope_issue'), '', true)}
+          ${choice('entity', entity.label, entity.hint, false)}
+        </div>` : ''}
+        <div data-part="details" style="display:flex;flex-direction:column;gap:14px;">
+          <label>${this.t('ignore.duration')}
+            <select name="duration" style="${field}">
+              <option value="forever">${this.t('ignore.forever')}</option>
+              <option value="7">${this.t('ignore.days', { n: 7 })}</option>
+              <option value="30">${this.t('ignore.days', { n: 30 })}</option>
+              <option value="date"${lastDay ? ' selected' : ''}>${this.t('ignore.until_date')}</option>
+            </select>
+            <input type="date" name="until" min="${this._dayFromNow(0)}" value="${lastDay}" aria-label="${this.t('ignore.until_date')}" style="${field}">
+          </label>
+          <label>${this.t('ignore.reason')}
+            <textarea name="reason" rows="2" maxlength="500" style="${field}resize:vertical;">${this.escapeHtml(issue.ignore_reason || '')}</textarea>
+          </label>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" data-part="cancel" style="${button}background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);">${this.t('actions.cancel')}</button>
+          <button type="submit" style="${button}background:var(--primary-color);color:white;border:none;">${this.t('ignore.button')}</button>
+        </div>
+      </form>
+    `);
+    if (window.innerWidth > 600) card.style.maxWidth = '520px';
+
+    const form = card.querySelector('form');
+    const { duration, until, reason } = form.elements;
+    const wholeEntity = () => form.elements.scope?.value === 'entity';
+    const refresh = () => {
+      // A pattern has neither a reason nor an end date.
+      form.querySelector('[data-part="details"]').style.display = wholeEntity() ? 'none' : 'flex';
+      const dated = duration.value === 'date' && !wholeEntity();
+      until.style.display = dated ? 'block' : 'none';
+      until.required = dated;
+      until.disabled = !dated;
+    };
+    form.addEventListener('change', refresh);
+    refresh();
+
+    form.querySelector('[data-part="cancel"]').addEventListener('click', () => card._closeModal());
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submit = form.querySelector('[type="submit"]');
+      submit.disabled = true;
+      try {
+        if (wholeEntity()) {
+          await this._ignoreEntity(issue.entity_id, entity);
+          this._markIssueExcluded(trigger);
+          card._closeModal();
+          return;
+        }
+        const days = Number(duration.value);
+        await this.hass.callWS({
+          type: 'haca/ignore_issue',
+          ignore_key: issue.ignore_key,
+          reason: reason.value,
+          until: duration.value === 'date' ? until.value : (days ? this._dayFromNow(days) : null),
+        });
+        card._closeModal();
+        this._showToast(this.t('ignore.done'), 'success');
+        await this._afterIgnoreChange();
+      } catch (err) {
+        this._showIgnoreError(err);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+
+  // Add the entity_id to a pattern list of the options, unless a pattern of
+  // the list already covers it. It takes effect at the next scan.
+  async _ignoreEntity(entityId, { option, already, success, error }) {
+    const opts = await this.hass.callWS({ type: 'haca/get_options' });
+    const list = Array.isArray(opts?.options?.[option]) ? opts.options[option].slice() : [];
+    const pattern = list.find(p => {
+      try { return window._hacaGlobToRegex(p).test(entityId); } catch (_) { return false; }
+    });
+    if (pattern) {
+      this._showToast(this.t(already, { entity: entityId, pattern }), 'info');
+      return;
+    }
+    const saved = await this.hass.callWS({ type: 'haca/save_options', options: { [option]: [...list, entityId] } });
+    if (!saved?.success) throw new Error(this.t(error));
+    this._showToast(this.t(success, { entity: entityId }), 'success');
+  }
+
+  async _unignoreIssue(key) {
+    try {
+      await this.hass.callWS({ type: 'haca/unignore_issue', ignore_key: key });
+      await this._afterIgnoreChange();
+    } catch (err) {
+      this._showIgnoreError(err);
+    }
+  }
+
+  _showIgnoreError(err) {
+    this._showToast(this.t('notifications.error') + ': ' + (err?.message || err?.code || err), 'error');
+  }
+
+  // The server moved the issue, the counts and the score without a scan, so
+  // no haca_scan_complete tells the panel: it reads them again itself.
+  async _afterIgnoreChange() {
+    // An answer already on its way may have left before the click, and
+    // loadData() does nothing while it waits for one.
+    while (this._dataLoading) await new Promise(done => setTimeout(done, 100));
+    await this.loadData();
+    if (this._activeTab === 'compliance') {
+      // From the answer just read: no loader, so the page keeps its place.
+      this._complianceAll = this._lastData?.compliance_issue_list || null;
+      const el = this.shadowRoot.querySelector('#tab-compliance');
+      if (el) this._renderCompliancePage(el, 'compliance-list');
+    }
+  }
+
+  // ── Ignored issues ────────────────────────────────────────────────────
+
+  // Those of one list on screen, by the id of its container. "All" leaves out
+  // compliance, as it does for the issues themselves.
+  _ignoredIn(containerId) {
+    const list = {
+      'issues-automations': 'automation_issue_list',
+      'issues-scripts':     'script_issue_list',
+      'issues-scenes':      'scene_issue_list',
+      'issues-entities':    'entity_issue_list',
+      'issues-helpers':     'helper_issue_list',
+      'issues-performance': 'performance_issue_list',
+      'issues-security':    'security_issue_list',
+      'issues-blueprints':  'blueprint_issue_list',
+      'issues-dashboards':  'dashboard_issue_list',
+      'compliance-list':    'compliance_issue_list',
+    }[containerId];
+    return (this._lastData?.ignored_issues || []).filter(
+      i => (list ? i.issue_list === list : i.issue_list !== 'compliance_issue_list')
+    );
+  }
+
+  // Folded at the bottom of the list. The rows are built when it is opened:
+  // every list is drawn again at each scan, most of them out of sight.
+  _renderIgnoredFooter(container, containerId) {
+    const ignored = this._ignoredIn(containerId);
+    if (!ignored.length) return;
+    if (!this._openIgnored) this._openIgnored = new Set();
+    const footer = document.createElement('details');
+    footer.className = 'ignored-block';
+    footer.innerHTML = `
+      <summary>${_icon('eye-off', 16)} ${this.t('ignore.list_title')} (${ignored.length})</summary>
+      <div class="ignored-body"></div>`;
+    const body = footer.querySelector('.ignored-body');
+    const fill = () => {
+      if (!body.childElementCount) this._fillIgnoredRows(body, ignored);
+    };
+    if (this._openIgnored.has(containerId)) {
+      footer.open = true;
+      fill();
+    }
+    footer.addEventListener('toggle', () => {
+      this._openIgnored[footer.open ? 'add' : 'delete'](containerId);
+      if (footer.open) fill();
+    });
+    container.appendChild(footer);
+  }
+
+  _fillIgnoredRows(body, issues) {
+    body.innerHTML = issues.map((issue, idx) => {
+      const type = this._issueTypeLabel(issue.type || '');
+      const message = this._issueMessage(issue) || issue.location || '';
+      // No longer found by the scans: there is nothing left to change, only
+      // a choice to forget.
+      const gone = issue.reported === false;
+      const why = [
+        issue.ignore_reason,
+        issue.ignore_until && this.t('ignore.until', { date: this._lastIgnoredDay(issue.ignore_until, this._language) }),
+        gone && this.t('ignore.not_reported'),
+      ].filter(Boolean).join(' · ');
+      return `
+        <div class="ignored-row">
+          <div class="ignored-info">
+            <div class="ignored-name">${this.escapeHtml(issue.alias || issue.entity_id || type)}</div>
+            <div class="ignored-what">${this.escapeHtml(message ? type + ' — ' + message : type)}</div>
+            ${why ? `<div class="ignored-why">${this.escapeHtml(why)}</div>` : ''}
+          </div>
+          <div class="ignored-btns">
+            ${gone ? '' : `<button class="ignored-edit" data-idx="${idx}">${_icon('pencil', 14)} ${this.t('actions.edit_ha')}</button>`}
+            <button class="ignored-back" data-idx="${idx}">${_icon('eye', 14)} ${this.t('ignore.unignore')}</button>
+          </div>
+        </div>`;
+    }).join('');
+    body.querySelectorAll('.ignored-edit').forEach(btn => {
+      btn.addEventListener('click', () => this._openIgnoreDialog(issues[btn.dataset.idx]));
+    });
+    body.querySelectorAll('.ignored-back').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        await this._unignoreIssue(issues[btn.dataset.idx].ignore_key);
+        btn.disabled = false;
+      });
+    });
+  }
+
+  // ── "What HACA ignores", at the top of the Configuration tab ──────────
+
+  // Draws itself again without touching the form around it, which may hold
+  // changes not saved yet. It shows what is saved.
+  async _loadIgnoredPage() {
+    const page = this.shadowRoot.querySelector('#ignored-page');
+    if (!page) return;
+    const failed = new Set();
+    const read = (type) => this.hass.callWS({ type }).catch(err => {
+      _hlog('WRN', type + ' failed: ' + (err?.message || err?.code));
+      failed.add(type);
+      return {};
+    });
+    const [listed, sources, saved] = await Promise.all([
+      read('haca/list_ignored'), read('haca/list_ignore_sources'), read('haca/get_options'),
+    ]);
+    for (const source of sources.failed || []) failed.add(source);
+    if (failed.has('haca/list_ignore_sources')) ['labels', 'off_automations'].forEach(s => failed.add(s));
+
+    const esc = (text) => this.escapeHtml(text);
+    const options = saved.options || {};
+    // The same record, under the names haca/get_data gives it.
+    const issues = (listed.ignored || []).map(
+      i => ({ ...i, ignore_reason: i.reason, ignore_until: i.until })
+    );
+    const chip = (html, jump) => jump
+      ? `<button class="ignored-chip" data-jump="${esc(jump)}">${html}</button>`
+      : `<span class="ignored-chip">${html}</span>`;
+    const chips = (items) => `<div class="ignored-chips">${items.join('')}</div>`;
+    const patterns = (list) => chips((list || []).map(p => chip(`<code>${esc(p)}</code>`)));
+
+    const labelRow = (source) => {
+      const checks = source.checks.map(
+        c => (c === '*' ? this.t('ignore.all_checks') : this._issueTypeLabel(c))
+      ).join(', ');
+      const device = source.kind === 'device';
+      return `
+        <div class="ignored-row">
+          <div class="ignored-info">
+            <div class="ignored-name">${esc(source.name)}</div>
+            <div class="ignored-what">${device ? `${this.t('tabs.entities')}: ${Number(source.entity_count)}` : esc(source.id)}</div>
+            <div class="ignored-why">${esc(checks)}</div>
+          </div>
+          <div class="ignored-btns">
+            ${device
+              ? `<a href="/config/devices/device/${encodeURIComponent(source.id)}" target="_blank"><button>${_icon('open-in-new', 14)} ${this.t('actions.view')}</button></a>`
+              : `<button data-more-info="${esc(source.id)}">${_icon('open-in-new', 14)} ${this.t('actions.view')}</button>`}
+          </div>
+        </div>`;
+    };
+
+    const types = options.excluded_issue_types || [];
+    const labels = sources.labels || [];
+    const off = sources.off_automations || [];
+    const blocks = [
+      { id: 'issues', source: 'haca/list_ignored', title: this.t('ignore.list_title'), count: issues.length, html: '' },
+      {
+        id: 'types', source: 'haca/get_options', title: this.t('ignore.types_off'), count: types.length,
+        html: chips(types.map(type => chip(esc(this._issueTypeLabel(type)), `.cfg-type-row[data-type="${type}"]`))),
+        jump: '.cfg-categories-root',
+      },
+      {
+        id: 'labels', source: 'labels', title: this.t('config.haca_ignore_title'), count: labels.length,
+        html: labels.map(labelRow).join(''), jump: '#cfg-ignore-label',
+      },
+      {
+        id: 'patterns', source: 'haca/get_options', title: this.t('config.ignore_patterns_title'),
+        count: (options.haca_ignore_patterns || []).length,
+        html: patterns(options.haca_ignore_patterns), jump: '#cfg-ignore-patterns',
+      },
+      {
+        id: 'noisy', source: 'haca/get_options', title: this.t('config.noisy_exclude_title'),
+        count: (options.noisy_scan_exclude_patterns || []).length,
+        html: patterns(options.noisy_scan_exclude_patterns), jump: '#cfg-noisy-exclude-patterns',
+      },
+      {
+        id: 'off', source: 'off_automations', title: this.t('config.ignore_off_automations'), count: off.length,
+        html: chips(off.map(a => chip(`<span title="${esc(a.entity_id)}">${esc(a.name)}</span>`))),
+        jump: '#cfg-ignore-off-automations',
+      },
+    ];
+
+    const open = new Set([...page.querySelectorAll('details[open]')].map(d => d.dataset.block));
+    page.innerHTML = `
+      <div class="cfg-section-title">${_icon('eye-off', 18)}${this.t('ignore.page_title')}</div>
+      <div class="cfg-section-hint">${this.t('ignore.page_hint')}</div>
+      ${blocks.map(b => `
+        <details class="ignored-block" data-block="${b.id}"${open.has(b.id) ? ' open' : ''}>
+          <summary>${b.title} (${failed.has(b.source) ? '?' : b.count})</summary>
+          <div class="ignored-body">
+            <div data-rows="${b.id}">${failed.has(b.source)
+              ? `<div class="ignored-empty">${this.t('misc.error_unknown')}</div>`
+              : (b.count ? b.html : `<div class="ignored-empty">${this.t('misc.no_data')}</div>`)}</div>
+            ${b.jump ? `<div class="ignored-btns"><button data-jump="${b.jump}">${_icon('pencil', 14)} ${this.t('actions.edit_ha')}</button></div>` : ''}
+          </div>
+        </details>`).join('')}`;
+
+    if (issues.length) this._fillIgnoredRows(page.querySelector('[data-rows="issues"]'), issues);
+    page.querySelectorAll('[data-more-info]').forEach(btn => {
+      btn.addEventListener('click', () => this._openMoreInfo(btn.dataset.moreInfo));
+    });
+    page.querySelectorAll('[data-jump]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = this.shadowRoot.querySelector('#tab-config').querySelector(btn.dataset.jump);
+        const row = target?.closest('.cfg-row') || target;
+        // A list taller than the screen is shown from its top.
+        row?.scrollIntoView({ behavior: 'smooth', block: row.offsetHeight > window.innerHeight ? 'start' : 'center' });
+        target?.focus?.({ preventScroll: true });
+      });
+    });
   }
 
 // ── battery.js ──────────────────────────────────────────
@@ -11033,6 +11426,19 @@ var COMPLIANCE_TYPE_TEXT_COLORS = {
   compliance_yaml_file_not_loaded:      '#8d6e00',
 };
 
+/**
+ * Le texte d'une anomalie, dans la langue du panneau, non échappé : la clé et
+ * ses paramètres {name}, {alias}… plutôt que le texte anglais du backend.
+ */
+function complianceMessage(issue, t) {
+  if (!issue.message_key) return issue.message || '';
+  var raw = t('compliance_messages.' + issue.message_key) || issue.message || '';
+  var params = issue.message_params || {};
+  return raw.replace(/\{(\w+)\}/g, function(_, k) {
+    return String(params[k] !== undefined ? params[k] : '{' + k + '}');
+  });
+}
+
 function _complianceOpenUrl(issue) {
   var type = (issue.type || '');
   // A file on disk has no HA page to open — the row links nowhere.
@@ -11122,15 +11528,7 @@ function renderComplianceTab(items, t, sortBy, filterBy, pagHtml, counts, scanni
     var color    = sevColor[sev] || 'var(--secondary-text-color)';
     var alias    = esc(issue.alias || issue.entity_id || '');
     var eid      = esc(issue.entity_id || '');
-    var msg;
-    if (issue.message_key) {
-      // Traduction côté JS avec remplacement des paramètres {name}, {alias}, etc.
-      var raw = t('compliance_messages.' + issue.message_key) || issue.message || '';
-      var params = issue.message_params || {};
-      msg = esc(raw.replace(/\{(\w+)\}/g, function(_, k) { return esc(String(params[k] !== undefined ? params[k] : '{' + k + '}')); }));
-    } else {
-      msg = esc(issue.message || '');
-    }
+    var msg      = esc(complianceMessage(issue, t));
     var itype    = issue.type || '';
     var typeBg   = COMPLIANCE_TYPE_COLORS[itype]      || 'var(--secondary-background-color)';
     var typeTxt  = COMPLIANCE_TYPE_TEXT_COLORS[itype] || 'var(--secondary-text-color)';
@@ -11182,6 +11580,14 @@ function renderComplianceTab(items, t, sortBy, filterBy, pagHtml, counts, scanni
                  'border:1px solid var(--divider-color);text-decoration:none;display:inline-flex;align-items:center;gap:3px;">' +
               _i('open-in-new', 12) + t('compliance.btn_open') +
             '</a>'
+          : '') +
+          (issue.ignore_key ?
+            '<button class="compliance-ignore-btn" data-key="' + esc(issue.ignore_key) + '" ' +
+               'style="padding:4px 9px;border-radius:7px;font-size:11px;font-weight:600;' +
+                 'background:var(--secondary-background-color);color:var(--primary-text-color);' +
+                 'border:1px solid var(--divider-color);cursor:pointer;display:inline-flex;align-items:center;gap:3px;">' +
+              _i('eye-off', 12) + t('ignore.button') +
+            '</button>'
           : '') +
         '</div>' +
       '</td>' +

@@ -19,6 +19,13 @@
     rerenderFn();
   }
 
+  /** L'état, ramené à la dernière page qui existe : la liste a pu raccourcir. */
+  _pagClamp(id, total) {
+    const st = this._pagState(id);
+    st.page = Math.min(st.page, Math.max(0, Math.ceil(total / st.pageSize) - 1));
+    return st;
+  }
+
   /** Tranche d'items pour la page courante. */
   _pagSlice(items, page, pageSize) {
     const start = page * pageSize;

@@ -1254,6 +1254,26 @@
           background: rgba(0,0,0,0.03); padding: 8px 12px; border-radius: 8px;
         }
 
+        /* ── IGNORED ISSUES — under each list, and in Configuration ── */
+        .ignored-block { border-top: 1px solid var(--divider-color); }
+        .issue-list > .ignored-block, #tab-compliance > .ignored-block { margin-top: 12px; }
+        .ignored-block > summary { padding: 12px 20px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--secondary-text-color); }
+        .ignored-block[open] > summary { color: var(--primary-text-color); }
+        .ignored-body { padding: 0 20px 14px; display: flex; flex-direction: column; gap: 8px; }
+        .ignored-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--divider-color); }
+        .ignored-row:last-child { border-bottom: none; }
+        .ignored-info { flex: 1; min-width: 0; word-break: break-word; }
+        .ignored-name { font-size: 14px; font-weight: 600; color: var(--primary-text-color); }
+        .ignored-what { font-size: 12px; color: var(--secondary-text-color); margin-top: 2px; }
+        .ignored-why { font-size: 12px; font-style: italic; color: var(--primary-text-color); margin-top: 2px; }
+        .ignored-btns { display: flex; gap: 8px; flex-shrink: 0; }
+        .ignored-btns a { text-decoration: none; }
+        .ignored-btns button { padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 8px; cursor: pointer; background: var(--secondary-background-color); color: var(--primary-text-color); border: 1px solid var(--divider-color); }
+        .ignored-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .ignored-chip { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 14px; background: var(--secondary-background-color); color: var(--primary-text-color); border: 1px solid var(--divider-color); word-break: break-word; text-align: left; }
+        button.ignored-chip { cursor: pointer; }
+        .ignored-empty { font-size: 13px; color: var(--secondary-text-color); }
+
         .fix-btn {
           background: var(--primary-color); color: white;
           padding: 8px 14px; font-size: 12px; font-weight: 600;
@@ -1372,6 +1392,7 @@
           .issue-main { flex-direction: column; gap: 10px; }
           .issue-btns { width: 100%; }
           .issue-btns button { flex: 1; justify-content: center; }
+          .ignored-row { flex-direction: column; align-items: stretch; }
           .issue-title { font-size: 14px; }
           .issue-message { font-size: 13px; }
 
@@ -3220,6 +3241,7 @@
 
         el.innerHTML = renderConfigTab(options, lang, this.t.bind(this));
         this._attachConfigListeners(el, options);
+        this._loadIgnoredPage();
 
         // ── v1.4.0 : Section MCP + Agent ───────────────────────────────
         const mcpContainer = el.querySelector('#mcp-section-container');
@@ -3346,7 +3368,7 @@
       };
 
       const filtered = this._complianceSortedFiltered();
-      const st    = this._pagState(PAG_ID);
+      const st    = this._pagClamp(PAG_ID, filtered.length);
       const paged = this._pagSlice(filtered, st.page, st.pageSize);
       const pagHtml = this._pagHTML(PAG_ID, filtered.length, st.page, st.pageSize);
 
@@ -3384,6 +3406,15 @@
           if (eid) this._openMoreInfo(eid);
         });
       });
+
+      // Ignorer une anomalie, et celles qui le sont déjà en bas de la page
+      el.querySelectorAll('.compliance-ignore-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const issue = all.find(i => i.ignore_key === btn.dataset.key);
+          if (issue) this._openIgnoreDialog(issue);
+        });
+      });
+      this._renderIgnoredFooter(el, PAG_ID);
 
       // Click-to-copy for HACA issue IDs in compliance tab
       el.querySelectorAll('.haca-id-badge-compl').forEach(badge => {
@@ -3565,6 +3596,7 @@
       try {
         const options = collectFormOptions(el);
         await this.saveConfig(options);
+        this._loadIgnoredPage();
 
         if (statusEl) {
           // Vérifier si event_monitoring a changé (nécessite un redémarrage HA pour s'appliquer)
@@ -3764,6 +3796,9 @@
       if (this._activeTab === 'carte') {
         this._renderDepGraph(this._graphData);
       }
+
+      // ── What HACA ignores (the rest of the tab is a form: left as is) ──
+      if (this._activeTab === 'config') this._loadIgnoredPage();
 
       // ── Battery monitor ───────────────────────────────────────────────
       this._renderBatteryTables(data.battery_list || []);
