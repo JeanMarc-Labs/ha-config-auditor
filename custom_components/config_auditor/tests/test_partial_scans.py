@@ -133,8 +133,8 @@ class TestIssueIds:
         import custom_components.config_auditor as integration
         from custom_components.config_auditor import services
 
-        assert integration.tag_all is issue_lists.tag_all
-        assert services.tag_all is issue_lists.tag_all
+        assert integration.finish_lists is issue_lists.finish_lists
+        assert services.finish_lists is issue_lists.finish_lists
 
     def test_tagging_twice_gives_the_same_id(self):
         issue = dict(ENTITY)

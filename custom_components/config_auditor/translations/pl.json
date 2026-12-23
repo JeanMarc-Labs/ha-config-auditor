@@ -103,7 +103,7 @@
   "panel": {
     "title": "H.A.C.A",
     "subtitle": "Audytor konfiguracji Home Assistant",
-    "version": "v1.8.3",
+    "version": "v1.9.0",
     "buttons": {
       "scan_all": "Pełne skanowanie",
       "automations": "Automatyzacje",
@@ -1707,6 +1707,8 @@
     "ai_prompt": "[Raport tygodniowy HACA]\nWynik: {score}/100 | {total} problemów | Krytyczne: {high}, Umiarkowane: {medium}, Niskie: {low}\nTop 5:\n{top5}\n\nW maksymalnie 3-4 zdaniach podaj kluczowe trendy i główną rekomendację poprawy stanu konfiguracji HA w tym tygodniu."
   },
   "websocket": {
+    "ignore_bad_date": "Data końcowa musi być prawidłową datą w przyszłości.",
+    "ignore_not_found": "Tego problemu nie ma już w wynikach. Odśwież panel lub uruchom skanowanie.",
     "no_suggestion": "Sztuczna inteligencja nie zwróciła żadnej propozycji.",
     "unsupported_field": "Pole „{field}” nie jest obsługiwane.",
     "unsupported_type": "Typ problemu „{issue_type}” nie jest poprawką jednego pola."

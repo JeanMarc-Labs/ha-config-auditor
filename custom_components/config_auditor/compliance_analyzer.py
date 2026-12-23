@@ -112,12 +112,15 @@ class ComplianceAnalyzer:
         alias: str | None = None,
         message_key: str | None = None,
         message_params: dict | None = None,
+        object_id: str | None = None,
     ) -> None:
         """Ajoute une issue à la liste.
         
         message       : texte anglais (fallback si JS ne trouve pas la clé)
         message_key   : clé dans compliance_messages.* pour traduction JS
         message_params: paramètres d'interpolation {name:..., alias:...}
+        object_id     : l'id du YAML, quand entity_id est bâti sur l'alias ou sur la
+                        clé — ce qui reconnaît l'objet après un renommage
         """
         issue: dict[str, Any] = {
             "id": issue_id,
@@ -134,6 +137,8 @@ class ComplianceAnalyzer:
             issue["message_key"] = message_key
         if message_params:
             issue["message_params"] = message_params
+        if object_id:
+            issue["object_id"] = object_id
         self._issues.append(issue)
 
     # ── Check e1 : Nommage des entités ────────────────────────────────────
@@ -444,6 +449,7 @@ class ComplianceAnalyzer:
                         ),
                         message_key="automation_no_description",
                         message_params={"alias": alias},
+                        object_id=yaml_id or None,
                     )
         except Exception as exc:
             _LOGGER.debug("[HACA Compliance] Automation description check error: %s", exc)
@@ -519,6 +525,7 @@ class ComplianceAnalyzer:
                         ),
                         message_key="script_no_description",
                         message_params={"alias": alias},
+                        object_id=script_id,
                     )
         except Exception as exc:
             _LOGGER.debug("[HACA Compliance] Script check error: %s", exc)

@@ -103,7 +103,7 @@
   "panel": {
     "title": "H.A.C.A",
     "subtitle": "Home Assistant konfigurations-auditor",
-    "version": "v1.8.3",
+    "version": "v1.9.0",
     "buttons": {
       "scan_all": "Fuld skanning",
       "automations": "Automatiseringer",
@@ -1707,6 +1707,8 @@
     "ai_prompt": "[HACA ugerapport]\nScore: {score}/100 | {total} problemer | Kritiske: {high}, Moderate: {medium}, Lave: {low}\nTop 5:\n{top5}\n\nGiv i højst 3-4 sætninger de vigtigste tendenser og hovedanbefalingen til at forbedre HA-konfigurationens sundhed denne uge."
   },
   "websocket": {
+    "ignore_bad_date": "Slutdatoen skal være en gyldig dato i fremtiden.",
+    "ignore_not_found": "Dette problem findes ikke længere i resultaterne. Genindlæs panelet, eller start en scanning.",
     "no_suggestion": "AI'en returnerede ingen forslag.",
     "unsupported_field": "Feltet '{field}' understøttes ikke.",
     "unsupported_type": "Problemtypen '{issue_type}' kan ikke rettes ved at ændre ét felt."

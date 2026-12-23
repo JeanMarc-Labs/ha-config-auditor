@@ -35,7 +35,9 @@ class ConfigAuditorConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     # démarrage. Les entrées restées en minor_version 2 reçoivent la fusion une
     # dernière fois dans async_migrate_entry, puis la liste appartient à
     # l'utilisateur.
-    MINOR_VERSION = 3
+    # 4 — 1.9.0 : l'option ignored_issues, que plus rien ne lit depuis la 1.7.4,
+    # est retirée. Les anomalies ignorées vivent dans .storage (issue_ignores).
+    MINOR_VERSION = 4
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None

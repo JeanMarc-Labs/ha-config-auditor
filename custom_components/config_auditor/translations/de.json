@@ -103,7 +103,7 @@
   "panel": {
     "title": "H.A.C.A",
     "subtitle": "Home Assistant Konfigurationsprüfer",
-    "version": "v1.8.3",
+    "version": "v1.9.0",
     "buttons": {
       "scan_all": "Vollständiger Scan",
       "automations": "Automatisierungen",
@@ -1707,6 +1707,8 @@
     "ai_prompt": "[HACA-Wochenbericht]\nScore: {score}/100 | {total} Probleme | Kritisch: {high}, Mittel: {medium}, Niedrig: {low}\nTop 5:\n{top5}\n\nFasse in 3-4 Sätzen die wichtigsten Trends und die Hauptempfehlung zur Verbesserung der HA-Konfiguration in dieser Woche zusammen."
   },
   "websocket": {
+    "ignore_bad_date": "Das Enddatum muss ein gültiges Datum in der Zukunft sein.",
+    "ignore_not_found": "Dieses Problem ist nicht mehr in den Ergebnissen enthalten. Laden Sie das Panel neu oder starten Sie einen Scan.",
     "no_suggestion": "Die KI hat keinen Vorschlag zurückgegeben.",
     "unsupported_field": "Das Feld „{field}“ wird nicht unterstützt.",
     "unsupported_type": "Der Problemtyp „{issue_type}“ lässt sich nicht durch das Ändern eines einzelnen Feldes beheben."

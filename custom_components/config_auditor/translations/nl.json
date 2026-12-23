@@ -103,7 +103,7 @@
   "panel": {
     "title": "H.A.C.A",
     "subtitle": "Home Assistant configuratie-auditor",
-    "version": "v1.8.3",
+    "version": "v1.9.0",
     "buttons": {
       "scan_all": "Volledige scan",
       "automations": "Automatiseringen",
@@ -1707,6 +1707,8 @@
     "ai_prompt": "[HACA-weekrapport]\nScore: {score}/100 | {total} problemen | Kritiek: {high}, Gemiddeld: {medium}, Laag: {low}\nTop 5:\n{top5}\n\nGeef in maximaal 3-4 zinnen de belangrijkste trends en de hoofdaanbeveling om de gezondheid van de HA-configuratie deze week te verbeteren."
   },
   "websocket": {
+    "ignore_bad_date": "De einddatum moet een geldige datum in de toekomst zijn.",
+    "ignore_not_found": "Dit probleem staat niet meer in de resultaten. Herlaad het paneel of start een scan.",
     "no_suggestion": "De AI heeft geen suggestie teruggegeven.",
     "unsupported_field": "Het veld '{field}' wordt niet ondersteund.",
     "unsupported_type": "Probleemtype '{issue_type}' is niet met één veld op te lossen."
