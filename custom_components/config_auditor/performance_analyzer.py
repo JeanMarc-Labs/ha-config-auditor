@@ -372,7 +372,7 @@ class PerformanceAnalyzer:
             return noisy
 
         try:
-            noisy_results = await self.hass.async_add_executor_job(_query_noisy, instance)
+            noisy_results = await instance.async_add_executor_job(_query_noisy, instance)
         except Exception as exc:
             _LOGGER.debug("Noisy entity detection error: %s", exc)
             noisy_results = []

@@ -28,6 +28,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 - **A name with an `&` showed it as `&amp;` in the Compliance tab** — the text was escaped twice.
 - **On a phone, the last buttons of an issue were off the screen** — *Fix*, for one, could not be reached. They now go to the next line.
 - **The score read 0 after every start, until the first scan** — the charts dipped to 0, and reloading H.A.C.A set off an alert on a low score. The sensor is now *unknown* during that time, and the panel shows `--`.
+- **Home Assistant logged that H.A.C.A *accesses the database without the database executor*** — the search for noisy entities opened its own connection to the database, which is slower. It now goes through the recorder, like the other reads.
 
 ---
 ## [1.8.3] — 2026-12-20 — An automation stopped by its conditions no longer reported as never triggered, one check can be turned off for one entity with a label, the panel's partial scans aligned with the full scan
