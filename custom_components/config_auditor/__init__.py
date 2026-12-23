@@ -897,6 +897,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             len(scan_lists["ignored_issues"]), scan_lists["health_score"],
         )
 
+        # The Compliance tab apart: neither the history nor the graph counts it.
+        all_flat_issues = [
+            issue
+            for list_key, _count_key, _code in ISSUE_LISTS
+            if list_key != "compliance_issue_list"
+            for issue in scan_lists[list_key]
+        ]
         scan_result = {
             "health_score":        scan_lists["health_score"],
             # Without compliance, as every snapshot before this one.
@@ -910,6 +917,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             "security_issues":     scan_lists["security_issues"],
             "blueprint_issues":    scan_lists["blueprint_issues"],
             "dashboard_issues":    scan_lists["dashboard_issues"],
+            # What the history compares with the previous scan.
+            "issues":              all_flat_issues,
+            "ignored_issues":      scan_lists["ignored_issues"],
         }
         if history_manager:
             try:
@@ -921,12 +931,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         # Build dependency graph
         dependency_graph = {"nodes": [], "edges": []}
         try:
-            all_flat_issues = [
-                issue
-                for list_key, _count_key, _code in ISSUE_LISTS
-                if list_key != "compliance_issue_list"
-                for issue in scan_lists[list_key]
-            ]
             with timer.stage("dependency graph"):
                 dependency_graph = await dependency_mapper.build(
                     automation_configs=automation_analyzer.automation_configs,
@@ -958,7 +962,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
         return {
             # The ten lists, the ten counts and total_issues, health_score,
-            # ignored_issues.
+            # top_gains, ignored_issues.
             **scan_lists,
             "complexity_scores":       sorted(automation_analyzer.complexity_scores, key=lambda x: x["score"], reverse=True) if automation_analyzer else [],
             "script_complexity_scores": automation_analyzer.script_complexity_scores if automation_analyzer else [],
@@ -1081,6 +1085,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # EVENT_HOMEASSISTANT_STARTED — i.e. when every integration is loaded.
     coordinator.data = {
         "health_score": 0,
+        "top_gains": [],
         "total_issues": 0,
         "automation_issues": 0,
         "script_issues": 0,

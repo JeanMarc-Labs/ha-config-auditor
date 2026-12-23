@@ -15,6 +15,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 
 ### Changed
 
+- **The health score is computed differently, so yours changes with this update** — in a category that had reached its cap, solving an issue brought nothing; every one now brings something. Missing names and descriptions and the whole Compliance tab no longer cost points, while a secret in plain text or a missing entity still in use puts the score out of 74 or 84 instead of 100. The score sensor has a new `score_model` attribute (`4` from now on), which marks the change in your statistics.
 - **The *Ignore entity* and *Ignore (noisy)* buttons are now choices of the *Ignore* button** — they do the same thing as before.
 - **The unused `ignored_issues` option is removed from the configuration** — nothing has read it since 1.7.4.
 

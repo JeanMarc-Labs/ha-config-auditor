@@ -63,6 +63,7 @@ class TestSensorBase:
         attrs = sensor.extra_state_attributes
         assert attrs["status"] == "good"
         assert attrs["color"] == "blue"
+        assert attrs["score_model"] == 4
 
     def test_health_score_excellent(self, entry):
         coord = FakeCoordinator({"health_score": 95})

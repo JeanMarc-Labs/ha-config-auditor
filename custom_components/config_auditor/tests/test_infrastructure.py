@@ -91,7 +91,7 @@ class TestHealthScoreIntegration:
 
         assert integration.finish_lists is issue_lists.finish_lists
         assert services.finish_lists is issue_lists.finish_lists
-        assert issue_lists.calculate_health_score is health_score.calculate_health_score
+        assert issue_lists.apply_score is health_score.apply_score
 
 
 # ══════════════════════════════════════════════════════════════════════════════

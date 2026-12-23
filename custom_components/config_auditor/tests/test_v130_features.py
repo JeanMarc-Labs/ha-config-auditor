@@ -578,9 +578,12 @@ class TestGroupAnalysis:
 
 class TestHealthScoreV130:
 
-    def _score(self, **kw):
+    def _score(self, total_entities, total_automations, **lists):
         from custom_components.config_auditor.health_score import calculate_health_score
-        return calculate_health_score(**kw)
+        return calculate_health_score(
+            {key.replace("_issues", "_issue_list"): issues for key, issues in lists.items()},
+            total_entities=total_entities, total_automations=total_automations,
+        )
 
     def test_script_cycle_high_reduces_score(self):
         auto_issues = [{"severity": "high", "type": "script_cycle"}]
@@ -611,11 +614,11 @@ class TestHealthScoreV130:
                              total_entities=20, total_automations=5)
         assert s_high < s_low, "high severity should penalise more than low"
 
-    def test_score_floor_with_many_v130_issues(self):
+    def test_many_v130_issues_cost_their_category_at_most(self):
         many = [{"severity": "high", "type": "script_cycle"}] * 100
         score = self._score(automation_issues=many, entity_issues=[],
                             total_entities=5, total_automations=2)
-        assert score >= 20
+        assert score >= 75
 
 
 # ══════════════════════════════════════════════════════════════════════════════

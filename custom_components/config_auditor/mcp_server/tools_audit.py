@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant
 
 from .. import device_conversion
 from ..const import DOMAIN
+from ..health_score import SCORE_MODEL
 from .common import (
     _async_scan_list_domain,
     _caller_context,
@@ -207,6 +208,7 @@ async def _tool_get_score(hass: HomeAssistant, params: dict) -> dict:
 
     return {
         "health_score": cdata.get("health_score", 0),
+        "score_model": SCORE_MODEL,
         "total_issues": cdata.get("total_issues", 0),
         "by_severity": {
             "high": _count_sev("high"),

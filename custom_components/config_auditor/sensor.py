@@ -17,6 +17,7 @@ from homeassistant.helpers.update_coordinator import (
 )
 
 from .const import DOMAIN, NAME
+from .health_score import SCORE_MODEL
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -149,6 +150,8 @@ class HACAHealthScoreSensor(HACASensorBase):
             **base,
             "status": status,
             "color": color,
+            # Scores of two models do not compare: this tells when it changed.
+            "score_model": SCORE_MODEL,
             "last_scan": self.coordinator.data.get("last_scan"),
             "total_issues": self.coordinator.data.get("total_issues", 0),
         }
