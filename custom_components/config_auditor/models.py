@@ -34,6 +34,8 @@ class IssueDict(TypedDict, total=False):
     recommendation:   str
     fix_available:    bool
     location:         str
+    # Points the health score gains once this issue is solved (health_score.py)
+    score_gain:       float
     # Extra fields used by specific issue types
     automation_id:    str
     source_name:      str
@@ -200,6 +202,7 @@ class GraphEdgeDict(TypedDict):
 class CoordinatorData(TypedDict, total=False):
     """Full typed structure of coordinator.data returned by async_update_data."""
     health_score:          int
+    top_gains:             list[dict[str, Any]]
     total_issues:          int
     automation_issues:     int
     script_issues:         int

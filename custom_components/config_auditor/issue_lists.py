@@ -16,7 +16,8 @@ theirs by hand, and three things differed from the full scan:
   nothing changed.
 
 Both now end with ``finish_lists``, and so does the panel when the user
-ignores an issue: IDs, ignored issues set aside, counts, score, in that order.
+ignores an issue: IDs, ignored issues set aside, counts, score and what each
+issue costs in it (``health_score.apply_score``), in that order.
 Everything here is synchronous.
 """
 from __future__ import annotations
@@ -25,7 +26,7 @@ import hashlib
 from collections.abc import Iterable
 from typing import Any
 
-from .health_score import calculate_health_score
+from .health_score import apply_score
 
 # (list key, count key, haca_id category code), in the order the panel and
 # the totals have always listed them.
@@ -90,29 +91,6 @@ def counts_of(data: dict[str, Any]) -> dict[str, int]:
     return counts
 
 
-def health_score_of(
-    data: dict[str, Any], *, total_entities: int, total_automations: int
-) -> int:
-    """The health score of the lists in ``data``, every category counted."""
-    def _list(key: str) -> list[dict[str, Any]]:
-        return data.get(key) or []
-
-    return calculate_health_score(
-        _list("automation_issue_list"),
-        _list("entity_issue_list"),
-        _list("performance_issue_list"),
-        _list("security_issue_list"),
-        _list("dashboard_issue_list"),
-        total_entities=total_entities,
-        total_automations=total_automations,
-        helper_issues=_list("helper_issue_list"),
-        compliance_issues=_list("compliance_issue_list"),
-        script_issues=_list("script_issue_list"),
-        scene_issues=_list("scene_issue_list"),
-        blueprint_issues=_list("blueprint_issue_list"),
-    )
-
-
 def install_size(hass, automation_analyzer) -> dict[str, int]:
     """The two totals the health score weighs the issues against."""
     return {
@@ -142,6 +120,4 @@ def finish_lists(
     if ignores is not None:
         ignores.set_aside(data, rebuilt)
     data.update(counts_of(data))
-    data["health_score"] = health_score_of(
-        data, total_entities=total_entities, total_automations=total_automations
-    )
+    apply_score(data, total_entities=total_entities, total_automations=total_automations)

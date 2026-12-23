@@ -15,6 +15,7 @@ Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 
 ### Modifié
 
+- **Le score de santé est calculé autrement, le vôtre change donc avec cette mise à jour** — dans une catégorie arrivée à son plafond, corriger une anomalie ne rapportait rien ; chacune rapporte désormais quelque chose. Les noms et descriptions manquants et tout l'onglet Conformité ne coûtent plus de points, tandis qu'un secret en clair ou une entité disparue encore utilisée fait passer le score sur 74 ou sur 84 au lieu de 100. Le capteur de score a un nouvel attribut `score_model` (`4` désormais), qui repère le changement dans vos statistiques.
 - **Les boutons *Ignorer l'entité* et *Ignorer (bruit)* deviennent des choix du bouton *Ignorer*** — leur effet ne change pas.
 - **L'option inutilisée `ignored_issues` est retirée de la configuration** — plus rien ne la lisait depuis la 1.7.4.
 

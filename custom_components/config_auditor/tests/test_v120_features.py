@@ -591,9 +591,12 @@ class TestTemplateSensorAnalysis:
 
 class TestHealthScoreNewIssues:
 
-    def _score(self, **kwargs):
+    def _score(self, total_entities, total_automations, **lists):
         from custom_components.config_auditor.health_score import calculate_health_score
-        return calculate_health_score(**kwargs)
+        return calculate_health_score(
+            {key.replace("_issues", "_issue_list"): issues for key, issues in lists.items()},
+            total_entities=total_entities, total_automations=total_automations,
+        )
 
     def test_helper_unused_reduces_score(self):
         entity_issues = [{"severity": "low", "type": "helper_unused"}] * 5
@@ -646,14 +649,14 @@ class TestHealthScoreNewIssues:
         )
         assert score_with < score_without
 
-    def test_score_floor_with_many_new_issues(self):
-        """Score must never drop below 20 even with lots of issues."""
+    def test_many_new_issues_cost_their_category_at_most(self):
+        """A burst in one category cannot take the whole score."""
         many_issues = [{"severity": "high", "type": "timer_never_started"}] * 100
         score = self._score(
             automation_issues=[], entity_issues=many_issues,
             total_entities=5, total_automations=2
         )
-        assert score >= 20, f"Score floor violated: {score}"
+        assert score >= 80, f"entities cost more than their 20 points: {score}"
 
 
 # ═══════════════════════════════════════════════════════════════════════════

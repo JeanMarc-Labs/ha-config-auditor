@@ -22,6 +22,7 @@ from .const import (
     OPT_PROACTIVE_AGENT_ENABLED,
     OPT_LLM_API_ENABLED,
 )
+from .health_score import SCORE_MODEL
 from .yaml_sources import skipped_note
 from .yaml_writer import (
     EditScan,
@@ -234,6 +235,10 @@ async def handle_get_data(
 
         payload = {
             "health_score":         cdata.get("health_score", 0),
+            "score_model":          SCORE_MODEL,
+            # The five issues whose solving brings the most points. Each issue
+            # of the lists below has its own `score_gain`.
+            "top_gains":            cdata.get("top_gains", []),
             "automation_issues":    cdata.get("automation_issues", 0),
             "script_issues":        cdata.get("script_issues", 0),
             "scene_issues":         cdata.get("scene_issues", 0),
@@ -976,7 +981,12 @@ async def handle_get_history(
 
         limit = min(msg.get("limit", 90), 365)
         history = await history_manager.async_get_history(limit)
-        connection.send_result(msg["id"], {"history": history})
+        # The issues each scan added and removed only go out with the one scan
+        # the user opens (haca/get_history_diff); their counts stay.
+        connection.send_result(msg["id"], {"history": [
+            {k: v for k, v in snapshot.items() if k not in ("added", "removed")}
+            for snapshot in history
+        ]})
     except Exception as exc:
         _LOGGER.error("HACA get_history error: %s", exc)
         connection.send_error(msg["id"], "history_error", str(exc))

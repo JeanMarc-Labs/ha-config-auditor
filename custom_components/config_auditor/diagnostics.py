@@ -14,6 +14,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN, VERSION
+from .health_score import SCORE_MODEL
 
 TO_REDACT = {
     "mcp_ha_token",
@@ -93,6 +94,7 @@ async def async_get_config_entry_diagnostics(
         "entry_id": entry.entry_id,
         "entry_options": dict(entry.options),
         "health_score": cdata.get("health_score", 0),
+        "score_model": SCORE_MODEL,
         "total_issues": cdata.get("total_issues", 0),
         "issue_counts": issue_counts,
         "ignored_issue_count": len(cdata.get("ignored_issues") or ()),

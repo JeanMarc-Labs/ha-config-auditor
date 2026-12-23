@@ -26,6 +26,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .const import LEGACY_HISTORY_DIR, STORAGE_KEY_HISTORY, STORAGE_VERSION
+from .health_score import SCORE_MODEL
 from .translation_utils import TranslationHelper
 
 _LOGGER = logging.getLogger(__name__)
@@ -39,6 +40,25 @@ DEFAULT_RETENTION_DAYS = 365   # default; overridden by entry options
 # five minutes must not be allowed to grow it without bound.
 MAX_HISTORY_SNAPSHOTS = 5000
 SAVE_DELAY = 10                # secondes — Store flush aussi à l'arrêt de HA
+# Issues named on each side of a snapshot's difference with the previous scan.
+# The full lists would be tens of megabytes over MAX_HISTORY_SNAPSHOTS.
+MAX_DIFF_ISSUES = 50
+
+
+def _issues_by_key(issues: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """What the history keeps of each issue, under a key that outlives a rename.
+
+    The ``haca_id`` alone would not do: it is built on the entity_id, so a
+    renamed automation would show all its issues as solved, and as many new.
+    """
+    return {
+        issue.get("ignore_key") or issue.get("haca_id") or "": {
+            "haca_id": issue.get("haca_id"),
+            "type": issue.get("type"),
+            "entity_id": issue.get("entity_id") or issue.get("alias"),
+        }
+        for issue in issues
+    }
 
 
 def _snapshot_time(entry: dict[str, Any]) -> datetime | None:
@@ -80,6 +100,9 @@ class HistoryManager:
         self.hass = hass
         self._store: Store = Store(hass, STORAGE_VERSION, STORAGE_KEY_HISTORY)
         self._history: list[dict[str, Any]] = []
+        # The issues of the latest scan, to tell the next one what changed.
+        # None until a scan has recorded them: unknown, not "no issue".
+        self._last_issues: dict[str, dict[str, Any]] | None = None
         self._loaded = False
         self._load_lock = asyncio.Lock()
         # Guard against a bogus option value (the panel enforces 30..730, the
@@ -141,7 +164,7 @@ class HistoryManager:
 
     def _data_to_save(self) -> dict[str, Any]:
         """Payload écrit dans .storage (appelé par Store, y compris en différé)."""
-        return {"snapshots": self._history}
+        return {"snapshots": self._history, "last_issues": self._last_issues}
 
     async def _async_ensure_loaded(self) -> None:
         """Charge l'historique depuis .storage (migre l'ancien dossier si besoin)."""
@@ -164,6 +187,8 @@ class HistoryManager:
                 self._history = prune_snapshots(
                     list(data.get("snapshots") or []), self._retention_days
                 )
+                last_issues = data.get("last_issues")
+                self._last_issues = last_issues if isinstance(last_issues, dict) else None
             self._loaded = True
 
     async def _async_migrate_legacy(self) -> list[dict[str, Any]]:
@@ -195,38 +220,17 @@ class HistoryManager:
         score = int(data.get("health_score", 0))
         total = int(data.get("total_issues", 0))
 
-        # Delta vs previous snapshot
-        delta_score  = 0
+        # Delta vs previous snapshot. None between two score models: the
+        # difference would be the formula's, not the configuration's.
+        delta_score: int | None = 0
         delta_issues = 0
         if self._history:
             prev = self._history[-1]
-            delta_score  = score - prev.get("score", score)
+            delta_score = (
+                score - prev.get("score", score)
+                if prev.get("score_model") == SCORE_MODEL else None
+            )
             delta_issues = total - prev.get("total", total)
-
-        # Top 5 issues across all categories (highest severity first)
-        severity_order = {"high": 0, "medium": 1, "low": 2}
-        all_issues: list[dict] = (
-            list(data.get("automation_issue_list", []))
-            + list(data.get("entity_issue_list", []))
-            + list(data.get("performance_issue_list", []))
-            + list(data.get("security_issue_list", []))
-            + list(data.get("script_issue_list", []))
-            + list(data.get("scene_issue_list", []))
-            + list(data.get("dashboard_issue_list", []))
-        )
-        top5 = sorted(
-            all_issues,
-            key=lambda i: severity_order.get(i.get("severity", "low"), 2),
-        )[:5]
-        top5_serialisable = [
-            {
-                "entity_id": i.get("entity_id") or i.get("alias", "?"),
-                "severity": i.get("severity", "low"),
-                "type": i.get("type", ""),
-                "message": (i.get("message") or "")[:120],
-            }
-            for i in top5
-        ]
 
         return {
             "ts":          now.isoformat(),
@@ -242,10 +246,37 @@ class HistoryManager:
             "security":    int(data.get("security_issues", 0)),
             "blueprint":   int(data.get("blueprint_issues", 0)),
             "dashboard":   int(data.get("dashboard_issues", 0)),
-            # New fields (6.7)
+            "score_model":  SCORE_MODEL,
             "delta_score":  delta_score,
             "delta_issues": delta_issues,
-            "top_issues":   top5_serialisable,
+            **self._diff_with_last_scan(data),
+        }
+
+    def _diff_with_last_scan(self, data: dict[str, Any]) -> dict[str, Any]:
+        """The issues that appeared and went since the previous scan.
+
+        Empty when there is nothing to compare with, which is not the same as
+        two empty lists. An issue the user has just ignored has gone from the
+        lists without being solved, and says so.
+        """
+        if (issues := data.get("issues")) is None:
+            return {}
+        current, last = _issues_by_key(issues), self._last_issues
+        self._last_issues = current
+        if last is None:
+            return {}
+
+        ignored = _issues_by_key(data.get("ignored_issues") or [])
+        added = [issue for key, issue in current.items() if key not in last]
+        removed = [
+            {**issue, "ignored": True} if key in ignored else issue
+            for key, issue in last.items() if key not in current
+        ]
+        return {
+            "added": added[:MAX_DIFF_ISSUES],
+            "removed": removed[:MAX_DIFF_ISSUES],
+            "added_count": len(added),
+            "removed_count": len(removed),
         }
 
     # ── Regression detection ──────────────────────────────────────────────
@@ -263,6 +294,8 @@ class HistoryManager:
         window_entries = [
             e for e in history[:-1]   # exclude latest itself
             if datetime.fromisoformat(e["ts"]) >= cutoff
+            # A score of another model would make the update look like a fall.
+            and e.get("score_model") == latest["score_model"]
         ]
         if not window_entries:
             return

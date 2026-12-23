@@ -196,12 +196,8 @@ class TestScoreAndCounts:
             "dashboard_issue_list": [_issue("sensor.card", "dashboard_missing_entity")] * 3,
             "compliance_issue_list": [_issue("label.x", "compliance_unused_label", "low")] * 4,
         }
-        issue_lists.tag_all(lists)
-        return {
-            **lists,
-            **issue_lists.counts_of(lists),
-            "health_score": issue_lists.health_score_of(lists, total_entities=40, total_automations=10),
-        }
+        issue_lists.finish_lists(lists, ignores=None, total_entities=40, total_automations=10)
+        return lists
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("service", ["scan_automations", "scan_entities"])
