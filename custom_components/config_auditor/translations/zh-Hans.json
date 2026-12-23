@@ -486,9 +486,10 @@
       "not_reported": "已不再检测到",
       "list_title": "已忽略的问题",
       "page_title": "HACA 忽略的内容",
-      "page_hint": "HACA 跳过的所有内容，以及在哪里更改。对类型、标签或模式的更改将在下次扫描时生效。",
+      "page_hint": "HACA 跳过的所有内容，以及在哪里更改。对类型、标签、楼层或模式的更改将在下次扫描时生效。",
       "types_off": "已关闭的问题类型",
-      "all_checks": "所有检查"
+      "all_checks": "所有检查",
+      "area": "区域"
     },
     "zombie": {
       "searching": "正在搜索建议...",
@@ -700,10 +701,12 @@
       "general_settings_sub": "通用设置、阈值及启用的问题类型",
       "ha_repairs": "HA修复同步",
       "ha_repairs_hint": "将HIGH问题推送到设置→修复",
-      "haca_ignore_info": "您可以通过在 Home Assistant 中向区域、设备、实体、自动化、场景、脚本或辅助工具添加 <strong>haca_ignore</strong> 标签，排除它们参与 HACA 扫描。<br>请前往 <b>设置 → 标签</b> 创建标签，并分配给想要忽略的元素。",
+      "haca_ignore_info": "您可以通过在 Home Assistant 中向区域、设备、实体、自动化、场景、脚本或辅助工具添加 <strong>haca_ignore</strong> 标签，排除它们参与 HACA 扫描。<br>请前往 <b>设置 → 标签</b> 创建标签，并分配给想要忽略的元素。<br>在区域上，标签涵盖该区域的设备和实体；其自动化、脚本和场景仍会被检查。",
       "haca_ignore_title": "通过标签忽略",
       "history_backups": "历史与备份",
       "history_retention": "历史保留天数",
+      "ignore_floors_info": "所勾选楼层的区域中的所有内容都会被排除在全部扫描之外，自动化、脚本和场景除外。之后添加到该楼层的区域也会被排除。",
+      "ignore_floors_title": "忽略楼层",
       "ignore_off_automations": "忽略已禁用的自动化（状态为 off）",
       "ignore_off_automations_hint": "不审核状态为 off 的自动化。但若其他自动化、脚本或场景提到了它，仍会继续审核，因为它可能正是从那里被重新开启。在实体注册表中被禁用的自动化始终会被跳过。",
       "ignore_patterns_examples": "<b>示例</b> — <code>sensor.bbq_*</code> 隐藏所有烧烤传感器 · <code>*_ipx800</code> 隐藏所有以 <code>_ipx800</code> 结尾的实体 · <code>climate.garage?</code> 隐藏 <code>climate.garage1</code> 和 <code>climate.garage2</code> · <code>media_player.*</code> 隐藏所有媒体播放器。",

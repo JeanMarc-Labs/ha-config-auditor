@@ -393,19 +393,53 @@ def _ignored_rules_of(labels) -> set[str]:
     }
 
 
-def iter_ignore_labels(ent_reg, dev_reg) -> Iterator[tuple[str, Any, set[str], list[str]]]:
-    """Everything that carries a ``haca_ignore*`` label, and what it covers.
+# In an area left out as a whole, these stay audited: an automation filed under
+# "Garage" may well run the whole house. One that belongs to a device — a Hue
+# scene — follows the device like its other entities.
+_LOGIC_DOMAINS = frozenset({"automation", "script", "scene"})
 
-    The one place that reads these labels: the scans take from it what they
-    skip, and the panel's "What HACA ignores" page what it lists, so the page
-    cannot show a label the scans do not apply, nor miss one they do.
 
-    Yields ``(kind, entry, checks, entity_ids)``: ``kind`` is ``entity`` or
-    ``device``; ``checks`` the issue types it is spared, ``ALL_CHECKS`` for
-    ``haca_ignore``; ``entity_ids`` the entities concerned, a label on a device
-    covering all of its own.
+def _get_ignored_floors(hass) -> set[str]:
+    """The floors ticked in the panel, by id. A floor cannot carry a label."""
+    from .const import DOMAIN, OPT_HACA_IGNORE_FLOORS
+
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        raw = entry.options.get(OPT_HACA_IGNORE_FLOORS)
+        return {floor for floor in raw if isinstance(floor, str)} if isinstance(raw, list) else set()
+    return set()
+
+
+def iter_ignore_sources(hass) -> Iterator[tuple[str, Any, set[str], list[str]]]:
+    """Everything that carries a ``haca_ignore*`` label, the floors ticked in
+    the panel, and what each covers.
+
+    The one place that reads them: the scans take from it what they skip, and
+    the panel's "What HACA ignores" page what it lists, so the page cannot show
+    an exclusion the scans do not apply, nor miss one they do.
+
+    Yields ``(kind, entry, checks, entity_ids)``: ``kind`` is ``entity``,
+    ``device``, ``area`` or ``floor``; ``checks`` the issue types it is spared,
+    ``ALL_CHECKS`` for ``haca_ignore`` and for a floor; ``entity_ids`` the
+    entities concerned. A label on a device covers all of its entities. An area
+    covers those Home Assistant shows in it: an entity follows its own area
+    when it has one, its device's otherwise. ``haca_ignore`` on an area, or a
+    floor, leaves ``_LOGIC_DOMAINS`` in the audit; ``haca_ignore_<type>`` names
+    the check it turns off, so it covers them too, and an area that carries
+    both is yielded twice. An area is also covered itself, under the
+    ``area.<id>`` its own issues are filed under.
+
+    Entities and devices come first: a caller that keeps what it was given
+    before an error still has them if the areas cannot be read.
     """
+    from homeassistant.helpers import (
+        area_registry as ar,
+        device_registry as dr,
+        entity_registry as er,
+    )
+
     from .registry_utils import iter_devices
+
+    ent_reg, dev_reg = er.async_get(hass), dr.async_get(hass)
 
     def _checks(labels) -> set[str]:
         if not labels:
@@ -419,17 +453,60 @@ def iter_ignore_labels(ent_reg, dev_reg) -> Iterator[tuple[str, Any, set[str], l
         if checks := _checks(entry.labels):
             yield "entity", entry, checks, [entry.entity_id]
 
-    for device in iter_devices(dev_reg):
+    devices = iter_devices(dev_reg)
+    for device in devices:
         if checks := _checks(getattr(device, "labels", None)):
             covered = ent_reg.entities.get_entries_for_device_id(device.id)
             yield "device", device, checks, [entry.entity_id for entry in covered]
 
+    areas = list(ar.async_get(hass).async_list_areas())
+    labelled = [(area, checks) for area in areas if (checks := _checks(getattr(area, "labels", None)))]
+    floor_ids = _get_ignored_floors(hass)
+    if not labelled and not floor_ids:
+        return
 
-def labelled_ignore_sources(hass) -> list[dict[str, Any]]:
-    """What carries a ``haca_ignore*`` label, as the panel lists it."""
-    from homeassistant.helpers import device_registry as dr, entity_registry as er
+    device_areas = {device.id: getattr(device, "area_id", None) for device in devices}
+    everything: dict[str, list[str]] = {}
+    without_logic: dict[str, list[str]] = {}
+    for entry in ent_reg.entities.values():
+        area_id = entry.area_id or device_areas.get(entry.device_id)
+        if not area_id:
+            continue
+        everything.setdefault(area_id, []).append(entry.entity_id)
+        if entry.device_id or entry.entity_id.partition(".")[0] not in _LOGIC_DOMAINS:
+            without_logic.setdefault(area_id, []).append(entry.entity_id)
+
+    def _covered(area, entities: dict[str, list[str]]) -> list[str]:
+        return [f"area.{area.id}", *entities.get(area.id, ())]
+
+    for area, checks in labelled:
+        if ALL_CHECKS in checks:
+            yield "area", area, {ALL_CHECKS}, _covered(area, without_logic)
+        if rules := checks - {ALL_CHECKS}:
+            yield "area", area, rules, _covered(area, everything)
+
+    if floor_ids:
+        # Not at the top: Home Assistant has floors since 2024.4 only, and
+        # without them there was nothing to tick.
+        from homeassistant.helpers import floor_registry as fr
+
+        for floor in fr.async_get(hass).async_list_floors():
+            if floor.floor_id in floor_ids:
+                yield "floor", floor, {ALL_CHECKS}, [
+                    entity_id
+                    for area in areas
+                    if getattr(area, "floor_id", None) == floor.floor_id
+                    for entity_id in _covered(area, without_logic)
+                ]
+
+
+def list_ignore_sources(hass) -> list[dict[str, Any]]:
+    """What :func:`iter_ignore_sources` yields, as the panel lists it."""
+    id_field = {"entity": "entity_id", "device": "id", "area": "id", "floor": "floor_id"}
 
     def _name(kind: str, entry) -> str:
+        if kind in ("area", "floor"):
+            return entry.name
         if kind == "device":
             return getattr(entry, "name_by_user", None) or getattr(entry, "name", None) or entry.id
         state = hass.states.get(entry.entity_id)
@@ -443,12 +520,13 @@ def labelled_ignore_sources(hass) -> list[dict[str, Any]]:
     sources = [
         {
             "kind": kind,
-            "id": entry.id if kind == "device" else entry.entity_id,
+            "id": getattr(entry, id_field[kind]),
             "name": _name(kind, entry),
             "checks": sorted(checks),
-            "entity_count": len(entity_ids),
+            # Without the areas themselves, which are no entities.
+            "entity_count": sum(not entity_id.startswith("area.") for entity_id in entity_ids),
         }
-        for kind, entry, checks, entity_ids in iter_ignore_labels(er.async_get(hass), dr.async_get(hass))
+        for kind, entry, checks, entity_ids in iter_ignore_sources(hass)
     ]
     return sorted(sources, key=lambda source: (source["kind"], source["name"].casefold()))
 
@@ -456,12 +534,11 @@ def labelled_ignore_sources(hass) -> list[dict[str, Any]]:
 async def async_get_haca_ignored_entity_ids(hass) -> set[str]:
     """Return everything HACA must skip: the labelled ids, and the patterns.
 
-    Three sources, merged into one :class:`IgnoredEntityIds`:
+    Two sources, merged into one :class:`IgnoredEntityIds`:
 
-    1. entity_registry — the ``haca_ignore`` label on the entity itself;
-    2. device_registry — the label on the device, which ignores all of its
-       entities;
-    3. the ``haca_ignore_patterns`` option — globs tested on the entity_id at
+    1. the ``haca_ignore`` label on an entity, a device or an area, and the
+       floors ticked in the panel, see :func:`iter_ignore_sources`;
+    2. the ``haca_ignore_patterns`` option — globs tested on the entity_id at
        lookup time, so they also cover entities that have no registry entry
        at all (a dashboard card pointing at a deleted entity, an integration
        that never set up because its device is unplugged on purpose).
@@ -471,8 +548,6 @@ async def async_get_haca_ignored_entity_ids(hass) -> set[str]:
     with ``in`` — set algebra bypasses the patterns, see
     :class:`IgnoredEntityIds`.
     """
-    from homeassistant.helpers import entity_registry as er, device_registry as dr
-
     store = _ignore_cache_store(hass)
     if store is not None and store[_IGNORE_CACHE_KEY] is not None:
         return store[_IGNORE_CACHE_KEY]
@@ -480,9 +555,7 @@ async def async_get_haca_ignored_entity_ids(hass) -> set[str]:
     ignored: set[str] = set()
     patterns = _get_haca_ignore_patterns(hass)
     try:
-        for _kind, _entry, checks, entity_ids in iter_ignore_labels(
-            er.async_get(hass), dr.async_get(hass)
-        ):
+        for _kind, _entry, checks, entity_ids in iter_ignore_sources(hass):
             if ALL_CHECKS in checks:
                 ignored.update(entity_ids)
     except Exception as exc:
@@ -491,8 +564,8 @@ async def async_get_haca_ignored_entity_ids(hass) -> set[str]:
     result = IgnoredEntityIds(ignored, patterns)
     if store is not None:
         store[_IGNORE_CACHE_KEY] = result
-    # The two counts answer different questions: how many entities carry the
-    # label, and how many patterns each unlabelled entity_id will be tested
+    # The two counts answer different questions: how many ids a label or
+    # a floor covers, and how many patterns each unlabelled entity_id will be tested
     # against. A pattern matches entities that are in no registry, so there is
     # no meaningful total to print here.
     _LOGGER.debug(
@@ -514,26 +587,22 @@ async def async_get_haca_ignored_rules(hass) -> dict[str, frozenset[str]]:
 
     Home Assistant fixes a label's id when the label is created, by slugifying
     its name, so a label created as "HACA ignore never triggered" works as
-    well; renaming it later does not change its id. As with ``haca_ignore``, a
-    label on a device covers each of its entities.
+    well; renaming it later does not change its id. A label on a device covers
+    each of its entities; on an area, everything in it, automations, scripts
+    and scenes included, unlike ``haca_ignore``.
 
-    Returns ``{entity_id: frozenset(issue types)}``, only for entities that
-    carry such a label. Read once per scan, by the coordinator, which drops the
+    Returns ``{entity_id: frozenset(issue types)}``, only for entities covered
+    by such a label. Read once per scan, by the coordinator, which drops the
     matching issues before the score and Repairs see them.
     """
-    from homeassistant.helpers import entity_registry as er, device_registry as dr
-
     rules: dict[str, set[str]] = {}
     try:
-        for _kind, _entry, checks, entity_ids in iter_ignore_labels(
-            er.async_get(hass), dr.async_get(hass)
-        ):
+        for _kind, _entry, checks, entity_ids in iter_ignore_sources(hass):
             if found := checks - {ALL_CHECKS}:
                 for entity_id in entity_ids:
                     rules.setdefault(entity_id, set()).update(found)
-    except Exception as exc:  # noqa: BLE001 — an unreadable registry ignores nothing
+    except Exception as exc:  # noqa: BLE001 — the labels read before it still apply
         _LOGGER.warning("[HACA] Error reading the haca_ignore_<type> labels: %s", exc)
-        return {}
 
     if rules:
         _LOGGER.debug("[HACA] haca_ignore_<type> labels on %d entity_ids", len(rules))

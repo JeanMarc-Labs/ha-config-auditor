@@ -161,7 +161,8 @@ var ISSUE_TYPES_BY_CATEGORY = [
 
 // ─── Rendering ────────────────────────────────────────────────────────────
 
-function renderConfigTab(options, lang, t) {
+// `floors`: Home Assistant's floor entries, or null when they could not be read.
+function renderConfigTab(options, lang, t, floors, esc) {
   // t() is the translation function passed from the panel component
   if (!t) t = (key) => key; // fallback: return key as-is
   var _icon = window._icon || function (n, s) { return ''; };
@@ -378,6 +379,19 @@ function renderConfigTab(options, lang, t) {
       </div>
     </div>` +
 
+    // ── Ignored floors section ──
+    // An area is left out with the label above. Home Assistant puts no label
+    // on a floor, so floors are ticked here.
+    `<div id="cfg-ignore-floors" class="cfg-section" style="padding:16px 20px;"${floors ? ' data-loaded' : ''}>
+      <div class="cfg-section-title">${_icon("home-outline", 18)}${t('config.ignore_floors_title')}</div>
+      <div class="cfg-row-hint" style="margin-top:8px;line-height:1.6;">${t('config.ignore_floors_info')}</div>
+      ${(floors || []).map(floor => `
+      <label class="cfg-row" style="padding:12px 0;cursor:pointer;">
+        <span class="cfg-row-label"><span>${esc(floor.name)}</span></span>
+        <span class="cfg-toggle"><input type="checkbox" class="cfg-floor-toggle" data-floor="${esc(floor.floor_id)}"${(options.haca_ignore_floors || []).includes(floor.floor_id) ? ' checked' : ''}><span class="cfg-toggle-slider"></span></span>
+      </label>`).join('') || `<div class="cfg-row-hint" style="margin-top:10px;">${t(floors ? 'misc.no_data' : 'misc.error_unknown')}</div>`}
+    </div>` +
+
     // ── Global ignore patterns section ──
     // The label above cannot reach an entity that has no registry entry — a
     // dashboard card pointing at a deleted entity, an integration that never
@@ -524,6 +538,7 @@ var DEFAULT_OPTIONS = {
   notify_medium_severity: false,
   notify_low_severity: false,
   noisy_scan_exclude_patterns: [],
+  haca_ignore_floors: [],
   haca_ignore_patterns: [],
   llm_write_enabled: false,
   mcp_server_enabled: false,
@@ -545,7 +560,15 @@ function collectFormOptions(root) {
     if (!checkboxes[i].checked) excluded.push(checkboxes[i].dataset.type);
   }
 
+  // Left out, not empty, when the floors could not be read: an empty list would
+  // forget the ones ticked.
+  var floors = q('#cfg-ignore-floors[data-loaded]');
+  var ignoredFloors = floors ? {
+    haca_ignore_floors: Array.from(floors.querySelectorAll('.cfg-floor-toggle:checked')).map(function (cb) { return cb.dataset.floor; }),
+  } : {};
+
   return {
+    ...ignoredFloors,
     scan_interval: (function () { var el = q('#cfg-scan-interval'); if (!el) return 60; var v = parseInt(el.value, 10); return isNaN(v) ? 60 : Math.max(0, v); })(),
     startup_delay_seconds: num('#cfg-startup-delay', 60),
     startup_scan_enabled: bool('#cfg-startup-scan', true),

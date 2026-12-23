@@ -109,10 +109,13 @@ Le panel H.A.C.A est organisé en **10 onglets principaux** :
 
 ### Ignorer des entités
 
-Deux moyens, cumulables :
+Trois moyens, cumulables :
 
-- **Le label `haca_ignore`** — ajoutez-le à toute entité, appareil ou zone pour l'exclure de tous les scans.
+- **Le label `haca_ignore`** — ajoutez-le à toute entité, appareil ou pièce pour l'exclure de tous les scans. Sur une pièce, il couvre ses appareils et ses entités ; une entité placée dans une autre pièce que son appareil suit la sienne.
+- **Les étages** — Home Assistant ne permet pas d'étiqueter un étage : cochez-le dans *Configuration → Ignorer un étage*. Toutes ses pièces sont couvertes, y compris celles ajoutées plus tard.
 - **Des patterns glob** — *Configuration → Ignorer des entités avec un pattern*, un [glob](https://docs.python.org/3/library/fnmatch.html) par ligne (`sensor.bbq_*`, `climate.garage?`). Toute entité dont l'`entity_id` correspond est ignorée par tous les scans, exactement comme si elle portait le label.
+
+Les automatisations, scripts et scènes rangés dans une pièce ou un étage exclus **restent audités** : une automatisation rangée dans *Garage* peut très bien piloter toute la maison. Pour en exclure une, posez le label sur elle.
 
 Le label ne peut se poser que sur quelque chose que Home Assistant connaît. Une carte qui pointe vers une entité supprimée, ou un appareil éteint volontairement dont l'intégration ne démarre donc jamais, n'a aucune entrée dans le registre — il n'y a rien à étiqueter. Un pattern, lui, se compare à l'`entity_id` brut : il couvre aussi ces cas. Sur une anomalie *entité manquante*, *indisponible* ou *zombie*, le bouton **Ignorer** propose **Ignorer l'entité**, qui ajoute l'entity_id à la liste pour vous.
 
@@ -122,7 +125,7 @@ Pour garder une entité dans l'audit tout en coupant un contrôle pour elle seul
 
 Une alerte tempête ou fuite d'eau censée rester muette des mois : `HACA-AUTO-NEVER_TRIGGERED-8c1a6908` → label `haca_ignore_never_triggered`. Ajoutez aussi `haca_ignore_ghost_automation` pour le jour où, après s'être déclenchée une fois, elle restera muette 90 jours.
 
-Home Assistant dérive l'ID d'un label du nom donné à sa création : un label nommé *HACA ignore never triggered* fonctionne donc aussi ; le renommer ensuite ne change pas son ID. Un label posé sur un appareil couvre toutes ses entités. Les anomalies ainsi écartées ne comptent ni dans le score ni dans les Réparations. Pour couper un contrôle partout, utilisez plutôt *Configuration → Types d'issues à détecter*.
+Home Assistant dérive l'ID d'un label du nom donné à sa création : un label nommé *HACA ignore never triggered* fonctionne donc aussi ; le renommer ensuite ne change pas son ID. Un label posé sur un appareil couvre toutes ses entités ; sur une pièce, tout ce qui y est rangé, automatisations, scripts et scènes compris. Les anomalies ainsi écartées ne comptent ni dans le score ni dans les Réparations. Pour couper un contrôle partout, utilisez plutôt *Configuration → Types d'issues à détecter*.
 
 ---
 

@@ -486,9 +486,10 @@
       "not_reported": "n'est plus détecté",
       "list_title": "Problèmes ignorés",
       "page_title": "Ce que HACA ignore",
-      "page_hint": "Tout ce que HACA laisse de côté, et où revenir dessus. Un changement de type, de label ou de pattern s'applique au prochain scan.",
+      "page_hint": "Tout ce que HACA laisse de côté, et où revenir dessus. Un changement de type, de label, d'étage ou de pattern s'applique au prochain scan.",
       "types_off": "Types de problèmes désactivés",
-      "all_checks": "tous les contrôles"
+      "all_checks": "tous les contrôles",
+      "area": "Pièce"
     },
     "zombie": {
       "searching": "Recherche de suggestions…",
@@ -700,10 +701,12 @@
       "general_settings_sub": "Paramètres généraux, seuils et types d'issues actifs",
       "ha_repairs": "Synchronisation Réparations HA",
       "ha_repairs_hint": "Envoyer les issues HIGH vers Paramètres → Réparations",
-      "haca_ignore_info": "Vous pouvez exclure n'importe quelle area, device, entité, automatisation, scène, script ou helper des scans HACA en lui ajoutant le label <strong>haca_ignore</strong> dans Home Assistant.<br>Allez dans <b>Paramètres → Labels</b> pour créer le label, puis assignez-le aux éléments à ignorer.",
+      "haca_ignore_info": "Vous pouvez exclure n'importe quelle pièce, appareil, entité, automatisation, scène, script ou helper des scans HACA en lui ajoutant le label <strong>haca_ignore</strong> dans Home Assistant.<br>Allez dans <b>Paramètres → Labels</b> pour créer le label, puis assignez-le aux éléments à ignorer.<br>Sur une pièce, le label couvre ses appareils et ses entités ; ses automatisations, scripts et scènes restent audités.",
       "haca_ignore_title": "Ignorer via un label",
       "history_backups": "Historique & Sauvegardes",
       "history_retention": "Rétention de l'historique (jours)",
+      "ignore_floors_info": "Tout ce qui se trouve dans les pièces d'un étage coché est laissé de côté par tous les scans, sauf les automatisations, scripts et scènes. Une pièce ajoutée plus tard à l'étage est couverte aussi.",
+      "ignore_floors_title": "Ignorer un étage",
       "ignore_off_automations": "Ignorer les automatisations désactivées (état off)",
       "ignore_off_automations_hint": "Les automatisations à l'état off ne sont pas auditées. Celle qu'une autre automatisation, un script ou une scène nomme l'est toujours : c'est peut-être ce qui la rallume. Une automatisation désactivée dans le registre des entités est écartée dans tous les cas.",
       "ignore_patterns_examples": "<b>Exemples</b> — <code>sensor.bbq_*</code> masque tous les capteurs du barbecue · <code>*_ipx800</code> masque tout ce qui finit par <code>_ipx800</code> · <code>climate.garage?</code> masque <code>climate.garage1</code> et <code>climate.garage2</code> · <code>media_player.*</code> masque tous les lecteurs multimédias.",

@@ -486,9 +486,10 @@
       "not_reported": "nie jest już wykrywany",
       "list_title": "Zignorowane problemy",
       "page_title": "Co ignoruje HACA",
-      "page_hint": "Wszystko, co HACA pomija, i miejsce, w którym można to zmienić. Zmiana typu, etykiety lub wzorca działa od następnego skanowania.",
+      "page_hint": "Wszystko, co HACA pomija, i miejsce, w którym można to zmienić. Zmiana typu, etykiety, piętra lub wzorca działa od następnego skanowania.",
       "types_off": "Wyłączone typy problemów",
-      "all_checks": "wszystkie kontrole"
+      "all_checks": "wszystkie kontrole",
+      "area": "Obszar"
     },
     "zombie": {
       "searching": "Wyszukiwanie sugestii…",
@@ -700,10 +701,12 @@
       "general_settings_sub": "Ustawienia ogólne, progi i aktywne typy problemów",
       "ha_repairs": "Synchronizacja Napraw HA",
       "ha_repairs_hint": "Wyślij problemy HIGH do Ustawienia → Naprawy",
-      "haca_ignore_info": "Możesz wykluczyć dowolny obszar, urządzenie, encję, automatyzację, scenę, skrypt lub pomocnika ze skanów HACA, dodając etykietę <strong>haca_ignore</strong> w Home Assistant.<br>Przejdź do <b>Ustawienia → Etykiety</b>, aby utworzyć etykietę, a następnie przypisz ją do elementów, które chcesz ignorować.",
+      "haca_ignore_info": "Możesz wykluczyć dowolny obszar, urządzenie, encję, automatyzację, scenę, skrypt lub pomocnika ze skanów HACA, dodając etykietę <strong>haca_ignore</strong> w Home Assistant.<br>Przejdź do <b>Ustawienia → Etykiety</b>, aby utworzyć etykietę, a następnie przypisz ją do elementów, które chcesz ignorować.<br>Na obszarze etykieta obejmuje jego urządzenia i encje; jego automatyzacje, skrypty i sceny są nadal sprawdzane.",
       "haca_ignore_title": "Ignoruj z etykietą",
       "history_backups": "Historia i kopie zapasowe",
       "history_retention": "Przechowywanie historii (dni)",
+      "ignore_floors_info": "Wszystko, co znajduje się w obszarach zaznaczonego piętra, jest pomijane we wszystkich skanach, oprócz automatyzacji, skryptów i scen. Obszar dodany później do piętra również jest objęty.",
+      "ignore_floors_title": "Ignoruj piętro",
       "ignore_off_automations": "Ignoruj wyłączone automatyzacje (stan off)",
       "ignore_off_automations_hint": "Automatyzacje w stanie off nie są sprawdzane. Ta, którą wymienia inna automatyzacja, skrypt lub scena, jest sprawdzana nadal: stamtąd może zostać ponownie włączona. Automatyzacja wyłączona w rejestrze encji jest pomijana w każdym przypadku.",
       "ignore_patterns_examples": "<b>Przykłady</b> — <code>sensor.bbq_*</code> ukrywa wszystkie czujniki grilla · <code>*_ipx800</code> ukrywa wszystko, co kończy się na <code>_ipx800</code> · <code>climate.garage?</code> ukrywa <code>climate.garage1</code> i <code>climate.garage2</code> · <code>media_player.*</code> ukrywa wszystkie odtwarzacze.",

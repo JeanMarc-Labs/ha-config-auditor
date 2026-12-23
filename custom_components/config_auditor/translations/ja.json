@@ -486,9 +486,10 @@
       "not_reported": "現在は検出されていません",
       "list_title": "無視中の問題",
       "page_title": "HACA が無視しているもの",
-      "page_hint": "HACA が対象外にしているすべての項目と、その変更場所です。タイプ、ラベル、パターンの変更は次回のスキャンから反映されます。",
+      "page_hint": "HACA が対象外にしているすべての項目と、その変更場所です。タイプ、ラベル、フロア、パターンの変更は次回のスキャンから反映されます。",
       "types_off": "オフにした問題タイプ",
-      "all_checks": "すべてのチェック"
+      "all_checks": "すべてのチェック",
+      "area": "エリア"
     },
     "zombie": {
       "searching": "提案を検索中…",
@@ -700,10 +701,12 @@
       "general_settings_sub": "一般設定、閾値、検出する問題タイプ",
       "ha_repairs": "HA修復同期",
       "ha_repairs_hint": "HIGHの問題を設定→修復に送信",
-      "haca_ignore_info": "HACAのスキャンから除外するために、Home Assistant で任意のエリア、デバイス、エンティティ、オートメーション、シーン、スクリプト、ヘルパーに <strong>haca_ignore</strong> ラベルを追加可能です。<br>ラベルを作成するには <b>設定 → ラベル</b> に進み、無視したい要素に割り当ててください。",
+      "haca_ignore_info": "HACAのスキャンから除外するために、Home Assistant で任意のエリア、デバイス、エンティティ、オートメーション、シーン、スクリプト、ヘルパーに <strong>haca_ignore</strong> ラベルを追加可能です。<br>ラベルを作成するには <b>設定 → ラベル</b> に進み、無視したい要素に割り当ててください。<br>エリアに付けたラベルは、そのエリアのデバイスとエンティティに適用されます。オートメーション、スクリプト、シーンは引き続きチェックされます。",
       "haca_ignore_title": "ラベルで無視",
       "history_backups": "履歴とバックアップ",
       "history_retention": "履歴保存期間（日）",
+      "ignore_floors_info": "チェックを入れたフロアのエリアにあるものは、オートメーション、スクリプト、シーンを除き、すべてのスキャンから除外されます。後からフロアに追加したエリアも対象になります。",
+      "ignore_floors_title": "フロアを無視",
       "ignore_off_automations": "無効化されたオートメーションを無視（状態 off）",
       "ignore_off_automations_hint": "状態が off のオートメーションは監査しません。ただし、他のオートメーション、スクリプト、シーンが名前を挙げているものは引き続き監査します。そこから再びオンにされる可能性があるためです。エンティティレジストリで無効化されたオートメーションは常に除外されます。",
       "ignore_patterns_examples": "<b>例</b> — <code>sensor.bbq_*</code> はバーベキューのセンサーをすべて非表示 · <code>*_ipx800</code> は <code>_ipx800</code> で終わるものすべてを非表示 · <code>climate.garage?</code> は <code>climate.garage1</code> と <code>climate.garage2</code> を非表示 · <code>media_player.*</code> はすべてのメディアプレーヤーを非表示。",

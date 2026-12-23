@@ -15,6 +15,7 @@ from homeassistant.core import HomeAssistant
 
 from .const import (
     DOMAIN,
+    OPT_HACA_IGNORE_FLOORS,
     OPT_HACA_IGNORE_PATTERNS,
     OPT_IGNORE_OFF_AUTOMATIONS,
     OPT_MCP_SERVER_ENABLED,
@@ -1584,6 +1585,7 @@ async def handle_save_options(
         "battery_last_replaced",   # dict {entity_id: ISO datetime} — battery replacement tracking
         "noisy_scan_exclude_patterns",  # list[str] — glob patterns to skip in noisy entity scan
         OPT_HACA_IGNORE_PATTERNS,  # list[str] — glob patterns ignored by every scan
+        OPT_HACA_IGNORE_FLOORS,  # list[str] — floor_ids whose areas every scan leaves out
         OPT_IGNORE_OFF_AUTOMATIONS,  # false (default) — skip automations turned off
         "llm_write_enabled",   # false (default) — let conversation agents use HACA write tools
         # The three surfaces that reach outside the panel. Off on a new install;
@@ -2410,13 +2412,14 @@ async def handle_list_ignore_sources(
 ) -> None:
     """What HACA leaves out of its scans, besides the issues ignored one by one.
 
-    ``labels``: the entities and devices that carry a ``haca_ignore*`` label,
-    as they are now. ``off_automations``: those the last scan skipped because
-    they are turned off. The types switched off and the patterns are options,
-    which `haca/get_options` already gives. A source that cannot be read is
-    logged and named in ``failed``; the others are still sent.
+    ``labels``: the entities, devices and areas that carry a ``haca_ignore*``
+    label, as they are now. ``floors``: those ticked in the Configuration tab,
+    except one deleted since. ``off_automations``: those the last scan skipped
+    because they are turned off. The types switched off and the patterns are
+    options, which `haca/get_options` already gives. A source that cannot be
+    read is logged and named in ``failed``; the others are still sent.
     """
-    from .translation_utils import labelled_ignore_sources
+    from .translation_utils import list_ignore_sources
 
     _entry, data = _get_entry_data(hass)
     if not data:
@@ -2433,7 +2436,8 @@ async def handle_list_ignore_sources(
 
     result: dict[str, Any] = {"failed": []}
     for source, read in (
-        ("labels", lambda: labelled_ignore_sources(hass)),
+        ("labels", lambda: [s for s in list_ignore_sources(hass) if s["kind"] != "floor"]),
+        ("floors", lambda: [s for s in list_ignore_sources(hass) if s["kind"] == "floor"]),
         ("off_automations", _off_automations),
     ):
         try:

@@ -196,6 +196,11 @@ OPT_LLM_API_ENABLED = "llm_api_enabled"
 # `noisy_scan_exclude_patterns` et comme les `entity_globs` du recorder.
 OPT_HACA_IGNORE_PATTERNS = "haca_ignore_patterns"
 
+# Les étages exclus de tous les scans : la liste de leurs `floor_id`. Une pièce
+# s'exclut avec le label `haca_ignore`, mais Home Assistant ne permet pas de
+# poser un label sur un étage ; il se coche donc dans l'onglet Configuration.
+OPT_HACA_IGNORE_FLOORS = "haca_ignore_floors"
+
 # Ne pas auditer les automatisations éteintes (état `off`, le « Désactiver » de
 # l'éditeur). Faux par défaut : une automatisation éteinte reste chargée, et un
 # clic ou un `automation.turn_on` la relance — un device_id cassé casse alors

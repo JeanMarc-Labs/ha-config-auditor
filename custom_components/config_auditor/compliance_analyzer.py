@@ -206,9 +206,10 @@ class ComplianceAnalyzer:
 
     async def _check_areas_icons(self) -> None:
         """Détecte les areas HA sans icône configurée.
-        
-        haca_ignore sur une area : si TOUTES les entités physiques de l'area
-        ont le label haca_ignore, l'area est ignorée.
+
+        Une area est laissée de côté si elle porte elle-même le label
+        haca_ignore, si son étage est exclu, ou si TOUTES ses entités sont
+        ignorées.
         """
         try:
             area_reg    = ar.async_get(self._hass)
@@ -223,6 +224,9 @@ class ComplianceAnalyzer:
             for area in area_reg.async_list_areas():
                 icon = getattr(area, "icon", None)
                 if icon:
+                    continue
+
+                if f"area.{area.id}" in self._ignored_entity_ids:
                     continue
 
                 # Si TOUTES les entités de l'area ont haca_ignore → skip

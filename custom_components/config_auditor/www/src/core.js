@@ -3235,11 +3235,17 @@
       if (!el) return;
 
       try {
-        const result = await this._hass.callWS({ type: 'haca/get_options' });
+        const [result, floors] = await Promise.all([
+          this._hass.callWS({ type: 'haca/get_options' }),
+          this._hass.callWS({ type: 'config/floor_registry/list' }).catch(err => {
+            _hlog('WRN', 'floors not read: ' + (err?.message || err?.code));
+            return null;
+          }),
+        ]);
         const options = result.options || {};
         const lang = this._language || 'en';
 
-        el.innerHTML = renderConfigTab(options, lang, this.t.bind(this));
+        el.innerHTML = renderConfigTab(options, lang, this.t.bind(this), floors, this.escapeHtml.bind(this));
         this._attachConfigListeners(el, options);
         this._loadIgnoredPage();
 

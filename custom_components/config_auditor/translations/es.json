@@ -486,9 +486,10 @@
       "not_reported": "ya no se detecta",
       "list_title": "Problemas ignorados",
       "page_title": "Lo que HACA ignora",
-      "page_hint": "Todo lo que HACA deja de lado y dónde cambiarlo. Un cambio de tipo, de etiqueta o de patrón se aplica en el próximo escaneo.",
+      "page_hint": "Todo lo que HACA deja de lado y dónde cambiarlo. Un cambio de tipo, de etiqueta, de piso o de patrón se aplica en el próximo escaneo.",
       "types_off": "Tipos de problemas desactivados",
-      "all_checks": "todas las comprobaciones"
+      "all_checks": "todas las comprobaciones",
+      "area": "Área"
     },
     "zombie": {
       "searching": "Buscando sugerencias…",
@@ -700,10 +701,12 @@
       "general_settings_sub": "Configuraciones generales, umbrales y tipos de problemas activos",
       "ha_repairs": "Sincronización Reparaciones HA",
       "ha_repairs_hint": "Enviar problemas HIGH a Configuración → Reparaciones",
-      "haca_ignore_info": "Puede excluir cualquier área, dispositivo, entidad, automatización, escena, script o asistente de los escaneos HACA añadiendo la etiqueta <strong>haca_ignore</strong> en Home Assistant.<br>Vaya a <b>Configuración → Etiquetas</b> para crear la etiqueta y luego asígnela a los elementos que desee ignorar.",
+      "haca_ignore_info": "Puede excluir cualquier área, dispositivo, entidad, automatización, escena, script o asistente de los escaneos HACA añadiendo la etiqueta <strong>haca_ignore</strong> en Home Assistant.<br>Vaya a <b>Configuración → Etiquetas</b> para crear la etiqueta y luego asígnela a los elementos que desee ignorar.<br>En un área, la etiqueta cubre sus dispositivos y entidades; sus automatizaciones, scripts y escenas se siguen auditando.",
       "haca_ignore_title": "Ignorar con etiqueta",
       "history_backups": "Historial y Copias de Seguridad",
       "history_retention": "Retención de historial (días)",
+      "ignore_floors_info": "Todo lo que hay en las áreas de un piso marcado queda fuera de todos los escaneos, salvo las automatizaciones, los scripts y las escenas. Un área añadida más tarde al piso también queda cubierta.",
+      "ignore_floors_title": "Ignorar un piso",
       "ignore_off_automations": "Ignorar automatizaciones desactivadas (estado off)",
       "ignore_off_automations_hint": "Las automatizaciones en estado off no se auditan. Una que otra automatización, un script o una escena nombra sí se audita: desde ahí puede volver a encenderse. Una automatización desactivada en el registro de entidades se omite en cualquier caso.",
       "ignore_patterns_examples": "<b>Ejemplos</b> — <code>sensor.bbq_*</code> oculta todos los sensores de la barbacoa · <code>*_ipx800</code> oculta todo lo que acaba en <code>_ipx800</code> · <code>climate.garage?</code> oculta <code>climate.garage1</code> y <code>climate.garage2</code> · <code>media_player.*</code> oculta todos los reproductores.",

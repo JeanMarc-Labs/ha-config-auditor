@@ -10,7 +10,8 @@ Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 ### Ajouté
 
 - **Une anomalie précise peut être ignorée, avec une raison et une échéance facultatives** — jusqu'ici, seuls une entité entière ou un type d'anomalie entier pouvaient l'être. Le nouveau bouton **Ignorer** de chaque anomalie la retire aussitôt du score, des capteurs, des Réparations, des notifications et des outils MCP ; elle reste ignorée si son automatisation est renommée, et revient au premier scan qui suit son échéance. Les anomalies ignorées sont repliées en bas de leur liste, où chacune peut être rétablie.
-- **Une page *Ce que HACA ignore*, en tête de l'onglet Configuration** — anomalies ignorées, types désactivés, entités et appareils portant un label `haca_ignore`, patterns et automatisations éteintes se réglaient à des endroits différents, et rien ne les montrait ensemble. Chaque ligne mène au réglage à modifier.
+- **Une page *Ce que HACA ignore*, en tête de l'onglet Configuration** — anomalies ignorées, types désactivés, éléments portant un label `haca_ignore`, étages, patterns et automatisations éteintes se réglaient à des endroits différents, et rien ne les montrait ensemble. Chaque ligne mène au réglage à modifier.
+- **Une pièce ou un étage entier peut être exclu de l'audit** — `haca_ignore` posé sur une pièce couvre désormais ses appareils et ses entités ; la documentation l'annonçait déjà, mais le label n'y avait aucun effet. Les étages, qui ne peuvent pas porter de label, se cochent dans l'onglet Configuration. Les automatisations, scripts et scènes qui y sont rangés restent audités, sauf si le label nomme un contrôle (`haca_ignore_<type>`).
 
 ### Modifié
 
