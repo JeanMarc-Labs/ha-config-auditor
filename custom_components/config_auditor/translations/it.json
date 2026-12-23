@@ -486,9 +486,10 @@
       "not_reported": "non più rilevato",
       "list_title": "Problemi ignorati",
       "page_title": "Cosa ignora HACA",
-      "page_hint": "Tutto ciò che HACA lascia da parte e dove modificarlo. Una modifica a un tipo, un'etichetta o un pattern si applica alla prossima scansione.",
+      "page_hint": "Tutto ciò che HACA lascia da parte e dove modificarlo. Una modifica a un tipo, un'etichetta, un piano o un pattern si applica alla prossima scansione.",
       "types_off": "Tipi di problemi disattivati",
-      "all_checks": "tutti i controlli"
+      "all_checks": "tutti i controlli",
+      "area": "Area"
     },
     "zombie": {
       "searching": "Ricerca suggerimenti…",
@@ -700,10 +701,12 @@
       "general_settings_sub": "Impostazioni generali, soglie e tipi di problema attivi",
       "ha_repairs": "Sincronizzazione Riparazioni HA",
       "ha_repairs_hint": "Invia problemi HIGH a Impostazioni → Riparazioni",
-      "haca_ignore_info": "Puoi escludere qualsiasi area, dispositivo, entità, automazione, scena, script o helper dalle scansioni HACA aggiungendo l'etichetta <strong>haca_ignore</strong> in Home Assistant.<br>Vai a <b>Impostazioni → Etichette</b> per creare l'etichetta, poi assegnala agli elementi da ignorare.",
+      "haca_ignore_info": "Puoi escludere qualsiasi area, dispositivo, entità, automazione, scena, script o helper dalle scansioni HACA aggiungendo l'etichetta <strong>haca_ignore</strong> in Home Assistant.<br>Vai a <b>Impostazioni → Etichette</b> per creare l'etichetta, poi assegnala agli elementi da ignorare.<br>Su un'area, l'etichetta copre i suoi dispositivi e le sue entità; le sue automazioni, i suoi script e le sue scene restano controllati.",
       "haca_ignore_title": "Ignora con etichetta",
       "history_backups": "Storico e Backup",
       "history_retention": "Conservazione storico (giorni)",
+      "ignore_floors_info": "Tutto ciò che si trova nelle aree di un piano selezionato è escluso da tutte le scansioni, tranne automazioni, script e scene. Anche un'area aggiunta al piano in seguito è coperta.",
+      "ignore_floors_title": "Ignorare un piano",
       "ignore_off_automations": "Ignora le automazioni disattivate (stato off)",
       "ignore_off_automations_hint": "Le automazioni in stato off non vengono verificate. Una che un'altra automazione, uno script o una scena nomina viene comunque verificata: da lì può essere riaccesa. Un'automazione disattivata nel registro delle entità viene esclusa in ogni caso.",
       "ignore_patterns_examples": "<b>Esempi</b> — <code>sensor.bbq_*</code> nasconde tutti i sensori del barbecue · <code>*_ipx800</code> nasconde tutto ciò che finisce con <code>_ipx800</code> · <code>climate.garage?</code> nasconde <code>climate.garage1</code> e <code>climate.garage2</code> · <code>media_player.*</code> nasconde tutti i lettori multimediali.",

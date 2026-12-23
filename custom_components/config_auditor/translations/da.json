@@ -486,9 +486,10 @@
       "not_reported": "findes ikke længere",
       "list_title": "Ignorerede problemer",
       "page_title": "Hvad HACA ignorerer",
-      "page_hint": "Alt det, HACA springer over, og hvor du ændrer det. En ændring af en type, en etiket eller et mønster gælder fra næste scanning.",
+      "page_hint": "Alt det, HACA springer over, og hvor du ændrer det. En ændring af en type, en etiket, en etage eller et mønster gælder fra næste scanning.",
       "types_off": "Fravalgte problemtyper",
-      "all_checks": "alle kontroller"
+      "all_checks": "alle kontroller",
+      "area": "Område"
     },
     "zombie": {
       "searching": "Søger efter forslag…",
@@ -700,10 +701,12 @@
       "general_settings_sub": "Generelle indstillinger, tærskler og aktive problemtyper",
       "ha_repairs": "HA Reparationer sync",
       "ha_repairs_hint": "Send HIGH-problemer til Indstillinger → Reparationer",
-      "haca_ignore_info": "Du kan udelukke ethvert område, enhed, entitet, automatisering, scene, script eller hjælper fra HACA-scanninger ved at tilføje etiketten <strong>haca_ignore</strong> til den i Home Assistant.<br>Gå til <b>Indstillinger → Etiketter</b> for at oprette etiketten, og tildel den derefter til de elementer, du vil ignorere.",
+      "haca_ignore_info": "Du kan udelukke ethvert område, enhed, entitet, automatisering, scene, script eller hjælper fra HACA-scanninger ved at tilføje etiketten <strong>haca_ignore</strong> til den i Home Assistant.<br>Gå til <b>Indstillinger → Etiketter</b> for at oprette etiketten, og tildel den derefter til de elementer, du vil ignorere.<br>På et område dækker etiketten dets enheder og entiteter; områdets automatiseringer, scripts og scener kontrolleres stadig.",
       "haca_ignore_title": "Ignorer med etiket",
       "history_backups": "Historik og sikkerhedskopier",
       "history_retention": "Historikopbevaring (dage)",
+      "ignore_floors_info": "Alt i områderne på en afkrydset etage udelades fra alle scanninger, undtagen automatiseringer, scripts og scener. Et område, der senere føjes til etagen, er også dækket.",
+      "ignore_floors_title": "Ignorer en etage",
       "ignore_off_automations": "Ignorer deaktiverede automatiseringer (tilstand off)",
       "ignore_off_automations_hint": "Automatiseringer i tilstanden off gennemgås ikke. En, som en anden automatisering, et script eller en scene nævner, gennemgås stadig: derfra kan den blive tændt igen. En automatisering, der er deaktiveret i entitetsregistret, springes altid over.",
       "ignore_patterns_examples": "<b>Eksempler</b> — <code>sensor.bbq_*</code> skjuler alle grillsensorer · <code>*_ipx800</code> skjuler alt, der ender på <code>_ipx800</code> · <code>climate.garage?</code> skjuler <code>climate.garage1</code> og <code>climate.garage2</code> · <code>media_player.*</code> skjuler alle medieafspillere.",

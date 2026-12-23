@@ -486,9 +486,10 @@
       "not_reported": "wird nicht mehr gefunden",
       "list_title": "Ignorierte Probleme",
       "page_title": "Was HACA ignoriert",
-      "page_hint": "Alles, was HACA auslässt, und wo du es änderst. Eine Änderung an einem Typ, einem Label oder einem Muster gilt ab dem nächsten Scan.",
+      "page_hint": "Alles, was HACA auslässt, und wo du es änderst. Eine Änderung an einem Typ, einem Label, einer Etage oder einem Muster gilt ab dem nächsten Scan.",
       "types_off": "Deaktivierte Problemtypen",
-      "all_checks": "alle Prüfungen"
+      "all_checks": "alle Prüfungen",
+      "area": "Bereich"
     },
     "zombie": {
       "searching": "Suche nach Vorschlägen…",
@@ -700,10 +701,12 @@
       "general_settings_sub": "Allgemeine Einstellungen, Schwellwerte und aktive Problemtypen",
       "ha_repairs": "HA Reparaturen-Sync",
       "ha_repairs_hint": "HIGH-Probleme an Einstellungen → Reparaturen senden",
-      "haca_ignore_info": "Du kannst beliebige Bereiche, Geräte, Entitäten, Automatisierungen, Szenen, Skripte oder Helfer aus HACA-Scans ausschließen, indem du ihnen in Home Assistant das Label <strong>haca_ignore</strong> zuweist.<br>Gehe zu <b>Einstellungen → Labels</b>, um das Label zu erstellen, und weise es dann den zu ignorierenden Elementen zu.",
+      "haca_ignore_info": "Du kannst beliebige Bereiche, Geräte, Entitäten, Automatisierungen, Szenen, Skripte oder Helfer aus HACA-Scans ausschließen, indem du ihnen in Home Assistant das Label <strong>haca_ignore</strong> zuweist.<br>Gehe zu <b>Einstellungen → Labels</b>, um das Label zu erstellen, und weise es dann den zu ignorierenden Elementen zu.<br>Bei einem Bereich deckt das Label dessen Geräte und Entitäten ab; seine Automatisierungen, Skripte und Szenen werden weiterhin geprüft.",
       "haca_ignore_title": "Mit Label ignorieren",
       "history_backups": "Verlauf & Backups",
       "history_retention": "Verlaufsaufbewahrung (Tage)",
+      "ignore_floors_info": "Alles in den Bereichen einer angehakten Etage wird von allen Scans ausgelassen, außer Automatisierungen, Skripten und Szenen. Ein Bereich, der später zur Etage hinzukommt, ist ebenfalls abgedeckt.",
+      "ignore_floors_title": "Eine Etage ignorieren",
       "ignore_off_automations": "Deaktivierte Automatisierungen ignorieren (Zustand off)",
       "ignore_off_automations_hint": "Automatisierungen im Zustand off werden nicht geprüft. Eine, die eine andere Automatisierung, ein Skript oder eine Szene nennt, wird weiter geprüft – von dort aus kann sie wieder eingeschaltet werden. Eine in der Entitätsregistrierung deaktivierte Automatisierung wird in jedem Fall übersprungen.",
       "ignore_patterns_examples": "<b>Beispiele</b> — <code>sensor.bbq_*</code> blendet alle Grill-Sensoren aus · <code>*_ipx800</code> blendet alles aus, das auf <code>_ipx800</code> endet · <code>climate.garage?</code> blendet <code>climate.garage1</code> und <code>climate.garage2</code> aus · <code>media_player.*</code> blendet alle Medienplayer aus.",

@@ -1,4 +1,4 @@
-// HACA-BUILD: bcc845f9  2026-12-23T12:00:34Z
+// HACA-BUILD: d54cdbba  2026-12-23T12:21:08Z
 // ── config_tab.js ──────────────────────────────────────────
 // ── config_tab.js ─────────────────────────────────────────────────────────
 // Onglet Configuration du panel HACA
@@ -163,7 +163,8 @@ var ISSUE_TYPES_BY_CATEGORY = [
 
 // ─── Rendering ────────────────────────────────────────────────────────────
 
-function renderConfigTab(options, lang, t) {
+// `floors`: Home Assistant's floor entries, or null when they could not be read.
+function renderConfigTab(options, lang, t, floors, esc) {
   // t() is the translation function passed from the panel component
   if (!t) t = (key) => key; // fallback: return key as-is
   var _icon = window._icon || function (n, s) { return ''; };
@@ -380,6 +381,19 @@ function renderConfigTab(options, lang, t) {
       </div>
     </div>` +
 
+    // ── Ignored floors section ──
+    // An area is left out with the label above. Home Assistant puts no label
+    // on a floor, so floors are ticked here.
+    `<div id="cfg-ignore-floors" class="cfg-section" style="padding:16px 20px;"${floors ? ' data-loaded' : ''}>
+      <div class="cfg-section-title">${_icon("home-outline", 18)}${t('config.ignore_floors_title')}</div>
+      <div class="cfg-row-hint" style="margin-top:8px;line-height:1.6;">${t('config.ignore_floors_info')}</div>
+      ${(floors || []).map(floor => `
+      <label class="cfg-row" style="padding:12px 0;cursor:pointer;">
+        <span class="cfg-row-label"><span>${esc(floor.name)}</span></span>
+        <span class="cfg-toggle"><input type="checkbox" class="cfg-floor-toggle" data-floor="${esc(floor.floor_id)}"${(options.haca_ignore_floors || []).includes(floor.floor_id) ? ' checked' : ''}><span class="cfg-toggle-slider"></span></span>
+      </label>`).join('') || `<div class="cfg-row-hint" style="margin-top:10px;">${t(floors ? 'misc.no_data' : 'misc.error_unknown')}</div>`}
+    </div>` +
+
     // ── Global ignore patterns section ──
     // The label above cannot reach an entity that has no registry entry — a
     // dashboard card pointing at a deleted entity, an integration that never
@@ -526,6 +540,7 @@ var DEFAULT_OPTIONS = {
   notify_medium_severity: false,
   notify_low_severity: false,
   noisy_scan_exclude_patterns: [],
+  haca_ignore_floors: [],
   haca_ignore_patterns: [],
   llm_write_enabled: false,
   mcp_server_enabled: false,
@@ -547,7 +562,15 @@ function collectFormOptions(root) {
     if (!checkboxes[i].checked) excluded.push(checkboxes[i].dataset.type);
   }
 
+  // Left out, not empty, when the floors could not be read: an empty list would
+  // forget the ones ticked.
+  var floors = q('#cfg-ignore-floors[data-loaded]');
+  var ignoredFloors = floors ? {
+    haca_ignore_floors: Array.from(floors.querySelectorAll('.cfg-floor-toggle:checked')).map(function (cb) { return cb.dataset.floor; }),
+  } : {};
+
   return {
+    ...ignoredFloors,
     scan_interval: (function () { var el = q('#cfg-scan-interval'); if (!el) return 60; var v = parseInt(el.value, 10); return isNaN(v) ? 60 : Math.max(0, v); })(),
     startup_delay_seconds: num('#cfg-startup-delay', 60),
     startup_scan_enabled: bool('#cfg-startup-scan', true),
@@ -3834,11 +3857,17 @@ function _updateTypeCounts(el) {
       if (!el) return;
 
       try {
-        const result = await this._hass.callWS({ type: 'haca/get_options' });
+        const [result, floors] = await Promise.all([
+          this._hass.callWS({ type: 'haca/get_options' }),
+          this._hass.callWS({ type: 'config/floor_registry/list' }).catch(err => {
+            _hlog('WRN', 'floors not read: ' + (err?.message || err?.code));
+            return null;
+          }),
+        ]);
         const options = result.options || {};
         const lang = this._language || 'en';
 
-        el.innerHTML = renderConfigTab(options, lang, this.t.bind(this));
+        el.innerHTML = renderConfigTab(options, lang, this.t.bind(this), floors, this.escapeHtml.bind(this));
         this._attachConfigListeners(el, options);
         this._loadIgnoredPage();
 
@@ -9759,7 +9788,7 @@ function _updateTypeCounts(el) {
       read('haca/list_ignored'), read('haca/list_ignore_sources'), read('haca/get_options'),
     ]);
     for (const source of sources.failed || []) failed.add(source);
-    if (failed.has('haca/list_ignore_sources')) ['labels', 'off_automations'].forEach(s => failed.add(s));
+    if (failed.has('haca/list_ignore_sources')) ['labels', 'floors', 'off_automations'].forEach(s => failed.add(s));
 
     const esc = (text) => this.escapeHtml(text);
     const options = saved.options || {};
@@ -9773,21 +9802,30 @@ function _updateTypeCounts(el) {
     const chips = (items) => `<div class="ignored-chips">${items.join('')}</div>`;
     const patterns = (list) => chips((list || []).map(p => chip(`<code>${esc(p)}</code>`)));
 
-    const labelRow = (source) => {
+    const sourceRow = (source) => {
       const checks = source.checks.map(
         c => (c === '*' ? this.t('ignore.all_checks') : this._issueTypeLabel(c))
       ).join(', ');
-      const device = source.kind === 'device';
+      const count = `${this.t('tabs.entities')}: ${Number(source.entity_count)}`;
+      const what = {
+        entity: esc(source.id),
+        area: `${this.t('ignore.area')} · ${count}`,
+      }[source.kind] || count;
+      const url = {
+        device: '/config/devices/device/' + encodeURIComponent(source.id),
+        area: '/config/areas/area/' + encodeURIComponent(source.id),
+        floor: '/config/areas',
+      }[source.kind];
       return `
         <div class="ignored-row">
           <div class="ignored-info">
             <div class="ignored-name">${esc(source.name)}</div>
-            <div class="ignored-what">${device ? `${this.t('tabs.entities')}: ${Number(source.entity_count)}` : esc(source.id)}</div>
+            <div class="ignored-what">${what}</div>
             <div class="ignored-why">${esc(checks)}</div>
           </div>
           <div class="ignored-btns">
-            ${device
-              ? `<a href="/config/devices/device/${encodeURIComponent(source.id)}" target="_blank"><button>${_icon('open-in-new', 14)} ${this.t('actions.view')}</button></a>`
+            ${url
+              ? `<a href="${url}" target="_blank"><button>${_icon('open-in-new', 14)} ${this.t('actions.view')}</button></a>`
               : `<button data-more-info="${esc(source.id)}">${_icon('open-in-new', 14)} ${this.t('actions.view')}</button>`}
           </div>
         </div>`;
@@ -9795,6 +9833,7 @@ function _updateTypeCounts(el) {
 
     const types = options.excluded_issue_types || [];
     const labels = sources.labels || [];
+    const floors = sources.floors || [];
     const off = sources.off_automations || [];
     const blocks = [
       { id: 'issues', source: 'haca/list_ignored', title: this.t('ignore.list_title'), count: issues.length, html: '' },
@@ -9805,7 +9844,11 @@ function _updateTypeCounts(el) {
       },
       {
         id: 'labels', source: 'labels', title: this.t('config.haca_ignore_title'), count: labels.length,
-        html: labels.map(labelRow).join(''), jump: '#cfg-ignore-label',
+        html: labels.map(sourceRow).join(''), jump: '#cfg-ignore-label',
+      },
+      {
+        id: 'floors', source: 'floors', title: this.t('config.ignore_floors_title'), count: floors.length,
+        html: floors.map(sourceRow).join(''), jump: '#cfg-ignore-floors',
       },
       {
         id: 'patterns', source: 'haca/get_options', title: this.t('config.ignore_patterns_title'),

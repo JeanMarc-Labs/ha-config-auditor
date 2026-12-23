@@ -2,7 +2,7 @@
 
 The page lists every way something is left out of the audit. It is only worth
 reading if it shows exactly what the scans apply: both take the labels from
-`iter_ignore_labels`, and the first tests pin that they agree. The command
+`iter_ignore_sources`, and the first tests pin that they agree. The command
 behind the page then runs in a real Home Assistant, and the last tests hold the
 panel's sources to what they rely on.
 
@@ -34,7 +34,7 @@ from custom_components.config_auditor.tests.test_issue_ignores import _call, _ha
 from custom_components.config_auditor.translation_utils import (
     async_get_haca_ignored_entity_ids,
     async_get_haca_ignored_rules,
-    labelled_ignore_sources,
+    list_ignore_sources,
 )
 
 BASE = Path(__file__).parent.parent
@@ -69,7 +69,7 @@ class TestTheLabels:
             "light.lamp": frozenset({"stale_entity"}),
         }
         assert [
-            (s["kind"], s["id"], s["checks"], s["entity_count"]) for s in labelled_ignore_sources(hass)
+            (s["kind"], s["id"], s["checks"], s["entity_count"]) for s in list_ignore_sources(hass)
         ] == [
             ("device", "alarm", ["never_triggered"], 1),
             ("device", "pump", ["*"], 2),
@@ -89,7 +89,7 @@ class TestTheLabels:
         hass.add_state("light.a", "on", {"friendly_name": "Lamp"})
         # Disabled: in the registry, with no state to read a name from.
         hass.add_registry_entry(MockRegistryEntry("light.b", labels={"haca_ignore"}, disabled_by="user"))
-        assert [s["name"] for s in labelled_ignore_sources(hass)] == [
+        assert [s["name"] for s in list_ignore_sources(hass)] == [
             "Aqara leak", "Pool pump", "Lamp", "light.b",
         ]
 
@@ -102,7 +102,7 @@ class TestTheCommand:
         async with _haca(tmp_path, {"ignore_off_automations": True}) as haca:
             assert _unknown_services(await haca.scan()) == ["light.nope_one", "light.nope_two"]
             assert await _call(haca.hass, ws.handle_list_ignore_sources) == {
-                "failed": [], "labels": [], "off_automations": [],
+                "failed": [], "labels": [], "floors": [], "off_automations": [],
             }
 
             registry = er.async_get(haca.hass)
@@ -127,11 +127,11 @@ class TestTheCommand:
         data = {"automation_analyzer": SimpleNamespace(off_automation_ids={"automation.b", "automation.a"})}
         with (
             patch.object(ws, "_get_entry_data", return_value=(MagicMock(), data)),
-            patch.object(translation_utils, "labelled_ignore_sources", side_effect=RuntimeError("registry")),
+            patch.object(translation_utils, "list_ignore_sources", side_effect=RuntimeError("registry")),
             patch.object(MockHass, "async_block_till_done", _nothing, create=True),
         ):
             result = await _call(MockHass(), ws.handle_list_ignore_sources)
-        assert result["failed"] == ["labels"] and result["labels"] == []
+        assert result["failed"] == ["labels", "floors"] and result["labels"] == result["floors"] == []
         assert [a["name"] for a in result["off_automations"]] == ["automation.a", "automation.b"]
         assert "registry" in caplog.text
 
@@ -197,7 +197,7 @@ class TestThePanel:
         config_tab = self._source("config_tab.js")
         assert '<div id="ignored-page"' in config_tab
         targets = re.findall(r"jump: '([#.])([\w-]+)'", self._source("ignores.js"))
-        assert len(targets) == 5
+        assert len(targets) == 6
         for kind, name in targets:
             attribute = "id" if kind == "#" else "class"
             assert f'{attribute}="{name}"' in config_tab, name

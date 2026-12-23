@@ -486,9 +486,10 @@
       "not_reported": "no longer found",
       "list_title": "Ignored issues",
       "page_title": "What HACA ignores",
-      "page_hint": "Everything HACA leaves out, and where to change it. A change to a type, a label or a pattern applies at the next scan.",
+      "page_hint": "Everything HACA leaves out, and where to change it. A change to a type, a label, a floor or a pattern applies at the next scan.",
       "types_off": "Issue types turned off",
-      "all_checks": "all checks"
+      "all_checks": "all checks",
+      "area": "Area"
     },
     "zombie": {
       "searching": "Searching for suggestions…",
@@ -700,10 +701,12 @@
       "general_settings_sub": "General settings, thresholds and active issue types",
       "ha_repairs": "HA Repairs sync",
       "ha_repairs_hint": "Push HIGH issues to Settings → Repairs",
-      "haca_ignore_info": "You can exclude any area, device, entity, automation, scene, script or helper from HACA scans by adding the <strong>haca_ignore</strong> label to it in Home Assistant.<br>Go to <b>Settings → Labels</b> to create the label, then assign it to the elements you want to ignore.",
+      "haca_ignore_info": "You can exclude any area, device, entity, automation, scene, script or helper from HACA scans by adding the <strong>haca_ignore</strong> label to it in Home Assistant.<br>Go to <b>Settings → Labels</b> to create the label, then assign it to the elements you want to ignore.<br>On an area, the label covers its devices and entities; its automations, scripts and scenes are still audited.",
       "haca_ignore_title": "Ignore with label",
       "history_backups": "History & Backups",
       "history_retention": "History retention (days)",
+      "ignore_floors_info": "Everything in the areas of a ticked floor is left out of all scans, except automations, scripts and scenes. An area added to the floor later is covered too.",
+      "ignore_floors_title": "Ignore a floor",
       "ignore_off_automations": "Ignore disabled automations (state off)",
       "ignore_off_automations_hint": "Automations whose state is off are not audited. One that another automation, a script or a scene names still is: it may be what turns it back on. An automation disabled in the entity registry is skipped either way.",
       "ignore_patterns_examples": "<b>Examples</b> — <code>sensor.bbq_*</code> hides every BBQ sensor · <code>*_ipx800</code> hides anything ending in <code>_ipx800</code> · <code>climate.garage?</code> hides <code>climate.garage1</code> and <code>climate.garage2</code> · <code>media_player.*</code> hides every media player.",

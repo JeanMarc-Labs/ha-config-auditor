@@ -486,9 +486,10 @@
       "not_reported": "hittas inte längre",
       "list_title": "Ignorerade problem",
       "page_title": "Vad HACA ignorerar",
-      "page_hint": "Allt som HACA hoppar över, och var du ändrar det. En ändring av en typ, en etikett eller ett mönster gäller från nästa skanning.",
+      "page_hint": "Allt som HACA hoppar över, och var du ändrar det. En ändring av en typ, en etikett, en våning eller ett mönster gäller från nästa skanning.",
       "types_off": "Avstängda problemtyper",
-      "all_checks": "alla kontroller"
+      "all_checks": "alla kontroller",
+      "area": "Område"
     },
     "zombie": {
       "searching": "Söker efter förslag…",
@@ -700,10 +701,12 @@
       "general_settings_sub": "Allmänna inställningar, trösklar och aktiva problemtyper",
       "ha_repairs": "HA Reparationer sync",
       "ha_repairs_hint": "Skicka HIGH-problem till Inställningar → Reparationer",
-      "haca_ignore_info": "Du kan utesluta vilket område, enhet, entitet, automation, scen, skript eller hjälpare som helst från HACA-skanningar genom att lägga till etiketten <strong>haca_ignore</strong> på den i Home Assistant.<br>Gå till <b>Inställningar → Etiketter</b> för att skapa etiketten och tilldela den sedan till de element du vill ignorera.",
+      "haca_ignore_info": "Du kan utesluta vilket område, enhet, entitet, automation, scen, skript eller hjälpare som helst från HACA-skanningar genom att lägga till etiketten <strong>haca_ignore</strong> på den i Home Assistant.<br>Gå till <b>Inställningar → Etiketter</b> för att skapa etiketten och tilldela den sedan till de element du vill ignorera.<br>På ett område omfattar etiketten dess enheter och entiteter; områdets automationer, skript och scener granskas fortfarande.",
       "haca_ignore_title": "Ignorera med etikett",
       "history_backups": "Historik och säkerhetskopior",
       "history_retention": "Historikuppbevarning (dagar)",
+      "ignore_floors_info": "Allt i områdena på en markerad våning utesluts från alla skanningar, utom automationer, skript och scener. Ett område som läggs till på våningen senare omfattas också.",
+      "ignore_floors_title": "Ignorera en våning",
       "ignore_off_automations": "Ignorera inaktiverade automationer (tillstånd off)",
       "ignore_off_automations_hint": "Automationer i tillståndet off granskas inte. En som en annan automation, ett skript eller en scen nämner granskas ändå: därifrån kan den slås på igen. En automation som är inaktiverad i entitetsregistret hoppas alltid över.",
       "ignore_patterns_examples": "<b>Exempel</b> — <code>sensor.bbq_*</code> döljer alla grillsensorer · <code>*_ipx800</code> döljer allt som slutar på <code>_ipx800</code> · <code>climate.garage?</code> döljer <code>climate.garage1</code> och <code>climate.garage2</code> · <code>media_player.*</code> döljer alla mediaspelare.",

@@ -190,16 +190,30 @@ class MockDeviceRegistry:
         return self._devices.get(device_id)
 
 
+class MockAreaRegistry:
+    """Minimal area registry mock."""
+
+    def __init__(self):
+        self.areas: dict = {}
+
+    def async_list_areas(self):
+        return self.areas.values()
+
+    def async_get_area(self, area_id: str):
+        return self.areas.get(area_id)
+
+
 class MockHass:
     """Minimal HomeAssistant mock sufficient for all HACA unit tests.
 
-    Crucially, pre-populates hass.data with the entity/device registry keys
-    so that er.async_get(hass) / dr.async_get(hass) via @singleton return
-    our mocks instead of creating empty unloaded EntityRegistry instances.
+    Crucially, pre-populates hass.data with the entity/device/area registry
+    keys so that er.async_get(hass) / dr.async_get(hass) / ar.async_get(hass)
+    via @singleton return our mocks instead of creating empty unloaded
+    registries.
     """
 
     def __init__(self, config_dir: str = "/tmp/haca_test"):
-        from homeassistant.helpers import entity_registry as er, device_registry as dr
+        from homeassistant.helpers import area_registry as ar, entity_registry as er, device_registry as dr
 
         self.config = MagicMock()
         self.config.config_dir = config_dir
@@ -219,6 +233,7 @@ class MockHass:
         self.data: dict = {
             er.DATA_REGISTRY: self._entity_registry,
             dr.DATA_REGISTRY: self._device_registry,
+            ar.DATA_REGISTRY: MockAreaRegistry(),
         }
 
     def add_state(self, entity_id: str, state: str = "on", attributes: dict | None = None):

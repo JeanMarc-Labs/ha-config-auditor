@@ -10,7 +10,8 @@ Versioning: [Semantic Versioning](https://semver.org/)
 ### Added
 
 - **One precise issue can be ignored, with an optional reason and end date** — until now only a whole entity or a whole issue type could be. The new **Ignore** button on each issue takes it out of the score, the sensors, Repairs, the notifications and the MCP tools at once; it stays ignored when its automation is renamed, and comes back with the first scan after its end date. Ignored issues are folded at the bottom of their list, where each can be brought back.
-- **A *What HACA ignores* page, at the top of the Configuration tab** — ignored issues, issue types turned off, entities and devices with a `haca_ignore` label, patterns and turned-off automations were set in different places, and nothing showed them together. Each line leads to where it is changed.
+- **A *What HACA ignores* page, at the top of the Configuration tab** — ignored issues, issue types turned off, what carries a `haca_ignore` label, floors, patterns and turned-off automations were set in different places, and nothing showed them together. Each line leads to where it is changed.
+- **A whole area or a whole floor can be left out of the audit** — `haca_ignore` on an area now covers its devices and entities; the documentation already said so, but the label had no effect there. Floors, which cannot carry a label, are ticked in the Configuration tab. The automations, scripts and scenes filed there stay audited, unless the label names one check (`haca_ignore_<type>`).
 
 ### Changed
 

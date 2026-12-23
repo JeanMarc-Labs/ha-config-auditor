@@ -109,10 +109,13 @@ The H.A.C.A panel is organized into **10 main tabs**:
 
 ### Ignoring entities
 
-Two ways, and they add up:
+Three ways, and they add up:
 
-- **The `haca_ignore` label** — add it to any entity, device or area to exclude it from all scans.
+- **The `haca_ignore` label** — add it to any entity, device or area to exclude it from all scans. On an area, it covers the area's devices and entities; an entity placed in another area than its device follows its own.
+- **Floors** — Home Assistant has no labels on floors, so tick them under *Configuration → Ignore a floor*. Every area of the floor is covered, including those added later.
 - **Glob patterns** — *Configuration → Ignore entities with a pattern*, one [glob](https://docs.python.org/3/library/fnmatch.html) per line (`sensor.bbq_*`, `climate.garage?`). Any entity whose `entity_id` matches is skipped by every scan, exactly as if it carried the label.
+
+The automations, scripts and scenes filed in an excluded area or floor **stay audited**: one filed under *Garage* may well run the whole house. Put the label on the automation itself to exclude it.
 
 The label can only be put on something Home Assistant knows about. A card pointing at an entity you deleted, or a device you power down on purpose whose integration therefore never starts, has no registry entry at all — there is nothing to label. A pattern is tested on the `entity_id` itself, so it covers those too. On a *missing*, *unavailable* or *zombie entity* issue, the **Ignore** button offers **Ignore entity**, which adds that entity_id to the list for you.
 
@@ -122,7 +125,7 @@ To keep an entity in the audit but turn one check off for it, give it a label wh
 
 A storm or leak alert meant to stay quiet for months: `HACA-AUTO-NEVER_TRIGGERED-8c1a6908` → label `haca_ignore_never_triggered`. Add `haca_ignore_ghost_automation` as well for when, having run once, it stays quiet for 90 days.
 
-Home Assistant derives a label's ID from the name it is created with, so a label named *HACA ignore never triggered* works too; renaming it afterwards does not change its ID. A label on a device covers all its entities. The issues it removes count neither in the score nor in Repairs. To turn a check off everywhere, use *Configuration → Issue types to detect* instead.
+Home Assistant derives a label's ID from the name it is created with, so a label named *HACA ignore never triggered* works too; renaming it afterwards does not change its ID. A label on a device covers all its entities; on an area, everything filed there, automations, scripts and scenes included. The issues it removes count neither in the score nor in Repairs. To turn a check off everywhere, use *Configuration → Issue types to detect* instead.
 
 ---
 

@@ -302,7 +302,7 @@
       read('haca/list_ignored'), read('haca/list_ignore_sources'), read('haca/get_options'),
     ]);
     for (const source of sources.failed || []) failed.add(source);
-    if (failed.has('haca/list_ignore_sources')) ['labels', 'off_automations'].forEach(s => failed.add(s));
+    if (failed.has('haca/list_ignore_sources')) ['labels', 'floors', 'off_automations'].forEach(s => failed.add(s));
 
     const esc = (text) => this.escapeHtml(text);
     const options = saved.options || {};
@@ -316,21 +316,30 @@
     const chips = (items) => `<div class="ignored-chips">${items.join('')}</div>`;
     const patterns = (list) => chips((list || []).map(p => chip(`<code>${esc(p)}</code>`)));
 
-    const labelRow = (source) => {
+    const sourceRow = (source) => {
       const checks = source.checks.map(
         c => (c === '*' ? this.t('ignore.all_checks') : this._issueTypeLabel(c))
       ).join(', ');
-      const device = source.kind === 'device';
+      const count = `${this.t('tabs.entities')}: ${Number(source.entity_count)}`;
+      const what = {
+        entity: esc(source.id),
+        area: `${this.t('ignore.area')} · ${count}`,
+      }[source.kind] || count;
+      const url = {
+        device: '/config/devices/device/' + encodeURIComponent(source.id),
+        area: '/config/areas/area/' + encodeURIComponent(source.id),
+        floor: '/config/areas',
+      }[source.kind];
       return `
         <div class="ignored-row">
           <div class="ignored-info">
             <div class="ignored-name">${esc(source.name)}</div>
-            <div class="ignored-what">${device ? `${this.t('tabs.entities')}: ${Number(source.entity_count)}` : esc(source.id)}</div>
+            <div class="ignored-what">${what}</div>
             <div class="ignored-why">${esc(checks)}</div>
           </div>
           <div class="ignored-btns">
-            ${device
-              ? `<a href="/config/devices/device/${encodeURIComponent(source.id)}" target="_blank"><button>${_icon('open-in-new', 14)} ${this.t('actions.view')}</button></a>`
+            ${url
+              ? `<a href="${url}" target="_blank"><button>${_icon('open-in-new', 14)} ${this.t('actions.view')}</button></a>`
               : `<button data-more-info="${esc(source.id)}">${_icon('open-in-new', 14)} ${this.t('actions.view')}</button>`}
           </div>
         </div>`;
@@ -338,6 +347,7 @@
 
     const types = options.excluded_issue_types || [];
     const labels = sources.labels || [];
+    const floors = sources.floors || [];
     const off = sources.off_automations || [];
     const blocks = [
       { id: 'issues', source: 'haca/list_ignored', title: this.t('ignore.list_title'), count: issues.length, html: '' },
@@ -348,7 +358,11 @@
       },
       {
         id: 'labels', source: 'labels', title: this.t('config.haca_ignore_title'), count: labels.length,
-        html: labels.map(labelRow).join(''), jump: '#cfg-ignore-label',
+        html: labels.map(sourceRow).join(''), jump: '#cfg-ignore-label',
+      },
+      {
+        id: 'floors', source: 'floors', title: this.t('config.ignore_floors_title'), count: floors.length,
+        html: floors.map(sourceRow).join(''), jump: '#cfg-ignore-floors',
       },
       {
         id: 'patterns', source: 'haca/get_options', title: this.t('config.ignore_patterns_title'),
