@@ -1,4 +1,4 @@
-// HACA-BUILD: 32740c85  2026-12-23T13:21:24Z
+// HACA-BUILD: ebb5f141  2026-12-23T13:43:30Z
 // ── config_tab.js ──────────────────────────────────────────
 // ── config_tab.js ─────────────────────────────────────────────────────────
 // Onglet Configuration du panel HACA
@@ -1738,6 +1738,16 @@ function _updateTypeCounts(el) {
         .object-name { font-weight: 700; color: var(--primary-text-color); word-break: break-word; }
         .object-banner button { margin-left: auto; padding: 6px 12px; font-size: 12px; background: var(--card-background-color); }
         .object-banner button:hover { background: var(--primary-color); }
+        .object-item { margin: 10px 0; border: 1px solid var(--divider-color); border-left: 6px solid var(--info-color, #26c6da); border-radius: 12px; }
+        .object-item.high   { border-left-color: var(--error-color, #ef5350); }
+        .object-item.medium { border-left-color: var(--warning-color, #ffa726); }
+        .object-item > summary { display: flex; align-items: center; box-sizing: border-box; padding: 10px 14px; border-radius: 6px 11px 11px 6px; cursor: pointer; }
+        .object-item > summary::-webkit-details-marker { display: none; }
+        .object-item > summary > svg { transition: transform 0.15s ease; }
+        .object-item[open] > summary > svg { transform: rotate(90deg); }
+        .object-gain { display: flex; flex-shrink: 0; min-width: 64px; }
+        .object-id { font-size: 12px; font-weight: 400; color: var(--secondary-text-color); word-break: break-word; }
+        .object-issues { padding: 0 14px; }
 
         /* ── TABS (top-level) ─────────────────────── */
         .tabs-container {
@@ -2035,20 +2045,22 @@ function _updateTypeCounts(el) {
           /* Issues */
           .issue-list { padding: 6px 10px 16px; }
           .issue-item { padding: 12px; margin: 10px 0; }
+          .object-issues { padding: 0 8px; }
           .issue-main { flex-direction: column; gap: 10px; }
-          .issue-btns { width: 100%; }
+          .issue-btns { width: 100%; flex-wrap: wrap; }
           .issue-btns button { flex: 1; justify-content: center; }
           .ignored-row { flex-direction: column; align-items: stretch; }
           .start-hint { display: block; margin: 4px 0 0; }
           .start-row { flex-wrap: wrap; gap: 4px 10px; }
           .start-row .start-what { flex-basis: calc(100% - 110px); }
-          .start-row > svg { display: none !important; }
+          button.start-row > svg { display: none !important; }
           .issue-title { font-size: 14px; }
           .issue-message { font-size: 13px; }
 
           /* Section headers */
           .section-header { padding: 12px 14px; }
           .section-header h2 { font-size: 14px; }
+          .segment-bar { flex-wrap: wrap; }
           .section-header-btns { width: 100%; }
           .section-header-btns button { flex: 1; justify-content: center; }
 
@@ -2459,6 +2471,10 @@ function _updateTypeCounts(el) {
             <div id="subtab-all" class="subtab-content active">
               <div class="section-header">
                 <h2>${_icon("alert-circle-outline")} ${this.t('sections.all_issues')}</h2>
+                <div class="segment-bar" id="issue-view">
+                  <button class="segment-btn" data-view="category">${_icon("view-list", 16)} ${this.t('issues.by_category')}</button>
+                  <button class="segment-btn" data-view="object">${_icon("card-outline", 16)} ${this.t('issues.by_object')}</button>
+                </div>
               </div>
               <div class="filter-bar" id="filter-bar-issues-all">
                 <span class="filter-label">${this.t('filter.label')}</span>
@@ -3255,6 +3271,7 @@ function _updateTypeCounts(el) {
       this.shadowRoot.querySelector('#recorder-stat-btn')?.addEventListener('click', () => this.switchTab('recorder'));
 
       this._initScoreBlock();
+      this._initIssueView();
 
       // Summary stat-cards → jump to Issues tab with matching subtab
       this.shadowRoot.querySelectorAll('.stat-card[data-category]').forEach(card => {
@@ -3383,7 +3400,7 @@ function _updateTypeCounts(el) {
       });
 
       // Segment controls (3rd level: Issues / Scores)
-      this.shadowRoot.querySelectorAll('.segment-btn').forEach(btn => {
+      this.shadowRoot.querySelectorAll('.segment-btn[data-seg]').forEach(btn => {
         btn.addEventListener('click', () => this._switchSegment(btn));
       });
 
@@ -5242,7 +5259,7 @@ function _updateTypeCounts(el) {
         <span style="font-size:12px;color:var(--secondary-text-color);">
           ${from}–${to} / <strong>${total}</strong>
         </span>
-        <div style="display:flex;gap:4px;align-items:center;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
           ${navBtn('', 'mdi:page-first',  page === 0,              0)}
           ${navBtn(this.t('pagination.prev'), 'mdi:chevron-left',  page === 0,              page - 1)}
           <span style="font-size:12px;color:var(--secondary-text-color);white-space:nowrap;padding:0 4px;">${pageLabel}</span>
@@ -9194,7 +9211,12 @@ function _updateTypeCounts(el) {
         card.style.paddingBottom = '0';
         card.style.overflow = 'hidden';
       });
-      setTimeout(() => { card.remove(); }, 350);
+      setTimeout(() => {
+        const line = card.closest('.object-item');
+        card.remove();
+        // It still counts that issue, and may have none left to show.
+        if (line) this._redrawAllIssues();
+      }, 350);
     }, 250);
   }
 
@@ -9209,9 +9231,11 @@ function _updateTypeCounts(el) {
     // "All", down to the object picked in "Where to start" — see score.js
     const oneObject = containerId === 'issues-all' && !!this._shownObject;
     if (oneObject) issues = issues.filter(i => this._objectOf(i) === this._shownObject);
-    const banner = oneObject ? this._objectBanner(issues) : '';
-    const wireBanner = () => container.querySelector('.object-banner button')
-      ?.addEventListener('click', () => this._showObject(null));
+    const addBanner = () => {
+      if (!oneObject) return;
+      container.insertAdjacentHTML('afterbegin', this._objectBanner(issues));
+      container.querySelector('.object-banner button').addEventListener('click', () => this._showObject(null));
+    };
 
     // ── Extended filter: type-based shortcuts ────────────────────────────
     const GHOST_TYPES     = new Set(['ghost_automation', 'never_triggered']);
@@ -9228,35 +9252,56 @@ function _updateTypeCounts(el) {
       filtered = issues.filter(i => i.severity === severityFilter);
     }
 
+    // Si le filtre a changé, revenir en page 0
+    if ((container._lastFilter || 'all') !== (severityFilter || 'all')) {
+      this._pagSet(containerId, { page: 0 }, () => {});
+    }
+    container._lastFilter = severityFilter;
+
     if (filtered.length === 0) {
       const msg = (oneObject || (severityFilter && severityFilter !== 'all'))
         ? this.t('messages.no_issues_filtered')
         : this.t('messages.no_issues');
-      container.innerHTML = `${banner}
+      container.innerHTML = `
         <div class="empty-state">
             ${_icon("check-decagram-outline")}
             <p>${msg}</p>
         </div>`;
-      wireBanner();
+      addBanner();
       this._renderIgnoredFooter(container, containerId);
       return;
     }
 
+    // "All", one line per object with its cards inside — see score.js
+    const byObject = containerId === 'issues-all' && !oneObject && this._issueView() === 'object';
+    const items = byObject ? this._objectsOf(filtered) : filtered;
+
     // ── Pagination ────────────────────────────────────────────────────────
-    // Si le filtre a changé, revenir en page 0
-    if (container._lastFilter !== severityFilter) {
-      this._pagSet(containerId, { page: 0 }, () => {});
-      container._lastFilter = severityFilter;
-    }
-    container._filteredIssues = filtered; // pour re-render depuis paginator
+    const st = this._pagClamp(containerId, items.length);
+    const paged = this._pagSlice(items, st.page, st.pageSize);
+    if (byObject) this._renderObjects(container, paged, issues);
+    else this._renderCards(container, paged);
+    addBanner();
 
-    const st = this._pagClamp(containerId, filtered.length);
-    const paged = this._pagSlice(filtered, st.page, st.pageSize);
+    container.insertAdjacentHTML('beforeend',
+      this._pagHTML(containerId, items.length, st.page, st.pageSize)
+    );
+    this._pagWire(container, () => {
+      // Re-render depuis les données filtrées stockées sur le conteneur
+      this.renderIssues(container._allIssues, containerId, container._lastFilter);
+      // Restaurer l'état du chip actif (renderIssues ne touche pas aux chips)
+      this._restoreFilterChip(containerId, container._lastFilter || 'all');
+    });
+    this._renderIgnoredFooter(container, containerId);
+  }
 
-    // Store paged list by index — buttons use data-idx, never raw JSON in DOM
-    container._renderedIssues = paged;
+  // One card per issue, with its buttons: a page of a list, or the issues of
+  // one object.
+  _renderCards(container, issues) {
+    // Store the list by index — buttons use data-idx, never raw JSON in DOM
+    container._renderedIssues = issues;
 
-    container.innerHTML = banner + paged.map((i, idx) => {
+    container.innerHTML = issues.map((i, idx) => {
       const isFixable = ['device_id_in_trigger', 'device_id_in_action', 'device_id_in_target', 'device_trigger_platform', 'device_id_in_condition', 'device_condition_platform', 'incorrect_mode_motion_single', 'template_simple_state', 'no_description', 'no_alias', 'broken_device_reference', 'zombie_entity'].includes(i.type) || i.fix_available;
       const icon = i.severity === 'high' ? 'mdi:alert-decagram' : (i.severity === 'medium' ? 'mdi:alert' : 'mdi:information');
       const isGhost     = i.type === 'ghost_automation' || i.type === 'never_triggered';
@@ -9416,7 +9461,6 @@ function _updateTypeCounts(el) {
         ` : ''}
       </div>
     `}).join('');
-    wireBanner();
 
     container.querySelectorAll('.fix-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -9545,18 +9589,6 @@ function _updateTypeCounts(el) {
         }
       });
     });
-
-    // ── Barre de pagination ──────────────────────────────────────────────
-    container.insertAdjacentHTML('beforeend',
-      this._pagHTML(containerId, filtered.length, st.page, st.pageSize)
-    );
-    this._pagWire(container, () => {
-      // Re-render depuis les données filtrées stockées sur le conteneur
-      this.renderIssues(container._allIssues, containerId, container._lastFilter);
-      // Restaurer l'état du chip actif (renderIssues ne touche pas aux chips)
-      this._restoreFilterChip(containerId, container._lastFilter || 'all');
-    });
-    this._renderIgnoredFooter(container, containerId);
   }
 
   exportCSV(issues, containerId) {
@@ -10006,7 +10038,7 @@ function _updateTypeCounts(el) {
 // ── score.js ──────────────────────────────────────────
   // ═══════════════════════════════════════════════════════════════════
   //  THE SCORE — what each solved issue brings, "Where to start" under
-  //  the tiles, and how the score is calculated.
+  //  the tiles, the list by object, and how the score is calculated.
   // ═══════════════════════════════════════════════════════════════════
 
   // "+3.1 pts". One issue in a large house is worth a few hundredths of a
@@ -10026,6 +10058,10 @@ function _updateTypeCounts(el) {
   // health_score.py): a line below announces the issues found with this.
   _objectOf(issue) {
     return issue.entity_id || issue.alias || issue.haca_id || '';
+  }
+
+  _objectName(object, issues) {
+    return issues.find(i => i.alias)?.alias || object;
   }
 
   // Scores of two models do not compare. None before 1.9.0.
@@ -10088,13 +10124,104 @@ function _updateTypeCounts(el) {
 
   // Above the list, so that a short one is not taken for the whole.
   _objectBanner(issues) {
-    const name = issues.find(i => i.alias)?.alias || this._shownObject;
     return `
       <div class="object-banner">
-        <span class="object-name">${this.escapeHtml(name)}</span>
+        <span class="object-name">${this.escapeHtml(this._objectName(this._shownObject, issues))}</span>
         <span>${this.t('history.issues_total', { total: issues.length })}</span>
         <button>${_icon('close', 14)} ${this.t('score.show_all')}</button>
       </div>`;
+  }
+
+  // ── Issues › All, by category or by object ────────────────────────────
+
+  _issueView() {
+    // The browser may refuse its storage (private window): not remembered, then.
+    if (!this._view) {
+      try { this._view = localStorage.getItem('haca_issue_view'); } catch (_) { /* by category */ }
+    }
+    return this._view === 'object' ? 'object' : 'category';
+  }
+
+  _initIssueView() {
+    const buttons = [...this.shadowRoot.querySelectorAll('#issue-view .segment-btn')];
+    const mark = () => buttons.forEach(btn => {
+      const on = btn.dataset.view === this._issueView();
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on);
+    });
+    mark();
+    buttons.forEach(btn => btn.addEventListener('click', () => {
+      this._view = btn.dataset.view;
+      try { localStorage.setItem('haca_issue_view', this._view); } catch (_) { /* not remembered */ }
+      mark();
+      // Also the way out of the issues of one object: both views show them all.
+      this._shownObject = null;
+      this._pagSet('issues-all', { page: 0 }, () => {});
+      this._redrawAllIssues();
+    }));
+  }
+
+  _redrawAllIssues() {
+    const container = this.shadowRoot.querySelector('#issues-all');
+    if (container) this.renderIssues(container._allIssues || [], 'issues-all', container._lastFilter);
+  }
+
+  // [object, its issues], in the order of the server's gains: those of
+  // "Where to start" first. What brings nothing comes last, as listed.
+  _objectsOf(issues) {
+    const objects = new Map((this._lastData?.object_gains || []).map(([object]) => [object, []]));
+    for (const issue of issues) {
+      const object = this._objectOf(issue);
+      if (!objects.has(object)) objects.set(object, []);
+      objects.get(object).push(issue);
+    }
+    return [...objects].filter(([, own]) => own.length);
+  }
+
+  // `issues` is the whole list, `objects` what the filter and the page leave of
+  // it. The gain is that of the whole object, hence "1 / 3" under a filter.
+  _renderObjects(container, objects, issues) {
+    const gains = new Map(this._lastData?.object_gains || []);
+    const totals = new Map(this._objectsOf(issues).map(([object, own]) => [object, own.length]));
+    if (!this._openObjects) this._openObjects = new Set();
+
+    container.innerHTML = objects.map(([object, own], idx) => {
+      own.sort((a, b) => (b.score_gain || 0) - (a.score_gain || 0));
+      const worst = ['high', 'medium'].find(severity => own.some(i => i.severity === severity)) || 'low';
+      const name = this._objectName(object, own);
+      const types = [...new Set(own.map(i => this._issueTypeLabel(i.type || '')))];
+      const total = totals.get(object);
+      return `
+        <details class="object-item ${worst}" data-idx="${idx}">
+          <summary class="start-row">
+            <span class="object-gain">${this._gainPill(gains.get(object))}</span>
+            <span class="start-what">
+              <span class="start-name">${this.escapeHtml(name)}</span>
+              ${name === object ? '' : `<span class="object-id">${this.escapeHtml(object)}</span>`}
+              <span class="start-types">${this.escapeHtml(types.join(' · '))}</span>
+            </span>
+            <span class="start-count">${this.t('history.issues_total', { total: own.length < total ? `${own.length} / ${total}` : total })}</span>
+            ${_icon('chevron-right', 18)}
+          </summary>
+          <div class="object-issues"></div>
+        </details>`;
+    }).join('');
+
+    // The cards are built when a line is opened, which it stays when the list
+    // is drawn again.
+    container.querySelectorAll('.object-item').forEach(line => {
+      const [object, own] = objects[line.dataset.idx];
+      const body = line.querySelector('.object-issues');
+      const fill = () => {
+        if (!body.childElementCount) this._renderCards(body, own);
+      };
+      line.open = this._openObjects.has(object);
+      if (line.open) fill();
+      line.addEventListener('toggle', () => {
+        this._openObjects[line.open ? 'add' : 'delete'](object);
+        if (line.open) fill();
+      });
+    });
   }
 
   // ── How the score is calculated ───────────────────────────────────────

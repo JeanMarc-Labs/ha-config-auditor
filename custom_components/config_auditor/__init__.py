@@ -962,7 +962,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
         return {
             # The ten lists, the ten counts and total_issues, health_score,
-            # top_gains, ignored_issues.
+            # object_gains, top_gains, ignored_issues.
             **scan_lists,
             "complexity_scores":       sorted(automation_analyzer.complexity_scores, key=lambda x: x["score"], reverse=True) if automation_analyzer else [],
             "script_complexity_scores": automation_analyzer.script_complexity_scores if automation_analyzer else [],
@@ -1085,6 +1085,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # EVENT_HOMEASSISTANT_STARTED — i.e. when every integration is loaded.
     coordinator.data = {
         "health_score": 0,
+        "object_gains": [],
         "top_gains": [],
         "total_issues": 0,
         "automation_issues": 0,

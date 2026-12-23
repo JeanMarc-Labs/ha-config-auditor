@@ -202,6 +202,7 @@ class GraphEdgeDict(TypedDict):
 class CoordinatorData(TypedDict, total=False):
     """Full typed structure of coordinator.data returned by async_update_data."""
     health_score:          int
+    object_gains:          list[list[Any]]  # [object, points] pairs, best first
     top_gains:             list[dict[str, Any]]
     total_issues:          int
     automation_issues:     int

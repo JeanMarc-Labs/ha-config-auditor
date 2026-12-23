@@ -10,6 +10,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 ### Added
 
 - **A *Where to start* block under the score** — the list of issues did not say which ones matter. The block names the five objects (an automation, an entity…) that raise the score the most once solved, with the points each brings; a click shows only the issues of that object. Every issue card now shows its own gain, and the **?** next to the score explains how it is calculated.
+- **Issues › All can be listed by object** — the issues of one automation or entity were spread over the categories. The new *By object* switch gathers them on one line, with the points that solving them all brings, the most rewarding first; a click unfolds the usual cards. The list stays by category until you switch, and your browser remembers the choice.
 - **One precise issue can be ignored, with an optional reason and end date** — until now only a whole entity or a whole issue type could be. The new **Ignore** button on each issue takes it out of the score, the sensors, Repairs, the notifications and the MCP tools at once; it stays ignored when its automation is renamed, and comes back with the first scan after its end date. Ignored issues are folded at the bottom of their list, where each can be brought back.
 - **A *What HACA ignores* page, at the top of the Configuration tab** — ignored issues, issue types turned off, what carries a `haca_ignore` label, floors, patterns and turned-off automations were set in different places, and nothing showed them together. Each line leads to where it is changed.
 - **A whole area or a whole floor can be left out of the audit** — `haca_ignore` on an area now covers its devices and entities; the documentation already said so, but the label had no effect there. Floors, which cannot carry a label, are ticked in the Configuration tab. The automations, scripts and scenes filed there stay audited, unless the label names one check (`haca_ignore_<type>`).
@@ -25,6 +26,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 - **The History tab never said which issues had appeared or been solved** — comparing two scans only gave counts per category, the lists of issues always staying empty. It now names them, the costliest first, with the points each took or gave back, and hovering over a point of the chart sums it up. This starts with the second scan after the update.
 - **From the second page of the history table on, the Δ column was wrong** — it compared each scan with one from the first page.
 - **A name with an `&` showed it as `&amp;` in the Compliance tab** — the text was escaped twice.
+- **On a phone, the last buttons of an issue were off the screen** — *Fix*, for one, could not be reached. They now go to the next line.
 
 ---
 ## [1.8.3] — 2026-12-20 — An automation stopped by its conditions no longer reported as never triggered, one check can be turned off for one entity with a label, the panel's partial scans aligned with the full scan

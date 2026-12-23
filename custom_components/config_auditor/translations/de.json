@@ -481,7 +481,9 @@
       "not_fixable": "Nicht behebbar",
       "recorder_exclude_effective": "Wirksam beim nächsten HACA-Scan.",
       "recorder_exclude_to_revert": "Um dieses Problem wieder anzuzeigen, entferne die Entität aus configuration.yaml.",
-      "recorder_exclude_explanation": "Um dieses Problem vom Recorder auszuschließen, können Sie entweder configuration.yaml manuell bearbeiten (erstellen Sie zuerst eine Sicherung) oder auf die Schaltfläche „Vom Recorder ausschließen“ klicken. In diesem Fall ändert HACA Ihre Datei configuration.yaml, erstellt jedoch zuvor eine Sicherung."
+      "recorder_exclude_explanation": "Um dieses Problem vom Recorder auszuschließen, können Sie entweder configuration.yaml manuell bearbeiten (erstellen Sie zuerst eine Sicherung) oder auf die Schaltfläche „Vom Recorder ausschließen“ klicken. In diesem Fall ändert HACA Ihre Datei configuration.yaml, erstellt jedoch zuvor eine Sicherung.",
+      "by_category": "Nach Kategorie",
+      "by_object": "Nach Objekt"
     },
     "ignore": {
       "button": "Ignorieren",

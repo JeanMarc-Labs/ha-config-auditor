@@ -172,8 +172,8 @@ def calculate_health_score(
 def apply_score(
     data: dict[str, Any], *, total_entities: int = 0, total_automations: int = 0
 ) -> None:
-    """Score ``data`` in place: ``health_score``, ``top_gains``, and
-    ``score_gain`` on every issue, ignored ones included.
+    """Score ``data`` in place: ``health_score``, ``object_gains``, ``top_gains``,
+    and ``score_gain`` on every issue, ignored ones included.
 
     The gain is 0 for what costs nothing: a cosmetic issue, or one the user
     ignores.
@@ -186,12 +186,16 @@ def apply_score(
     for list_key, issue in rating.scored():
         issue["score_gain"] = _rounded(rating.gain_of([(list_key, issue)]))
 
-    data["top_gains"] = _top_gains(data, rating)
+    _add_object_gains(data, rating)
     data["health_score"] = round(rating.score)
 
 
-def _top_gains(data: Mapping[str, Any], rating: _Rating) -> list[dict[str, Any]]:
-    """The objects whose issues, solved together, bring the most points.
+def _add_object_gains(data: dict[str, Any], rating: _Rating) -> None:
+    """What solving all the issues of one object brings, best first.
+
+    ``object_gains`` has every object worth something, as ``[object, gain]``
+    pairs: the panel sorts its list by object with them, and could not add them
+    up itself (see ``gain_of``). ``top_gains`` describes the first ones.
 
     Objects and not issues: one is one thing to open, and five issues of the
     same automation would otherwise take the whole list.
@@ -204,7 +208,8 @@ def _top_gains(data: Mapping[str, Any], rating: _Rating) -> list[dict[str, Any]]
     gains = {key: rating.gain_of(issues) for key, issues in objects.items()}
     # Stable: at equal gain, the order of the lists.
     best = sorted((key for key in gains if gains[key] > 0), key=gains.__getitem__, reverse=True)
-    return [
+    data["object_gains"] = [[key, _rounded(gains[key])] for key in best]
+    data["top_gains"] = [
         _summary(key, [issue for _list_key, issue in objects[key]], gains[key])
         for key in best[:TOP_GAINS]
     ]

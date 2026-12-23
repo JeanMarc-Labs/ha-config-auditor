@@ -23,6 +23,7 @@ from custom_components.config_auditor.health_score import (
     apply_score,
     calculate_health_score,
     is_cosmetic,
+    object_of,
 )
 from custom_components.config_auditor.issue_lists import ISSUE_LISTS
 
@@ -283,6 +284,28 @@ class TestTopGains:
             rest = {key: [i for i in issues if i["entity_id"] != line["object"]]
                     for key, issues in data.items() if key.endswith("_issue_list")}
             assert line["score_gain"] == pytest.approx(_exact(rest, size) - _exact(data, size), rel=0.006)
+
+    @pytest.mark.parametrize("seed", range(10))
+    def test_every_object_worth_something_has_its_gain(self, seed):
+        """The list by object: all of them, in the order of "Where to start"."""
+        data, size = _random_house(seed)
+        lists = [issues for key, issues in data.items() if key.endswith("_issue_list")]
+        for n, issue in enumerate(i for issues in lists for i in issues):
+            issue["entity_id"] = f"x.{n % 12}"
+        apply_score(data, total_entities=size)
+        pairs = data["object_gains"]
+        assert pairs[:5] == [[o["object"], o["score_gain"]] for o in data["top_gains"]]
+        assert [gain for _object, gain in pairs] == sorted((gain for _object, gain in pairs), reverse=True)
+        worth = {object_of(i) for issues in lists for i in issues if i["score_gain"] > 0}
+        assert len(pairs) == len(worth) > 5
+        assert {object_ for object_, _gain in pairs} == worth
+
+    def test_the_gain_of_an_object_is_not_the_sum_of_its_issues(self):
+        """Why the panel is given it: adding up the cards would fall short."""
+        data = {"automation_issue_list": _about("automation.a", *["high"] * 6)}
+        apply_score(data, total_entities=100)
+        [[_object, gain]] = data["object_gains"]
+        assert gain > 1.5 * sum(i["score_gain"] for i in data["automation_issue_list"])
 
     def test_two_objects_with_a_secret_share_the_lift(self):
         data = {"security_issue_list": [{**SECRET, "entity_id": "automation.a"}, {**SECRET, "entity_id": "automation.b"}]}
