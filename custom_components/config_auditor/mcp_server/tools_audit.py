@@ -207,7 +207,7 @@ async def _tool_get_score(hass: HomeAssistant, params: dict) -> dict:
         )
 
     return {
-        "health_score": cdata.get("health_score", 0),
+        "health_score": cdata.get("health_score"),
         "score_model": SCORE_MODEL,
         "total_issues": cdata.get("total_issues", 0),
         "by_severity": {

@@ -125,11 +125,10 @@ class HACAHealthScoreSensor(HACASensorBase):
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return extra attributes."""
         base = super().extra_state_attributes
-        if not self.coordinator.data:
+        # None until the first scan: no status to give either.
+        if (score := self.native_value) is None:
             return base
-        
-        score = self.coordinator.data.get("health_score", 0)
-        
+
         if score >= 90:
             status = "excellent"
             color = "green"

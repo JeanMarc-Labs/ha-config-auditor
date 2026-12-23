@@ -93,7 +93,7 @@ async def async_get_config_entry_diagnostics(
         "ha_language": hass.config.language,
         "entry_id": entry.entry_id,
         "entry_options": dict(entry.options),
-        "health_score": cdata.get("health_score", 0),
+        "health_score": cdata.get("health_score"),
         "score_model": SCORE_MODEL,
         "total_issues": cdata.get("total_issues", 0),
         "issue_counts": issue_counts,

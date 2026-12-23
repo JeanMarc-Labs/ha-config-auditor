@@ -84,6 +84,37 @@ class TestSensorBase:
         assert sensor.native_value is None
         assert "haca_type" in sensor.extra_state_attributes
 
+    def test_no_score_before_the_first_scan(self, entry):
+        """The data has its counts by then, and no score."""
+        from custom_components.config_auditor.sensor import HACAHealthScoreSensor
+        sensor = HACAHealthScoreSensor(FakeCoordinator({"total_issues": 0}), entry)
+        assert sensor.native_value is None
+        assert sensor.extra_state_attributes == {"haca_type": "health_score"}
+
+    @pytest.mark.asyncio
+    async def test_the_score_is_unknown_until_the_first_scan(self, tmp_path, entry):
+        """Set up in a real Home Assistant, whose first scan has not run yet."""
+        from custom_components.config_auditor import websocket as ws
+        from custom_components.config_auditor.sensor import HACAHealthScoreSensor
+        from custom_components.config_auditor.tests.test_issue_ignores import _call, _haca
+
+        async with _haca(tmp_path) as haca:
+            sensor = HACAHealthScoreSensor(haca.coordinator, entry)
+            assert sensor.native_value is None
+            answer = await _call(haca.hass, ws.handle_get_data)
+            assert (answer["health_score"], answer["total_issues"]) == (None, 0)
+
+            data = await haca.scan()
+            assert sensor.native_value == data["health_score"] > 0
+            answer = await _call(haca.hass, ws.handle_get_data)
+            assert answer["health_score"] == data["health_score"]
+
+    def test_a_score_of_0_is_a_score(self, entry):
+        from custom_components.config_auditor.sensor import HACAHealthScoreSensor
+        sensor = HACAHealthScoreSensor(FakeCoordinator({"health_score": 0}), entry)
+        assert sensor.native_value == 0
+        assert sensor.extra_state_attributes["status"] == "critical"
+
     def test_automation_issues_sensor(self, coordinator, entry):
         from custom_components.config_auditor.sensor import HACAAutomationIssuesSensor
         sensor = HACAAutomationIssuesSensor(coordinator, entry)

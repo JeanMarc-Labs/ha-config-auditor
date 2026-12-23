@@ -27,6 +27,7 @@ Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 - **À partir de la deuxième page du tableau de l'historique, la colonne Δ était fausse** — elle comparait chaque scan à un scan de la première page.
 - **Un nom contenant un `&` s'affichait avec `&amp;` dans l'onglet Conformité** — le texte était échappé deux fois.
 - **Sur téléphone, les derniers boutons d'une anomalie sortaient de l'écran** — *Corriger*, par exemple, était inaccessible. Ils passent désormais à la ligne.
+- **Le score valait 0 après chaque démarrage, jusqu'au premier scan** — les graphiques plongeaient à 0, et recharger H.A.C.A déclenchait une alerte sur un score bas. Le capteur est désormais *inconnu* pendant ce temps, et le panel affiche `--`.
 
 ---
 ## [1.8.3] — 2026-12-20 — Une automatisation arrêtée par ses conditions n'est plus signalée comme jamais déclenchée, un label coupe un seul contrôle pour une seule entité, les scans partiels du panel alignés sur le scan complet

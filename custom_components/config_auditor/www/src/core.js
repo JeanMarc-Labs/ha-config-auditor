@@ -3784,8 +3784,9 @@
         if (el) el.textContent = val;
       };
 
-      const score = data.health_score || 0;
-      safeSetText('health-score', score + '%');
+      // Unknown until the first scan: a 0 would read as a real score.
+      const score = data.health_score ?? null;
+      safeSetText('health-score', score === null ? '--' : score + '%');
 
       // Last scan timestamp in header
       const tsEl = this.shadowRoot.querySelector('#last-scan-ts');
@@ -3806,7 +3807,8 @@
       // Health score card colour
       const hsCard = this.shadowRoot.querySelector('#health-score-card');
       if (hsCard) {
-        const col = score >= 80 ? 'var(--success-color,#4caf50)'
+        const col = score === null ? 'var(--divider-color,#e0e0e0)'
+          : score >= 80 ? 'var(--success-color,#4caf50)'
           : score >= 50 ? 'var(--warning-color,#ffa726)'
             : 'var(--error-color,#ef5350)';
         hsCard.style.borderLeft = `5px solid ${col}`;
