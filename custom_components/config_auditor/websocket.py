@@ -234,7 +234,8 @@ async def handle_get_data(
         }
 
         payload = {
-            "health_score":         cdata.get("health_score", 0),
+            # None until the first scan.
+            "health_score":         cdata.get("health_score"),
             "score_model":          SCORE_MODEL,
             # The five objects whose issues, once solved, bring the most points.
             # Each issue of the lists below has its own `score_gain`.
@@ -2295,7 +2296,7 @@ async def handle_get_history_diff(
 def _ignored_state(cdata: dict[str, Any]) -> dict[str, Any]:
     """What an ignore moves, so the panel can redraw without a second call."""
     return {
-        "health_score": cdata.get("health_score", 0),
+        "health_score": cdata.get("health_score"),
         "total_issues": cdata.get("total_issues", 0),
         "ignored_count": len(cdata.get("ignored_issues") or ()),
     }

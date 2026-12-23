@@ -1083,8 +1083,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Instead, set an empty initial coordinator state now (so sensors register
     # without blocking), then schedule the real first scan to run only after
     # EVENT_HOMEASSISTANT_STARTED — i.e. when every integration is loaded.
+    #
+    # No "health_score", like "last_scan": it is unknown until that scan. A 0
+    # reads as a real score: the charts dip, and a reload sets off an alert on
+    # a low one.
     coordinator.data = {
-        "health_score": 0,
         "object_gains": [],
         "top_gains": [],
         "total_issues": 0,
