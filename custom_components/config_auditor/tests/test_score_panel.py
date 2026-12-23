@@ -37,7 +37,8 @@ def _source(name: str) -> str:
 def test_the_bundle_has_the_module():
     assert re.search(r"^\s+score\.js$", (BASE / "www" / "build.sh").read_text(encoding="utf-8"), re.M)
     bundle = panel_bundle_path().read_text(encoding="utf-8")
-    for name in ("_renderStartHere(lines)", "_showObject(object)", "_sameScoreModel(a, b)", 'id="start-here"'):
+    for name in ("_renderStartHere(lines)", "_showObject(object)", "_sameScoreModel(a, b)", 'id="start-here"',
+                 "_renderObjects(container, objects, issues)", "_renderCards(container, issues)", 'id="issue-view"'):
         assert name in bundle, f"{name} is not in the bundle — run www/build.sh"
 
 
@@ -59,6 +60,38 @@ def test_a_line_has_the_fields_the_panel_reads():
     read = set(re.findall(r"line\.(\w+)", block)) | set(re.findall(r"lines\[[^]]+\]\.(\w+)", block))
     assert read == {"score_gain", "alias", "object", "types", "issue_count"}
     assert read <= set(data["top_gains"][0])
+
+
+def test_the_list_by_object_takes_the_gains_and_their_order_from_the_server():
+    """Added up in the browser, they would fall short, and another order would
+    contradict "Where to start"."""
+    source = _source("score.js")
+    order = source.split("  _objectsOf(issues) {")[1].split("\n  }\n")[0]
+    lines = source.split("  _renderObjects(container, objects, issues) {")[1].split("\n  }\n")[0]
+    assert "new Map((this._lastData?.object_gains || [])" in order and "sort(" not in order
+    assert "new Map(this._lastData?.object_gains || [])" in lines
+    assert "_gainPill(gains.get(object))" in lines
+
+
+def test_both_views_show_the_same_cards():
+    """The fix, ignore and explain buttons find their issue in the element that
+    holds the card."""
+    issues = _source("issues.js")
+    assert issues.count('class="issue-item ${') == 1
+    cards = issues.split("  _renderCards(container, issues) {")[1].split("\n  }\n")[0]
+    assert "container._renderedIssues = issues;" in cards
+    for button in ("fix-btn", "ignore-btn", "explain-btn", "open-entity-btn"):
+        assert f"querySelectorAll('.{button}')" in cards, button
+    assert "this._renderCards(body, own)" in _source("score.js")
+
+
+def test_the_switch_is_by_category_until_changed():
+    source = _source("score.js")
+    assert "this._view === 'object' ? 'object' : 'category'" in source
+    core = _source("core.js")
+    assert re.findall(r'data-view="(\w+)"', core) == ["category", "object"]
+    # The Issues / Scores switches look the same, and show another panel.
+    assert "querySelectorAll('.segment-btn[data-seg]')" in core
 
 
 def test_the_history_reads_what_the_comparison_sends():

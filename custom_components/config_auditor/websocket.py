@@ -239,6 +239,9 @@ async def handle_get_data(
             # The five objects whose issues, once solved, bring the most points.
             # Each issue of the lists below has its own `score_gain`.
             "top_gains":            cdata.get("top_gains", []),
+            # The same gain for every object worth something, best first. Complete
+            # even when the lists below are cut.
+            "object_gains":         cdata.get("object_gains", []),
             "automation_issues":    cdata.get("automation_issues", 0),
             "script_issues":        cdata.get("script_issues", 0),
             "scene_issues":         cdata.get("scene_issues", 0),

@@ -481,7 +481,9 @@
       "not_fixable": "Не исправимо",
       "recorder_exclude_effective": "Вступает в силу при следующем сканировании HACA.",
       "recorder_exclude_to_revert": "Чтобы снова увидеть эту проблему, удалите сущность из configuration.yaml.",
-      "recorder_exclude_explanation": "Чтобы исключить эту проблему из Recorder, можно либо вручную отредактировать configuration.yaml (сначала сделайте резервную копию), либо нажать кнопку «Исключить из Recorder». В этом случае HACA изменит файл configuration.yaml, но перед изменением создаст резервную копию."
+      "recorder_exclude_explanation": "Чтобы исключить эту проблему из Recorder, можно либо вручную отредактировать configuration.yaml (сначала сделайте резервную копию), либо нажать кнопку «Исключить из Recorder». В этом случае HACA изменит файл configuration.yaml, но перед изменением создаст резервную копию.",
+      "by_category": "По категориям",
+      "by_object": "По объектам"
     },
     "ignore": {
       "button": "Игнорировать",

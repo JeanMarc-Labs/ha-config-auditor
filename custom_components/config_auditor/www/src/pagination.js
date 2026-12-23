@@ -92,7 +92,7 @@
         <span style="font-size:12px;color:var(--secondary-text-color);">
           ${from}–${to} / <strong>${total}</strong>
         </span>
-        <div style="display:flex;gap:4px;align-items:center;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
           ${navBtn('', 'mdi:page-first',  page === 0,              0)}
           ${navBtn(this.t('pagination.prev'), 'mdi:chevron-left',  page === 0,              page - 1)}
           <span style="font-size:12px;color:var(--secondary-text-color);white-space:nowrap;padding:0 4px;">${pageLabel}</span>

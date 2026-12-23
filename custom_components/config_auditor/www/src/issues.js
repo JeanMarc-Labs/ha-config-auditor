@@ -81,7 +81,12 @@
         card.style.paddingBottom = '0';
         card.style.overflow = 'hidden';
       });
-      setTimeout(() => { card.remove(); }, 350);
+      setTimeout(() => {
+        const line = card.closest('.object-item');
+        card.remove();
+        // It still counts that issue, and may have none left to show.
+        if (line) this._redrawAllIssues();
+      }, 350);
     }, 250);
   }
 
@@ -96,9 +101,11 @@
     // "All", down to the object picked in "Where to start" — see score.js
     const oneObject = containerId === 'issues-all' && !!this._shownObject;
     if (oneObject) issues = issues.filter(i => this._objectOf(i) === this._shownObject);
-    const banner = oneObject ? this._objectBanner(issues) : '';
-    const wireBanner = () => container.querySelector('.object-banner button')
-      ?.addEventListener('click', () => this._showObject(null));
+    const addBanner = () => {
+      if (!oneObject) return;
+      container.insertAdjacentHTML('afterbegin', this._objectBanner(issues));
+      container.querySelector('.object-banner button').addEventListener('click', () => this._showObject(null));
+    };
 
     // ── Extended filter: type-based shortcuts ────────────────────────────
     const GHOST_TYPES     = new Set(['ghost_automation', 'never_triggered']);
@@ -115,35 +122,56 @@
       filtered = issues.filter(i => i.severity === severityFilter);
     }
 
+    // Si le filtre a changé, revenir en page 0
+    if ((container._lastFilter || 'all') !== (severityFilter || 'all')) {
+      this._pagSet(containerId, { page: 0 }, () => {});
+    }
+    container._lastFilter = severityFilter;
+
     if (filtered.length === 0) {
       const msg = (oneObject || (severityFilter && severityFilter !== 'all'))
         ? this.t('messages.no_issues_filtered')
         : this.t('messages.no_issues');
-      container.innerHTML = `${banner}
+      container.innerHTML = `
         <div class="empty-state">
             ${_icon("check-decagram-outline")}
             <p>${msg}</p>
         </div>`;
-      wireBanner();
+      addBanner();
       this._renderIgnoredFooter(container, containerId);
       return;
     }
 
+    // "All", one line per object with its cards inside — see score.js
+    const byObject = containerId === 'issues-all' && !oneObject && this._issueView() === 'object';
+    const items = byObject ? this._objectsOf(filtered) : filtered;
+
     // ── Pagination ────────────────────────────────────────────────────────
-    // Si le filtre a changé, revenir en page 0
-    if (container._lastFilter !== severityFilter) {
-      this._pagSet(containerId, { page: 0 }, () => {});
-      container._lastFilter = severityFilter;
-    }
-    container._filteredIssues = filtered; // pour re-render depuis paginator
+    const st = this._pagClamp(containerId, items.length);
+    const paged = this._pagSlice(items, st.page, st.pageSize);
+    if (byObject) this._renderObjects(container, paged, issues);
+    else this._renderCards(container, paged);
+    addBanner();
 
-    const st = this._pagClamp(containerId, filtered.length);
-    const paged = this._pagSlice(filtered, st.page, st.pageSize);
+    container.insertAdjacentHTML('beforeend',
+      this._pagHTML(containerId, items.length, st.page, st.pageSize)
+    );
+    this._pagWire(container, () => {
+      // Re-render depuis les données filtrées stockées sur le conteneur
+      this.renderIssues(container._allIssues, containerId, container._lastFilter);
+      // Restaurer l'état du chip actif (renderIssues ne touche pas aux chips)
+      this._restoreFilterChip(containerId, container._lastFilter || 'all');
+    });
+    this._renderIgnoredFooter(container, containerId);
+  }
 
-    // Store paged list by index — buttons use data-idx, never raw JSON in DOM
-    container._renderedIssues = paged;
+  // One card per issue, with its buttons: a page of a list, or the issues of
+  // one object.
+  _renderCards(container, issues) {
+    // Store the list by index — buttons use data-idx, never raw JSON in DOM
+    container._renderedIssues = issues;
 
-    container.innerHTML = banner + paged.map((i, idx) => {
+    container.innerHTML = issues.map((i, idx) => {
       const isFixable = ['device_id_in_trigger', 'device_id_in_action', 'device_id_in_target', 'device_trigger_platform', 'device_id_in_condition', 'device_condition_platform', 'incorrect_mode_motion_single', 'template_simple_state', 'no_description', 'no_alias', 'broken_device_reference', 'zombie_entity'].includes(i.type) || i.fix_available;
       const icon = i.severity === 'high' ? 'mdi:alert-decagram' : (i.severity === 'medium' ? 'mdi:alert' : 'mdi:information');
       const isGhost     = i.type === 'ghost_automation' || i.type === 'never_triggered';
@@ -303,7 +331,6 @@
         ` : ''}
       </div>
     `}).join('');
-    wireBanner();
 
     container.querySelectorAll('.fix-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -432,18 +459,6 @@
         }
       });
     });
-
-    // ── Barre de pagination ──────────────────────────────────────────────
-    container.insertAdjacentHTML('beforeend',
-      this._pagHTML(containerId, filtered.length, st.page, st.pageSize)
-    );
-    this._pagWire(container, () => {
-      // Re-render depuis les données filtrées stockées sur le conteneur
-      this.renderIssues(container._allIssues, containerId, container._lastFilter);
-      // Restaurer l'état du chip actif (renderIssues ne touche pas aux chips)
-      this._restoreFilterChip(containerId, container._lastFilter || 'all');
-    });
-    this._renderIgnoredFooter(container, containerId);
   }
 
   exportCSV(issues, containerId) {

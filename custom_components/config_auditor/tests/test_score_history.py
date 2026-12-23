@@ -168,6 +168,9 @@ class TestInHomeAssistant:
             assert answer["score_model"] == SCORE_MODEL
             assert answer["top_gains"] == data["top_gains"] != []
             assert answer["top_gains"][0]["score_gain"] > 0
+            # Complete even when the lists are cut.
+            cut = await _call(haca.hass, ws.handle_get_data, limit=1)
+            assert cut["object_gains"] == answer["object_gains"] == data["object_gains"] != []
             # The line announces the issues the panel then shows for it.
             for line in answer["top_gains"]:
                 shown = [i for key in ws.ISSUE_CATEGORY_MAP.values() if key != "compliance_issue_list"

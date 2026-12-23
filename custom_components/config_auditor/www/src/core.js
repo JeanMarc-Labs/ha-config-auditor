@@ -1116,6 +1116,16 @@
         .object-name { font-weight: 700; color: var(--primary-text-color); word-break: break-word; }
         .object-banner button { margin-left: auto; padding: 6px 12px; font-size: 12px; background: var(--card-background-color); }
         .object-banner button:hover { background: var(--primary-color); }
+        .object-item { margin: 10px 0; border: 1px solid var(--divider-color); border-left: 6px solid var(--info-color, #26c6da); border-radius: 12px; }
+        .object-item.high   { border-left-color: var(--error-color, #ef5350); }
+        .object-item.medium { border-left-color: var(--warning-color, #ffa726); }
+        .object-item > summary { display: flex; align-items: center; box-sizing: border-box; padding: 10px 14px; border-radius: 6px 11px 11px 6px; cursor: pointer; }
+        .object-item > summary::-webkit-details-marker { display: none; }
+        .object-item > summary > svg { transition: transform 0.15s ease; }
+        .object-item[open] > summary > svg { transform: rotate(90deg); }
+        .object-gain { display: flex; flex-shrink: 0; min-width: 64px; }
+        .object-id { font-size: 12px; font-weight: 400; color: var(--secondary-text-color); word-break: break-word; }
+        .object-issues { padding: 0 14px; }
 
         /* ── TABS (top-level) ─────────────────────── */
         .tabs-container {
@@ -1413,20 +1423,22 @@
           /* Issues */
           .issue-list { padding: 6px 10px 16px; }
           .issue-item { padding: 12px; margin: 10px 0; }
+          .object-issues { padding: 0 8px; }
           .issue-main { flex-direction: column; gap: 10px; }
-          .issue-btns { width: 100%; }
+          .issue-btns { width: 100%; flex-wrap: wrap; }
           .issue-btns button { flex: 1; justify-content: center; }
           .ignored-row { flex-direction: column; align-items: stretch; }
           .start-hint { display: block; margin: 4px 0 0; }
           .start-row { flex-wrap: wrap; gap: 4px 10px; }
           .start-row .start-what { flex-basis: calc(100% - 110px); }
-          .start-row > svg { display: none !important; }
+          button.start-row > svg { display: none !important; }
           .issue-title { font-size: 14px; }
           .issue-message { font-size: 13px; }
 
           /* Section headers */
           .section-header { padding: 12px 14px; }
           .section-header h2 { font-size: 14px; }
+          .segment-bar { flex-wrap: wrap; }
           .section-header-btns { width: 100%; }
           .section-header-btns button { flex: 1; justify-content: center; }
 
@@ -1837,6 +1849,10 @@
             <div id="subtab-all" class="subtab-content active">
               <div class="section-header">
                 <h2>${_icon("alert-circle-outline")} ${this.t('sections.all_issues')}</h2>
+                <div class="segment-bar" id="issue-view">
+                  <button class="segment-btn" data-view="category">${_icon("view-list", 16)} ${this.t('issues.by_category')}</button>
+                  <button class="segment-btn" data-view="object">${_icon("card-outline", 16)} ${this.t('issues.by_object')}</button>
+                </div>
               </div>
               <div class="filter-bar" id="filter-bar-issues-all">
                 <span class="filter-label">${this.t('filter.label')}</span>
@@ -2633,6 +2649,7 @@
       this.shadowRoot.querySelector('#recorder-stat-btn')?.addEventListener('click', () => this.switchTab('recorder'));
 
       this._initScoreBlock();
+      this._initIssueView();
 
       // Summary stat-cards → jump to Issues tab with matching subtab
       this.shadowRoot.querySelectorAll('.stat-card[data-category]').forEach(card => {
@@ -2761,7 +2778,7 @@
       });
 
       // Segment controls (3rd level: Issues / Scores)
-      this.shadowRoot.querySelectorAll('.segment-btn').forEach(btn => {
+      this.shadowRoot.querySelectorAll('.segment-btn[data-seg]').forEach(btn => {
         btn.addEventListener('click', () => this._switchSegment(btn));
       });
 

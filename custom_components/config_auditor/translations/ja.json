@@ -481,7 +481,9 @@
       "not_fixable": "修正不可",
       "recorder_exclude_effective": "次回の HACA スキャンから有効になります。",
       "recorder_exclude_to_revert": "この問題を再表示するには、configuration.yaml からエンティティを削除してください。",
-      "recorder_exclude_explanation": "この問題を Recorder から除外するには、configuration.yaml を手動で編集する（先にバックアップを取ってください）か、「Recorder から除外」ボタンをクリックします。後者の場合、HACA は configuration.yaml を変更しますが、変更前にバックアップを作成します。"
+      "recorder_exclude_explanation": "この問題を Recorder から除外するには、configuration.yaml を手動で編集する（先にバックアップを取ってください）か、「Recorder から除外」ボタンをクリックします。後者の場合、HACA は configuration.yaml を変更しますが、変更前にバックアップを作成します。",
+      "by_category": "カテゴリ別",
+      "by_object": "対象別"
     },
     "ignore": {
       "button": "無視",

@@ -481,7 +481,9 @@
       "not_fixable": "不可修复",
       "recorder_exclude_effective": "在下次 HACA 扫描时生效。",
       "recorder_exclude_to_revert": "要再次查看此问题，请从 configuration.yaml 中移除该实体。",
-      "recorder_exclude_explanation": "如需将此问题从 Recorder 中排除，您可以手动编辑 configuration.yaml（请先创建备份），或点击「从 Recorder 排除」按钮。在后一种情况下，HACA 会修改您的 configuration.yaml 文件，但会在修改前先创建备份。"
+      "recorder_exclude_explanation": "如需将此问题从 Recorder 中排除，您可以手动编辑 configuration.yaml（请先创建备份），或点击「从 Recorder 排除」按钮。在后一种情况下，HACA 会修改您的 configuration.yaml 文件，但会在修改前先创建备份。",
+      "by_category": "按类别",
+      "by_object": "按对象"
     },
     "ignore": {
       "button": "忽略",
