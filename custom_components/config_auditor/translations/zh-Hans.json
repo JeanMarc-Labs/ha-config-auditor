@@ -103,7 +103,7 @@
   "panel": {
     "title": "H.A.C.A",
     "subtitle": "Home Assistant 配置审计器",
-    "version": "v1.8.3",
+    "version": "v1.9.0",
     "buttons": {
       "scan_all": "全面扫描",
       "automations": "自动化",
@@ -1707,6 +1707,8 @@
     "ai_prompt": "[HACA 周报]\n得分：{score}/100 | {total} 个问题 | 严重：{high}, 中等：{medium}, 轻微：{low}\n前五：\n{top5}\n\n请用最多 3-4 句话，给出本周改善 HA 配置健康度的关键趋势和主要建议。"
   },
   "websocket": {
+    "ignore_bad_date": "结束日期必须是有效的未来日期。",
+    "ignore_not_found": "该问题已不在结果中。请重新加载面板或运行扫描。",
     "no_suggestion": "AI 未返回任何建议。",
     "unsupported_field": "不支持字段“{field}”。",
     "unsupported_type": "问题类型“{issue_type}”无法通过修改单个字段来修复。"

@@ -217,6 +217,7 @@ class CoordinatorData(TypedDict, total=False):
     security_issue_list:   list[IssueDict]
     blueprint_issue_list:  list[IssueDict]
     dashboard_issue_list:  list[IssueDict]
+    ignored_issues:        list[IssueDict]
     complexity_scores:     list[dict[str, Any]]
     script_complexity_scores: list[dict[str, Any]]
     scene_stats:           list[dict[str, Any]]

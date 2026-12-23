@@ -2,7 +2,7 @@
 
 DOMAIN = "config_auditor"
 NAME = "H.A.C.A"
-VERSION = "1.8.3"
+VERSION = "1.9.0"
 
 # Configuration
 DEFAULT_SCAN_INTERVAL = 60
@@ -116,6 +116,7 @@ LEGACY_BATTERY_HISTORY_DIR = ".haca_battery_history"
 # .storage keys (HA Store helper) — audit history + battery snapshots
 STORAGE_VERSION = 1
 STORAGE_KEY_HISTORY = f"{DOMAIN}.history"
+STORAGE_KEY_IGNORES = f"{DOMAIN}.ignores"
 STORAGE_KEY_BATTERY_HISTORY = f"{DOMAIN}.battery_history"
 
 # Thresholds

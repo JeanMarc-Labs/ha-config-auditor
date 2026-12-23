@@ -103,7 +103,7 @@
   "panel": {
     "title": "H.A.C.A",
     "subtitle": "Auditor de Configuração do Home Assistant",
-    "version": "v1.8.3",
+    "version": "v1.9.0",
     "buttons": {
       "scan_all": "Verificação Completa",
       "automations": "Automações",
@@ -1707,6 +1707,8 @@
     "ai_prompt": "[Relatório semanal HACA]\nPontuação: {score}/100 | {total} problemas | Críticos: {high}, Moderados: {medium}, Baixos: {low}\nTop 5:\n{top5}\n\nEm 3-4 frases no máximo, indique as tendências-chave e a recomendação principal para melhorar a saúde da configuração HA esta semana."
   },
   "websocket": {
+    "ignore_bad_date": "A data de fim tem de ser uma data válida e futura.",
+    "ignore_not_found": "Este problema já não consta dos resultados. Recarregue o painel ou inicie uma análise.",
     "no_suggestion": "A IA não devolveu nenhuma sugestão.",
     "unsupported_field": "O campo «{field}» não é suportado.",
     "unsupported_type": "O tipo de problema «{issue_type}» não se corrige com um único campo."

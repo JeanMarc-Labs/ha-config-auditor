@@ -95,6 +95,7 @@ async def async_get_config_entry_diagnostics(
         "health_score": cdata.get("health_score", 0),
         "total_issues": cdata.get("total_issues", 0),
         "issue_counts": issue_counts,
+        "ignored_issue_count": len(cdata.get("ignored_issues") or ()),
         "severity_breakdown": severity_counts,
         "modules_active": modules,
         "recorder": recorder_info,

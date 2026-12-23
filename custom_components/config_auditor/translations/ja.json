@@ -103,7 +103,7 @@
   "panel": {
     "title": "H.A.C.A",
     "subtitle": "Home Assistant 設定監査ツール",
-    "version": "v1.8.3",
+    "version": "v1.9.0",
     "buttons": {
       "scan_all": "完全スキャン",
       "automations": "オートメーション",
@@ -1707,6 +1707,8 @@
     "ai_prompt": "[HACA 週次レポート]\nスコア: {score}/100 | 問題: {total} 件 | 重大: {high}, 中: {medium}, 軽: {low}\nトップ5:\n{top5}\n\n最大3〜4文で、主要な傾向と今週 HA 構成の健全性を改善するための主な推奨事項を示してください。"
   },
   "websocket": {
+    "ignore_bad_date": "終了日には、有効な未来の日付を指定してください。",
+    "ignore_not_found": "この問題は結果に含まれていません。パネルを再読み込みするか、スキャンを実行してください。",
     "no_suggestion": "AI から提案が返されませんでした。",
     "unsupported_field": "フィールド「{field}」はサポートされていません。",
     "unsupported_type": "問題の種類「{issue_type}」は、単一フィールドの修正では対応できません。"

@@ -89,8 +89,8 @@ class TestHealthScoreIntegration:
         import custom_components.config_auditor as integration
         from custom_components.config_auditor import health_score, issue_lists, services
 
-        assert integration.health_score_of is issue_lists.health_score_of
-        assert services.health_score_of is issue_lists.health_score_of
+        assert integration.finish_lists is issue_lists.finish_lists
+        assert services.finish_lists is issue_lists.finish_lists
         assert issue_lists.calculate_health_score is health_score.calculate_health_score
 
 
@@ -347,7 +347,7 @@ class TestExposedFeatureOptions:
 
         assert await async_migrate_entry(hass, entry) is True
 
-        assert entry.minor_version == 3
+        assert entry.minor_version == 4
         assert entry.options[OPT_MCP_SERVER_ENABLED] is True
         assert entry.options[OPT_PROACTIVE_AGENT_ENABLED] is True
         assert entry.options[OPT_LLM_API_ENABLED] is True
@@ -370,7 +370,7 @@ class TestExposedFeatureOptions:
     async def test_already_migrated_entry_is_left_alone(self):
         from custom_components.config_auditor import async_migrate_entry
 
-        entry = self._entry(minor_version=3)
+        entry = self._entry(minor_version=4)
         hass = self._hass(entry)
 
         assert await async_migrate_entry(hass, entry) is True
@@ -390,8 +390,8 @@ class TestExposedFeatureOptions:
         from custom_components.config_auditor.config_flow import ConfigAuditorConfigFlow
 
         assert ConfigAuditorConfigFlow.VERSION == 1
-        assert ConfigAuditorConfigFlow.MINOR_VERSION == 3, (
-            "async_migrate_entry migrates to minor_version 3 — HA only calls it "
+        assert ConfigAuditorConfigFlow.MINOR_VERSION == 4, (
+            "async_migrate_entry migrates to minor_version 4 — HA only calls it "
             "while the flow declares a higher version than the stored entry"
         )
 
@@ -484,7 +484,7 @@ class TestDefaultExcludedIssueTypes:
 
         assert await async_migrate_entry(hass, entry) is True
 
-        assert entry.minor_version == 3
+        assert entry.minor_version == 4
         excluded = set(entry.options["excluded_issue_types"])
         assert set(DEFAULT_EXCLUDED_ISSUE_TYPES) <= excluded
         # The user's own exclusion is kept.
@@ -498,13 +498,28 @@ class TestDefaultExcludedIssueTypes:
         from custom_components.config_auditor.const import DEFAULT_EXCLUDED_ISSUE_TYPES
 
         kept = [t for t in DEFAULT_EXCLUDED_ISSUE_TYPES if t != "no_description"]
-        entry = self._entry(minor_version=3, options={"excluded_issue_types": kept})
+        entry = self._entry(minor_version=4, options={"excluded_issue_types": kept})
         hass = self._hass(entry)
 
         assert await async_migrate_entry(hass, entry) is True
 
         hass.config_entries.async_update_entry.assert_not_called()
         assert "no_description" not in entry.options["excluded_issue_types"]
+
+    @pytest.mark.asyncio
+    async def test_the_step_to_1_4_leaves_the_exclusion_list_alone(self):
+        """An entry at 3 already owns its list; only the dead option goes."""
+        from custom_components.config_auditor import async_migrate_entry
+
+        entry = self._entry(minor_version=3, options={
+            "excluded_issue_types": ["god_automation"], "ignored_issues": ["automation.x|no_alias"],
+        })
+        hass = self._hass(entry)
+
+        assert await async_migrate_entry(hass, entry) is True
+
+        assert entry.minor_version == 4
+        assert entry.options == {"excluded_issue_types": ["god_automation"]}
 
     def test_setup_no_longer_rewrites_the_exclusion_list(self):
         src = (self.BASE / "__init__.py").read_text(encoding="utf-8")

@@ -22,6 +22,17 @@ from custom_components.config_auditor.tests.conftest import (
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
 
+@pytest.fixture(scope="module", autouse=True)
+def _give_the_registry_helper_back():
+    """make_analyzer replaces the analyzer's `er` for good: without this, every
+    file run after this one audits an empty entity registry."""
+    import custom_components.config_auditor.automation_analyzer as _aa_mod
+
+    real = _aa_mod.er
+    yield
+    _aa_mod.er = real
+
+
 def _mock_er(registry=None):
     mock = MagicMock()
     mock.async_get.return_value = registry or MockEntityRegistry()

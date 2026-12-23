@@ -167,6 +167,10 @@ def async_register_websocket_handlers(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, handle_get_recorder_impact)
     websocket_api.async_register_command(hass, handle_get_integrations)
     websocket_api.async_register_command(hass, handle_get_history_diff)
+    # v1.9.0 — Ignoring one precise issue
+    websocket_api.async_register_command(hass, handle_ignore_issue)
+    websocket_api.async_register_command(hass, handle_unignore_issue)
+    websocket_api.async_register_command(hass, handle_list_ignored)
     _LOGGER.info("[HACA] WebSocket handlers registered")
 
 
@@ -270,6 +274,12 @@ async def handle_get_data(
         }
         # Paginated lists
         payload.update({key: _get_list(key) for key in ISSUE_CATEGORY_MAP.values()})
+        # The issues the user ignores: in no list and no count above, each with
+        # its `issue_list`, `ignore_reason` and `ignore_until`.
+        payload["ignored_issues"] = [
+            issue for issue in cdata.get("ignored_issues") or ()
+            if not category or issue["issue_list"] == ISSUE_CATEGORY_MAP[category]
+        ]
 
         connection.send_result(msg["id"], payload)
     except Exception as e:
@@ -903,18 +913,18 @@ async def handle_purge_recorder_orphans(
             # otherwise return stale orphan data from coordinator.data.
             coordinator = domain_data.get("coordinator")
             if coordinator and coordinator.data:
-                cached = coordinator.data
-                old_orphans = cached.get("recorder_orphans", [])
+                old_orphans = coordinator.data.get("recorder_orphans", [])
                 new_orphans = [
                     o for o in old_orphans if o["entity_id"] not in purged_set
                 ]
                 new_mb = round(sum(o["est_mb"] for o in new_orphans), 2)
-                coordinator.data = {
-                    **cached,
+                # In place: a new object reads as a new scan to the listeners
+                # behind the notifications and Repairs.
+                coordinator.data.update({
                     "recorder_orphans":      new_orphans,
                     "recorder_orphan_count": len(new_orphans),
                     "recorder_wasted_mb":    new_mb,
-                }
+                })
                 _LOGGER.debug(
                     "[HACA Purge] coordinator.data patched: %d → %d orphan(s)",
                     len(old_orphans), len(new_orphans),
@@ -2265,4 +2275,125 @@ async def handle_get_history_diff(
         connection.send_error(msg["id"], "diff_error", str(exc))
 
 
+# ── v1.9.0 — Ignoring one precise issue ─────────────────────────────────────
 
+
+def _ignored_state(cdata: dict[str, Any]) -> dict[str, Any]:
+    """What an ignore moves, so the panel can redraw without a second call."""
+    return {
+        "health_score": cdata.get("health_score", 0),
+        "total_issues": cdata.get("total_issues", 0),
+        "ignored_count": len(cdata.get("ignored_issues") or ()),
+    }
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "haca/ignore_issue",
+    vol.Required("ignore_key"): str,
+    vol.Optional("reason"): vol.Any(None, vol.All(str, vol.Length(max=500))),
+    vol.Optional("until"): vol.Any(None, str),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def handle_ignore_issue(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Ignore one issue, named by the ``ignore_key`` `haca/get_data` gives it.
+
+    ``until`` is a date (that day included) or a date and time; without it the
+    issue stays ignored until the user brings it back. Called again on an
+    ignored issue, it replaces its reason and its date.
+    """
+    from homeassistant.util import dt as dt_util
+
+    from .issue_ignores import async_apply_now, find_issue, parse_until
+
+    _entry, data = _get_entry_data(hass)
+    if not data:
+        connection.send_error(msg["id"], "not_ready", "HACA not initialized")
+        return
+
+    try:
+        until = parse_until(msg.get("until"))
+    except ValueError:
+        until = dt_util.utc_from_timestamp(0)  # unreadable: refused just below
+    if until is not None and until <= dt_util.utcnow():
+        connection.send_error(
+            msg["id"], "invalid_until",
+            _ts(hass, "websocket", "ignore_bad_date", connection=connection),
+        )
+        return
+
+    key = msg["ignore_key"]
+    found = find_issue(data["coordinator"].data or {}, key)
+    if found is None:
+        connection.send_error(
+            msg["id"], "not_found",
+            _ts(hass, "websocket", "ignore_not_found", connection=connection),
+        )
+        return
+
+    try:
+        ignored = await data["issue_ignores"].async_ignore(
+            *found, reason=msg.get("reason"), until=until
+        )
+        async_apply_now(hass, data, key)
+        connection.send_result(
+            msg["id"], {"ignored": ignored, **_ignored_state(data["coordinator"].data)}
+        )
+    except Exception as exc:
+        _LOGGER.error("HACA ignore_issue error: %s", exc)
+        connection.send_error(msg["id"], "ignore_error", str(exc))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "haca/unignore_issue",
+    vol.Required("ignore_key"): str,
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def handle_unignore_issue(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Bring an ignored issue back; ``removed`` is False when it was not one."""
+    from .issue_ignores import async_apply_now
+
+    _entry, data = _get_entry_data(hass)
+    if not data:
+        connection.send_error(msg["id"], "not_ready", "HACA not initialized")
+        return
+    try:
+        removed = await data["issue_ignores"].async_unignore(msg["ignore_key"])
+        if removed:
+            async_apply_now(hass, data, msg["ignore_key"])
+        connection.send_result(
+            msg["id"], {"removed": removed, **_ignored_state(data["coordinator"].data or {})}
+        )
+    except Exception as exc:
+        _LOGGER.error("HACA unignore_issue error: %s", exc)
+        connection.send_error(msg["id"], "ignore_error", str(exc))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "haca/list_ignored"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def handle_list_ignored(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Every ignored issue, those the last scan did not find included."""
+    _entry, data = _get_entry_data(hass)
+    if not data:
+        connection.send_error(msg["id"], "not_ready", "HACA not initialized")
+        return
+    try:
+        ignored = await data["issue_ignores"].async_list(data["coordinator"].data or {})
+        connection.send_result(msg["id"], {"ignored": ignored})
+    except Exception as exc:
+        _LOGGER.error("HACA list_ignored error: %s", exc)
+        connection.send_error(msg["id"], "ignore_error", str(exc))

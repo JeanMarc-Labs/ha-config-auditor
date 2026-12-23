@@ -103,7 +103,7 @@
   "panel": {
     "title": "H.A.C.A",
     "subtitle": "Home Assistant konfigurationsgranskare",
-    "version": "v1.8.3",
+    "version": "v1.9.0",
     "buttons": {
       "scan_all": "Fullständig skanning",
       "automations": "Automationer",
@@ -1707,6 +1707,8 @@
     "ai_prompt": "[HACA veckorapport]\nPoäng: {score}/100 | {total} problem | Kritiska: {high}, Måttliga: {medium}, Låga: {low}\nTopp 5:\n{top5}\n\nGe i högst 3-4 meningar de viktigaste trenderna och huvudrekommendationen för att förbättra HA-konfigurationens hälsa denna vecka."
   },
   "websocket": {
+    "ignore_bad_date": "Slutdatumet måste vara ett giltigt datum i framtiden.",
+    "ignore_not_found": "Det här problemet finns inte längre i resultaten. Ladda om panelen eller starta en skanning.",
     "no_suggestion": "AI:n returnerade inget förslag.",
     "unsupported_field": "Fältet ”{field}” stöds inte.",
     "unsupported_type": "Problemtypen ”{issue_type}” kan inte åtgärdas genom att ändra ett enda fält."

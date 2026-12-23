@@ -169,6 +169,8 @@ async def _tool_get_issues(hass: HomeAssistant, params: dict) -> dict:
     return {
         "total": total,
         "returned": len(limited),
+        # Set aside by the user: neither listed here nor counted in the score.
+        "ignored_by_user": len(cdata.get("ignored_issues") or ()),
         "issues": [
             {
                 "id": _issue_stable_id(issue, cat_code),

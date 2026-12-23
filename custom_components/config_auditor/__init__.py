@@ -34,6 +34,7 @@ from .const import (
     LEGACY_HISTORY_DIR,
     LEGACY_BATTERY_HISTORY_DIR,
     STORAGE_KEY_HISTORY,
+    STORAGE_KEY_IGNORES,
     STORAGE_KEY_BATTERY_HISTORY,
     STORAGE_VERSION,
     DEFAULT_EXCLUDED_ISSUE_TYPES,
@@ -50,12 +51,13 @@ from .history_manager import HistoryManager
 from .custom_panel import async_register_panel, async_unregister_panel, async_register_cards
 from .websocket import async_register_websocket_handlers
 from .conversation import async_setup_conversation
+from .issue_ignores import IssueIgnores
 from .issue_lists import (
-    counts_of,
-    health_score_of,
+    ISSUE_LISTS,
+    finish_lists,
+    install_size,
     is_scene_issue,
     scene_issues_of,
-    tag_all,
     tag_haca_ids,
 )
 from .event_monitor import async_setup_event_monitor
@@ -511,6 +513,10 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     any of those 14 types re-enabled from Configuration → Analysis types was put
     back into the exclusion list at the next Home Assistant restart — the change
     looked saved, then vanished. The list belongs to the user from now on.
+
+    minor_version 3 → 4 (1.9.0): the ``ignored_issues`` option is dropped.
+    Nothing has read it since 1.7.4 and its format matches nothing; the ignored
+    issues now live in ``.storage`` (see ``issue_ignores``).
     """
     if entry.version > 1:
         # Written by a newer H.A.C.A than the one running: refuse rather than
@@ -543,6 +549,17 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             "[HACA] Config entry migrated to 1.3 — default issue-type exclusions "
             "seeded once (added %s); the list is no longer rewritten at startup.",
             sorted(missing) or "nothing",
+        )
+
+    if entry.minor_version < 4:
+        options = dict(entry.options)
+        leftover = options.pop("ignored_issues", None) is not None
+        hass.config_entries.async_update_entry(
+            entry, options=options, version=1, minor_version=4
+        )
+        _LOGGER.info(
+            "[HACA] Config entry migrated to 1.4 — unused ignored_issues option %s.",
+            "removed" if leftover else "not present",
         )
 
     return True
@@ -603,6 +620,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass,
         retention_days=entry.options.get("history_retention_days", 365),
     ) if MODULE_12_AUDIT_HISTORY else None
+    issue_ignores = IssueIgnores(hass)
     
     # Create optional modules
     report_generator = ReportGenerator(hass) if MODULE_4_COMPLIANCE_REPORT else None
@@ -750,6 +768,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         from .translation_utils import async_issue_filter
         with timer.stage("ignore labels"):
             _filter = await async_issue_filter(hass, entry.options)
+            await issue_ignores.async_prepare_scan()
         compliance_issues = _filter(compliance_issues)
 
         # Get separated issue lists from automation analyzer
@@ -778,8 +797,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         security_issues        = _filter(security_issues)
         dashboard_issues       = _filter(dashboard_issues)
 
-        # ── The ten lists, each issue tagged with its stable haca_id ──────
-        # issue_lists builds them the same way for the panel's partial scans.
+        # ── The ten lists, finished ───────────────────────────────────────
+        # IDs, ignored issues set aside, counts and score: what follows reads
+        # scan_lists, never the variables above, which still hold the ignored
+        # ones. The panel's partial scans finish theirs the same way.
         scan_lists = {
             "automation_issue_list":  automation_only_issues,
             "script_issue_list":      script_issues,
@@ -792,7 +813,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             "dashboard_issue_list":   dashboard_issues,
             "compliance_issue_list":  compliance_issues,
         }
-        tag_all(scan_lists)
+        ignores_revision = issue_ignores.revision
+        finish_lists(scan_lists, ignores=issue_ignores, **install_size(hass, automation_analyzer))
 
         # ── v1.5.0 — Battery prediction ───────────────────────────────────
         battery_predictions: list = []
@@ -866,37 +888,28 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             except Exception as ri_err:
                 _LOGGER.warning("Recorder impact analyzer error: %s", ri_err)
 
-        # ── Health score, stat-card counts, history snapshot ─────────────
-        total_entities     = len(hass.states.async_all())
-        total_automations  = len(automation_analyzer.automation_configs) + len(automation_analyzer.script_configs)
-        health_score = health_score_of(
-            scan_lists,
-            total_entities=total_entities,
-            total_automations=total_automations,
-        )
+        # ── History snapshot ──────────────────────────────────────────────
         _LOGGER.info(
-            "Health Score Calculation: Automation=%d, Scripts=%d, Blueprints=%d, Entities=%d, Helpers=%d, Performance=%d, Dashboard=%d. Score=%d%%",
-            len(automation_only_issues), len(script_issues), len(blueprint_issues),
-            len(entity_issues), len(helper_issues),
-            len(performance_issues), len(dashboard_issues), health_score,
+            "Health Score Calculation: Automation=%d, Scripts=%d, Blueprints=%d, Entities=%d, Helpers=%d, Performance=%d, Dashboard=%d, ignored by the user=%d. Score=%d%%",
+            scan_lists["automation_issues"], scan_lists["script_issues"], scan_lists["blueprint_issues"],
+            scan_lists["entity_issues"], scan_lists["helper_issues"],
+            scan_lists["performance_issues"], scan_lists["dashboard_issues"],
+            len(scan_lists["ignored_issues"]), scan_lists["health_score"],
         )
 
         scan_result = {
-            "health_score":        health_score,
-            "total_issues":        len(automation_only_issues) + len(script_issues)
-                                 + len(scene_issues) + len(blueprint_issues)
-                                 + len(entity_issues) + len(helper_issues)
-                                 + len(performance_issues) + len(security_issues)
-                                 + len(dashboard_issues),
-            "automation_issues":   len(automation_only_issues),
-            "script_issues":       len(script_issues),
-            "scene_issues":        len(scene_issues),
-            "entity_issues":       len(entity_issues),
-            "helper_issues":       len(helper_issues),
-            "performance_issues":  len(performance_issues),
-            "security_issues":     len(security_issues),
-            "blueprint_issues":    len(blueprint_issues),
-            "dashboard_issues":    len(dashboard_issues),
+            "health_score":        scan_lists["health_score"],
+            # Without compliance, as every snapshot before this one.
+            "total_issues":        scan_lists["total_issues"] - scan_lists["compliance_issues"],
+            "automation_issues":   scan_lists["automation_issues"],
+            "script_issues":       scan_lists["script_issues"],
+            "scene_issues":        scan_lists["scene_issues"],
+            "entity_issues":       scan_lists["entity_issues"],
+            "helper_issues":       scan_lists["helper_issues"],
+            "performance_issues":  scan_lists["performance_issues"],
+            "security_issues":     scan_lists["security_issues"],
+            "blueprint_issues":    scan_lists["blueprint_issues"],
+            "dashboard_issues":    scan_lists["dashboard_issues"],
         }
         if history_manager:
             try:
@@ -908,11 +921,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         # Build dependency graph
         dependency_graph = {"nodes": [], "edges": []}
         try:
-            all_flat_issues = (
-                automation_only_issues + script_issues + scene_issues +
-                blueprint_issues + entity_issues + helper_issues + performance_issues +
-                security_issues + dashboard_issues
-            )
+            all_flat_issues = [
+                issue
+                for list_key, _count_key, _code in ISSUE_LISTS
+                if list_key != "compliance_issue_list"
+                for issue in scan_lists[list_key]
+            ]
             with timer.stage("dependency graph"):
                 dependency_graph = await dependency_mapper.build(
                     automation_configs=automation_analyzer.automation_configs,
@@ -934,10 +948,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await timer.stop_loop_probe()
         timer.log()
 
+        # An issue ignored, or brought back, while this scan was running: sort
+        # the lists again, or its results would undo the click. No await below.
+        if issue_ignores.revision != ignores_revision:
+            finish_lists(
+                scan_lists, ignores=issue_ignores, rebuilt=(),
+                **install_size(hass, automation_analyzer),
+            )
+
         return {
-            "health_score": health_score,
-            # The ten counts and total_issues, then the ten lists.
-            **counts_of(scan_lists),
+            # The ten lists, the ten counts and total_issues, health_score,
+            # ignored_issues.
             **scan_lists,
             "complexity_scores":       sorted(automation_analyzer.complexity_scores, key=lambda x: x["score"], reverse=True) if automation_analyzer else [],
             "script_complexity_scores": automation_analyzer.script_complexity_scores if automation_analyzer else [],
@@ -970,6 +991,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = DataUpdateCoordinator(
         hass,
         _LOGGER,
+        config_entry=entry,
         name=DOMAIN,
         update_method=async_update_data,
         update_interval=timedelta(minutes=scan_interval) if scan_interval > 0 else None,
@@ -981,8 +1003,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # and polled `haca/get_data` every 60 seconds — for data that changes once
     # an hour. Firing it here as well lets the panel refresh on the event and
     # keep the timer as a mere safety net.
+    _announced_data: Any = None
+
     @callback
     def _fire_scan_complete() -> None:
+        # Ignoring an issue also calls the listeners, on the data of the last
+        # scan. That is not a scan: the panel's Scan button, which waits for
+        # this event, would release while its scan is still running.
+        nonlocal _announced_data
+        if coordinator.last_update_success and coordinator.data is _announced_data:
+            return
+        _announced_data = coordinator.data
         hass.bus.async_fire("haca_scan_complete", {
             "entry_id": entry.entry_id,
             "success": True,
@@ -1022,6 +1053,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         "dashboard_analyzer": dashboard_analyzer,
         "recorder_analyzer": recorder_analyzer,
         "history_manager": history_manager,
+        "issue_ignores": issue_ignores,
         "battery_predictor": battery_predictor,
         "automation_optimizer": automation_optimizer,
         "compliance_analyzer": compliance_analyzer,
@@ -1070,6 +1102,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         "dashboard_issue_list": [],
         "compliance_issues": 0,
         "compliance_issue_list": [],
+        "ignored_issues": [],
         "recorder_orphans": [],
         "recorder_orphan_count": 0,
         "recorder_wasted_mb": 0.0,
@@ -1194,6 +1227,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # scan. Le panneau, lui, affiche tout dès le premier.
     _scan_count = 0
     _counted_data: Any = None
+    _compared_scan = 0
 
     @callback
     def _session_scan_number() -> int:
@@ -1215,7 +1249,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     @callback
     def _on_coordinator_update() -> None:
         """Detect new issues and send persistent notifications based on severity options."""
-        nonlocal _prev_high_issue_keys
+        nonlocal _prev_high_issue_keys, _compared_scan
         cdata = coordinator.data
         if not cdata:
             return
@@ -1247,14 +1281,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if not enabled_severities:
             return
 
-        # Stable identifier for each issue. Dismissed issues are skipped so
-        # the post-scan notification never re-surfaces something the user has
-        # explicitly chosen to ignore.
+        # Stable identifier for each issue. The lists no longer hold the issues
+        # the user ignores.
         current_issues: dict[str, dict] = {}
         for lst in all_lists:
             for issue in lst:
-                if issue.get("ignored"):
-                    continue
                 sev = issue.get("severity", "low")
                 if sev in enabled_severities:
                     key = "|".join([
@@ -1264,7 +1295,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                     ])
                     current_issues[key] = issue
 
-        if _session_scan_number() <= 1:
+        scan_number = _session_scan_number()
+        if scan_number == _compared_scan:
+            # Same scan as last time: an issue was ignored or brought back by
+            # hand. The user has just seen it, so it is not news. One that
+            # comes back at its end date does so with a scan, and is.
+            _prev_high_issue_keys = set(current_issues)
+            return
+        _compared_scan = scan_number
+
+        if scan_number <= 1:
             _prev_high_issue_keys = set(current_issues)
             _LOGGER.info(
                 "[HACA] First scan of the session: %d issue(s) recorded as the "
@@ -1454,10 +1494,10 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
     await hass.async_add_executor_job(_cleanup_files)
 
-    # 3. Remove .storage data (audit history + battery snapshots)
+    # 3. Remove .storage data (audit history, battery snapshots, ignored issues)
     from homeassistant.helpers.storage import Store
 
-    for storage_key in (STORAGE_KEY_HISTORY, STORAGE_KEY_BATTERY_HISTORY):
+    for storage_key in (STORAGE_KEY_HISTORY, STORAGE_KEY_BATTERY_HISTORY, STORAGE_KEY_IGNORES):
         try:
             await Store(hass, STORAGE_VERSION, storage_key).async_remove()
             _LOGGER.info("Removed .storage/%s", storage_key)

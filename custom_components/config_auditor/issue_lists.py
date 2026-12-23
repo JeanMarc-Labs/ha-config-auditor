@@ -15,11 +15,14 @@ theirs by hand, and three things differed from the full scan:
   and the totals from varying subsets, so a click moved the score with
   nothing changed.
 
-Everything here is pure and synchronous: lists in, lists or numbers out.
+Both now end with ``finish_lists``, and so does the panel when the user
+ignores an issue: IDs, ignored issues set aside, counts, score, in that order.
+Everything here is synchronous.
 """
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Iterable
 from typing import Any
 
 from .health_score import calculate_health_score
@@ -107,4 +110,38 @@ def health_score_of(
         script_issues=_list("script_issue_list"),
         scene_issues=_list("scene_issue_list"),
         blueprint_issues=_list("blueprint_issue_list"),
+    )
+
+
+def install_size(hass, automation_analyzer) -> dict[str, int]:
+    """The two totals the health score weighs the issues against."""
+    return {
+        "total_entities": len(hass.states.async_all()),
+        "total_automations": (
+            len(automation_analyzer.automation_configs)
+            + len(automation_analyzer.script_configs)
+        ),
+    }
+
+
+def finish_lists(
+    data: dict[str, Any],
+    *,
+    ignores,
+    total_entities: int,
+    total_automations: int,
+    rebuilt: Iterable[str] | None = None,
+) -> None:
+    """Turn the raw lists of ``data`` into results, in place.
+
+    The one way out for every path that changes a list. ``ignores`` is the
+    entry's ``IssueIgnores``; ``rebuilt`` names the lists just built, all of
+    them by default (see ``IssueIgnores.set_aside``).
+    """
+    tag_all(data)
+    if ignores is not None:
+        ignores.set_aside(data, rebuilt)
+    data.update(counts_of(data))
+    data["health_score"] = health_score_of(
+        data, total_entities=total_entities, total_automations=total_automations
     )

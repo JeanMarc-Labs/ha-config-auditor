@@ -103,7 +103,7 @@
   "panel": {
     "title": "H.A.C.A",
     "subtitle": "Auditeur de configuration Home Assistant",
-    "version": "v1.8.3",
+    "version": "v1.9.0",
     "buttons": {
       "scan_all": "Scan Complet",
       "automations": "Automatisations",
@@ -1707,6 +1707,8 @@
     "ai_prompt": "[Rapport hebdomadaire HACA]\nScore : {score}/100 | {total} problèmes | Critiques : {high}, Modérés : {medium}, Faibles : {low}\nTop 5 :\n{top5}\n\nEn 3-4 phrases max, donne les tendances clés et la recommandation principale pour améliorer la santé de la config HA cette semaine."
   },
   "websocket": {
+    "ignore_bad_date": "La date de fin doit être une date valide et dans le futur.",
+    "ignore_not_found": "Ce problème ne figure plus dans les résultats. Rechargez le panneau ou lancez un scan.",
     "no_suggestion": "L'IA n'a retourné aucune suggestion.",
     "unsupported_field": "Le champ « {field} » n'est pas pris en charge.",
     "unsupported_type": "Le type d'anomalie « {issue_type} » n'est pas une correction sur un seul champ."

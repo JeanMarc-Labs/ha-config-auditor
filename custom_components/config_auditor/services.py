@@ -41,7 +41,7 @@ from .const import (
     SERVICE_PURGE_GHOSTS,
     SERVICE_FUZZY_SUGGESTIONS,
 )
-from .issue_lists import counts_of, health_score_of, is_scene_issue, scene_issues_of, tag_all
+from .issue_lists import finish_lists, install_size, is_scene_issue, scene_issues_of
 from .conversation import explain_issue_ai, analyze_complexity_ai
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -157,20 +157,23 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
     def _store_partial_scan(coordinator, automation_analyzer, lists: dict) -> None:
         """Hand the coordinator a partial scan's lists, finished as the full
-        scan finishes its own: haca_ids, the ten counts and their total, and
-        the health score over every category (it used to be four)."""
+        scan finishes its own: haca_ids, ignored issues set aside, the ten
+        counts and their total, and the health score over every category."""
         updated_data = {**(coordinator.data or {}), **lists}
-        tag_all(updated_data)
-        updated_data.update(counts_of(updated_data))
-        updated_data["health_score"] = health_score_of(
+        finish_lists(
             updated_data,
-            total_entities=len(list(hass.states.async_all())),
-            total_automations=(
-                len(automation_analyzer.automation_configs)
-                + len(automation_analyzer.script_configs)
-            ),
+            ignores=hass.data[DOMAIN][entry.entry_id].get("issue_ignores"),
+            rebuilt=lists,
+            **install_size(hass, automation_analyzer),
         )
         coordinator.async_set_updated_data(updated_data)
+
+    async def _prepare_partial_scan(data: dict):
+        """The filter of the full scan (types switched off, haca_ignore_<type>
+        labels), and the ignored issues read, those past their date dropped."""
+        if (ignores := data.get("issue_ignores")) is not None:
+            await ignores.async_prepare_scan()
+        return await async_issue_filter(hass, entry.options)
 
     async def handle_scan_all(call: ServiceCall) -> None:
         """Handle scan_all service."""
@@ -208,8 +211,7 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
             # Fresh registry walk for this scan — see begin_haca_ignore_scan.
             begin_haca_ignore_scan(hass)
             await automation_analyzer.analyze_all()
-            # Same filter as the full scan: excluded types, haca_ignore_<type>.
-            _filter = await async_issue_filter(hass, entry.options)
+            _filter = await _prepare_partial_scan(data)
             # The Scenes tab also holds the entity analyzer's scene.* issues;
             # they come from its last run and stay, as in the full scan.
             entity_side = (
@@ -251,8 +253,7 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
                 automation_analyzer.script_configs,
                 automation_analyzer.off_automation_ids,
             )
-            # Same filter as the full scan: excluded types, haca_ignore_<type>.
-            _filter = await async_issue_filter(hass, entry.options)
+            _filter = await _prepare_partial_scan(data)
             issues = _filter(issues)
 
             _store_partial_scan(coordinator, automation_analyzer, {

@@ -103,7 +103,7 @@
   "panel": {
     "title": "H.A.C.A",
     "subtitle": "Home Assistant Config Auditor",
-    "version": "v1.8.3",
+    "version": "v1.9.0",
     "buttons": {
       "scan_all": "Full Scan",
       "automations": "Automations",
@@ -1707,6 +1707,8 @@
     "ai_prompt": "[HACA Weekly Report]\nScore: {score}/100 | {total} issues | High: {high}, Medium: {medium}, Low: {low}\nTop 5 issues:\n{top5}\n\nIn 3-4 sentences max, provide the key trends and the main recommendation to improve HA config health this week."
   },
   "websocket": {
+    "ignore_bad_date": "The end date must be a valid date in the future.",
+    "ignore_not_found": "This issue is no longer in the results. Reload the panel or run a scan.",
     "no_suggestion": "The AI returned no suggestion.",
     "unsupported_field": "Field '{field}' is not supported.",
     "unsupported_type": "Issue type '{issue_type}' is not a single-field fix."
