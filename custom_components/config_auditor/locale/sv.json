@@ -1321,7 +1321,7 @@
       "loading": "Skannar integrationer...",
       "error": "Fel vid laddning av integrationer",
       "run_scan_first": "Klicka på fliken Integrationer för att skanna dina integrationer.",
-      "no_hacs": "HACS inte upptäckt — bara kärn- och anpassade integrationer visas.",
+      "no_marketplace": "Varken Marketplace eller HACS kunde läsas — kort, teman och uppdateringar visas inte.",
       "search_placeholder": "Sök integrationer...",
       "sort_name": "Sortera efter namn",
       "sort_type": "Sortera efter typ",

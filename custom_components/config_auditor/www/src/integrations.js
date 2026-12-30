@@ -27,6 +27,11 @@
     }
   }
 
+  // The Marketplace replaced HACS in Home Assistant 2026.11.
+  _integrationsStore() {
+    return this._integrationsData?.store === 'hacs' ? 'HACS' : 'Marketplace';
+  }
+
   _renderIntegrationsShell(container) {
     if (!container || !this._integrationsData) return;
     const data = this._integrationsData;
@@ -35,6 +40,7 @@
     const filter = this._integrationsFilter || 'all';
     const sort = this._integrationsSort || 'name';
     const search = this._integrationsSearch || '';
+    const store = this._integrationsStore();
 
     const statCard = (count, label, filterKey, color) => {
       const active = filter === filterKey ? 'border:2px solid ' + color + ';' : '';
@@ -47,7 +53,7 @@
     const statsHtml = `
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
         ${statCard(data.total, t('integrations.stat_total'), 'all', 'var(--primary-text-color)')}
-        ${statCard(data.hacs_count, 'HACS', 'hacs', '#9c27b0')}
+        ${statCard(data.hacs_count, store, 'hacs', '#9c27b0')}
         ${statCard(data.core_count, 'Core', 'core', '#2196f3')}
         ${data.card_count ? statCard(data.card_count, t('integrations.stat_cards'), 'cards', '#e91e63') : ''}
         ${data.theme_count ? statCard(data.theme_count, t('integrations.stat_themes'), 'themes', '#4caf50') : ''}
@@ -57,9 +63,9 @@
         ${data.update_count ? statCard(data.update_count, t('integrations.stat_updates'), 'updates', 'var(--warning-color,#ff9800)') : ''}
       </div>`;
 
-    const hacsWarning = !data.hacs_available ? `
+    const storeWarning = !data.store ? `
       <div style="background:rgba(255,152,0,0.1);border:1px solid rgba(255,152,0,0.3);border-radius:10px;padding:10px 16px;margin-bottom:14px;font-size:12px;color:var(--warning-color,#ff9800);display:flex;align-items:center;gap:8px;">
-        ${_icon('alert', 16)} ${t('integrations.no_hacs')}
+        ${_icon('alert', 16)} ${t('integrations.no_marketplace')}
       </div>` : '';
 
     const supervisorWarning = !data.supervisor_available ? `
@@ -89,7 +95,7 @@
         </button>
       </div>`;
 
-    container.innerHTML = statsHtml + hacsWarning + supervisorWarning + searchHtml +
+    container.innerHTML = statsHtml + storeWarning + supervisorWarning + searchHtml +
       '<div id="integ-count-label" style="font-size:11px;color:var(--secondary-text-color);margin-bottom:8px;"></div>' +
       '<div id="integ-list"></div>' +
       '<div id="integ-pag" style="margin-top:12px;"></div>';
@@ -147,7 +153,7 @@
     const esc = (s) => this.escapeHtml(s);
 
     const TYPE_CFG = {
-      hacs:       { color: '#9c27b0', bg: 'rgba(156,39,176,0.08)', label: 'HACS',   icon: 'puzzle' },
+      hacs:       { color: '#9c27b0', bg: 'rgba(156,39,176,0.08)', label: this._integrationsStore().toUpperCase(), icon: 'puzzle' },
       custom:     { color: '#ff9800', bg: 'rgba(255,152,0,0.08)',   label: 'CUSTOM', icon: 'code-tags' },
       core:       { color: '#2196f3', bg: 'rgba(33,150,243,0.08)',  label: 'CORE',   icon: 'home-assistant' },
       hacs_card:  { color: '#e91e63', bg: 'rgba(233,30,99,0.08)',   label: 'CARD',   icon: 'card-outline' },
@@ -332,7 +338,8 @@
     if (!this._integrationsData) return;
     const data = this._integrationsData;
     const items = data.integrations || [];
-    const typeLabel = { hacs: 'HACS', custom: 'CUSTOM', core: 'CORE', hacs_card: 'CARD', hacs_theme: 'THEME', app: 'APP' };
+    const store = this._integrationsStore();
+    const typeLabel = { hacs: store.toUpperCase(), custom: 'CUSTOM', core: 'CORE', hacs_card: 'CARD', hacs_theme: 'THEME', app: 'APP' };
 
     const lines = [];
     lines.push('# HACA — Integration Monitor Report');
@@ -346,11 +353,11 @@
     lines.push(`| Metric | Count |`);
     lines.push(`|--------|-------|`);
     lines.push(`| Total integrations | ${data.total} |`);
-    lines.push(`| HACS integrations | ${data.hacs_count} |`);
+    lines.push(`| ${store} integrations | ${data.hacs_count} |`);
     lines.push(`| Core integrations | ${data.core_count} |`);
     if (data.custom_count) lines.push(`| Custom integrations | ${data.custom_count} |`);
-    if (data.card_count) lines.push(`| HACS cards | ${data.card_count} |`);
-    if (data.theme_count) lines.push(`| HACS themes | ${data.theme_count} |`);
+    if (data.card_count) lines.push(`| ${store} cards | ${data.card_count} |`);
+    if (data.theme_count) lines.push(`| ${store} themes | ${data.theme_count} |`);
     if (data.app_count) lines.push(`| Apps (add-ons) | ${data.app_count} |`);
     lines.push(`| **Unused** | **${data.unused_count}** |`);
     if (data.update_count) lines.push(`| Updates available | ${data.update_count} |`);

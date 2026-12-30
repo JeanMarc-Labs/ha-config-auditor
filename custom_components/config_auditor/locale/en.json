@@ -1321,7 +1321,7 @@
       "loading": "Scanning integrations...",
       "error": "Error loading integrations",
       "run_scan_first": "Click the Integrations tab to scan your integrations.",
-      "no_hacs": "HACS not detected — only core and custom integrations are shown.",
+      "no_marketplace": "Neither the Marketplace nor HACS could be read — cards, themes and updates are not shown.",
       "search_placeholder": "Search integrations...",
       "sort_name": "Sort by name",
       "sort_type": "Sort by type",

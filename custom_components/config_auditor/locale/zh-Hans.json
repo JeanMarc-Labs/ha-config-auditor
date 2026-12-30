@@ -1321,7 +1321,7 @@
       "loading": "正在扫描集成...",
       "error": "加载集成时出错",
       "run_scan_first": "点击集成标签页扫描您的集成。",
-      "no_hacs": "未检测到HACS — 仅显示核心和自定义集成。",
+      "no_marketplace": "无法读取 Marketplace 或 HACS — 不显示卡片、主题和更新。",
       "search_placeholder": "搜索集成...",
       "sort_name": "按名称排序",
       "sort_type": "按类型排序",

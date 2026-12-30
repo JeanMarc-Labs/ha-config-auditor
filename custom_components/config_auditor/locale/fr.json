@@ -1321,7 +1321,7 @@
       "loading": "Analyse des intégrations...",
       "error": "Erreur lors du chargement des intégrations",
       "run_scan_first": "Cliquez sur l'onglet Intégrations pour analyser vos intégrations.",
-      "no_hacs": "HACS non détecté — seules les intégrations core et custom sont affichées.",
+      "no_marketplace": "Ni le Marketplace ni HACS n'ont pu être lus — les cartes, les thèmes et les mises à jour ne sont pas affichés.",
       "search_placeholder": "Rechercher une intégration...",
       "sort_name": "Trier par nom",
       "sort_type": "Trier par type",

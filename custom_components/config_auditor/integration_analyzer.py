@@ -2,8 +2,9 @@
 
 On-demand analysis of all installed integrations:
 - Core HA integrations (in use via config entries)
-- HACS integrations, themes, cards (from hass.data["hacs"])
-- Custom integrations not managed by HACS
+- Integrations, themes, cards installed from the Marketplace, which replaced
+  HACS in Home Assistant 2026.11, or from HACS before it (hass.data["hacs"])
+- Custom integrations managed by neither
 - Supervisor add-ons / apps (if available)
 
 For each integration, reports: name, domain, type, version,
@@ -24,7 +25,8 @@ from homeassistant.loader import async_get_integrations, Integration
 
 _LOGGER = logging.getLogger(__name__)
 
-# Integration types
+# Integration types. The "hacs" ones also cover the Marketplace, whose catalog
+# and categories are those of HACS.
 TYPE_CORE = "core"
 TYPE_HACS = "hacs"
 TYPE_CUSTOM = "custom"
@@ -42,6 +44,40 @@ _HACS_CATEGORY_TO_TYPE = {
     "appdaemon": TYPE_HACS,
     "netdaemon": TYPE_HACS,
 }
+
+
+def _marketplace_repos(hass: HomeAssistant) -> dict[str, dict[str, Any]] | None:
+    """What Home Assistant's Marketplace installed, or None where it is not running.
+
+    Same shape as what is read from HACS, plus the name the Marketplace shows.
+    """
+    for entry in hass.config_entries.async_entries("marketplace"):
+        manager = getattr(entry, "runtime_data", None)
+        if manager is None:  # disabled, or its setup failed
+            continue
+        try:
+            installed = manager.repositories.list_installed
+        except Exception as exc:
+            _LOGGER.warning("[HACA] The Marketplace could not be read: %s", exc)
+            continue
+        repos: dict[str, dict[str, Any]] = {}
+        for repo in installed:
+            try:
+                full_name = repo.data.full_name
+                repos[repo.data.domain or full_name] = {
+                    "name": full_name,
+                    "title": repo.display_name,
+                    "domain": repo.data.domain or "",
+                    "category": str(repo.data.category),
+                    "installed_version": repo.display_installed_version,
+                    "available_version": repo.display_available_version,
+                    "repo_url": f"https://github.com/{full_name}",
+                    "update_available": bool(repo.pending_update),
+                }
+            except Exception as exc:
+                _LOGGER.warning("[HACA] A Marketplace repository could not be read: %s", exc)
+        return repos
+    return None
 
 
 class IntegrationAnalyzer:
@@ -135,13 +171,14 @@ class IntegrationAnalyzer:
             len(custom_domains_from_loader),
         )
 
-        # ── 4. HACS data (if available) ───────────────────────────────────
-        hacs_repos: dict[str, dict] = {}  # domain or repo_name → repo data
-        hacs_available = False
+        # ── 4. Marketplace data, or HACS data before Home Assistant 2026.11 ─
+        marketplace_repos = _marketplace_repos(hass)
+        store = None if marketplace_repos is None else "marketplace"
+        hacs_repos: dict[str, dict] = marketplace_repos or {}  # domain or repo_name → repo data
         try:
-            hacs_obj = hass.data.get("hacs")
+            hacs_obj = hass.data.get("hacs") if store is None else None
             if hacs_obj:
-                hacs_available = True
+                store = "hacs"
                 # HACS 2.x: hacs_obj.repositories.list_all or similar
                 repos_list = None
                 if hasattr(hacs_obj, "repositories"):
@@ -333,7 +370,7 @@ class IntegrationAnalyzer:
 
             results.append({
                 "domain": domain or name,
-                "name": name,
+                "name": hacs_info.get("title") or name,
                 "type": itype,
                 "version": hacs_info.get("installed_version", ""),
                 "available_version": hacs_info.get("available_version", ""),
@@ -493,6 +530,6 @@ class IntegrationAnalyzer:
             "unused_count": unused_count,
             "disabled_count": disabled_count,
             "update_count": update_count,
-            "hacs_available": hacs_available,
+            "store": store,
             "supervisor_available": supervisor_available,
         }
