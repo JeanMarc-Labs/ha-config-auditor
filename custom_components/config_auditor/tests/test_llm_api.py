@@ -285,7 +285,7 @@ class TestPromptInjectionHardening:
 
     def test_notice_translated_everywhere(self):
         import json
-        trans = Path(__file__).parent.parent / "translations"
+        trans = Path(__file__).parent.parent / "locale"
         missing = [
             f.stem for f in sorted(trans.glob("*.json"))
             if "data_block_notice" not in json.loads(

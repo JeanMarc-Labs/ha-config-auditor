@@ -15,7 +15,6 @@ from .const import DOMAIN, REPORTS_DIR
 _LOGGER = logging.getLogger(__name__)
 
 import json as _json
-from pathlib import Path as _Path
 import re as _re
 
 def _load_translations_from_json(language: str) -> dict:
@@ -36,11 +35,11 @@ def _load_translations_from_json(language: str) -> dict:
         pass
 
     # Disk fallback (cold path)
-    base = _Path(__file__).parent / "translations"
-    path = base / f"{language}.json"
+    from .translation_utils import LOCALE_DIR  # noqa: PLC0415
+    path = LOCALE_DIR / f"{language}.json"
     if not path.exists():
         _LOGGER.warning("HACA translations: %s not found, falling back to en.json", path)
-        path = base / "en.json"
+        path = LOCALE_DIR / "en.json"
     try:
         data = _json.loads(path.read_text(encoding="utf-8")).get("report", {})
         return data

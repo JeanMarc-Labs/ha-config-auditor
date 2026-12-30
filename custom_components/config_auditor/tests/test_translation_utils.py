@@ -14,6 +14,7 @@ import re
 import pytest
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
@@ -156,16 +157,73 @@ class TestTranslationT:
 # ── JSON translation files completeness ────────────────────────────────────────
 
 # Helper: discover every language file at import time so parametrized tests
-# stay in sync with new translations added under translations/.
+# stay in sync with new languages. Two folders: translations/ holds what Home
+# Assistant shows, locale/ what H.A.C.A shows.
 _TRANSLATIONS_DIR = Path(__file__).parent.parent / "translations"
+_LOCALE_DIR = Path(__file__).parent.parent / "locale"
 _ALL_LANGUAGES = sorted(p.stem for p in _TRANSLATIONS_DIR.glob("*.json"))
 _OTHER_LANGUAGES = [lang for lang in _ALL_LANGUAGES if lang != "en"]
 
 
 def _load_translation_file(lang: str) -> dict:
-    p = _TRANSLATIONS_DIR / f"{lang}.json"
-    with open(p, encoding="utf-8") as f:
-        return json.load(f)
+    """Every string of one language, from both folders."""
+    out: dict = {}
+    for folder in (_TRANSLATIONS_DIR, _LOCALE_DIR):
+        out.update(json.loads((folder / f"{lang}.json").read_text(encoding="utf-8")))
+    return out
+
+
+class TestTwoFolders:
+    """What Home Assistant shows and what H.A.C.A shows stay in separate files.
+
+    The Marketplace catalog wants hassfest to pass, and hassfest refuses any
+    section it does not know in ``translations/``. It only reads the English
+    file; these tests hold the other twelve to the same rule.
+    """
+
+    # The sections Home Assistant reads for this integration.
+    HA_SECTIONS = {"config", "options", "title", "entity", "services", "issues"}
+
+    def test_both_folders_hold_the_same_languages(self):
+        assert _ALL_LANGUAGES == sorted(p.stem for p in _LOCALE_DIR.glob("*.json"))
+        assert len(_ALL_LANGUAGES) == 13
+
+    @pytest.mark.parametrize("lang", _ALL_LANGUAGES)
+    def test_each_text_is_in_the_folder_of_its_reader(self, lang):
+        ha = json.loads((_TRANSLATIONS_DIR / f"{lang}.json").read_text(encoding="utf-8"))
+        own = json.loads((_LOCALE_DIR / f"{lang}.json").read_text(encoding="utf-8"))
+        assert set(ha) == self.HA_SECTIONS, (
+            f"translations/{lang}.json: a text H.A.C.A shows goes in locale/{lang}.json"
+        )
+        assert not set(own) & self.HA_SECTIONS, (
+            f"locale/{lang}.json: Home Assistant only reads translations/{lang}.json"
+        )
+
+    def test_strings_json_holds_home_assistant_sections_only(self):
+        strings = json.loads(
+            (_TRANSLATIONS_DIR.parent / "strings.json").read_text(encoding="utf-8")
+        )
+        assert set(strings) <= self.HA_SECTIONS
+
+    @pytest.mark.asyncio
+    async def test_the_cache_is_filled_from_locale(self, monkeypatch):
+        import custom_components.config_auditor as haca
+
+        async def _run(func, *args):
+            return func(*args)
+
+        monkeypatch.setattr(haca, "_TS_CACHE", {})
+        monkeypatch.setattr(haca, "_TS_PANEL_CACHE", {})
+        await haca._async_preload_ts_cache(SimpleNamespace(async_add_executor_job=_run))
+
+        assert sorted(haca._TS_CACHE) == sorted(haca._TS_PANEL_CACHE) == _ALL_LANGUAGES
+        for lang in _ALL_LANGUAGES:
+            own = json.loads((_LOCALE_DIR / f"{lang}.json").read_text(encoding="utf-8"))
+            assert haca._TS_PANEL_CACHE[lang] == own["panel"]
+            assert haca._TS_CACHE[lang]["analyzer"] == own["analyzer"]
+            assert haca._TS_CACHE[lang]["report"] == {
+                **own["report"], **own["panel"].get("report", {})
+            }
 
 
 def _flatten_keys(d: dict, prefix: str = "") -> set[str]:
@@ -443,22 +501,17 @@ class TestPlaceholderParity:
         return out
 
     def test_no_placeholder_is_lost_in_translation(self):
-        directory = Path(__file__).parent.parent / "translations"
         english = self._leaves(_load_translation_file("en"))
         problems = []
-        for path in sorted(directory.glob("*.json")):
-            if path.stem == "en":
-                continue
-            for key, value in self._leaves(
-                json.loads(path.read_text(encoding="utf-8"))
-            ).items():
+        for lang in _OTHER_LANGUAGES:
+            for key, value in self._leaves(_load_translation_file(lang)).items():
                 if key not in english:
                     continue
                 want = set(self.PLACEHOLDER.findall(english[key]))
                 got = set(self.PLACEHOLDER.findall(value))
                 if want != got:
                     problems.append(
-                        f"{path.stem}: {key} — expected {sorted(want)}, got {sorted(got)}"
+                        f"{lang}: {key} — expected {sorted(want)}, got {sorted(got)}"
                     )
         assert not problems, (
             f"{len(problems)} translated string(s) do not carry the same "

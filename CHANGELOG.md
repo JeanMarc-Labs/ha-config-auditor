@@ -19,6 +19,8 @@ Versioning: [Semantic Versioning](https://semver.org/)
 
 - **The health score is computed differently, so yours changes with this update** — in a category that had reached its cap, solving an issue brought nothing; every one now brings something. Missing names and descriptions and the whole Compliance tab no longer cost points, while a secret in plain text or a missing entity still in use puts the score out of 74 or 84 instead of 100. The score sensor has a new `score_model` attribute (`4` from now on), which marks the change in your statistics; in the History tab, a dashed line marks it, and scores from before and after it are no longer compared.
 - **The *Ignore entity* and *Ignore (noisy)* buttons are now choices of the *Ignore* button** — they do the same thing as before.
+- **H.A.C.A is now listed as *H.A.C.A – Home Assistant Config Auditor*, in the *Computers & network* category** — in the Marketplace and in *Devices & services*, its name started like that of another project, *Config Auditor*. Your settings and entities do not change.
+- **H.A.C.A's own texts moved from `translations/` to a new `locale/` folder** — the Marketplace catalog requires it. If you update by copying the files by hand, copy the whole `config_auditor` folder: without `locale/`, the panel shows no text.
 - **The unused `ignored_issues` option is removed from the configuration** — nothing has read it since 1.7.4.
 
 ### Fixed

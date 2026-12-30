@@ -69,7 +69,7 @@ class TestVersion:
         expected = "v" + self._const_version()
         wrong = {
             f.stem: json.loads(f.read_text(encoding="utf-8"))["panel"]["version"]
-            for f in sorted((self.BASE / "translations").glob("*.json"))
+            for f in sorted((self.BASE / "locale").glob("*.json"))
             if json.loads(f.read_text(encoding="utf-8"))["panel"]["version"] != expected
         }
         assert not wrong, f"panel.version should be {expected!r}, got: {wrong}"

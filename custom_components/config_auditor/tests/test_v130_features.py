@@ -28,7 +28,7 @@ from custom_components.config_auditor.tests.conftest import (
     panel_bundle_path,
 )
 
-TRANSLATIONS_DIR = Path(__file__).parent.parent / "translations"
+LOCALE_DIR = Path(__file__).parent.parent / "locale"
 BUNDLE = panel_bundle_path()
 
 
@@ -670,7 +670,7 @@ class TestVersionConsistency:
         "en", "fr", "de", "es", "it", "nl", "pl", "pt", "ru", "sv", "da", "zh-Hans", "ja"
     ])
     def test_translation_version(self, lang):
-        data = json.loads((TRANSLATIONS_DIR / f"{lang}.json").read_text(encoding="utf-8"))
+        data = json.loads((LOCALE_DIR / f"{lang}.json").read_text(encoding="utf-8"))
         v = data.get("panel", {}).get("version", "")
         from custom_components.config_auditor.const import VERSION; assert VERSION in v, f"{lang}: expected {VERSION} in panel.version, got {v!r}"
 
@@ -704,7 +704,7 @@ class TestTranslationKeysV130:
         "en", "fr", "de", "es", "it", "nl", "pl", "pt", "ru", "sv", "da", "zh-Hans", "ja"
     ])
     def test_all_new_keys_present(self, lang):
-        data = json.loads((TRANSLATIONS_DIR / f"{lang}.json").read_text(encoding="utf-8"))
+        data = json.loads((LOCALE_DIR / f"{lang}.json").read_text(encoding="utf-8"))
         analyzer = data.get("analyzer", {})
         missing = [k for k in self.REQUIRED_ANALYZER_KEYS if k not in analyzer]
         assert not missing, f"{lang}: missing analyzer keys: {missing}"
@@ -713,7 +713,7 @@ class TestTranslationKeysV130:
         "en", "fr", "de", "es", "it", "nl", "pl", "pt", "ru", "sv", "da", "zh-Hans", "ja"
     ])
     def test_generate_blueprint_action(self, lang):
-        data = json.loads((TRANSLATIONS_DIR / f"{lang}.json").read_text(encoding="utf-8"))
+        data = json.loads((LOCALE_DIR / f"{lang}.json").read_text(encoding="utf-8"))
         key = data.get("panel", {}).get("actions", {}).get("generate_blueprint")
         assert key, f"{lang}: panel.actions.generate_blueprint missing"
 
@@ -721,7 +721,7 @@ class TestTranslationKeysV130:
         "en", "fr", "de", "es", "it", "nl", "pl", "pt", "ru", "sv", "da", "zh-Hans", "ja"
     ])
     def test_no_empty_translation_values(self, lang):
-        data = json.loads((TRANSLATIONS_DIR / f"{lang}.json").read_text(encoding="utf-8"))
+        data = json.loads((LOCALE_DIR / f"{lang}.json").read_text(encoding="utf-8"))
         analyzer = data.get("analyzer", {})
         empty = [k for k in self.REQUIRED_ANALYZER_KEYS if not analyzer.get(k)]
         assert not empty, f"{lang}: empty translation values for: {empty}"
@@ -781,7 +781,7 @@ class TestJSBundleSmokeV130:
         """script_cycle is a high-severity issue — it must appear in const or be
         consistent. We verify the string appears in the translations loaded."""
         # Check the EN translation file has it (indirect validation)
-        data = json.loads((TRANSLATIONS_DIR / "en.json").read_text(encoding="utf-8"))
+        data = json.loads((LOCALE_DIR / "en.json").read_text(encoding="utf-8"))
         assert "script_cycle" in data.get("analyzer", {}), (
             "script_cycle must be in en.json analyzer keys"
         )
@@ -820,7 +820,7 @@ class TestJSBundleSmokeV130:
         assert "callService" not in zone
 
     def test_translations_in_panel_section(self):
-        for lang_file in TRANSLATIONS_DIR.glob("*.json"):
+        for lang_file in LOCALE_DIR.glob("*.json"):
             data = json.loads(lang_file.read_text(encoding="utf-8"))
             assert "open_entity" in data.get("panel", {}).get("actions", {}), (
                 f"{lang_file.stem}: open_entity must be in panel.actions"
