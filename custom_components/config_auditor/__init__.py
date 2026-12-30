@@ -155,8 +155,12 @@ def _ts(hass, section: str, key: str, **kwargs) -> str:
 
 
 async def _async_preload_ts_cache(hass: "HomeAssistant") -> None:
-    """Pre-load all translation JSON files into _TS_CACHE using the thread pool."""
-    trans_dir = _Path(__file__).parent / "translations"
+    """Pre-load H.A.C.A's own texts (locale/*.json) using the thread pool.
+
+    ``translations/*.json`` is not read here: it only holds what Home Assistant
+    shows itself (config flow, entity names, Repairs…).
+    """
+    from .translation_utils import LOCALE_DIR
 
     def _load_one(path: _Path) -> tuple[str, dict]:
         raw = _json.loads(path.read_text(encoding="utf-8"))
@@ -186,7 +190,7 @@ async def _async_preload_ts_cache(hass: "HomeAssistant") -> None:
 
     def _list_translations() -> list[_Path]:
         """Blocking glob — must run in executor."""
-        return sorted(trans_dir.glob("*.json"))
+        return sorted(LOCALE_DIR.glob("*.json"))
 
     import asyncio
     paths = await hass.async_add_executor_job(_list_translations)

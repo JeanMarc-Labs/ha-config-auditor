@@ -44,15 +44,23 @@ Over time, a Home Assistant setup accumulates stale automations, ghost entities,
 
 ## Installation
 
-### Via HACS (recommended)
+### Via the Marketplace (recommended, Home Assistant 2026.11 or newer)
 
-> HACS handles updates automatically.
+> The Marketplace tells you when an update is available.
 
-1. In HACS → **Integrations** → **⋮** → **Custom repositories**
-2. URL: `https://github.com/JeanMarc-Labs/ha-config-auditor` · Category: **Integration**
-3. Search **H.A.C.A** → **Download**
+1. **Settings → Marketplace** → **Add from link** (Home Assistant asks you to connect a GitHub account the first time)
+2. GitHub link: `https://github.com/JeanMarc-Labs/ha-config-auditor` → **Add**
+3. Open **H.A.C.A** in the list → **Install**
 4. **Restart Home Assistant** (full restart required)
 5. **Settings → Devices & Services → + Add Integration** → search **H.A.C.A**
+
+### Via HACS (before Home Assistant 2026.11)
+
+The Marketplace replaced HACS in Home Assistant 2026.11. On an older version:
+
+1. In HACS → **⋮** → **Custom repositories**
+2. URL: `https://github.com/JeanMarc-Labs/ha-config-auditor` · Category: **Integration**
+3. Search **H.A.C.A** → **Download**, then steps 4 and 5 above
 
 > ✅ The H.A.C.A panel appears in your sidebar. All configuration is done from this panel.
 

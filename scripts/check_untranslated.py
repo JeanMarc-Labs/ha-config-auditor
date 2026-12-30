@@ -11,6 +11,9 @@ a format string with no words in it, a YAML key, a menu path in someone else's
 software. Those live in EXPECTED_IDENTICAL below, each with the reason, so the
 count means "still to translate" rather than "identical to English".
 
+Both folders are read: ``translations/`` (what Home Assistant shows) and
+``locale/`` (what H.A.C.A shows). They share no key.
+
 Usage::
 
     python scripts/check_untranslated.py           # report, exit 1 if any
@@ -24,7 +27,8 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-TRANSLATIONS = REPO_ROOT / "custom_components" / "config_auditor" / "translations"
+INTEGRATION = REPO_ROOT / "custom_components" / "config_auditor"
+FOLDERS = (INTEGRATION / "translations", INTEGRATION / "locale")
 
 # Below this length a match says nothing: "OK", "Wi-Fi", "{n}" and the like are
 # the same everywhere. The audit that opened this work used the same threshold.
@@ -65,7 +69,10 @@ def leaves(node: dict, prefix: str = "") -> dict[str, str]:
 
 
 def _load(lang: str) -> dict[str, str]:
-    return leaves(json.loads((TRANSLATIONS / f"{lang}.json").read_bytes().decode("utf-8")))
+    out: dict[str, str] = {}
+    for folder in FOLDERS:
+        out.update(leaves(json.loads((folder / f"{lang}.json").read_text(encoding="utf-8"))))
+    return out
 
 
 def _expected(key: str, lang: str) -> bool:
@@ -79,7 +86,7 @@ def _expected(key: str, lang: str) -> bool:
 def find_untranslated() -> dict[str, list[str]]:
     """{language: [keys still carrying the English string]}, worst language first."""
     english = _load("en")
-    languages = sorted(p.stem for p in TRANSLATIONS.glob("*.json") if p.stem != "en")
+    languages = sorted(p.stem for p in FOLDERS[0].glob("*.json") if p.stem != "en")
     out: dict[str, list[str]] = {}
     for lang in languages:
         other = _load(lang)

@@ -5,16 +5,10 @@ name: Validate
 # developer's machine. That is how the 1.7.7 split-config fix reached a release
 # having missed two functions.
 #
-# hassfest is deliberately NOT run here. It validates against the schema of a
-# Home Assistant *core* integration, and H.A.C.A stores its own 16 groups of
-# strings (panel, analyzer, ai_prompts, report, …) at the root of
-# translations/<lang>.json — 97 KB of the 112 KB. Home Assistant ignores those
-# keys at runtime; only hassfest's strict schema rejects them, and splitting the
-# two stores apart is a refactor of the whole translation layer for no runtime
-# gain. The four real defects hassfest did find on its single run (an invalid
-# manifest `icon` key, four undeclared optional components, and eleven
-# `supports_response` entries that services.yaml never reads) are fixed in the
-# same commit that removed this job.
+# The HACS and hassfest jobs are what the Marketplace catalog asks for, both
+# without any ignored check. hassfest refuses every section it does not know in
+# translations/<lang>.json, which is why H.A.C.A's own texts live in
+# locale/<lang>.json.
 
 on:
   push:
@@ -35,12 +29,13 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # `brands` is a default-store requirement that a custom repository
-          # does not have to meet: it wants an entry in home-assistant/brands,
-          # which is a pull request against a Home Assistant repository. The
-          # `topics` check was un-ignored in 1.8.0 once the repository got its
-          # GitHub topics, so it is a real check now.
-          ignore: brands
+
+  hassfest:
+    name: hassfest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
 
   tests:
     name: pytest

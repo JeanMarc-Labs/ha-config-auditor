@@ -11,6 +11,11 @@ from typing import Any
 
 _LOGGER = logging.getLogger(__name__)
 
+# Every text H.A.C.A shows itself: panel, findings, reports, prompts. Kept out
+# of ``translations/``, whose schema Home Assistant owns: hassfest, which the
+# Marketplace catalog requires, refuses any section it does not know there.
+LOCALE_DIR = Path(__file__).parent / "locale"
+
 
 async def async_detect_frontend_user_language(hass) -> str | None:
     """Best-effort: read the owner user's profile language from HA storage.
@@ -185,11 +190,9 @@ class TranslationHelper:
         if self._try_load_from_cache(language, section):
             return
         import json as _json
-        from pathlib import Path as _Path
-        base = _Path(__file__).parent / "translations"
-        path = base / f"{language}.json"
+        path = LOCALE_DIR / f"{language}.json"
         if not path.exists():
-            path = base / "en.json"
+            path = LOCALE_DIR / "en.json"
         try:
             self._translations = _json.loads(path.read_text(encoding="utf-8")).get(section, {})
         except Exception:
@@ -204,10 +207,9 @@ class TranslationHelper:
             return
 
         self._language = language
-        translations_dir = Path(__file__).parent / "translations"
-        translation_file = translations_dir / f"{language}.json"
+        translation_file = LOCALE_DIR / f"{language}.json"
         if not translation_file.exists():
-            translation_file = translations_dir / "en.json"
+            translation_file = LOCALE_DIR / "en.json"
             _LOGGER.debug("Translation file for '%s' not found, falling back to English", language)
 
         try:

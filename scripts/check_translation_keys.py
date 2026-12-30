@@ -2,14 +2,14 @@
 """Find translation keys that nothing references any more.
 
 The panel reads its strings through ``t('config.foo')``, which resolves to
-``panel.config.foo`` in the language files. Keys accumulate: a feature is
+``panel.config.foo`` in the ``locale/`` files. Keys accumulate: a feature is
 dropped, its strings stay behind in all 13 files. This walks the ``panel``
-subtree of ``en.json`` and reports every key that appears in no source file.
+subtree of ``locale/en.json`` and reports every key that appears in no source
+file.
 
-Only the ``panel`` subtree is scanned. Root-level sections are Home Assistant's
-own (``config`` for the config flow, ``issues`` for Repairs, ``entity`` for
-entity names) plus the server-side sections read by ``_ts()``; a key there can
-be referenced by Core itself, so absence from our sources proves nothing.
+Only the ``panel`` subtree is scanned, not the server-side sections beside it,
+which ``_ts()`` reads. ``translations/`` is left out too: Home Assistant itself
+reads it, so absence from our sources proves nothing there.
 
 A key counts as referenced when any of three traces appears in the sources: its
 full dotted path, its last segment as a bare word, or its parent path. The
@@ -34,10 +34,10 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 INTEGRATION = REPO_ROOT / "custom_components" / "config_auditor"
-TRANSLATIONS = INTEGRATION / "translations"
+LOCALE = INTEGRATION / "locale"
 
 # Directories under the integration that hold no code referencing a panel key.
-SKIP_DIRS = {"tests", "translations", "fonts", "data", "brand", "__pycache__"}
+SKIP_DIRS = {"tests", "translations", "locale", "fonts", "data", "brand", "__pycache__"}
 
 
 def iter_keys(node: dict, prefix: str = "") -> list[str]:
@@ -70,7 +70,7 @@ def source_files() -> list[Path]:
 
 def find_dead_keys() -> tuple[list[str], int, int]:
     """Return (dead keys, total panel keys, files scanned)."""
-    en = json.loads((TRANSLATIONS / "en.json").read_text(encoding="utf-8"))
+    en = json.loads((LOCALE / "en.json").read_text(encoding="utf-8"))
     keys = iter_keys(en.get("panel", {}))
 
     files = source_files()
@@ -99,7 +99,7 @@ def main() -> int:
     args = parser.parse_args()
 
     dead, total, scanned = find_dead_keys()
-    print(f"{total} panel keys in en.json, {scanned} source files scanned")
+    print(f"{total} panel keys in locale/en.json, {scanned} source files scanned")
     if not dead:
         print("No dead keys.")
         return 0

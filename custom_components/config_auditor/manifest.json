@@ -1,27 +1,31 @@
 {
   "domain": "config_auditor",
-  "name": "Home Assistant Config Auditor (H.A.C.A)",
-  "codeowners": [
-    "@haca"
-  ],
-  "config_flow": true,
-  "documentation": "https://github.com/JeanMarc-Labs/ha-config-auditor",
-  "issue_tracker": "https://github.com/JeanMarc-Labs/ha-config-auditor/issues",
-  "requirements": [
-    "PyYAML>=6.0",
-    "fpdf2>=2.7.4",
-    "ruamel.yaml>=0.17.21"
-  ],
-  "version": "1.9.0",
-  "iot_class": "local_polling",
-  "dependencies": [
-    "frontend",
-    "http"
-  ],
+  "name": "H.A.C.A – Home Assistant Config Auditor",
   "after_dependencies": [
     "assist_pipeline",
     "backup",
     "logbook",
-    "recorder"
-  ]
+    "lovelace",
+    "recorder",
+    "trace"
+  ],
+  "categories": [
+    "computers_network.monitoring"
+  ],
+  "codeowners": [
+    "@JeanMarc-Labs"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http"
+  ],
+  "documentation": "https://github.com/JeanMarc-Labs/ha-config-auditor",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/JeanMarc-Labs/ha-config-auditor/issues",
+  "requirements": [
+    "fpdf2>=2.7.4",
+    "ruamel.yaml>=0.17.21"
+  ],
+  "version": "1.9.0"
 }

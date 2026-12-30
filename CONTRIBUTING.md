@@ -149,9 +149,8 @@ ha-config-auditor/
         ├── event_monitor.py     # Event monitoring
         ├── translation_utils.py
         ├── models.py
-        ├── translations/
-        │   ├── fr.json
-        │   └── en.json
+        ├── translations/        # What Home Assistant shows (13 languages)
+        ├── locale/              # What H.A.C.A shows (13 languages)
         ├── www/
         │   ├── src/                     # Frontend sources (22 modules)
         │   ├── build.sh                 # Concatenates them into the bundle
@@ -208,10 +207,15 @@ ruff check .
 
 `ruff.toml` enables pyflakes only (`F`) and the tree is clean against it, so any
 finding is yours. The same four checks run on every push and pull request from
-`.github/workflows/validate.yml`: HACS, pytest, ruff. hassfest is not run — it
-validates against the schema of a Home Assistant *core* integration, and H.A.C.A
-keeps its own strings at the root of `translations/<lang>.json`, which that schema
-rejects. Home Assistant itself ignores those keys at runtime.
+`.github/workflows/validate.yml`: HACS, hassfest, pytest, ruff.
+
+### Adding a text
+
+- Shown by H.A.C.A (panel, findings, reports, AI prompts): `locale/<lang>.json`.
+- Shown by Home Assistant (setup form, options, entity names, services, Repairs):
+  `translations/<lang>.json`. hassfest refuses any other section there.
+
+Either way, in all 13 languages.
 
 ### Local deployment for testing
 

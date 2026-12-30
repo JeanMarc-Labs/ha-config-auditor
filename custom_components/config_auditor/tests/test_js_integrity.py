@@ -14,7 +14,7 @@ from custom_components.config_auditor.tests.conftest import panel_bundle_path
 
 BASE = Path(__file__).parent.parent
 SRC  = BASE / "www" / "src"
-FR_JSON = BASE / "translations" / "fr.json"
+FR_JSON = BASE / "locale" / "fr.json"
 BUNDLE = panel_bundle_path()
 
 
@@ -168,7 +168,7 @@ class TestTranslationCoverage:
     def test_all_translation_files_have_same_panel_keys(self):
         """All language files must have the same panel.* keys as fr.json."""
         fr_keys = get_panel_keys()
-        trans_dir = BASE / "translations"
+        trans_dir = BASE / "locale"
         errors = []
         for f in sorted(trans_dir.glob("*.json")):
             if f.stem == "fr":

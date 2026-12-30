@@ -188,7 +188,7 @@ class TestThePanel:
         """`t(key, params)` is not seen by the check on the keys the panel uses."""
         sources = "".join(path.read_text(encoding="utf-8") for path in SRC.glob("*.js"))
         used = set(re.findall(r"""t\('ignore\.(\w+)'""", sources))
-        for path in sorted((BASE / "translations").glob("*.json")):
+        for path in sorted((BASE / "locale").glob("*.json")):
             texts = json.loads(path.read_text(encoding="utf-8"))["panel"]["ignore"]
             assert set(texts) == used, path.name
             assert "{n}" in texts["days"] and "{date}" in texts["until"], path.name

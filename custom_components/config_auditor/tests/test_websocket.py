@@ -143,7 +143,7 @@ class TestLanguageAllowList:
     def test_no_raw_language_from_client(self):
         assert 'msg.get("language") or hass.config.language' not in CONTENT, (
             "the old unvalidated fallback chain is back: a language of "
-            "'../../secrets' would escape the translations/ folder"
+            "'../../secrets' would escape the language folder"
         )
 
     def test_allow_list_falls_back_to_english(self):

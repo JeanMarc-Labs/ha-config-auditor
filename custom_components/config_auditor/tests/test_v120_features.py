@@ -667,7 +667,7 @@ class TestTranslationKeys:
     """Verify that the new action keys exist in panel.actions for all languages."""
 
     def _load(self, lang: str) -> dict:
-        p = Path(__file__).parent.parent / "translations" / f"{lang}.json"
+        p = Path(__file__).parent.parent / "locale" / f"{lang}.json"
         return json.loads(p.read_text(encoding="utf-8"))
 
     @pytest.mark.parametrize("lang", [
@@ -819,7 +819,7 @@ class TestJSBundleSmoke:
         Donc dans le JSON les clés doivent être dans panel.actions, pas à la racine."""
         import json
         for lang_file in sorted(
-            (Path(__file__).parent.parent / "translations").glob("*.json")
+            (Path(__file__).parent.parent / "locale").glob("*.json")
         ):
             data = json.loads(lang_file.read_text(encoding="utf-8"))
             panel_actions = data.get("panel", {}).get("actions", {})

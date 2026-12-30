@@ -92,12 +92,12 @@ def _safe_language(requested: str | None, fallback: str | None) -> str:
     """Return a language code that is safe to interpolate into a file path.
 
     ``language`` arrives straight from the browser and used to be pasted into
-    ``translations/<language>.json`` without a check, so a value such as
+    a language file's path without a check, so a value such as
     ``../../../../secrets`` walked out of the folder — and the ``exists()``
     probe alone was already a file-presence oracle.
 
     Only codes HACA actually ships are accepted. The allow-list is the set of
-    translation files loaded into ``_TS_CACHE`` at setup, so adding a language
+    ``locale/`` files loaded into ``_TS_CACHE`` at setup, so adding a language
     needs no change here; anything else falls back to English.
     """
     try:

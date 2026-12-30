@@ -27,7 +27,7 @@ from custom_components.config_auditor.tests.conftest import panel_bundle_path
 
 BASE = Path(__file__).parent.parent
 SRC = BASE / "www" / "src"
-LANGUAGES = sorted((BASE / "translations").glob("*.json"))
+LANGUAGES = sorted((BASE / "locale").glob("*.json"))
 
 
 def _source(name: str) -> str:

@@ -44,15 +44,23 @@ Au fil du temps, une installation Home Assistant accumule des automatisations ob
 
 ## Installation
 
-### Via HACS (recommandé)
+### Via le Marketplace (recommandé, Home Assistant 2026.11 ou plus récent)
 
-> HACS gère les mises à jour automatiquement.
+> Le Marketplace vous prévient quand une mise à jour est disponible.
 
-1. Dans HACS → **Intégrations** → **⋮** → **Dépôts personnalisés**
-2. URL : `https://github.com/JeanMarc-Labs/ha-config-auditor` · Catégorie : **Intégration**
-3. Recherchez **H.A.C.A** → **Télécharger**
+1. **Paramètres → Marketplace** → **Ajouter grâce à un lien** (Home Assistant demande de connecter un compte GitHub la première fois)
+2. Lien GitHub : `https://github.com/JeanMarc-Labs/ha-config-auditor` → **Ajouter**
+3. Ouvrez **H.A.C.A** dans la liste → **Installer**
 4. **Redémarrez Home Assistant** (redémarrage complet obligatoire)
 5. **Paramètres → Appareils & Services → + Ajouter une intégration** → cherchez **H.A.C.A**
+
+### Via HACS (avant Home Assistant 2026.11)
+
+Le Marketplace a remplacé HACS dans Home Assistant 2026.11. Sur une version plus ancienne :
+
+1. Dans HACS → **⋮** → **Dépôts personnalisés**
+2. URL : `https://github.com/JeanMarc-Labs/ha-config-auditor` · Catégorie : **Intégration**
+3. Recherchez **H.A.C.A** → **Télécharger**, puis les étapes 4 et 5 ci-dessus
 
 > ✅ Le panel H.A.C.A apparaît dans la sidebar. Toute la configuration se fait depuis ce panel.
 

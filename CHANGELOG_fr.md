@@ -19,6 +19,8 @@ Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 
 - **Le score de santé est calculé autrement, le vôtre change donc avec cette mise à jour** — dans une catégorie arrivée à son plafond, corriger une anomalie ne rapportait rien ; chacune rapporte désormais quelque chose. Les noms et descriptions manquants et tout l'onglet Conformité ne coûtent plus de points, tandis qu'un secret en clair ou une entité disparue encore utilisée fait passer le score sur 74 ou sur 84 au lieu de 100. Le capteur de score a un nouvel attribut `score_model` (`4` désormais), qui repère le changement dans vos statistiques ; dans l'onglet Historique, un trait pointillé le marque, et les scores d'avant et d'après ne sont plus comparés entre eux.
 - **Les boutons *Ignorer l'entité* et *Ignorer (bruit)* deviennent des choix du bouton *Ignorer*** — leur effet ne change pas.
+- **H.A.C.A s'affiche désormais sous le nom *H.A.C.A – Home Assistant Config Auditor*, dans la catégorie ordinateurs et réseau** — dans le Marketplace et dans *Appareils et services*, son nom commençait comme celui d'un autre projet, *Config Auditor*. Vos réglages et vos entités ne changent pas.
+- **Les textes propres à H.A.C.A quittent `translations/` pour un nouveau dossier `locale/`** — le catalogue du Marketplace l'exige. Si vous mettez à jour en copiant les fichiers à la main, copiez tout le dossier `config_auditor` : sans `locale/`, le panel n'affiche aucun texte.
 - **L'option inutilisée `ignored_issues` est retirée de la configuration** — plus rien ne la lisait depuis la 1.7.4.
 
 ### Corrigé
