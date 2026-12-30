@@ -30,6 +30,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 - **A name with an `&` showed it as `&amp;` in the Compliance tab** — the text was escaped twice.
 - **On a phone, the last buttons of an issue were off the screen** — *Fix*, for one, could not be reached. They now go to the next line.
 - **The score read 0 after every start, until the first scan** — the charts dipped to 0, and reloading H.A.C.A set off an alert on a low score. The sensor is now *unknown* during that time, and the panel shows `--`.
+- **The MCP tool `ha_manage_entity_labels` failed when the label did not exist yet** — it is meant to create it, but stopped with *got multiple values for argument 'name'*. It now creates the label, and accepts one by its name as well as by its ID.
 - **Home Assistant logged that H.A.C.A *accesses the database without the database executor*** — the search for noisy entities opened its own connection to the database, which is slower. It now goes through the recorder, like the other reads.
 
 ---
