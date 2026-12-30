@@ -31,6 +31,7 @@ from custom_components.config_auditor.tests.conftest import (
     panel_bundle_path,
 )
 from custom_components.config_auditor.tests.test_issue_ignores import _call, _haca, _unknown_services
+from custom_components.config_auditor.tests.test_never_triggered_traces import _create_labels
 from custom_components.config_auditor.translation_utils import (
     async_get_haca_ignored_entity_ids,
     async_get_haca_ignored_rules,
@@ -106,7 +107,8 @@ class TestTheCommand:
             }
 
             registry = er.async_get(haca.hass)
-            registry.async_update_entity("automation.kitchen", labels={"haca_ignore_unknown_service"})
+            registry.async_update_entity(
+                "automation.kitchen", labels=_create_labels(haca.hass, "haca_ignore_unknown_service"))
             assert _unknown_services(await haca.scan()) == []
             [label] = (await _call(haca.hass, ws.handle_list_ignore_sources))["labels"]
             assert label == {

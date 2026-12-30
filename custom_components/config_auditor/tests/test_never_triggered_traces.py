@@ -195,6 +195,15 @@ async def _running_hass(tmp_path):
         await hass.async_stop(force=True)
 
 
+def _create_labels(hass, *label_ids: str) -> set[str]:
+    """Create labels: Home Assistant 2026.12 refuses one that does not exist."""
+    from homeassistant.helpers import label_registry as lr
+
+    created = {lr.async_get(hass).async_create(label_id).label_id for label_id in label_ids}
+    assert created == set(label_ids)
+    return created
+
+
 class TestWithHomeAssistant:
     @pytest.mark.asyncio
     async def test_the_reported_automation(self, tmp_path):
