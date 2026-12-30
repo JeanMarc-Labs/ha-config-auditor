@@ -5,7 +5,7 @@ Toutes les modifications notables de ce projet sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 ---
-## [1.9.0] — 2026-12-23 — Une anomalie précise peut être ignorée, avec une raison et une échéance, une page montre tout ce que H.A.C.A ignore, et le panel dit par où commencer
+## [1.9.0] — 2026-12-30 — Une anomalie précise peut être ignorée, avec une raison et une échéance, une page montre tout ce que H.A.C.A ignore, et le panel dit par où commencer
 
 ### Ajouté
 

@@ -5,7 +5,7 @@ All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 Versioning: [Semantic Versioning](https://semver.org/)
 ---
-## [1.9.0] — 2026-12-23 — One precise issue can be ignored, with a reason and an end date, one page shows everything H.A.C.A ignores, and the panel says where to start
+## [1.9.0] — 2026-12-30 — One precise issue can be ignored, with a reason and an end date, one page shows everything H.A.C.A ignores, and the panel says where to start
 
 ### Added
 
