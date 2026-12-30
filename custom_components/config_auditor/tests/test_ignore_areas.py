@@ -42,7 +42,7 @@ from custom_components.config_auditor.tests.test_issue_ignores import (
     _repairs,
     _unknown_services,
 )
-from custom_components.config_auditor.tests.test_never_triggered_traces import _running_hass
+from custom_components.config_auditor.tests.test_never_triggered_traces import _create_labels, _running_hass
 from custom_components.config_auditor.translation_utils import (
     async_get_haca_ignored_entity_ids,
     async_get_haca_ignored_rules,
@@ -85,8 +85,9 @@ async def _house(tmp_path, floors=None):
 
         def entity(entity_id: str, device_id: str | None = None, area_id: str | None = None) -> None:
             domain, name = entity_id.split(".")
+            # Named: Home Assistant 2026.12 refuses an area to a device's unnamed entity.
             created = entities.async_get_or_create(
-                domain, "test", entity_id, device_id=device_id, suggested_object_id=name)
+                domain, "test", entity_id, device_id=device_id, suggested_object_id=name, original_name=name)
             assert created.entity_id == entity_id
             entities.async_update_entity(entity_id, area_id=area_id)
 
@@ -152,7 +153,8 @@ class TestAnArea:
     async def test_an_automation_can_still_be_left_out_by_its_own_label(self, tmp_path):
         async with _house(tmp_path) as house:
             house.areas.async_update("garage", labels={"haca_ignore"})
-            house.entities.async_update_entity("automation.close_all", labels={"haca_ignore"})
+            house.entities.async_update_entity(
+                "automation.close_all", labels=_create_labels(house.hass, "haca_ignore"))
             ignored = await async_get_haca_ignored_entity_ids(house.hass)
             assert set(ignored) == GARAGE | {"automation.close_all"}
 
@@ -160,7 +162,7 @@ class TestAnArea:
     async def test_the_areas_unreadable_leave_the_other_labels_working(self, tmp_path, caplog):
         async with _house(tmp_path) as house:
             house.entities.async_update_entity(
-                "light.bed", labels={"haca_ignore", "haca_ignore_stale_entity"})
+                "light.bed", labels=_create_labels(house.hass, "haca_ignore", "haca_ignore_stale_entity"))
             with patch.object(ar, "async_get", side_effect=RuntimeError("no areas")):
                 assert set(await async_get_haca_ignored_entity_ids(house.hass)) == {"light.bed"}
                 assert await async_get_haca_ignored_rules(house.hass) == {"light.bed": frozenset({"stale_entity"})}
