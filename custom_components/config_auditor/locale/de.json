@@ -1321,7 +1321,7 @@
       "loading": "Integrationen werden gescannt...",
       "error": "Fehler beim Laden der Integrationen",
       "run_scan_first": "Klicken Sie auf den Tab Integrationen, um Ihre Integrationen zu scannen.",
-      "no_hacs": "HACS nicht erkannt — nur Core- und Custom-Integrationen werden angezeigt.",
+      "no_marketplace": "Weder der Marketplace noch HACS konnten gelesen werden — Karten, Themes und Updates werden nicht angezeigt.",
       "search_placeholder": "Integrationen suchen...",
       "sort_name": "Nach Name sortieren",
       "sort_type": "Nach Typ sortieren",

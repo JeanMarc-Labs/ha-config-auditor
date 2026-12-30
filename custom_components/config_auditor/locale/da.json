@@ -1321,7 +1321,7 @@
       "loading": "Scanner integrationer...",
       "error": "Fejl ved indlæsning af integrationer",
       "run_scan_first": "Klik på fanen Integrationer for at scanne dine integrationer.",
-      "no_hacs": "HACS ikke fundet — kun core- og brugerdefinerede integrationer vises.",
+      "no_marketplace": "Hverken Marketplace eller HACS kunne læses — kort, temaer og opdateringer vises ikke.",
       "search_placeholder": "Søg integrationer...",
       "sort_name": "Sortér efter navn",
       "sort_type": "Sortér efter type",

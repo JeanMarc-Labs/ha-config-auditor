@@ -1321,7 +1321,7 @@
       "loading": "Skanowanie integracji...",
       "error": "Błąd ładowania integracji",
       "run_scan_first": "Kliknij kartę Integracje, aby przeskanować integracje.",
-      "no_hacs": "HACS nie wykryto — pokazywane są tylko integracje core i niestandardowe.",
+      "no_marketplace": "Nie udało się odczytać ani Marketplace, ani HACS — karty, motywy i aktualizacje nie są pokazywane.",
       "search_placeholder": "Szukaj integracji...",
       "sort_name": "Sortuj wg nazwy",
       "sort_type": "Sortuj wg typu",

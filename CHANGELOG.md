@@ -19,7 +19,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 
 - **The health score is computed differently, so yours changes with this update** — in a category that had reached its cap, solving an issue brought nothing; every one now brings something. Missing names and descriptions and the whole Compliance tab no longer cost points, while a secret in plain text or a missing entity still in use puts the score out of 74 or 84 instead of 100. The score sensor has a new `score_model` attribute (`4` from now on), which marks the change in your statistics; in the History tab, a dashed line marks it, and scores from before and after it are no longer compared.
 - **The *Ignore entity* and *Ignore (noisy)* buttons are now choices of the *Ignore* button** — they do the same thing as before.
-- **H.A.C.A is now listed as *H.A.C.A – Home Assistant Config Auditor*, in the *Computers & network* category** — in the Marketplace and in *Devices & services*, its name started like that of another project, *Config Auditor*. Your settings and entities do not change.
+- **The Marketplace now lists H.A.C.A as *H.A.C.A – Home Assistant Config Auditor*, in the *Computers & network* category** — its name started like that of another project, *Config Auditor*. *Devices & services* still shows *H.A.C.A*, and your settings and entities do not change.
 - **H.A.C.A's own texts moved from `translations/` to a new `locale/` folder** — the Marketplace catalog requires it. If you update by copying the files by hand, copy the whole `config_auditor` folder: without `locale/`, the panel shows no text.
 - **The unused `ignored_issues` option is removed from the configuration** — nothing has read it since 1.7.4.
 
@@ -30,6 +30,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 - **A name with an `&` showed it as `&amp;` in the Compliance tab** — the text was escaped twice.
 - **On a phone, the last buttons of an issue were off the screen** — *Fix*, for one, could not be reached. They now go to the next line.
 - **The score read 0 after every start, until the first scan** — the charts dipped to 0, and reloading H.A.C.A set off an alert on a low score. The sensor is now *unknown* during that time, and the panel shows `--`.
+- **Since Home Assistant 2026.11, the *Integrations* tab no longer showed cards, themes or updates** — the Marketplace replaced HACS, the only source H.A.C.A read, and the tab said *HACS not detected*. It now reads the Marketplace, and still reads HACS on older versions.
 - **The Markdown report announced entity issues without listing them** — it looked for unavailable entities under a type name that is no longer used, and left out every type without a heading of its own. Every type is covered now.
 - **The MCP tool `ha_manage_entity_labels` failed when the label did not exist yet** — it is meant to create it, but stopped with *got multiple values for argument 'name'*. It now creates the label, and accepts one by its name as well as by its ID.
 - **Home Assistant logged that H.A.C.A *accesses the database without the database executor*** — the search for noisy entities opened its own connection to the database, which is slower. It now goes through the recorder, like the other reads.

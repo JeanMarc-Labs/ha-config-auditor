@@ -1321,7 +1321,7 @@
       "loading": "Integraties scannen...",
       "error": "Fout bij laden integraties",
       "run_scan_first": "Klik op het tabblad Integraties om uw integraties te scannen.",
-      "no_hacs": "HACS niet gedetecteerd — alleen core- en aangepaste integraties worden getoond.",
+      "no_marketplace": "De Marketplace en HACS konden geen van beide worden gelezen — kaarten, thema's en updates worden niet getoond.",
       "search_placeholder": "Integraties zoeken...",
       "sort_name": "Sorteren op naam",
       "sort_type": "Sorteren op type",
