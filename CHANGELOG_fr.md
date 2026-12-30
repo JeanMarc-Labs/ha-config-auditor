@@ -30,6 +30,7 @@ Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 - **Un nom contenant un `&` s'affichait avec `&amp;` dans l'onglet Conformité** — le texte était échappé deux fois.
 - **Sur téléphone, les derniers boutons d'une anomalie sortaient de l'écran** — *Corriger*, par exemple, était inaccessible. Ils passent désormais à la ligne.
 - **Le score valait 0 après chaque démarrage, jusqu'au premier scan** — les graphiques plongeaient à 0, et recharger H.A.C.A déclenchait une alerte sur un score bas. Le capteur est désormais *inconnu* pendant ce temps, et le panel affiche `--`.
+- **Le rapport Markdown annonçait des anomalies d'entités sans les lister** — il cherchait les entités indisponibles sous un nom de type qui n'est plus utilisé, et omettait tous les types sans rubrique à eux. Tous les types y figurent désormais.
 - **L'outil MCP `ha_manage_entity_labels` échouait quand l'étiquette n'existait pas encore** — il est censé la créer, mais s'arrêtait sur *got multiple values for argument 'name'*. Il la crée désormais, et accepte une étiquette par son nom comme par son identifiant.
 - **Home Assistant signalait dans son journal que H.A.C.A *accesses the database without the database executor*** — la recherche des entités trop bavardes ouvrait sa propre connexion à la base de données, ce qui est plus lent. Elle passe désormais par l'enregistreur, comme les autres lectures.
 

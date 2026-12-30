@@ -263,8 +263,16 @@ class ReportGenerator:
         
         if entity_issues:
             zombies = [i for i in entity_issues if i.get('type') == 'zombie_entity']
-            unavailable = [i for i in entity_issues if i.get('type') == 'unavailable']
-            
+            unavailable = [i for i in entity_issues if i.get('type') == 'unavailable_entity']
+            headed = {'zombie_entity', 'unavailable_entity', 'ghost_registry_entry', 'broken_device_reference'}
+            others = [i for i in entity_issues if i.get('type') not in headed]
+
+            # The types without a heading of their own, before any heading.
+            for issue in others[:10]:
+                report += f"- **{issue.get('entity_id')}**: {issue.get('message')}\n"
+            if others:
+                report += "\n"
+
             if zombies:
                 report += f"### 👻 {self._t('zombie_entities')} ({len(zombies)})\n\n"
                 for issue in zombies[:5]:
@@ -274,7 +282,7 @@ class ReportGenerator:
             if unavailable:
                 report += f"### ❌ {self._t('unavailable')} ({len(unavailable)})\n\n"
                 for issue in unavailable[:5]:
-                    report += f"- {issue.get('entity_id')}\n"
+                    report += f"- **{issue.get('entity_id')}**: {issue.get('message')}\n"
                 report += "\n"
                 
             ghosts = [i for i in entity_issues if i.get('type') == 'ghost_registry_entry']
