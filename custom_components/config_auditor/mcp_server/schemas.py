@@ -846,7 +846,7 @@ HA_LOW_TOOLS: list[dict[str, Any]] = [
                 "labels": {
                     "type": "array",
                     "items": {"type": "string"},
-                    "description": "Label IDs to add/remove/replace, e.g. ['haca_reviewed', 'needs_icon']",
+                    "description": "Labels to add/remove/replace, by ID or by name, e.g. ['haca_reviewed', 'needs_icon']. add and replace create the missing ones.",
                 },
             },
         },

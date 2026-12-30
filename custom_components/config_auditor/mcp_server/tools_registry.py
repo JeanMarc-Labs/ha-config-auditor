@@ -422,7 +422,9 @@ async def _tool_ha_manage_entity_labels(hass: HomeAssistant, params: dict) -> di
         raw_ids = [raw_ids]
 
     action = params.get("action", "add")
-    labels_input = params.get("labels", [])
+    labels_input = params.get("labels") or []
+    if isinstance(labels_input, str):
+        labels_input = [labels_input]
 
     if not raw_ids:
         return {"error": "entity_ids is required"}
@@ -435,12 +437,19 @@ async def _tool_ha_manage_entity_labels(hass: HomeAssistant, params: dict) -> di
         entity_reg = er.async_get(hass)
         label_reg = lr.async_get(hass)
 
-        # Ensure labels exist (create if needed for add/replace)
-        if action in ("add", "replace"):
-            for label_id in labels_input:
-                existing_label = label_reg.async_get_label(label_id)
-                if not existing_label:
-                    label_reg.async_create(label_id, name=label_id)
+        # A label is given by ID or by name. add/replace create a missing one,
+        # whose ID Home Assistant derives from its name, but not for nothing:
+        # only when there is an entity to put it on.
+        any_entity = any(entity_reg.entities.get(eid) for eid in raw_ids)
+        label_ids: list[str] = []
+        for label in labels_input:
+            known = label_reg.async_get_label(label) or label_reg.async_get_label_by_name(label)
+            if known:
+                label_ids.append(known.label_id)
+            elif action == "remove":
+                label_ids.append(label)
+            elif any_entity:
+                label_ids.append(label_reg.async_create(label).label_id)
 
         updated: list[str] = []
         not_found: list[str] = []
@@ -452,7 +461,7 @@ async def _tool_ha_manage_entity_labels(hass: HomeAssistant, params: dict) -> di
                 continue
 
             current_labels: set[str] = set(entry.labels or [])
-            input_set = set(labels_input)
+            input_set = set(label_ids)
 
             if action == "add":
                 new_labels = current_labels | input_set
@@ -467,7 +476,7 @@ async def _tool_ha_manage_entity_labels(hass: HomeAssistant, params: dict) -> di
         return {
             "success": True,
             "action": action,
-            "labels": labels_input,
+            "labels": label_ids,
             "updated_count": len(updated),
             "updated": updated,
             "not_found": not_found,
