@@ -87,7 +87,28 @@ Le panel H.A.C.A est organisé en **10 onglets principaux** :
 | **Batteries** | Moniteur · **Prédictions** (régression linéaire) |
 | **Chat** | Assistant IA conversationnel (LLM API natif, 60 outils MCP) |
 | **Compliance** | Audit de qualité des métadonnées |
-| **Config** | Options, seuils, token MCP, fréquence rapport, types d'issues activés |
+| **Config** | Ce que H.A.C.A ignore, options, seuils, token MCP, fréquence rapport, types d'issues activés |
+
+---
+
+## Score de santé
+
+Le score, de 0 à 100, mesure ce qui fonctionne dans votre configuration. Chaque anomalie coûte des points selon sa gravité et sa catégorie, rapportés à la taille de votre installation. Plus une catégorie a déjà d'anomalies, moins chaque nouvelle coûte, jusqu'à un maximum par catégorie : en corriger une rapporte donc toujours quelque chose.
+
+| Anomalie | Effet sur le score |
+|---|---|
+| Un problème de sécurité grave, comme un secret en clair | Le score passe sur 74 au lieu de 100 |
+| Une entité disparue encore utilisée | Le score passe sur 84 au lieu de 100 |
+| Les noms et descriptions manquants, tout l'onglet Conformité | Aucun : listés, mais gratuits |
+| Une anomalie que vous [ignorez](#exclusions) | Aucun |
+
+Pour le faire monter :
+
+- **Par où commencer**, sous le score, nomme les cinq objets (une automatisation, une entité…) dont la correction rapporte le plus de points. Un clic n'affiche que leurs anomalies.
+- **Issues → Toutes → Par objet** réunit les anomalies de chaque objet sur une ligne, les plus rentables d'abord.
+- **Historique** nomme les anomalies apparues ou résolues entre deux scans, avec les points que chacune a pris ou rendus.
+
+`sensor.haca_health_score` est *inconnu* après un démarrage, jusqu'au premier scan. Son attribut `score_model` indique le calcul utilisé (`4` depuis la 1.9.0) : ne comparez pas des scores issus de deux modèles différents.
 
 ---
 
@@ -107,9 +128,21 @@ Le panel H.A.C.A est organisé en **10 onglets principaux** :
 | `llm_write_enabled` | false | Autorise ces agents à utiliser les outils d'écriture (administrateurs uniquement) |
 | `proactive_agent_enabled` | **désactivé** | Analyse autonome et rapport IA périodique |
 
-### Ignorer des entités
+---
 
-Trois moyens, cumulables :
+## Exclusions
+
+Ce que vous excluez ne compte nulle part : ni dans le score, ni dans les capteurs, les Réparations, les notifications ou les outils MCP. **Configuration → Ce que HACA ignore** en donne la liste complète sur une page, et chaque ligne mène au réglage à modifier.
+
+### Ignorer une seule anomalie
+
+Le bouton **Ignorer** d'une anomalie n'écarte que celle-là : pour toujours, pour 7 ou 30 jours, ou jusqu'à une date, avec une raison si vous voulez vous en souvenir. L'effet est immédiat. L'anomalie reste ignorée si son automatisation est renommée, et revient au premier scan qui suit l'échéance.
+
+Les anomalies ignorées sont repliées en bas de leur liste, chacune avec un bouton **Ne plus ignorer**.
+
+### Ignorer des entités, des pièces et des étages
+
+Trois moyens, cumulables, qui s'appliquent au prochain scan :
 
 - **Le label `haca_ignore`** — ajoutez-le à toute entité, appareil ou pièce pour l'exclure de tous les scans. Sur une pièce, il couvre ses appareils et ses entités ; une entité placée dans une autre pièce que son appareil suit la sienne.
 - **Les étages** — Home Assistant ne permet pas d'étiqueter un étage : cochez-le dans *Configuration → Ignorer un étage*. Toutes ses pièces sont couvertes, y compris celles ajoutées plus tard.

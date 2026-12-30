@@ -87,7 +87,28 @@ The H.A.C.A panel is organized into **10 main tabs**:
 | **Batteries** | Monitor · **Predictions** (linear regression) |
 | **Chat** | AI conversational assistant (native LLM API, 60 MCP tools) |
 | **Compliance** | Metadata quality audit |
-| **Config** | Options, thresholds, MCP token, report frequency, enabled issue types |
+| **Config** | What H.A.C.A ignores, options, thresholds, MCP token, report frequency, enabled issue types |
+
+---
+
+## Health Score
+
+The score, from 0 to 100, measures what works in your configuration. Each issue costs points according to its severity and its category, relative to the size of your installation. The more issues a category already has, the less each new one costs, up to a maximum per category: solving one always brings something back.
+
+| Issue | Effect on the score |
+|---|---|
+| A serious security issue, such as a secret in plain text | Puts the score out of 74 instead of 100 |
+| A missing entity still in use | Puts the score out of 84 instead of 100 |
+| Missing names and descriptions, the whole Compliance tab | None: listed, but free |
+| An issue you [ignore](#exclusions) | None |
+
+To raise it:
+
+- **Where to start**, under the score, names the five objects (an automation, an entity…) that bring the most points once solved. A click shows only their issues.
+- **Issues → All → By object** gathers the issues of each object on one line, the most rewarding first.
+- **History** names the issues that appeared or were solved between two scans, with the points each took or gave back.
+
+`sensor.haca_health_score` is *unknown* after a start, until the first scan. Its `score_model` attribute tells which calculation gave the score (`4` since 1.9.0): do not compare scores from two different models.
 
 ---
 
@@ -107,9 +128,21 @@ The H.A.C.A panel is organized into **10 main tabs**:
 | `llm_write_enabled` | false | Lets those agents use the write tools (administrators only) |
 | `proactive_agent_enabled` | **off** | Autonomous analysis and periodic AI report |
 
-### Ignoring entities
+---
 
-Three ways, and they add up:
+## Exclusions
+
+What you leave out counts nowhere: not in the score, the sensors, Repairs, the notifications or the MCP tools. **Configuration → What HACA ignores** lists all of it on one page, and each line leads to where it is changed.
+
+### Ignoring one issue
+
+The **Ignore** button on an issue leaves out that one only: for good, for 7 or 30 days, or until a date, with a reason if you want to remember why. It applies at once. The issue stays ignored if its automation is renamed, and comes back with the first scan after the end date.
+
+Ignored issues are folded at the bottom of their list, each with a **Stop ignoring** button.
+
+### Ignoring entities, areas and floors
+
+Three ways, and they add up. They apply at the next scan:
 
 - **The `haca_ignore` label** — add it to any entity, device or area to exclude it from all scans. On an area, it covers the area's devices and entities; an entity placed in another area than its device follows its own.
 - **Floors** — Home Assistant has no labels on floors, so tick them under *Configuration → Ignore a floor*. Every area of the floor is covered, including those added later.
