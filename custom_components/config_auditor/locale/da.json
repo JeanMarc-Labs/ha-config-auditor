@@ -75,7 +75,8 @@
       "area_complexity": "Områdekort",
       "redundancy": "Redundans",
       "recorder_impact": "DB-påvirkning",
-      "integrations": "Integrationer"
+      "integrations": "Integrationer",
+      "xray": "Røntgen"
     },
     "sections": {
       "all_issues": "Alle problemer",
@@ -1020,7 +1021,8 @@
       "area_complexity": "Kompleksiteds-varmekort efter område",
       "redundancy": "Overflødige automatiseringer",
       "recorder_impact": "Recorder-DB-påvirkning pr. automatisering",
-      "integrations": "Integrationsmonitor"
+      "integrations": "Integrationsmonitor",
+      "xray": "Røntgen — huset etage for etage og område for område, med problemerne markeret"
     },
     "battery_scan_note": "Ændringer træder i kraft ved næste scanning — ingen genstart krævet.",
     "battery_predict": {
@@ -1353,6 +1355,20 @@
       "stat_apps": "Apps",
       "no_supervisor": "Supervisor ikke fundet — tilføjelser (apps) vises ikke.",
       "disabled": "Deaktiveret"
+    },
+    "xray": {
+      "filter_all": "Alt",
+      "issues": "Problemer",
+      "battery": "Lavt batteri",
+      "disabled": "Deaktiveret",
+      "no_area": "Uden område",
+      "no_floor": "Uden etage",
+      "services": "Tjenester",
+      "others": "Andre entiteter ({n})",
+      "search": "Søg et område eller en enhed (tasten /)",
+      "nothing": "Der er intet at vise her.",
+      "partial": "Ufuldstændig visning: en del af konfigurationen kunne ikke læses ({sources}). Loggen i Home Assistant fortæller hvorfor.",
+      "run_scan": "Kør en skanning for at se dit hus."
     }
   },
   "analyzer": {

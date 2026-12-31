@@ -75,7 +75,8 @@
       "area_complexity": "Carte Zones",
       "redundancy": "Redondances",
       "recorder_impact": "Impact DB",
-      "integrations": "Intégrations"
+      "integrations": "Intégrations",
+      "xray": "Radiographie"
     },
     "sections": {
       "all_issues": "Toutes les Issues",
@@ -1020,7 +1021,8 @@
       "area_complexity": "Heatmap complexité par zone",
       "redundancy": "Automations redondantes",
       "recorder_impact": "Impact DB Recorder",
-      "integrations": "Moniteur d'intégrations"
+      "integrations": "Moniteur d'intégrations",
+      "xray": "Radiographie — la maison étage par étage et pièce par pièce, avec les problèmes dessus"
     },
     "battery_scan_note": "Les modifications sont prises en compte au prochain scan — aucun redémarrage requis.",
     "battery_predict": {
@@ -1353,6 +1355,20 @@
       "stat_apps": "Apps",
       "no_supervisor": "Supervisor non détecté — les add-ons (apps) ne sont pas affichés.",
       "disabled": "Désactivée"
+    },
+    "xray": {
+      "filter_all": "Tout",
+      "issues": "Problèmes",
+      "battery": "Pile faible",
+      "disabled": "Désactivé",
+      "no_area": "Sans pièce",
+      "no_floor": "Sans étage",
+      "services": "Services",
+      "others": "Autres entités ({n})",
+      "search": "Rechercher une pièce ou un appareil (touche /)",
+      "nothing": "Rien à afficher ici.",
+      "partial": "Vue incomplète : une partie de la configuration n'a pas pu être lue ({sources}). Le journal de Home Assistant dit pourquoi.",
+      "run_scan": "Lancez un scan pour voir votre maison."
     }
   },
   "analyzer": {

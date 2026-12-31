@@ -75,7 +75,8 @@
       "area_complexity": "Områdeskarta",
       "redundancy": "Redundans",
       "recorder_impact": "DB-påverkan",
-      "integrations": "Integrationer"
+      "integrations": "Integrationer",
+      "xray": "Röntgen"
     },
     "sections": {
       "all_issues": "Alla problem",
@@ -1020,7 +1021,8 @@
       "area_complexity": "Komplexitetsvärmekarta per område",
       "redundancy": "Överflödiga automationer",
       "recorder_impact": "Recorder-DB-påverkan per automation",
-      "integrations": "Integrationsövervakning"
+      "integrations": "Integrationsövervakning",
+      "xray": "Röntgen — huset våning för våning och område för område, med problemen utmärkta"
     },
     "battery_scan_note": "Ändringar träder i kraft vid nästa skanning — ingen omstart krävs.",
     "battery_predict": {
@@ -1353,6 +1355,20 @@
       "stat_apps": "Appar",
       "no_supervisor": "Supervisor inte upptäckt — tillägg (appar) visas inte.",
       "disabled": "Inaktiverad"
+    },
+    "xray": {
+      "filter_all": "Allt",
+      "issues": "Problem",
+      "battery": "Lågt batteri",
+      "disabled": "Inaktiverad",
+      "no_area": "Utan område",
+      "no_floor": "Utan våning",
+      "services": "Tjänster",
+      "others": "Andra entiteter ({n})",
+      "search": "Sök ett område eller en enhet (tangenten /)",
+      "nothing": "Det finns inget att visa här.",
+      "partial": "Ofullständig vy: en del av konfigurationen kunde inte läsas ({sources}). Loggen i Home Assistant säger varför.",
+      "run_scan": "Kör en skanning för att se ditt hus."
     }
   },
   "analyzer": {

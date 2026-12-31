@@ -75,7 +75,8 @@
       "area_complexity": "Mapa obszarów",
       "redundancy": "Redundancja",
       "recorder_impact": "Wpływ DB",
-      "integrations": "Integracje"
+      "integrations": "Integracje",
+      "xray": "Prześwietlenie"
     },
     "sections": {
       "all_issues": "Wszystkie problemy",
@@ -1020,7 +1021,8 @@
       "area_complexity": "Mapa cieplna złożoności wg obszaru",
       "redundancy": "Nadmiarowe automatyzacje",
       "recorder_impact": "Obciążenie bazy Recordera na automatyzację",
-      "integrations": "Monitor integracji"
+      "integrations": "Monitor integracji",
+      "xray": "Prześwietlenie — dom piętro po piętrze i obszar po obszarze, z zaznaczonymi problemami"
     },
     "battery_scan_note": "Zmiany wchodzą w życie przy następnym skanowaniu — nie wymaga ponownego uruchomienia.",
     "battery_predict": {
@@ -1353,6 +1355,20 @@
       "stat_apps": "Aplikacje",
       "no_supervisor": "Supervisor nie wykryto — dodatki (aplikacje) nie są wyświetlane.",
       "disabled": "Wyłączona"
+    },
+    "xray": {
+      "filter_all": "Wszystko",
+      "issues": "Problemy",
+      "battery": "Słaba bateria",
+      "disabled": "Wyłączone",
+      "no_area": "Bez obszaru",
+      "no_floor": "Bez piętra",
+      "services": "Usługi",
+      "others": "Inne encje ({n})",
+      "search": "Szukaj obszaru lub urządzenia (klawisz /)",
+      "nothing": "Nie ma tu nic do pokazania.",
+      "partial": "Widok niepełny: nie udało się odczytać części konfiguracji ({sources}). Dziennik Home Assistant podaje przyczynę.",
+      "run_scan": "Uruchom skan, aby zobaczyć swój dom."
     }
   },
   "analyzer": {

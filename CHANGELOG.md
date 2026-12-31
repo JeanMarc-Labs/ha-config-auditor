@@ -5,15 +5,18 @@ All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 Versioning: [Semantic Versioning](https://semver.org/)
 ---
-## [1.9.1] — 2026-12-31 — H.A.C.A knows what uses what
+## [1.9.1] — 2026-12-31 — The house area by area, with its issues on it
 
 ### Added
 
-- **H.A.C.A now knows what uses each object, and what breaks if it goes** — every scan links the automations, scripts, scenes, groups, blueprints and dashboards to the entities, devices, areas, floors and labels they refer to, down to the templates and the inputs of a blueprint. Nothing shows on screen yet: the X-ray tab will read it.
+- **An *X-ray* tab** — it shows the house floor by floor and area by area, one pill per device, with its issues, what is unavailable in it and the low batteries. Four filters and a search (press `/`) narrow the view; the devices without an area are gathered at the bottom, apart from the services (weather, online accounts…), which need none.
+- **H.A.C.A now knows what uses each object, and what breaks if it goes** — every scan links the automations, scripts, scenes, groups, blueprints and dashboards to the entities, devices, areas, floors and labels they refer to, down to the templates and the inputs of a blueprint. These links do not show on screen yet.
 
 ### Fixed
 
 - **Downloading the diagnostics always failed** — H.A.C.A looked for the version of Home Assistant where it is not. For the same reason, the MCP tool `ha_get_system_health` gave it as *unknown*.
+- **H.A.C.A was among the devices without an area** — it is now declared to Home Assistant as a service. Its entities do not change.
+- **The search of the Integrations tab had no magnifier icon**.
 
 ---
 ## [1.9.0] — 2026-12-30 — One precise issue can be ignored, with a reason and an end date, one page shows everything H.A.C.A ignores, and the panel says where to start

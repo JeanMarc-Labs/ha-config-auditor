@@ -75,7 +75,8 @@
       "area_complexity": "Gebiedskaart",
       "redundancy": "Redundantie",
       "recorder_impact": "DB-impact",
-      "integrations": "Integraties"
+      "integrations": "Integraties",
+      "xray": "Röntgenfoto"
     },
     "sections": {
       "all_issues": "Alle problemen",
@@ -1020,7 +1021,8 @@
       "area_complexity": "Warmtekaart van complexiteit per gebied",
       "redundancy": "Overbodige automatiseringen",
       "recorder_impact": "Recorder-databasebelasting per automatisering",
-      "integrations": "Integratiemonitor"
+      "integrations": "Integratiemonitor",
+      "xray": "Röntgenfoto — het huis per verdieping en per gebied, met de problemen erop"
     },
     "battery_scan_note": "Wijzigingen worden van kracht bij de volgende scan — geen herstart vereist.",
     "battery_predict": {
@@ -1353,6 +1355,20 @@
       "stat_apps": "Apps",
       "no_supervisor": "Supervisor niet gedetecteerd — add-ons (apps) worden niet getoond.",
       "disabled": "Uitgeschakeld"
+    },
+    "xray": {
+      "filter_all": "Alles",
+      "issues": "Problemen",
+      "battery": "Batterij bijna leeg",
+      "disabled": "Uitgeschakeld",
+      "no_area": "Zonder gebied",
+      "no_floor": "Zonder verdieping",
+      "services": "Diensten",
+      "others": "Andere entiteiten ({n})",
+      "search": "Zoek een gebied of apparaat (toets /)",
+      "nothing": "Hier is niets om te tonen.",
+      "partial": "Onvolledige weergave: een deel van de configuratie kon niet worden gelezen ({sources}). In het logboek van Home Assistant staat waarom.",
+      "run_scan": "Voer een scan uit om je huis te zien."
     }
   },
   "analyzer": {

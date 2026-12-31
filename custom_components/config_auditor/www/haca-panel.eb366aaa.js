@@ -1,4 +1,4 @@
-// HACA-BUILD: 2adf48af  2026-12-31T06:23:55Z
+// HACA-BUILD: eb366aaa  2026-12-31T07:06:03Z
 // ── config_tab.js ──────────────────────────────────────────
 // ── config_tab.js ─────────────────────────────────────────────────────────
 // Onglet Configuration du panel HACA
@@ -636,6 +636,9 @@ function _updateTypeCounts(el) {
 
   // Table des paths MDI — remplace ha-icon pour éviter les problèmes dans l'iframe
   const _MDI = {
+    'magnify': 'M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z',
+    'power-plug-off-outline': 'M22.11 21.46L2.39 1.73L1.11 3L6.25 8.14C6.1 8.41 6 8.7 6 9V14.5L9.5 18V21H14.5V18L15.31 17.2L20.84 22.73L22.11 21.46M13.09 16.59L12.67 17H11.33L10.92 16.59L8 13.67V9.89L13.89 15.78L13.09 16.59M12.2 9L10.2 7H14V3H16V7C17 7 18 8 18 9V14.5L17.85 14.65L16 12.8V9.09C16 9.06 15.95 9 15.92 9H12.2M10 6.8L8 4.8V3H10V6.8Z',
+    'radiology-box-outline': 'M19 5V19H5V5H19M19 3H5C3.89 3 3 3.89 3 5V19C3 20.11 3.89 21 5 21H19C20.11 21 21 20.11 21 19V5C21 3.89 20.11 3 19 3M12 6C12.55 6 13 6.45 13 7V8H16.17C16.35 8.31 16.5 8.65 16.66 9H13V10H17C17.1 10.33 17.17 10.67 17.19 11H13V12H17.2C17.16 12.35 17.15 12.69 17.1 13H13V14H17C17 14 16.94 17 15.5 17C14.15 17 14.5 15.47 13 15V17C13 17.55 12.55 18 12 18S11 17.55 11 17V15C9.5 15.47 9.85 17 8.5 17C7.06 17 7 14 7 14H11V13H6.9C6.85 12.69 6.84 12.35 6.8 12H11V11H6.81C6.83 10.67 6.91 10.33 7 10H11V9H7.34C7.5 8.65 7.65 8.31 7.83 8H11V7C11 6.45 11.45 6 12 6Z',
     'alert-circle': 'M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z',
     'alert-circle-outline': 'M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z',
     'archive-arrow-down-outline': 'M20 21H4V10H6V19H18V10H20V21M3 3H21V9H3V3M5 5V7H19V5M10.5 11V14H8L12 18L16 14H13.5V11',
@@ -930,6 +933,11 @@ function _updateTypeCounts(el) {
         document.addEventListener('visibilitychange', this._visibilityHandler);
       }
 
+      if (!this._xrayKeyHandler) {
+        this._xrayKeyHandler = (event) => this._xrayKey(event);
+        document.addEventListener('keydown', this._xrayKeyHandler);
+      }
+
       if (!this._rejectionHandler) {
         this._rejectionHandler = (event) => {
           const msg = event.reason?.message || String(event.reason);
@@ -980,6 +988,10 @@ function _updateTypeCounts(el) {
       if (this._visibilityHandler) {
         document.removeEventListener('visibilitychange', this._visibilityHandler);
         this._visibilityHandler = null;
+      }
+      if (this._xrayKeyHandler) {
+        document.removeEventListener('keydown', this._xrayKeyHandler);
+        this._xrayKeyHandler = null;
       }
     }
 
@@ -1930,6 +1942,47 @@ function _updateTypeCounts(el) {
         button.ignored-chip { cursor: pointer; }
         .ignored-empty { font-size: 13px; color: var(--secondary-text-color); }
 
+        /* ── X-RAY — a band per floor, a card per room, a pill per device ── */
+        #xray-root { padding: 16px 20px 24px; }
+        .xray-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+        .xray-number { font-weight: 400; font-size: 11px; opacity: 0.8; }
+        #xray-search { flex: 1 1 220px; min-width: 0; padding: 9px 12px; font: inherit; font-size: 13px; border: 1px solid var(--divider-color); border-radius: 8px; background: var(--secondary-background-color); color: var(--primary-text-color); box-sizing: border-box; }
+        .xray-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 16px; font-size: 12px; color: var(--secondary-text-color); }
+        .xray-key { display: inline-flex; align-items: center; gap: 5px; }
+        .xray-key .xray-count { min-width: 10px; width: 10px; height: 10px; padding: 0; }
+        .xray-partial { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; padding: 10px 14px; font-size: 13px; color: var(--primary-text-color); border: 1px solid var(--warning-color, #ffa726); border-radius: 10px; }
+        .xray-floor { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-bottom: 4px solid var(--divider-color); }
+        .xray-floor.untitled { display: block; border-bottom: none; }
+        .xray-floor h3 { margin: 0; padding-top: 12px; font-size: 14px; font-weight: 700; color: var(--primary-text-color); overflow-wrap: anywhere; }
+        .xray-rooms { display: flex; flex-wrap: wrap; gap: 12px; }
+        .xray-room { min-width: 0; max-width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--divider-color); border-left: 5px solid var(--divider-color); border-radius: 12px; }
+        .xray-room.high   { border-left-color: var(--error-color, #ef5350); }
+        .xray-room.medium { border-left-color: var(--warning-color, #ffa726); }
+        .xray-room.low    { border-left-color: var(--info-color, #26c6da); }
+        .xray-room h4 { margin: 0; font-size: 14px; font-weight: 600; color: var(--primary-text-color); overflow-wrap: anywhere; }
+        .xray-room-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+        .xray-tray { margin-top: 14px; border-style: dashed; border-left-width: 1px; }
+        .xray-tray > summary { cursor: pointer; color: var(--secondary-text-color); }
+        .xray-tray > summary > h4 { display: inline; }
+        .xray-tray > summary > .xray-marks { margin-left: 8px; vertical-align: middle; }
+        .xray-tray[open] > summary { margin-bottom: 10px; }
+        .xray-marks { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; color: var(--secondary-text-color); }
+        .xray-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+        .xray-pills:empty::before { content: '—'; color: var(--secondary-text-color); }
+        .xray-pills li { max-width: 100%; }
+        .xray-pill { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; box-sizing: border-box; padding: 4px 10px; font-size: 12px; line-height: 18px; text-decoration: none; color: var(--primary-text-color); background: var(--secondary-background-color); border: 1px solid var(--divider-color); border-radius: 14px; }
+        .xray-pill.high   { border-color: var(--error-color, #ef5350); }
+        .xray-pill.medium { border-color: var(--warning-color, #ffa726); }
+        .xray-pill.low    { border-color: var(--info-color, #26c6da); }
+        .xray-pill.gone { color: var(--secondary-text-color); border-style: dashed; }
+        a.xray-pill:hover, a.xray-pill:focus-visible { border-color: var(--primary-color); outline: 2px solid var(--primary-color); outline-offset: 1px; }
+        .xray-name { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .xray-count { display: inline-block; min-width: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
+        .xray-count.high   { background: var(--error-color, #ef5350); color: #fff; }
+        .xray-count.medium { background: var(--warning-color, #ffa726); color: #1a1a1a; }
+        .xray-count.low    { background: var(--info-color, #26c6da); color: #1a1a1a; }
+        .xray-battery { display: inline-flex; }
+
         .fix-btn {
           background: var(--primary-color); color: white;
           padding: 8px 14px; font-size: 12px; font-weight: 600;
@@ -2050,6 +2103,10 @@ function _updateTypeCounts(el) {
           .issue-btns { width: 100%; flex-wrap: wrap; }
           .issue-btns button { flex: 1; justify-content: center; }
           .ignored-row { flex-direction: column; align-items: stretch; }
+          #xray-root { padding: 12px; }
+          .xray-floor { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+          .xray-floor h3 { padding-top: 0; }
+          .xray-room { flex-basis: 100% !important; }
           .start-hint { display: block; margin: 4px 0 0; }
           .start-row { flex-wrap: wrap; gap: 4px 10px; }
           .start-row .start-what { flex-basis: calc(100% - 110px); }
@@ -2411,6 +2468,10 @@ function _updateTypeCounts(el) {
             <button class="tab" data-tab="reports" title="${this.t('tab_tooltips.reports')}">
               ${_icon("file-chart-outline")}
               <span class="tab-label">${this.t('tabs.reports')}</span>
+            </button>
+            <button class="tab" data-tab="xray" title="${this.t('tab_tooltips.xray')}">
+              ${_icon("radiology-box-outline")}
+              <span class="tab-label">${this.t('tabs.xray')}</span>
             </button>
             <button class="tab" data-tab="carte" title="${this.t('tab_tooltips.carte')}">
               ${_icon("graph")}
@@ -2940,6 +3001,13 @@ function _updateTypeCounts(el) {
             </div>
             <div id="reports-list" style="padding:0;">${this.t('messages.loading')}</div>
           </div><!-- /tab-reports -->
+
+          <!-- ══════════════════════════════════════════════════════════
+               TAB X-RAY — The house, room by room (xray.js)
+               ══════════════════════════════════════════════════════════ -->
+          <div id="tab-xray" class="tab-content">
+            <div id="xray-root"></div>
+          </div>
 
           <!-- ══════════════════════════════════════════════════════════
                TAB CARTE — Dependency graph
@@ -3786,6 +3854,7 @@ function _updateTypeCounts(el) {
       if (tabName === 'config') this.loadConfigTab();
       if (tabName === 'compliance') this.loadComplianceTab();
       if (tabName === 'integrations') this.loadIntegrations();
+      if (tabName === 'xray') this.loadXray();
       // Scroll tab content into view on small screens where it may be hidden below the fold
       if (tabEl) {
         requestAnimationFrame(() => tabEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
@@ -4485,6 +4554,9 @@ function _updateTypeCounts(el) {
 
       // ── What HACA ignores (the rest of the tab is a form: left as is) ──
       if (this._activeTab === 'config') this._loadIgnoredPage();
+
+      // ── X-ray: read again, the house is not in this answer ────────────
+      if (this._activeTab === 'xray') this.loadXray();
 
       // ── Battery monitor ───────────────────────────────────────────────
       this._renderBatteryTables(data.battery_list || []);
@@ -7038,6 +7110,275 @@ function _updateTypeCounts(el) {
     // null → purely informational → fallback to explainWithAI
     // (unavailable_entity, unknown_state, high_complexity_actions, etc.)
     return null;
+  }
+
+// ── xray.js ──────────────────────────────────────────
+  // ═══════════════════════════════════════════════════════════════════
+  //  X-RAY — the house floor by floor, with what is wrong on it
+  //  loadXray · _xrayBands · _renderXray · _renderXrayHouse · _xrayKey
+  // ═══════════════════════════════════════════════════════════════════
+
+  // Asked for at each opening and after each scan: what is unavailable is read
+  // at that moment. The house on screen stays until the answer comes.
+  async loadXray() {
+    const root = this.shadowRoot.querySelector('#xray-root');
+    if (!root) return;
+    const request = this._xrayRequest = (this._xrayRequest || 0) + 1;
+    if (!root.querySelector('#xray-house')) {
+      root.innerHTML = `<div class="empty-state"><div class="loader" style="margin:0 auto 8px;"></div>${this.t('misc.loading')}</div>`;
+    }
+    try {
+      const view = await this._hass.callWS({ type: 'haca/xray_overview' });
+      if (request !== this._xrayRequest) return; // a newer answer is on its way
+      this._xrayView = view.ready ? view : null;
+      if (view.ready) this._renderXray(root);
+      else root.innerHTML = `<div class="empty-state">${_icon('radiology-box-outline', 48)}<p>${this.t('xray.run_scan')}</p></div>`;
+    } catch (e) {
+      if (request !== this._xrayRequest) return;
+      root.innerHTML = `<div class="empty-state">${this.escapeHtml(this.t('misc.error_loading', { error: e?.message || String(e) }))}</div>`;
+    }
+  }
+
+  // ── What there is to show ───────────────────────────────────────────
+
+  // The house as bands of rooms, in the order of the server: the highest floor
+  // first. The rooms without a floor come after, in a band that has no title in
+  // a house without floors.
+  _xrayBands(view) {
+    const bands = new Map(view.floors.map(floor => [floor.id, { ...floor, rooms: [] }]));
+    const noFloor = { name: view.floors.length ? this.t('xray.no_floor') : '', rooms: [] };
+    for (const area of view.areas) {
+      const pills = this._xrayPills(area);
+      (bands.get(area.floor) || noFloor).rooms.push({ ...area, pills });
+    }
+    return [...bands.values(), noFloor].filter(band => band.rooms.length);
+  }
+
+  // One pill per device, and one for all the entities that have none.
+  _xrayPills(place) {
+    const pills = [...place.devices];
+    const others = place.others?.state;
+    if (others && (others.entities || others.issues)) {
+      pills.push({
+        id: `others:${place.id || ''}`, others: true, state: others,
+        name: this.t('xray.others', { n: others.entities }),
+      });
+    }
+    return pills;
+  }
+
+  // Home Assistant expects no room for a service (weather, an online account):
+  // kept apart, they do not hide the devices left to place.
+  _xrayUnplaced(view) {
+    const pills = this._xrayPills(view.unassigned);
+    return { devices: pills.filter(pill => !pill.service), services: pills.filter(pill => pill.service) };
+  }
+
+  _xrayFilters() {
+    const { devices } = this._xrayUnplaced(this._xrayView);
+    const all = new Map(); // a device whose entities are in two rooms is in both
+    for (const place of [...this._xrayView.areas, this._xrayView.unassigned]) {
+      for (const pill of this._xrayPills(place)) all.set(pill.id, pill);
+    }
+    const count = (filter) => [...all.values()].filter(pill => this._xrayKeeps(pill, filter)).length;
+    return [
+      ['all', this.t('xray.filter_all'), all.size],
+      ['issues', this.t('xray.issues'), count('issues')],
+      ['battery', this.t('tabs.batteries'), count('battery')],
+      ['no_area', this.t('xray.no_area'), devices.length],
+    ];
+  }
+
+  _xrayKeeps(pill, filter) {
+    if (filter === 'issues') return pill.state.issues > 0 || pill.state.unavailable > 0;
+    if (filter === 'battery') return !!pill.state.battery;
+    return true;
+  }
+
+  // "cuisine" finds "Cuisinière", "etage" finds "Étage".
+  _xrayPlain(text) {
+    return String(text || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+  }
+
+  // ── Drawing ─────────────────────────────────────────────────────────
+
+  // The toolbar is drawn once: a refresh must not take the focus, nor the text,
+  // out of the search.
+  _renderXray(root) {
+    if (!root.querySelector('#xray-house')) {
+      const dot = (severity) => `<span class="xray-key"><span class="xray-count ${severity}"></span>${this.t('severity.' + severity)}</span>`;
+      const key = (icon, text) => `<span class="xray-key">${_icon(icon, 14)}${text}</span>`;
+      root.innerHTML = `
+        <div class="xray-bar">
+          <div class="segment-bar" id="xray-filters" role="group"></div>
+          <input id="xray-search" type="search" autocomplete="off"
+            placeholder="${this.escapeHtml(this.t('xray.search'))}" aria-label="${this.escapeHtml(this.t('xray.search'))}">
+        </div>
+        <div class="xray-legend">
+          <span>${this.t('xray.issues')}:</span>${['high', 'medium', 'low'].map(dot).join('')}
+          ${key('power-plug-off-outline', this.t('recorder.unavailable_badge'))}
+          ${key('battery-alert', this.t('xray.battery'))}
+          ${key('pause-circle-outline', this.t('xray.disabled'))}
+        </div>
+        <div id="xray-house"></div>`;
+      root.querySelector('#xray-search').addEventListener('input', () => this._renderXrayHouse(root));
+      root.querySelector('#xray-filters').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-xray-filter]');
+        if (!chip) return;
+        this._xrayFilter = chip.dataset.xrayFilter;
+        this._renderXrayHouse(root);
+      });
+      // The click only: a filter opens the block too, and is not a choice.
+      root.querySelector('#xray-house').addEventListener('click', (e) => {
+        const summary = e.target.closest('summary');
+        if (summary) this._xrayServicesOpen = !summary.parentElement.open;
+      });
+    }
+    root.querySelector('#xray-filters').innerHTML = this._xrayFilters().map(([filter, label, count]) =>
+      `<button class="segment-btn" data-xray-filter="${filter}">${label} <span class="xray-number">${count}</span></button>`
+    ).join('');
+    this._renderXrayHouse(root);
+  }
+
+  _renderXrayHouse(root) {
+    const view = this._xrayView;
+    const filter = this._xrayFilter || 'all';
+    const search = this._xrayPlain(root.querySelector('#xray-search').value);
+    root.querySelectorAll('[data-xray-filter]').forEach(chip => {
+      const active = chip.dataset.xrayFilter === filter;
+      chip.classList.toggle('active', active);
+      chip.setAttribute('aria-pressed', String(active));
+    });
+
+    const narrowed = filter !== 'all' || !!search;
+    // The name of a room stands for all it holds.
+    const keep = (pills, place) => pills.filter(pill => this._xrayKeeps(pill, filter)
+      && (!search || this._xrayPlain(place).includes(search) || this._xrayPlain(pill.name).includes(search)));
+
+    const bands = filter === 'no_area' ? [] : this._xrayBands(view).map(band => ({
+      ...band,
+      rooms: band.rooms
+        .map(room => ({ ...room, pills: keep(room.pills, room.name) }))
+        .filter(room => room.pills.length
+          || (filter === 'all' && this._xrayPlain(room.name).includes(search))),
+    })).filter(band => band.rooms.length);
+
+    const unplaced = this._xrayUnplaced(view);
+    const devices = keep(unplaced.devices);
+    const services = keep(unplaced.services);
+    const block = (title, pills) => `
+      <div class="xray-room xray-tray">
+        <div class="xray-room-head"><h4>${title}</h4>${this._xrayTotals(pills)}</div>
+        ${this._xrayPillList(pills)}
+      </div>`;
+
+    root.querySelector('#xray-house').innerHTML = [
+      view.sources_failed.length
+        ? `<div class="xray-partial" role="status">${_icon('alert', 16)}<span>${this.escapeHtml(this.t('xray.partial', { sources: view.sources_failed.join(', ') }))}</span></div>` : '',
+      ...bands.map(band => this._xrayBand(band)),
+      devices.length ? block(this.t('xray.no_area'), devices) : '',
+      services.length ? `
+        <details class="xray-room xray-tray" ${narrowed || this._xrayServicesOpen ? 'open' : ''}>
+          <summary><h4>${this.t('xray.services')} <span class="xray-number">${services.length}</span></h4> ${this._xrayTotals(services)}</summary>
+          ${this._xrayPillList(services)}
+        </details>` : '',
+      !bands.length && !devices.length && !services.length
+        ? `<div class="empty-state">${this.t('xray.nothing')}</div>` : '',
+    ].join('');
+  }
+
+  _xrayBand(band) {
+    const rooms = band.rooms.map(room => {
+      // A room takes a width that goes with what it holds.
+      const size = Math.min(room.pills.length, 16);
+      return `
+        <div class="xray-room ${this._xrayTotal(room.pills).severity || ''}" style="flex:${1 + size} 1 ${200 + 30 * size}px;">
+          <div class="xray-room-head"><h4>${this.escapeHtml(room.name)}</h4>${this._xrayTotals(room.pills)}</div>
+          ${this._xrayPillList(room.pills)}
+        </div>`;
+    }).join('');
+    const title = this.escapeHtml(band.name);
+    return `
+      <section class="xray-floor ${title ? '' : 'untitled'}">
+        ${title && `<h3>${title}</h3>`}
+        <div class="xray-rooms">${rooms}</div>
+      </section>`;
+  }
+
+  _xrayPillList(pills) {
+    return `<ul class="xray-pills">${pills.map(pill => `<li>${this._xrayPill(pill)}</li>`).join('')}</ul>`;
+  }
+
+  _xrayTotal(pills) {
+    const order = ['low', 'medium', 'high'];
+    const total = { entities: 0, issues: 0, unavailable: 0, severity: null, battery: null };
+    for (const { state } of pills) {
+      for (const key of ['entities', 'issues', 'unavailable']) total[key] += state[key];
+      for (const key of ['severity', 'battery']) {
+        if (order.indexOf(state[key]) > order.indexOf(total[key])) total[key] = state[key];
+      }
+    }
+    return total;
+  }
+
+  // The marks of a block, for the pills it shows.
+  _xrayTotals(pills) {
+    const { words, marks } = this._xrayMarks(this._xrayTotal(pills));
+    return marks && `<span class="xray-marks" role="img" title="${this.escapeHtml(words)}" aria-label="${this.escapeHtml(words)}">${marks}</span>`;
+  }
+
+  // The marks of a state, and the same in words, for the tooltip and for those
+  // who do not see them.
+  _xrayMarks(state, disabled = false) {
+    const words = [];
+    const marks = [];
+    if (state.issues) {
+      const severity = state.severity ? ` (${this.t('severity.' + state.severity)})` : '';
+      words.push(`${this.t('xray.issues')}: ${state.issues}${severity}`);
+      marks.push(`<span class="xray-count ${state.severity || 'low'}">${Number(state.issues)}</span>`);
+    }
+    if (state.unavailable) {
+      const share = `${Number(state.unavailable)}/${Number(state.entities)}`;
+      words.push(`${this.t('recorder.unavailable_badge')}: ${share}`);
+      // Without a number, nothing in it answers any more.
+      marks.push(_icon('power-plug-off-outline', 14) + (state.unavailable < state.entities ? `<small>${share}</small>` : ''));
+    }
+    if (state.battery) {
+      words.push(this.t('xray.battery'));
+      marks.push(`<span class="xray-battery ${state.battery}">${_icon('battery-alert', 14)}</span>`);
+    }
+    if (disabled) {
+      words.push(this.t('xray.disabled'));
+      marks.push(_icon('pause-circle-outline', 14));
+    }
+    return { words: words.join(' · '), marks: marks.join('') };
+  }
+
+  _xrayPill(pill) {
+    const { state } = pill;
+    const { words, marks } = this._xrayMarks(state, pill.disabled);
+    const gone = pill.disabled || (state.entities > 0 && state.unavailable === state.entities);
+    const label = this.escapeHtml(words ? `${pill.name} — ${words}` : pill.name);
+    const attributes = `class="xray-pill ${state.severity || ''} ${gone ? 'gone' : ''}" title="${label}" aria-label="${label}"`;
+    const inside = `<span class="xray-name">${this.escapeHtml(pill.name)}</span>${marks}`;
+    return pill.others
+      ? `<span role="img" ${attributes}>${inside}</span>`
+      : `<a href="/config/devices/device/${encodeURIComponent(pill.id.replace(/^device:/, ''))}" target="_blank" ${attributes}>${inside}</a>`;
+  }
+
+  // ── Keyboard ────────────────────────────────────────────────────────
+
+  // "/" goes to the search, unless something is being typed or a window is open.
+  _xrayKey(event) {
+    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (this._activeTab !== 'xray' || document.querySelector('.haca-modal')) return;
+    const from = event.composedPath()[0];
+    if (from?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(from?.tagName || '')) return;
+    const search = this.shadowRoot.querySelector('#xray-search');
+    if (!search) return;
+    event.preventDefault();
+    search.focus();
+    search.select();
   }
 
 // ── dep_graph.js ──────────────────────────────────────────

@@ -5,15 +5,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 ---
-## [1.9.1] — 2026-12-31 — H.A.C.A sait qui utilise quoi
+## [1.9.1] — 2026-12-31 — La maison pièce par pièce, avec ses problèmes dessus
 
 ### Ajouté
 
-- **H.A.C.A sait maintenant ce qui utilise chaque objet, et ce qui casse s'il disparaît** — chaque scan relie les automations, scripts, scènes, groupes, blueprints et tableaux de bord aux entités, appareils, pièces, étages et labels qu'ils citent, jusque dans les templates et les champs d'un blueprint. Rien ne se voit encore à l'écran : l'onglet Radiographie s'en servira.
+- **Un onglet *Radiographie*** — il montre la maison étage par étage et pièce par pièce, une pastille par appareil, avec ses problèmes, ce qui y est indisponible et les piles faibles. Quatre filtres et une recherche (touche `/`) réduisent la vue ; les appareils sans pièce sont réunis en bas, à part des services (météo, comptes en ligne…), qui n'en ont pas besoin.
+- **H.A.C.A sait maintenant ce qui utilise chaque objet, et ce qui casse s'il disparaît** — chaque scan relie les automations, scripts, scènes, groupes, blueprints et tableaux de bord aux entités, appareils, pièces, étages et labels qu'ils citent, jusque dans les templates et les champs d'un blueprint. Ces liens ne se voient pas encore à l'écran.
 
 ### Corrigé
 
 - **Le téléchargement du diagnostic échouait toujours** — H.A.C.A cherchait la version de Home Assistant là où elle n'est pas. Pour la même raison, l'outil MCP `ha_get_system_health` la donnait comme *unknown*.
+- **H.A.C.A comptait parmi les appareils sans pièce** — il est désormais déclaré à Home Assistant comme un service. Ses entités ne changent pas.
+- **La recherche de l'onglet Intégrations n'avait pas son icône de loupe**.
 
 ---
 ## [1.9.0] — 2026-12-30 — Une anomalie précise peut être ignorée, avec une raison et une échéance, une page montre tout ce que H.A.C.A ignore, et le panel dit par où commencer

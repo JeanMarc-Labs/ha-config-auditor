@@ -75,7 +75,8 @@
       "area_complexity": "Bereichskarte",
       "redundancy": "Redundanz",
       "recorder_impact": "DB-Auswirkung",
-      "integrations": "Integrationen"
+      "integrations": "Integrationen",
+      "xray": "Röntgenbild"
     },
     "sections": {
       "all_issues": "Alle Probleme",
@@ -1020,7 +1021,8 @@
       "area_complexity": "Komplexitäts-Heatmap nach Bereich",
       "redundancy": "Redundante Automationen",
       "recorder_impact": "Recorder-Datenbanklast je Automation",
-      "integrations": "Integrationsmonitor"
+      "integrations": "Integrationsmonitor",
+      "xray": "Röntgenbild — das Haus Etage für Etage und Bereich für Bereich, mit seinen Problemen"
     },
     "battery_scan_note": "Änderungen werden beim nächsten Scan wirksam — kein Neustart erforderlich.",
     "battery_predict": {
@@ -1353,6 +1355,20 @@
       "stat_apps": "Apps",
       "no_supervisor": "Supervisor nicht erkannt — Add-ons (Apps) werden nicht angezeigt.",
       "disabled": "Deaktiviert"
+    },
+    "xray": {
+      "filter_all": "Alles",
+      "issues": "Probleme",
+      "battery": "Batterie schwach",
+      "disabled": "Deaktiviert",
+      "no_area": "Ohne Bereich",
+      "no_floor": "Ohne Etage",
+      "services": "Dienste",
+      "others": "Andere Entitäten ({n})",
+      "search": "Bereich oder Gerät suchen (Taste /)",
+      "nothing": "Hier gibt es nichts anzuzeigen.",
+      "partial": "Unvollständige Ansicht: Ein Teil der Konfiguration konnte nicht gelesen werden ({sources}). Das Protokoll von Home Assistant nennt den Grund.",
+      "run_scan": "Führe einen Scan aus, um dein Haus zu sehen."
     }
   },
   "analyzer": {

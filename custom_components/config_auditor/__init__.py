@@ -1093,6 +1093,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         manufacturer="Community",
         model="Config Auditor",
         sw_version=VERSION,
+        # Not something one puts in a room.
+        entry_type=dr.DeviceEntryType.SERVICE,
     )
     
     # ── Deferred first scan ───────────────────────────────────────────────

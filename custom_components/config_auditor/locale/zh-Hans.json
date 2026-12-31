@@ -75,7 +75,8 @@
       "area_complexity": "区域地图",
       "redundancy": "冗余",
       "recorder_impact": "数据库占用",
-      "integrations": "集成"
+      "integrations": "集成",
+      "xray": "透视图"
     },
     "sections": {
       "all_issues": "所有问题",
@@ -1020,7 +1021,8 @@
       "area_complexity": "按区域划分的复杂度热力图",
       "redundancy": "重复的自动化",
       "recorder_impact": "各自动化对 Recorder 数据库的负担",
-      "integrations": "集成监控器"
+      "integrations": "集成监控器",
+      "xray": "透视图 — 按楼层和区域查看整个家，并标出问题"
     },
     "battery_scan_note": "更改将在下次扫描时生效 — 无需重启。",
     "battery_predict": {
@@ -1353,6 +1355,20 @@
       "stat_apps": "应用",
       "no_supervisor": "未检测到Supervisor — 插件（应用）不会显示。",
       "disabled": "已禁用"
+    },
+    "xray": {
+      "filter_all": "全部",
+      "issues": "问题",
+      "battery": "电量低",
+      "disabled": "已禁用",
+      "no_area": "无区域",
+      "no_floor": "无楼层",
+      "services": "服务",
+      "others": "其他实体 ({n})",
+      "search": "搜索区域或设备（按 / 键）",
+      "nothing": "这里没有可显示的内容。",
+      "partial": "视图不完整：部分配置无法读取 ({sources})。原因请查看 Home Assistant 日志。",
+      "run_scan": "运行一次扫描即可查看您的家。"
     }
   },
   "analyzer": {
