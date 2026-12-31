@@ -38,7 +38,9 @@ Over time, a Home Assistant setup accumulates stale automations, ghost entities,
 | 🔄 **Redundancies** | Detect logically overlapping automations, blueprint candidates, and automations replaceable by native HA features. |
 | 🧩 **Helpers** | Dedicated tab for all `input_*` and timers with unused-helper detection. |
 | 🔗 **MCP Server (61 tools)** | Built-in Model Context Protocol server for 12 AI agents: Claude Desktop, Cursor, VS Code, Windsurf, Cline, n8n and more. |
-| 🗂️ **Dependency graph** | D3.js force-directed graph with relationship sidebar (Used by / Uses), CSV and Markdown export per node or full graph. |
+| 🩺 **X-ray** | The house area by area, with its issues on it. For any object: what uses it, and what breaks without it. |
+| 🔁 **Device replacement** | A new device takes the place of an old one: names, automations, dashboards and history. Preview first, undo afterwards. |
+| 🗂️ **Dependency graph** | Animated graph of what is linked to what. Works without the Internet, a click opens the sheet of the object, CSV and Markdown exports. |
 
 ---
 
@@ -82,19 +84,21 @@ cp -r ha-config-auditor/custom_components/config_auditor /config/custom_componen
 
 ## Navigation
 
-The H.A.C.A panel is organized into **10 main tabs**:
+The H.A.C.A panel is organized into **12 main tabs**:
 
 | Tab | Content |
 |---|---|
 | **Issues** | All detected issues — 12 sub-tabs: All · Security · Automations · Scripts · Scenes · Entities · Helpers · Performance · Blueprints · Dashboards · **Area Map** · **Redundancies** |
 | **Recorder** | SQLite orphans · **Impact** (writes/day, MB/year) |
 | **History** | Scan history, score chart, diff between versions |
-| **Backups** | YAML backups created before each fix |
+| **Backups** | YAML backups created before each fix · **Replaced devices**, to undo a replacement |
 | **Reports** | PDF/Markdown/JSON reports |
-| **Carte** | D3.js dependency graph with relationship exports |
+| **X-ray** | The house floor by floor and area by area — see [X-ray](#x-ray) |
+| **Dep. Graph** | Dependency graph, with the sheet of each object and exports of the relations |
 | **Batteries** | Monitor · **Predictions** (linear regression) |
 | **Chat** | AI conversational assistant (native LLM API, 61 MCP tools) |
 | **Compliance** | Metadata quality audit |
+| **Integrations** | Integrations, cards and themes, with their version, their updates and those nothing uses |
 | **Config** | What H.A.C.A ignores, options, thresholds, MCP token, report frequency, enabled issue types |
 
 ---
@@ -117,6 +121,53 @@ To raise it:
 - **History** names the issues that appeared or were solved between two scans, with the points each took or gave back.
 
 `sensor.haca_health_score` is *unknown* after a start, until the first scan. Its `score_model` attribute tells which calculation gave the score (`4` since 1.9.0): do not compare scores from two different models.
+
+---
+
+## X-ray
+
+The **X-ray** tab shows the house floor by floor and area by area, one pill per device, with its issues, what is unavailable in it and a low battery. The devices without an area are gathered at the bottom, apart from the services (weather, online accounts…), which need none.
+
+- **Filters** — all, those with issues, those with a battery (with its level), those without an area. Press `/` to search.
+- **House / List** — the same house drawn, or as a tree that can be used with the keyboard alone.
+- **A click opens the sheet** of a device or an area. The **X-ray** button of an issue opens the sheet of its automation or entity.
+
+The sheet lists the issues of the object, with their usual buttons, and answers three questions:
+
+| Section | What it says |
+|---|---|
+| **Used by** / **Uses** | The automations, scripts, scenes, groups, blueprints and dashboards linked to the object, and what it relies on itself. *Probable* marks a link read in a template |
+| **What breaks without it** | What names the object, or one of its entities: the reference would point to nothing |
+| **What works on without it** | What reaches it through an area, a floor, a label or a group, and goes on with the rest |
+
+The links are those of the last scan, read in Home Assistant only: H.A.C.A does not see what Node-RED or AppDaemon uses. Check there too before you delete something.
+
+The **Dep. Graph** tab draws the same objects as an animated graph, without needing the Internet, and a click opens the same sheet. It only draws the links written by name; those that go through an area, a floor, a label, a template or a dashboard are in the sheet. The relations can be exported as CSV or Markdown, for the whole graph from its bar, for one object from its sheet.
+
+---
+
+## Replacing a Device
+
+When a device breaks down, or gives way to another model, H.A.C.A gives its place to the new one: automations, dashboards, helpers and history carry on.
+
+Add the new device to Home Assistant first, and **do not delete the old one**. Then, in the **X-ray** tab, open the sheet of the old device and press **Replace this device**:
+
+1. **Choose the new device.** Only those that do the same thing are offered, the newest and the unused ones first.
+2. **Check the pairs**: which new entity takes the place of which old one.
+3. **Read the preview**: every change, file by file and dashboard by dashboard, and what is left for you to do by hand. Nothing is written yet.
+4. **Apply.**
+
+What it does:
+
+- Each new entity takes the `entity_id` of the old one and continues its history. The old one gets an `entity_id` ending in `_old`.
+- The new device takes the name, the area and the labels of the old one, except for what you have already given it.
+- In automations, the blocks that name the device itself are rewritten to name the entity when there is one, so that the next replacement leaves them alone.
+- The automations started by these entities are turned off for the moment of the exchange, then on again.
+- It is all or nothing: if Home Assistant would reject a single change, nothing is written.
+
+**To undo it**: **Backups** tab → *Replaced devices*. The last ten replacements are there. Undoing one is refused once the old device has been deleted, or once a file or a dashboard it changed has been edited since: keep the old device until you have checked that everything works.
+
+The same thing exists as [actions](#ha-actions), and the `haca_replace_device` MCP tool gives AI agents the preview only.
 
 ---
 
@@ -235,8 +286,8 @@ H.A.C.A reads your entire configuration, can rewrite it, and can hand parts of i
 | Surface | Who can reach it | New install |
 |---|---|---|
 | H.A.C.A sidebar panel | Administrators only | on |
-| 32 `haca/*` WebSocket commands (everything the panel calls) | Administrators only | on |
-| 16 `config_auditor.*` HA services | Administrators only | on |
+| 43 `haca/*` WebSocket commands (everything the panel calls) | Administrators only | on |
+| 28 `config_auditor.*` HA actions | Administrators only | on |
 | `/api/config_auditor/report/<file>` — generated reports | Authenticated administrators | on |
 | `/api/haca_mcp` — MCP server, 61 tools over HTTP | Administrator token; anything else gets `403` | **off** |
 | `/api/haca_mcp/info` — MCP discovery document | Administrator token | **off** |
@@ -272,7 +323,7 @@ Everything above is a toggle in the panel's **Configuration** tab:
 |---|---|
 | `mcp_server_enabled` | The `/api/haca_mcp` endpoints are not registered at all |
 | `llm_api_enabled` | The HACA LLM API disappears from Settings → Voice assistants |
-| `llm_write_enabled` | Conversation agents keep the read tools and lose the 31 write ones |
+| `llm_write_enabled` | Conversation agents keep the read tools and lose the 33 write ones |
 | `proactive_agent_enabled` | No autonomous analysis, no AI report |
 | `report_frequency: never` | Keeps the agent's event monitoring, drops the periodic report |
 
@@ -348,7 +399,7 @@ Reach your instance through Home Assistant Cloud, a VPN, or a reverse proxy with
 
 ---
 
-## HA Services
+## HA Actions
 
 ```yaml
 # Full audit
@@ -357,7 +408,6 @@ service: config_auditor.scan_all
 # Selective scans
 service: config_auditor.scan_automations
 service: config_auditor.scan_entities
-service: config_auditor.scan_compliance
 
 # Preview a fix
 service: config_auditor.preview_device_id
@@ -370,10 +420,22 @@ data:
   automation_id: "abc123"
   dry_run: false  # true = simulate without writing
 
-# Generate a report
+# Generate a report, in PDF, Markdown and JSON
 service: config_auditor.generate_report
+
+# Replace a device: simulated unless dry_run is false
+action: config_auditor.replace_device
 data:
-  format: pdf  # pdf | md | json
+  old_device: "<device id>"
+  new_device: "<device id>"
+  dry_run: false
+response_variable: replacement
+
+# Undo it, with the replacement_id the action above returned
+action: config_auditor.undo_replace_device
+data:
+  replacement_id: "20261231_101500"
+response_variable: undone
 ```
 
 ---

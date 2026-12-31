@@ -38,7 +38,9 @@ Au fil du temps, une installation Home Assistant accumule des automatisations ob
 | 🔄 **Redondances** | Détection des automations en double logique, candidates à la blueprintisation, et remplaçables par des fonctionnalités HA natives. |
 | 🧩 **Helpers** | Onglet dédié à tous les `input_*` et timers avec détection des helpers jamais utilisés. |
 | 🔗 **Serveur MCP (61 outils)** | Serveur Model Context Protocol intégré pour 12 agents IA : Claude Desktop, Cursor, VS Code, Windsurf, Cline, n8n et plus. |
-| 🗂️ **Graphe de dépendances** | Graphe D3.js avec sidebar de relations (Utilisé par / Utilise), exports CSV et Markdown par nœud ou graphe complet. |
+| 🩺 **Radiographie** | La maison pièce par pièce, avec ses problèmes dessus. Pour chaque objet : ce qui l'utilise, et ce qui casse sans lui. |
+| 🔁 **Remplacement d'appareil** | Un nouvel appareil prend la place d'un ancien : noms, automatisations, tableaux de bord et historique. Aperçu avant, annulation après. |
+| 🗂️ **Graphe de dépendances** | Graphe animé de ce qui est relié à quoi. Fonctionne sans Internet, un clic ouvre la fiche de l'objet, exports CSV et Markdown. |
 
 ---
 
@@ -82,19 +84,21 @@ cp -r ha-config-auditor/custom_components/config_auditor /config/custom_componen
 
 ## Navigation
 
-Le panel H.A.C.A est organisé en **10 onglets principaux** :
+Le panel H.A.C.A est organisé en **12 onglets principaux** :
 
 | Onglet | Contenu |
 |---|---|
 | **Issues** | Toutes les issues détectées — 12 sous-onglets : Tous · Sécurité · Automations · Scripts · Scènes · Entités · Helpers · Performance · Blueprints · Dashboards · **Carte Zones** · **Redondances** |
 | **Recorder** | Orphelins en base SQLite · **Impact** (écritures/jour, Mo/an) |
 | **History** | Historique des scans, courbe de score, diff entre versions |
-| **Backups** | Sauvegardes YAML créées avant chaque correction |
+| **Backups** | Sauvegardes YAML créées avant chaque correction · **Appareils remplacés**, pour annuler un remplacement |
 | **Reports** | Rapports PDF/Markdown/JSON |
-| **Carte** | Graphe de dépendances D3.js avec exports de relations |
+| **Radiographie** | La maison étage par étage et pièce par pièce — voir [Radiographie](#radiographie) |
+| **Graphe** | Graphe de dépendances, avec la fiche de chaque objet et l'export des relations |
 | **Batteries** | Moniteur · **Prédictions** (régression linéaire) |
 | **Chat** | Assistant IA conversationnel (LLM API natif, 61 outils MCP) |
 | **Compliance** | Audit de qualité des métadonnées |
+| **Intégrations** | Intégrations, cartes et thèmes, avec leur version, leurs mises à jour et ceux que rien n'utilise |
 | **Config** | Ce que H.A.C.A ignore, options, seuils, token MCP, fréquence rapport, types d'issues activés |
 
 ---
@@ -117,6 +121,53 @@ Pour le faire monter :
 - **Historique** nomme les anomalies apparues ou résolues entre deux scans, avec les points que chacune a pris ou rendus.
 
 `sensor.haca_health_score` est *inconnu* après un démarrage, jusqu'au premier scan. Son attribut `score_model` indique le calcul utilisé (`4` depuis la 1.9.0) : ne comparez pas des scores issus de deux modèles différents.
+
+---
+
+## Radiographie
+
+L'onglet **Radiographie** montre la maison étage par étage et pièce par pièce, une pastille par appareil, avec ses problèmes, ce qui y est indisponible et une pile faible. Les appareils sans pièce sont réunis en bas, à part des services (météo, comptes en ligne…), qui n'en ont pas besoin.
+
+- **Filtres** — tous, ceux qui ont des problèmes, ceux qui ont une batterie (avec son niveau), ceux qui n'ont pas de pièce. La touche `/` mène à la recherche.
+- **Maison / Liste** — la même maison dessinée, ou sous forme d'arbre utilisable au clavier seul.
+- **Un clic ouvre la fiche** d'un appareil ou d'une pièce. Le bouton **Radiographie** d'une anomalie ouvre celle de son automatisation ou de son entité.
+
+La fiche liste les anomalies de l'objet, avec leurs boutons habituels, et répond à trois questions :
+
+| Rubrique | Ce qu'elle dit |
+|---|---|
+| **Utilisé par** / **Utilise** | Les automatisations, scripts, scènes, groupes, blueprints et tableaux de bord liés à l'objet, et ce dont il dépend lui-même. *Probable* signale un lien lu dans un template |
+| **Ce qui casse sans cet objet** | Ce qui nomme l'objet, ou une de ses entités : la référence ne mènerait plus à rien |
+| **Ce qui continue sans cet objet** | Ce qui l'atteint par une pièce, un étage, un label ou un groupe, et continue avec le reste |
+
+Les liens sont ceux du dernier scan, lus dans Home Assistant seulement : H.A.C.A ne voit pas ce qu'utilisent Node-RED ou AppDaemon. Vérifiez-y aussi avant de supprimer quelque chose.
+
+L'onglet **Graphe** dessine les mêmes objets sous forme de graphe animé, sans avoir besoin d'Internet, et un clic y ouvre la même fiche. Il ne dessine que les liens écrits par leur nom ; ceux qui passent par une pièce, un étage, un label, un template ou un tableau de bord sont dans la fiche. Les relations s'exportent en CSV ou en Markdown, pour tout le graphe depuis sa barre, pour un seul objet depuis sa fiche.
+
+---
+
+## Remplacer un appareil
+
+Quand un appareil tombe en panne, ou laisse la place à un autre modèle, H.A.C.A donne sa place au nouveau : les automatisations, les tableaux de bord, les helpers et l'historique continuent.
+
+Ajoutez d'abord le nouvel appareil à Home Assistant, et **ne supprimez pas l'ancien**. Puis, dans l'onglet **Radiographie**, ouvrez la fiche de l'ancien appareil et cliquez sur **Remplacer cet appareil** :
+
+1. **Choisissez le nouvel appareil.** Seuls ceux qui font la même chose sont proposés, les plus récents et ceux que rien n'utilise en premier.
+2. **Vérifiez les paires** : quelle nouvelle entité prend la place de quelle ancienne.
+3. **Lisez l'aperçu** : chaque modification, fichier par fichier et tableau de bord par tableau de bord, et ce qui reste à faire à la main. Rien n'est encore écrit.
+4. **Appliquez.**
+
+Ce qui se passe :
+
+- Chaque nouvelle entité prend l'`entity_id` de l'ancienne et continue son historique. L'ancienne reçoit un `entity_id` terminé par `_old`.
+- Le nouvel appareil prend le nom, la pièce et les labels de l'ancien, sauf ce que vous lui avez déjà donné.
+- Dans les automatisations, les blocs qui nomment l'appareil lui-même sont réécrits pour nommer l'entité quand il y en a une : le prochain remplacement n'y touchera pas.
+- Les automatisations que ces entités déclenchent sont éteintes le temps de l'échange, puis rallumées.
+- C'est tout ou rien : si Home Assistant devait refuser une seule modification, rien n'est écrit.
+
+**Pour annuler** : onglet **Sauvegardes** → *Appareils remplacés*. Les dix derniers remplacements y sont. L'annulation est refusée si l'ancien appareil a été supprimé, ou si un fichier ou un tableau de bord modifié par le remplacement a changé depuis : gardez l'ancien appareil jusqu'à avoir vérifié que tout fonctionne.
+
+La même chose existe sous forme d'[actions](#actions-ha), et l'outil MCP `haca_replace_device` donne aux agents IA l'aperçu seulement.
 
 ---
 
@@ -235,8 +286,8 @@ H.A.C.A lit toute votre configuration, peut la réécrire, et peut en confier de
 | Surface | Qui peut l'atteindre | Installation neuve |
 |---|---|---|
 | Panneau H.A.C.A dans la barre latérale | Administrateurs uniquement | activé |
-| 32 commandes WebSocket `haca/*` (tout ce qu'appelle le panneau) | Administrateurs uniquement | activé |
-| 16 services HA `config_auditor.*` | Administrateurs uniquement | activé |
+| 43 commandes WebSocket `haca/*` (tout ce qu'appelle le panneau) | Administrateurs uniquement | activé |
+| 28 actions HA `config_auditor.*` | Administrateurs uniquement | activé |
 | `/api/config_auditor/report/<fichier>` — rapports générés | Administrateurs authentifiés | activé |
 | `/api/haca_mcp` — serveur MCP, 61 outils en HTTP | Jeton d'administrateur ; tout le reste reçoit `403` | **désactivé** |
 | `/api/haca_mcp/info` — fiche de découverte MCP | Jeton d'administrateur | **désactivé** |
@@ -272,7 +323,7 @@ Tout ce qui précède est un interrupteur dans l'onglet **Configuration** du pan
 |---|---|
 | `mcp_server_enabled` | Les endpoints `/api/haca_mcp` ne sont pas enregistrés du tout |
 | `llm_api_enabled` | L'API LLM HACA disparaît de Paramètres → Assistants vocaux |
-| `llm_write_enabled` | Les agents conversationnels gardent les outils de lecture et perdent les 31 outils d'écriture |
+| `llm_write_enabled` | Les agents conversationnels gardent les outils de lecture et perdent les 33 outils d'écriture |
 | `proactive_agent_enabled` | Plus d'analyse autonome, plus de rapport IA |
 | `report_frequency: never` | Garde la surveillance d'événements de l'agent, supprime le rapport périodique |
 
@@ -348,7 +399,7 @@ Atteignez votre instance par Home Assistant Cloud, un VPN, ou un reverse proxy a
 
 ---
 
-## Services HA
+## Actions HA
 
 ```yaml
 # Audit complet
@@ -357,7 +408,6 @@ service: config_auditor.scan_all
 # Scans sélectifs
 service: config_auditor.scan_automations
 service: config_auditor.scan_entities
-service: config_auditor.scan_compliance
 
 # Prévisualiser une correction
 service: config_auditor.preview_device_id
@@ -370,10 +420,22 @@ data:
   automation_id: "abc123"
   dry_run: false  # true = simulation sans écriture
 
-# Générer un rapport
+# Générer un rapport, en PDF, Markdown et JSON
 service: config_auditor.generate_report
+
+# Remplacer un appareil : simulé, sauf si dry_run vaut false
+action: config_auditor.replace_device
 data:
-  format: pdf  # pdf | md | json
+  old_device: "<id de l'appareil>"
+  new_device: "<id de l'appareil>"
+  dry_run: false
+response_variable: remplacement
+
+# L'annuler, avec le replacement_id renvoyé par l'action ci-dessus
+action: config_auditor.undo_replace_device
+data:
+  replacement_id: "20261231_101500"
+response_variable: annulation
 ```
 
 ---
