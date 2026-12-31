@@ -1359,7 +1359,11 @@
         .xray-count.high   { background: var(--error-color, #ef5350); color: #fff; }
         .xray-count.medium { background: var(--warning-color, #ffa726); color: #1a1a1a; }
         .xray-count.low    { background: var(--info-color, #26c6da); color: #1a1a1a; }
-        .xray-battery { display: inline-flex; }
+        .xray-battery { display: inline-flex; align-items: center; gap: 2px; }
+        .xray-pill .xray-battery:not(.high, .medium, .low) { color: var(--secondary-text-color); }
+        .xray-battery:is(.high, .medium, .low) small { font-weight: 700; color: var(--primary-text-color); }
+        .xray-battery.high svg { color: var(--error-color, #ef5350); }
+        .xray-battery:is(.medium, .low) svg { color: var(--warning-color, #ffa726); }
 
         .fix-btn {
           background: var(--primary-color); color: white;

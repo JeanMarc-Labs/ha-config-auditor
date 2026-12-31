@@ -35,6 +35,7 @@ const body = files.map(file => fs.readFileSync(file, 'utf8')).join('\\n');
 const Panel = new Function('_icon', `return class { ${body} }`)(name => `<svg ${name}>`);
 Panel.prototype.t = (key, params) => params ? key + JSON.stringify(Object.values(params)) : key;
 const panel = new Panel();
+panel._language = 'en';
 const search = { value: '', focused: 0, focus() { this.focused++; }, select() {}, addEventListener() {} };
 const house = { innerHTML: '', addEventListener() {} };
 const filters = { innerHTML: '', addEventListener() {} };
@@ -64,7 +65,8 @@ def _panel(view: dict | None, run: str):
 
 
 def _state(**marks) -> dict:
-    return {"entities": 4, "issues": 0, "severity": None, "unavailable": 0, "battery": None, **marks}
+    return {"entities": 4, "issues": 0, "severity": None, "unavailable": 0, "battery": None, "battery_level": None,
+            **marks}
 
 
 def _device(name: str, *, service: bool = False, disabled: bool = False, **marks) -> dict:
@@ -137,7 +139,7 @@ class TestTheHouse:
         assert "undefined" not in html and "null" not in html and "NaN" not in html
         lamp = re.search(r'<a href="([^"]+)"[^>]*aria-label="(Lamp [^"]*)"', html)
         assert lamp[1] == "/config/devices/device/" + house.ids["Lamp"].partition(":")[2]
-        assert "recorder.unavailable_badge: 1/2" in lamp[2] and "xray.battery" in lamp[2]
+        assert "recorder.unavailable_badge: 1/2" in lamp[2] and "xray.battery (3%)" in lamp[2]
 
     def test_without_floors_there_is_no_title(self):
         html = _panel(_view(_area("Salon", _device("Lamp"))), "return draw();")
@@ -175,10 +177,10 @@ class TestTheHouse:
 class TestTheMarks:
     def test_each_mark_is_drawn_and_said(self):
         html = _panel(_view(_area("Salon", _device(
-            "Lamp", disabled=True, issues=3, severity="high", unavailable=1, battery="medium"))), "return draw();")
+            "Lamp", disabled=True, issues=3, severity="high", unavailable=1, battery="medium", battery_level=12))), "return draw();")
         pill = html.split("<li>")[1]
         assert ('aria-label="Lamp — xray.issues: 3 (severity.high) · recorder.unavailable_badge: 1/4'
-                ' · xray.battery · xray.disabled"') in pill
+                ' · xray.battery (12%) · xray.disabled"') in pill
         assert 'xray-count high">3<' in pill and "<small>1/4</small>" in pill
         for icon in ("power-plug-off-outline", "battery-alert", "pause-circle-outline"):
             assert f"<svg {icon}>" in pill
@@ -189,6 +191,18 @@ class TestTheMarks:
         gone = {name: "gone" in pill.split(">")[1] for pill in html.split("<li")[1:] for name in _names(pill)}
         assert gone == {"All": True, "One": False, "Empty": False}
 
+    def test_a_good_battery_says_its_level_on_its_device_only(self):
+        html = _panel(_view(_area("Salon", _device("Lamp"), _device("Door", battery_level=81.6))), "return draw();")
+        head, lamp, door = html.split("<li>")
+        assert "battery" not in head and "battery" not in lamp
+        assert "<svg battery><small>82%</small>" in door and 'xray.battery_level[&quot;82%&quot;]' in door
+
+    def test_a_room_gives_the_level_of_its_weakest_battery(self):
+        html = _panel(_view(_area(
+            "Salon", _device("A", battery="low", battery_level=20), _device("B", battery="high", battery_level=0),
+            _device("C", battery_level=90))), "return draw();")
+        assert 'title="xray.battery (0%)"' in html.split("<li>")[0]
+
     def test_a_room_takes_the_worst_of_its_devices(self):
         html = _panel(_view(_area("Salon", _device("A", issues=2, severity="low"),
                                   _device("B", issues=1, severity="medium"), _device("C"))), "return draw();")
@@ -198,10 +212,12 @@ class TestTheMarks:
 
 class TestNarrowing:
     HOUSE = _view(
-        _area("Séjour", _device("Lamp", issues=1, severity="low"), _device("Télévision"), others=_state(battery="low")),
-        _area("Bureau", _device("Printer", unavailable=4), _device("Lamp", issues=1, severity="low")),
+        _area("Séjour", _device("Lamp", issues=1, severity="low"), _device("Télévision"), 
+              others=_state(battery="low", battery_level=20)),
+        _area("Bureau", _device("Printer", unavailable=4, battery_level=100),
+              _device("Lamp", issues=1, severity="low")),
         _area("Grenier"),
-        unassigned=[_device("Lost", battery="high")],
+        unassigned=[_device("Lost", battery="high", battery_level=0)],
     )
 
     def test_the_filters(self):
@@ -209,7 +225,7 @@ class TestNarrowing:
         assert [_names(html) for html in found] == [
             ["Lamp", "Télévision", "xray.others[4]", "Printer", "Lamp", "Lost"],
             ["Lamp", "Printer", "Lamp"],
-            ["xray.others[4]", "Lost"],
+            ["xray.others[4]", "Printer", "Lost"],
             ["Lost"],
         ]
         # An empty room is part of the house, not of an answer.
@@ -217,7 +233,7 @@ class TestNarrowing:
 
     def test_a_device_in_two_rooms_counts_once(self):
         chips = _panel(self.HOUSE, "return panel._xrayFilters();")
-        assert {key: count for key, _label, count in chips} == {"all": 5, "issues": 2, "battery": 2, "no_area": 1}
+        assert {key: count for key, _label, count in chips} == {"all": 5, "issues": 2, "battery": 3, "no_area": 1}
 
     @pytest.mark.parametrize(("text", "names"), [
         ("television", ["Télévision"]),

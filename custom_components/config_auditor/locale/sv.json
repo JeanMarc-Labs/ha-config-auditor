@@ -1360,6 +1360,7 @@
       "filter_all": "Allt",
       "issues": "Problem",
       "battery": "Lågt batteri",
+      "battery_level": "Batteri: {level}",
       "disabled": "Inaktiverad",
       "no_area": "Utan område",
       "no_floor": "Utan våning",

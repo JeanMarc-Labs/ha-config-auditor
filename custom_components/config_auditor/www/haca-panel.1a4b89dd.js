@@ -1,4 +1,4 @@
-// HACA-BUILD: eb366aaa  2026-12-31T07:06:03Z
+// HACA-BUILD: 1a4b89dd  2026-12-31T08:00:50Z
 // ── config_tab.js ──────────────────────────────────────────
 // ── config_tab.js ─────────────────────────────────────────────────────────
 // Onglet Configuration du panel HACA
@@ -1981,7 +1981,11 @@ function _updateTypeCounts(el) {
         .xray-count.high   { background: var(--error-color, #ef5350); color: #fff; }
         .xray-count.medium { background: var(--warning-color, #ffa726); color: #1a1a1a; }
         .xray-count.low    { background: var(--info-color, #26c6da); color: #1a1a1a; }
-        .xray-battery { display: inline-flex; }
+        .xray-battery { display: inline-flex; align-items: center; gap: 2px; }
+        .xray-pill .xray-battery:not(.high, .medium, .low) { color: var(--secondary-text-color); }
+        .xray-battery:is(.high, .medium, .low) small { font-weight: 700; color: var(--primary-text-color); }
+        .xray-battery.high svg { color: var(--error-color, #ef5350); }
+        .xray-battery:is(.medium, .low) svg { color: var(--warning-color, #ffa726); }
 
         .fix-btn {
           background: var(--primary-color); color: white;
@@ -7191,7 +7195,7 @@ function _updateTypeCounts(el) {
 
   _xrayKeeps(pill, filter) {
     if (filter === 'issues') return pill.state.issues > 0 || pill.state.unavailable > 0;
-    if (filter === 'battery') return !!pill.state.battery;
+    if (filter === 'battery') return pill.state.battery_level !== null;
     return true;
   }
 
@@ -7309,14 +7313,17 @@ function _updateTypeCounts(el) {
     return `<ul class="xray-pills">${pills.map(pill => `<li>${this._xrayPill(pill)}</li>`).join('')}</ul>`;
   }
 
+  // The level is the one of the weakest battery, and only when it is low: that
+  // of a good one is said on its device.
   _xrayTotal(pills) {
     const order = ['low', 'medium', 'high'];
-    const total = { entities: 0, issues: 0, unavailable: 0, severity: null, battery: null };
+    const total = { entities: 0, issues: 0, unavailable: 0, severity: null, battery: null, battery_level: null };
     for (const { state } of pills) {
       for (const key of ['entities', 'issues', 'unavailable']) total[key] += state[key];
       for (const key of ['severity', 'battery']) {
         if (order.indexOf(state[key]) > order.indexOf(total[key])) total[key] = state[key];
       }
+      if (state.battery) total.battery_level = Math.min(total.battery_level ?? 100, state.battery_level);
     }
     return total;
   }
@@ -7343,9 +7350,10 @@ function _updateTypeCounts(el) {
       // Without a number, nothing in it answers any more.
       marks.push(_icon('power-plug-off-outline', 14) + (state.unavailable < state.entities ? `<small>${share}</small>` : ''));
     }
-    if (state.battery) {
-      words.push(this.t('xray.battery'));
-      marks.push(`<span class="xray-battery ${state.battery}">${_icon('battery-alert', 14)}</span>`);
+    if (state.battery_level !== null) {
+      const level = new Intl.NumberFormat(this._language, { style: 'percent' }).format(state.battery_level / 100);
+      words.push(state.battery ? `${this.t('xray.battery')} (${level})` : this.t('xray.battery_level', { level }));
+      marks.push(`<span class="xray-battery ${state.battery || ''}">${_icon(state.battery ? 'battery-alert' : 'battery', 14)}<small>${level}</small></span>`);
     }
     if (disabled) {
       words.push(this.t('xray.disabled'));

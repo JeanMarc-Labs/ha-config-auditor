@@ -1360,6 +1360,7 @@
       "filter_all": "Alt",
       "issues": "Problemer",
       "battery": "Lavt batteri",
+      "battery_level": "Batteri: {level}",
       "disabled": "Deaktiveret",
       "no_area": "Uden område",
       "no_floor": "Uden etage",

@@ -1360,6 +1360,7 @@
       "filter_all": "全部",
       "issues": "问题",
       "battery": "电量低",
+      "battery_level": "电池：{level}",
       "disabled": "已禁用",
       "no_area": "无区域",
       "no_floor": "无楼层",

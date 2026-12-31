@@ -1360,6 +1360,7 @@
       "filter_all": "All",
       "issues": "Issues",
       "battery": "Low battery",
+      "battery_level": "Battery: {level}",
       "disabled": "Disabled",
       "no_area": "No area",
       "no_floor": "No floor",
