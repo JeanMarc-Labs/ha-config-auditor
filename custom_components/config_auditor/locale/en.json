@@ -75,7 +75,8 @@
       "area_complexity": "Area Map",
       "redundancy": "Redundancy",
       "recorder_impact": "DB Impact",
-      "integrations": "Integrations"
+      "integrations": "Integrations",
+      "xray": "X-ray"
     },
     "sections": {
       "all_issues": "All Issues",
@@ -1020,7 +1021,8 @@
       "area_complexity": "Complexity heatmap by area",
       "redundancy": "Redundant automations",
       "recorder_impact": "Recorder DB impact per automation",
-      "integrations": "Integration Monitor"
+      "integrations": "Integration Monitor",
+      "xray": "X-ray — the house floor by floor and area by area, with its issues on it"
     },
     "battery_scan_note": "Changes take effect on the next scan — no restart required.",
     "battery_predict": {
@@ -1353,6 +1355,20 @@
       "stat_apps": "Apps",
       "no_supervisor": "Supervisor not detected — add-ons (apps) are not shown.",
       "disabled": "Disabled"
+    },
+    "xray": {
+      "filter_all": "All",
+      "issues": "Issues",
+      "battery": "Low battery",
+      "disabled": "Disabled",
+      "no_area": "No area",
+      "no_floor": "No floor",
+      "services": "Services",
+      "others": "Other entities ({n})",
+      "search": "Search an area or a device (press /)",
+      "nothing": "Nothing to show here.",
+      "partial": "Incomplete view: part of the configuration could not be read ({sources}). The Home Assistant log says why.",
+      "run_scan": "Run a scan to see your house."
     }
   },
   "analyzer": {

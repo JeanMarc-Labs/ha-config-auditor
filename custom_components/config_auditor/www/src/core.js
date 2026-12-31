@@ -14,6 +14,9 @@
 
   // Table des paths MDI — remplace ha-icon pour éviter les problèmes dans l'iframe
   const _MDI = {
+    'magnify': 'M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z',
+    'power-plug-off-outline': 'M22.11 21.46L2.39 1.73L1.11 3L6.25 8.14C6.1 8.41 6 8.7 6 9V14.5L9.5 18V21H14.5V18L15.31 17.2L20.84 22.73L22.11 21.46M13.09 16.59L12.67 17H11.33L10.92 16.59L8 13.67V9.89L13.89 15.78L13.09 16.59M12.2 9L10.2 7H14V3H16V7C17 7 18 8 18 9V14.5L17.85 14.65L16 12.8V9.09C16 9.06 15.95 9 15.92 9H12.2M10 6.8L8 4.8V3H10V6.8Z',
+    'radiology-box-outline': 'M19 5V19H5V5H19M19 3H5C3.89 3 3 3.89 3 5V19C3 20.11 3.89 21 5 21H19C20.11 21 21 20.11 21 19V5C21 3.89 20.11 3 19 3M12 6C12.55 6 13 6.45 13 7V8H16.17C16.35 8.31 16.5 8.65 16.66 9H13V10H17C17.1 10.33 17.17 10.67 17.19 11H13V12H17.2C17.16 12.35 17.15 12.69 17.1 13H13V14H17C17 14 16.94 17 15.5 17C14.15 17 14.5 15.47 13 15V17C13 17.55 12.55 18 12 18S11 17.55 11 17V15C9.5 15.47 9.85 17 8.5 17C7.06 17 7 14 7 14H11V13H6.9C6.85 12.69 6.84 12.35 6.8 12H11V11H6.81C6.83 10.67 6.91 10.33 7 10H11V9H7.34C7.5 8.65 7.65 8.31 7.83 8H11V7C11 6.45 11.45 6 12 6Z',
     'alert-circle': 'M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z',
     'alert-circle-outline': 'M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z',
     'archive-arrow-down-outline': 'M20 21H4V10H6V19H18V10H20V21M3 3H21V9H3V3M5 5V7H19V5M10.5 11V14H8L12 18L16 14H13.5V11',
@@ -308,6 +311,11 @@
         document.addEventListener('visibilitychange', this._visibilityHandler);
       }
 
+      if (!this._xrayKeyHandler) {
+        this._xrayKeyHandler = (event) => this._xrayKey(event);
+        document.addEventListener('keydown', this._xrayKeyHandler);
+      }
+
       if (!this._rejectionHandler) {
         this._rejectionHandler = (event) => {
           const msg = event.reason?.message || String(event.reason);
@@ -358,6 +366,10 @@
       if (this._visibilityHandler) {
         document.removeEventListener('visibilitychange', this._visibilityHandler);
         this._visibilityHandler = null;
+      }
+      if (this._xrayKeyHandler) {
+        document.removeEventListener('keydown', this._xrayKeyHandler);
+        this._xrayKeyHandler = null;
       }
     }
 
@@ -1308,6 +1320,47 @@
         button.ignored-chip { cursor: pointer; }
         .ignored-empty { font-size: 13px; color: var(--secondary-text-color); }
 
+        /* ── X-RAY — a band per floor, a card per room, a pill per device ── */
+        #xray-root { padding: 16px 20px 24px; }
+        .xray-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+        .xray-number { font-weight: 400; font-size: 11px; opacity: 0.8; }
+        #xray-search { flex: 1 1 220px; min-width: 0; padding: 9px 12px; font: inherit; font-size: 13px; border: 1px solid var(--divider-color); border-radius: 8px; background: var(--secondary-background-color); color: var(--primary-text-color); box-sizing: border-box; }
+        .xray-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 16px; font-size: 12px; color: var(--secondary-text-color); }
+        .xray-key { display: inline-flex; align-items: center; gap: 5px; }
+        .xray-key .xray-count { min-width: 10px; width: 10px; height: 10px; padding: 0; }
+        .xray-partial { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; padding: 10px 14px; font-size: 13px; color: var(--primary-text-color); border: 1px solid var(--warning-color, #ffa726); border-radius: 10px; }
+        .xray-floor { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-bottom: 4px solid var(--divider-color); }
+        .xray-floor.untitled { display: block; border-bottom: none; }
+        .xray-floor h3 { margin: 0; padding-top: 12px; font-size: 14px; font-weight: 700; color: var(--primary-text-color); overflow-wrap: anywhere; }
+        .xray-rooms { display: flex; flex-wrap: wrap; gap: 12px; }
+        .xray-room { min-width: 0; max-width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--divider-color); border-left: 5px solid var(--divider-color); border-radius: 12px; }
+        .xray-room.high   { border-left-color: var(--error-color, #ef5350); }
+        .xray-room.medium { border-left-color: var(--warning-color, #ffa726); }
+        .xray-room.low    { border-left-color: var(--info-color, #26c6da); }
+        .xray-room h4 { margin: 0; font-size: 14px; font-weight: 600; color: var(--primary-text-color); overflow-wrap: anywhere; }
+        .xray-room-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+        .xray-tray { margin-top: 14px; border-style: dashed; border-left-width: 1px; }
+        .xray-tray > summary { cursor: pointer; color: var(--secondary-text-color); }
+        .xray-tray > summary > h4 { display: inline; }
+        .xray-tray > summary > .xray-marks { margin-left: 8px; vertical-align: middle; }
+        .xray-tray[open] > summary { margin-bottom: 10px; }
+        .xray-marks { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; color: var(--secondary-text-color); }
+        .xray-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+        .xray-pills:empty::before { content: '—'; color: var(--secondary-text-color); }
+        .xray-pills li { max-width: 100%; }
+        .xray-pill { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; box-sizing: border-box; padding: 4px 10px; font-size: 12px; line-height: 18px; text-decoration: none; color: var(--primary-text-color); background: var(--secondary-background-color); border: 1px solid var(--divider-color); border-radius: 14px; }
+        .xray-pill.high   { border-color: var(--error-color, #ef5350); }
+        .xray-pill.medium { border-color: var(--warning-color, #ffa726); }
+        .xray-pill.low    { border-color: var(--info-color, #26c6da); }
+        .xray-pill.gone { color: var(--secondary-text-color); border-style: dashed; }
+        a.xray-pill:hover, a.xray-pill:focus-visible { border-color: var(--primary-color); outline: 2px solid var(--primary-color); outline-offset: 1px; }
+        .xray-name { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .xray-count { display: inline-block; min-width: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
+        .xray-count.high   { background: var(--error-color, #ef5350); color: #fff; }
+        .xray-count.medium { background: var(--warning-color, #ffa726); color: #1a1a1a; }
+        .xray-count.low    { background: var(--info-color, #26c6da); color: #1a1a1a; }
+        .xray-battery { display: inline-flex; }
+
         .fix-btn {
           background: var(--primary-color); color: white;
           padding: 8px 14px; font-size: 12px; font-weight: 600;
@@ -1428,6 +1481,10 @@
           .issue-btns { width: 100%; flex-wrap: wrap; }
           .issue-btns button { flex: 1; justify-content: center; }
           .ignored-row { flex-direction: column; align-items: stretch; }
+          #xray-root { padding: 12px; }
+          .xray-floor { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+          .xray-floor h3 { padding-top: 0; }
+          .xray-room { flex-basis: 100% !important; }
           .start-hint { display: block; margin: 4px 0 0; }
           .start-row { flex-wrap: wrap; gap: 4px 10px; }
           .start-row .start-what { flex-basis: calc(100% - 110px); }
@@ -1789,6 +1846,10 @@
             <button class="tab" data-tab="reports" title="${this.t('tab_tooltips.reports')}">
               ${_icon("file-chart-outline")}
               <span class="tab-label">${this.t('tabs.reports')}</span>
+            </button>
+            <button class="tab" data-tab="xray" title="${this.t('tab_tooltips.xray')}">
+              ${_icon("radiology-box-outline")}
+              <span class="tab-label">${this.t('tabs.xray')}</span>
             </button>
             <button class="tab" data-tab="carte" title="${this.t('tab_tooltips.carte')}">
               ${_icon("graph")}
@@ -2318,6 +2379,13 @@
             </div>
             <div id="reports-list" style="padding:0;">${this.t('messages.loading')}</div>
           </div><!-- /tab-reports -->
+
+          <!-- ══════════════════════════════════════════════════════════
+               TAB X-RAY — The house, room by room (xray.js)
+               ══════════════════════════════════════════════════════════ -->
+          <div id="tab-xray" class="tab-content">
+            <div id="xray-root"></div>
+          </div>
 
           <!-- ══════════════════════════════════════════════════════════
                TAB CARTE — Dependency graph
@@ -3164,6 +3232,7 @@
       if (tabName === 'config') this.loadConfigTab();
       if (tabName === 'compliance') this.loadComplianceTab();
       if (tabName === 'integrations') this.loadIntegrations();
+      if (tabName === 'xray') this.loadXray();
       // Scroll tab content into view on small screens where it may be hidden below the fold
       if (tabEl) {
         requestAnimationFrame(() => tabEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
@@ -3863,6 +3932,9 @@
 
       // ── What HACA ignores (the rest of the tab is a form: left as is) ──
       if (this._activeTab === 'config') this._loadIgnoredPage();
+
+      // ── X-ray: read again, the house is not in this answer ────────────
+      if (this._activeTab === 'xray') this.loadXray();
 
       // ── Battery monitor ───────────────────────────────────────────────
       this._renderBatteryTables(data.battery_list || []);

@@ -808,6 +808,8 @@ class TestTheCommands:
             assert rooms["area:loft"]["devices"] == []
             assert rooms["area:shed"]["others"] is None
             assert [pill["name"] for pill in view["unassigned"]["devices"]] == ["H.A.C.A", "Lost"]
+            # H.A.C.A is not something one puts in a room.
+            assert [pill.get("service") for pill in view["unassigned"]["devices"]] == [True, None]
 
     @pytest.mark.asyncio
     async def test_one_object(self, tmp_path):

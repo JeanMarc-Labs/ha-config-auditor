@@ -75,7 +75,8 @@
       "area_complexity": "Mappa per area",
       "redundancy": "Ridondanza",
       "recorder_impact": "Impatto DB",
-      "integrations": "Integrazioni"
+      "integrations": "Integrazioni",
+      "xray": "Radiografia"
     },
     "sections": {
       "all_issues": "Tutti i Problemi",
@@ -1020,7 +1021,8 @@
       "area_complexity": "Mappa di calore della complessità per area",
       "redundancy": "Automazioni ridondanti",
       "recorder_impact": "Impatto sul database del Recorder per automazione",
-      "integrations": "Monitor integrazioni"
+      "integrations": "Monitor integrazioni",
+      "xray": "Radiografia — la casa piano per piano e area per area, con i suoi problemi"
     },
     "battery_scan_note": "Le modifiche hanno effetto alla prossima scansione — nessun riavvio richiesto.",
     "battery_predict": {
@@ -1353,6 +1355,20 @@
       "stat_apps": "App",
       "no_supervisor": "Supervisor non rilevato — i componenti aggiuntivi (app) non vengono mostrati.",
       "disabled": "Disattivata"
+    },
+    "xray": {
+      "filter_all": "Tutto",
+      "issues": "Problemi",
+      "battery": "Batteria scarica",
+      "disabled": "Disattivato",
+      "no_area": "Senza area",
+      "no_floor": "Senza piano",
+      "services": "Servizi",
+      "others": "Altre entità ({n})",
+      "search": "Cerca un'area o un dispositivo (tasto /)",
+      "nothing": "Niente da mostrare qui.",
+      "partial": "Vista incompleta: una parte della configurazione non è stata letta ({sources}). Il registro di Home Assistant spiega perché.",
+      "run_scan": "Esegui una scansione per vedere la tua casa."
     }
   },
   "analyzer": {

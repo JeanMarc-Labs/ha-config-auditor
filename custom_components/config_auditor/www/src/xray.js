@@ -1,0 +1,267 @@
+  // ═══════════════════════════════════════════════════════════════════
+  //  X-RAY — the house floor by floor, with what is wrong on it
+  //  loadXray · _xrayBands · _renderXray · _renderXrayHouse · _xrayKey
+  // ═══════════════════════════════════════════════════════════════════
+
+  // Asked for at each opening and after each scan: what is unavailable is read
+  // at that moment. The house on screen stays until the answer comes.
+  async loadXray() {
+    const root = this.shadowRoot.querySelector('#xray-root');
+    if (!root) return;
+    const request = this._xrayRequest = (this._xrayRequest || 0) + 1;
+    if (!root.querySelector('#xray-house')) {
+      root.innerHTML = `<div class="empty-state"><div class="loader" style="margin:0 auto 8px;"></div>${this.t('misc.loading')}</div>`;
+    }
+    try {
+      const view = await this._hass.callWS({ type: 'haca/xray_overview' });
+      if (request !== this._xrayRequest) return; // a newer answer is on its way
+      this._xrayView = view.ready ? view : null;
+      if (view.ready) this._renderXray(root);
+      else root.innerHTML = `<div class="empty-state">${_icon('radiology-box-outline', 48)}<p>${this.t('xray.run_scan')}</p></div>`;
+    } catch (e) {
+      if (request !== this._xrayRequest) return;
+      root.innerHTML = `<div class="empty-state">${this.escapeHtml(this.t('misc.error_loading', { error: e?.message || String(e) }))}</div>`;
+    }
+  }
+
+  // ── What there is to show ───────────────────────────────────────────
+
+  // The house as bands of rooms, in the order of the server: the highest floor
+  // first. The rooms without a floor come after, in a band that has no title in
+  // a house without floors.
+  _xrayBands(view) {
+    const bands = new Map(view.floors.map(floor => [floor.id, { ...floor, rooms: [] }]));
+    const noFloor = { name: view.floors.length ? this.t('xray.no_floor') : '', rooms: [] };
+    for (const area of view.areas) {
+      const pills = this._xrayPills(area);
+      (bands.get(area.floor) || noFloor).rooms.push({ ...area, pills });
+    }
+    return [...bands.values(), noFloor].filter(band => band.rooms.length);
+  }
+
+  // One pill per device, and one for all the entities that have none.
+  _xrayPills(place) {
+    const pills = [...place.devices];
+    const others = place.others?.state;
+    if (others && (others.entities || others.issues)) {
+      pills.push({
+        id: `others:${place.id || ''}`, others: true, state: others,
+        name: this.t('xray.others', { n: others.entities }),
+      });
+    }
+    return pills;
+  }
+
+  // Home Assistant expects no room for a service (weather, an online account):
+  // kept apart, they do not hide the devices left to place.
+  _xrayUnplaced(view) {
+    const pills = this._xrayPills(view.unassigned);
+    return { devices: pills.filter(pill => !pill.service), services: pills.filter(pill => pill.service) };
+  }
+
+  _xrayFilters() {
+    const { devices } = this._xrayUnplaced(this._xrayView);
+    const all = new Map(); // a device whose entities are in two rooms is in both
+    for (const place of [...this._xrayView.areas, this._xrayView.unassigned]) {
+      for (const pill of this._xrayPills(place)) all.set(pill.id, pill);
+    }
+    const count = (filter) => [...all.values()].filter(pill => this._xrayKeeps(pill, filter)).length;
+    return [
+      ['all', this.t('xray.filter_all'), all.size],
+      ['issues', this.t('xray.issues'), count('issues')],
+      ['battery', this.t('tabs.batteries'), count('battery')],
+      ['no_area', this.t('xray.no_area'), devices.length],
+    ];
+  }
+
+  _xrayKeeps(pill, filter) {
+    if (filter === 'issues') return pill.state.issues > 0 || pill.state.unavailable > 0;
+    if (filter === 'battery') return !!pill.state.battery;
+    return true;
+  }
+
+  // "cuisine" finds "Cuisinière", "etage" finds "Étage".
+  _xrayPlain(text) {
+    return String(text || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+  }
+
+  // ── Drawing ─────────────────────────────────────────────────────────
+
+  // The toolbar is drawn once: a refresh must not take the focus, nor the text,
+  // out of the search.
+  _renderXray(root) {
+    if (!root.querySelector('#xray-house')) {
+      const dot = (severity) => `<span class="xray-key"><span class="xray-count ${severity}"></span>${this.t('severity.' + severity)}</span>`;
+      const key = (icon, text) => `<span class="xray-key">${_icon(icon, 14)}${text}</span>`;
+      root.innerHTML = `
+        <div class="xray-bar">
+          <div class="segment-bar" id="xray-filters" role="group"></div>
+          <input id="xray-search" type="search" autocomplete="off"
+            placeholder="${this.escapeHtml(this.t('xray.search'))}" aria-label="${this.escapeHtml(this.t('xray.search'))}">
+        </div>
+        <div class="xray-legend">
+          <span>${this.t('xray.issues')}:</span>${['high', 'medium', 'low'].map(dot).join('')}
+          ${key('power-plug-off-outline', this.t('recorder.unavailable_badge'))}
+          ${key('battery-alert', this.t('xray.battery'))}
+          ${key('pause-circle-outline', this.t('xray.disabled'))}
+        </div>
+        <div id="xray-house"></div>`;
+      root.querySelector('#xray-search').addEventListener('input', () => this._renderXrayHouse(root));
+      root.querySelector('#xray-filters').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-xray-filter]');
+        if (!chip) return;
+        this._xrayFilter = chip.dataset.xrayFilter;
+        this._renderXrayHouse(root);
+      });
+      // The click only: a filter opens the block too, and is not a choice.
+      root.querySelector('#xray-house').addEventListener('click', (e) => {
+        const summary = e.target.closest('summary');
+        if (summary) this._xrayServicesOpen = !summary.parentElement.open;
+      });
+    }
+    root.querySelector('#xray-filters').innerHTML = this._xrayFilters().map(([filter, label, count]) =>
+      `<button class="segment-btn" data-xray-filter="${filter}">${label} <span class="xray-number">${count}</span></button>`
+    ).join('');
+    this._renderXrayHouse(root);
+  }
+
+  _renderXrayHouse(root) {
+    const view = this._xrayView;
+    const filter = this._xrayFilter || 'all';
+    const search = this._xrayPlain(root.querySelector('#xray-search').value);
+    root.querySelectorAll('[data-xray-filter]').forEach(chip => {
+      const active = chip.dataset.xrayFilter === filter;
+      chip.classList.toggle('active', active);
+      chip.setAttribute('aria-pressed', String(active));
+    });
+
+    const narrowed = filter !== 'all' || !!search;
+    // The name of a room stands for all it holds.
+    const keep = (pills, place) => pills.filter(pill => this._xrayKeeps(pill, filter)
+      && (!search || this._xrayPlain(place).includes(search) || this._xrayPlain(pill.name).includes(search)));
+
+    const bands = filter === 'no_area' ? [] : this._xrayBands(view).map(band => ({
+      ...band,
+      rooms: band.rooms
+        .map(room => ({ ...room, pills: keep(room.pills, room.name) }))
+        .filter(room => room.pills.length
+          || (filter === 'all' && this._xrayPlain(room.name).includes(search))),
+    })).filter(band => band.rooms.length);
+
+    const unplaced = this._xrayUnplaced(view);
+    const devices = keep(unplaced.devices);
+    const services = keep(unplaced.services);
+    const block = (title, pills) => `
+      <div class="xray-room xray-tray">
+        <div class="xray-room-head"><h4>${title}</h4>${this._xrayTotals(pills)}</div>
+        ${this._xrayPillList(pills)}
+      </div>`;
+
+    root.querySelector('#xray-house').innerHTML = [
+      view.sources_failed.length
+        ? `<div class="xray-partial" role="status">${_icon('alert', 16)}<span>${this.escapeHtml(this.t('xray.partial', { sources: view.sources_failed.join(', ') }))}</span></div>` : '',
+      ...bands.map(band => this._xrayBand(band)),
+      devices.length ? block(this.t('xray.no_area'), devices) : '',
+      services.length ? `
+        <details class="xray-room xray-tray" ${narrowed || this._xrayServicesOpen ? 'open' : ''}>
+          <summary><h4>${this.t('xray.services')} <span class="xray-number">${services.length}</span></h4> ${this._xrayTotals(services)}</summary>
+          ${this._xrayPillList(services)}
+        </details>` : '',
+      !bands.length && !devices.length && !services.length
+        ? `<div class="empty-state">${this.t('xray.nothing')}</div>` : '',
+    ].join('');
+  }
+
+  _xrayBand(band) {
+    const rooms = band.rooms.map(room => {
+      // A room takes a width that goes with what it holds.
+      const size = Math.min(room.pills.length, 16);
+      return `
+        <div class="xray-room ${this._xrayTotal(room.pills).severity || ''}" style="flex:${1 + size} 1 ${200 + 30 * size}px;">
+          <div class="xray-room-head"><h4>${this.escapeHtml(room.name)}</h4>${this._xrayTotals(room.pills)}</div>
+          ${this._xrayPillList(room.pills)}
+        </div>`;
+    }).join('');
+    const title = this.escapeHtml(band.name);
+    return `
+      <section class="xray-floor ${title ? '' : 'untitled'}">
+        ${title && `<h3>${title}</h3>`}
+        <div class="xray-rooms">${rooms}</div>
+      </section>`;
+  }
+
+  _xrayPillList(pills) {
+    return `<ul class="xray-pills">${pills.map(pill => `<li>${this._xrayPill(pill)}</li>`).join('')}</ul>`;
+  }
+
+  _xrayTotal(pills) {
+    const order = ['low', 'medium', 'high'];
+    const total = { entities: 0, issues: 0, unavailable: 0, severity: null, battery: null };
+    for (const { state } of pills) {
+      for (const key of ['entities', 'issues', 'unavailable']) total[key] += state[key];
+      for (const key of ['severity', 'battery']) {
+        if (order.indexOf(state[key]) > order.indexOf(total[key])) total[key] = state[key];
+      }
+    }
+    return total;
+  }
+
+  // The marks of a block, for the pills it shows.
+  _xrayTotals(pills) {
+    const { words, marks } = this._xrayMarks(this._xrayTotal(pills));
+    return marks && `<span class="xray-marks" role="img" title="${this.escapeHtml(words)}" aria-label="${this.escapeHtml(words)}">${marks}</span>`;
+  }
+
+  // The marks of a state, and the same in words, for the tooltip and for those
+  // who do not see them.
+  _xrayMarks(state, disabled = false) {
+    const words = [];
+    const marks = [];
+    if (state.issues) {
+      const severity = state.severity ? ` (${this.t('severity.' + state.severity)})` : '';
+      words.push(`${this.t('xray.issues')}: ${state.issues}${severity}`);
+      marks.push(`<span class="xray-count ${state.severity || 'low'}">${Number(state.issues)}</span>`);
+    }
+    if (state.unavailable) {
+      const share = `${Number(state.unavailable)}/${Number(state.entities)}`;
+      words.push(`${this.t('recorder.unavailable_badge')}: ${share}`);
+      // Without a number, nothing in it answers any more.
+      marks.push(_icon('power-plug-off-outline', 14) + (state.unavailable < state.entities ? `<small>${share}</small>` : ''));
+    }
+    if (state.battery) {
+      words.push(this.t('xray.battery'));
+      marks.push(`<span class="xray-battery ${state.battery}">${_icon('battery-alert', 14)}</span>`);
+    }
+    if (disabled) {
+      words.push(this.t('xray.disabled'));
+      marks.push(_icon('pause-circle-outline', 14));
+    }
+    return { words: words.join(' · '), marks: marks.join('') };
+  }
+
+  _xrayPill(pill) {
+    const { state } = pill;
+    const { words, marks } = this._xrayMarks(state, pill.disabled);
+    const gone = pill.disabled || (state.entities > 0 && state.unavailable === state.entities);
+    const label = this.escapeHtml(words ? `${pill.name} — ${words}` : pill.name);
+    const attributes = `class="xray-pill ${state.severity || ''} ${gone ? 'gone' : ''}" title="${label}" aria-label="${label}"`;
+    const inside = `<span class="xray-name">${this.escapeHtml(pill.name)}</span>${marks}`;
+    return pill.others
+      ? `<span role="img" ${attributes}>${inside}</span>`
+      : `<a href="/config/devices/device/${encodeURIComponent(pill.id.replace(/^device:/, ''))}" target="_blank" ${attributes}>${inside}</a>`;
+  }
+
+  // ── Keyboard ────────────────────────────────────────────────────────
+
+  // "/" goes to the search, unless something is being typed or a window is open.
+  _xrayKey(event) {
+    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (this._activeTab !== 'xray' || document.querySelector('.haca-modal')) return;
+    const from = event.composedPath()[0];
+    if (from?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(from?.tagName || '')) return;
+    const search = this.shadowRoot.querySelector('#xray-search');
+    if (!search) return;
+    event.preventDefault();
+    search.focus();
+    search.select();
+  }

@@ -29,6 +29,7 @@ MODULES=(
   complexity.js
   optimizer.js
   ai_explain.js
+  xray.js
   dep_graph.js
   utils.js
   scan.js

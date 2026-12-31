@@ -75,7 +75,8 @@
       "area_complexity": "エリアマップ",
       "redundancy": "重複",
       "recorder_impact": "DB への影響",
-      "integrations": "インテグレーション"
+      "integrations": "インテグレーション",
+      "xray": "レントゲン"
     },
     "sections": {
       "all_issues": "全ての問題",
@@ -1020,7 +1021,8 @@
       "area_complexity": "エリア別の複雑度ヒートマップ",
       "redundancy": "重複したオートメーション",
       "recorder_impact": "オートメーション別の Recorder データベース負荷",
-      "integrations": "インテグレーションモニター"
+      "integrations": "インテグレーションモニター",
+      "xray": "レントゲン — 家をフロアごと、エリアごとに、問題点とあわせて表示"
     },
     "battery_scan_note": "変更は次のスキャン時に反映されます — 再起動は不要です。",
     "battery_predict": {
@@ -1353,6 +1355,20 @@
       "stat_apps": "アプリ",
       "no_supervisor": "Supervisorが検出されませんでした — アドオン（アプリ）は表示されません。",
       "disabled": "無効"
+    },
+    "xray": {
+      "filter_all": "すべて",
+      "issues": "問題",
+      "battery": "電池残量低下",
+      "disabled": "無効",
+      "no_area": "エリアなし",
+      "no_floor": "フロアなし",
+      "services": "サービス",
+      "others": "その他のエンティティ ({n})",
+      "search": "エリアまたはデバイスを検索（/ キー）",
+      "nothing": "表示するものはありません。",
+      "partial": "表示は不完全です。設定の一部を読み込めませんでした ({sources})。理由は Home Assistant のログに記録されています。",
+      "run_scan": "スキャンを実行すると、家の様子が表示されます。"
     }
   },
   "analyzer": {
