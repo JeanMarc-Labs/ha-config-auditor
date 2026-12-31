@@ -230,7 +230,7 @@
           ? `<a href="${esc(i.documentation)}" target="_blank" rel="noopener" style="color:var(--primary-color);text-decoration:none;font-size:11px;display:inline-flex;align-items:center;gap:3px;">${_icon('open-in-new',11)} ${t('integrations.docs')}</a>`
           : '';
         const settingsLink = i.type !== 'hacs_theme' && i.type !== 'hacs_card' && i.in_use
-          ? `<a href="/config/integrations/integration/${esc(i.domain)}" target="_top" style="text-decoration:none;"><button style="background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:7px;padding:4px 9px;cursor:pointer;font-size:11px;display:inline-flex;align-items:center;gap:3px;">${_icon('cog-outline',11)} ${t('integrations.settings')}</button></a>`
+          ? `<a href="/config/integrations/integration/${esc(i.domain)}" target="_top" style="text-decoration:none;"><button style="border-radius:7px;padding:4px 9px;cursor:pointer;font-size:11px;display:inline-flex;align-items:center;gap:3px;">${_icon('cog-outline',11)} ${t('integrations.settings')}</button></a>`
           : '';
         const aiBtn = (!i.in_use || isOrphan)
           ? `<button class="integ-ai-btn" data-domain="${esc(i.domain)}" data-name="${esc(i.name)}" data-type="${esc(i.type)}" data-entities="${i.entity_count}"

@@ -1044,7 +1044,9 @@
         .header button:hover { background: rgba(255,255,255,0.25); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
         .header button:active { transform: translateY(0); }
 
-        /* Boutons hors header : fond neutre, hover coloré lisible */
+        /* Boutons hors header : fond neutre, hover coloré lisible.
+           Un bouton qui fixe son fond doit fixer sa couleur aussi : sinon le survol
+           ne change que le texte, en blanc sur ce fond. */
         button {
           background: var(--secondary-background-color);
           color: var(--primary-text-color);
@@ -1269,7 +1271,8 @@
           color: var(--primary-color);
           box-shadow: 0 1px 4px rgba(0,0,0,0.10);
         }
-        .segment-btn:hover:not(.active) { color: var(--primary-text-color); }
+        /* Le texte seul change : sur le bleu de button:hover, il serait illisible en thème sombre. */
+        .segment-btn:hover:not(.active) { color: var(--primary-text-color); background: transparent; border-color: transparent; transform: none; box-shadow: none; }
         .segment-panel { display: none; }
         .segment-panel.active { display: block; animation: haca-fadeIn 0.2s ease-out; }
 

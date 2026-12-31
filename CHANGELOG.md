@@ -25,6 +25,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 - **The integrations that come with Home Assistant had no version in the *Integrations* tab** — they now show that of Home Assistant.
 - **An integration updated by copying its files kept its old version in the *Integrations* tab, with an update older than the files** — the tab showed what the Marketplace had installed itself. It now shows the version of the files when it is the newer one, and says when the update offered would replace them.
 - **Versions were shown with two *v*, like *vv1.8.3*** — the Marketplace already writes one.
+- **Some buttons were almost unreadable under the mouse** — *Settings* in the Integrations tab and the *Edit* buttons of the redundancies and of the area analysis turned white on light grey; in the dark theme, the switches such as *By object* turned light grey on blue.
 - **24 icons of the panel were blank** — among others in the Batteries and Configuration tabs, and on the *Not fixable* badge.
 - **Downloading the diagnostics always failed** — H.A.C.A looked for the version of Home Assistant where it is not. For the same reason, the MCP tool `ha_get_system_health` gave it as *unknown*.
 - **H.A.C.A was among the devices without an area** — it is now declared to Home Assistant as a service. Its entities do not change.
