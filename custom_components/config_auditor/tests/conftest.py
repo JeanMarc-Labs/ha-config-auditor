@@ -293,6 +293,18 @@ def mock_hass_fr(tmp_path):
 
 
 @pytest.fixture
+def server_texts(monkeypatch):
+    """H.A.C.A's own texts, loaded as they are at startup: without them, a text is its key."""
+    import custom_components.config_auditor as haca
+    from custom_components.config_auditor.translation_utils import LOCALE_DIR
+
+    monkeypatch.setattr(haca, "_TS_CACHE", {
+        path.stem: {name: node for name, node in json.loads(path.read_text(encoding="utf-8")).items() if name != "panel"}
+        for path in LOCALE_DIR.glob("*.json")
+    })
+
+
+@pytest.fixture
 def translations_dir():
     return Path(__file__).parent.parent / "translations"
 

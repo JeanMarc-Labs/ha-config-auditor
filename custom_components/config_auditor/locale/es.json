@@ -535,7 +535,8 @@
       "applied": "¡Aplicado!",
       "description_updated": "Descripción actualizada correctamente.",
       "alias_updated": "Alias actualizado correctamente.",
-      "last_scan": "Último escaneo"
+      "last_scan": "Último escaneo",
+      "delete_all": "Eliminar todo"
     },
     "history": {
       "days": "{n} días",
@@ -559,22 +560,23 @@
       "score_tooltip": "Puntuación:",
       "diff_loading": "Cargando la comparación...",
       "diff_error": "Error al cargar la comparación",
-      "diff_title": "Scan Diff",
+      "diff_title": "Comparación de escaneos",
       "diff_no_predecessor": "No hay ningún análisis anterior con el que comparar.",
-      "diff_new_issues": "New Issues",
-      "diff_resolved": "Resolved",
-      "diff_none": "None",
+      "diff_new_issues": "Problemas nuevos",
+      "diff_resolved": "Resueltos",
+      "diff_none": "Ninguno",
       "diff_export_md": "Exportar a Markdown",
-      "diff_cat_automation": "Auto",
+      "diff_cat_automation": "Automatización",
       "diff_cat_script": "Script",
-      "diff_cat_scene": "Scene",
-      "diff_cat_entity": "Entity",
-      "diff_cat_performance": "Perf",
-      "diff_cat_security": "Security",
-      "diff_cat_blueprint": "Blueprint",
-      "diff_cat_dashboard": "Dashboard",
+      "diff_cat_scene": "Escena",
+      "diff_cat_entity": "Entidad",
+      "diff_cat_performance": "Rendimiento",
+      "diff_cat_security": "Seguridad",
+      "diff_cat_blueprint": "Plano",
+      "diff_cat_dashboard": "Panel",
       "model_change": "Nuevo cálculo de la puntuación",
-      "model_change_note": "El cálculo de la puntuación cambió entre estos dos escaneos: sus puntuaciones no se pueden comparar."
+      "model_change_note": "El cálculo de la puntuación cambió entre estos dos escaneos: sus puntuaciones no se pueden comparar.",
+      "diff_btn": "Comparar"
     },
     "pagination": {
       "show": "Mostrar:",
@@ -703,10 +705,16 @@
       "new_badge": "NUEVO",
       "blueprint_yaml": "YAML de uso del plano",
       "automations_written": "{count} automatización(es) escrita(s).",
-      "apply_blueprint": "Aplicar blueprint"
+      "apply_blueprint": "Aplicar blueprint",
+      "title": "Optimizador con IA",
+      "running": "Optimización en curso…",
+      "tab_analysis": "Diagnóstico",
+      "tab_modern": "Modernización",
+      "match_badge": "COINCIDE",
+      "label_original": "◀ Original"
     },
     "complexity": {
-      "level_god": "🚨 Dios",
+      "level_god": "🚨 Demasiado compleja",
       "level_complex": "⚠️ Complejo",
       "level_medium": "🔶 Medio",
       "level_simple": "✅ Simple",
@@ -1000,7 +1008,9 @@
       "script_no_description": "El script '{alias}' no tiene descripción. Añade un campo 'description:' para documentar lo que hace.",
       "entity_no_area": "La entidad '{name}' ({entity_id}) no tiene área asignada. Asígnala en Configuración → Dispositivos.",
       "entities_no_area_bulk": "{count} entidades físicas no tienen área asignada. Asigna áreas en Configuración → Dispositivos y Servicios → Dispositivos.",
-      "yaml_file_not_loaded": "'{file}' está en una carpeta combinada por '{key}:', pero Home Assistant solo combina archivos '*.yaml' ahí, y ningún archivo de esa carpeta lo incluye: nunca se carga y lo que define no existe. Renómbralo a '.yaml' si debe cargarse, o elimínalo si es un residuo. Si un archivo fuera de esa carpeta lo llama con '!include', ignora este aviso: renombrarlo rompería ese include."
+      "yaml_file_not_loaded": "'{file}' está en una carpeta combinada por '{key}:', pero Home Assistant solo combina archivos '*.yaml' ahí, y ningún archivo de esa carpeta lo incluye: nunca se carga y lo que define no existe. Renómbralo a '.yaml' si debe cargarse, o elimínalo si es un residuo. Si un archivo fuera de esa carpeta lo llama con '!include', ignora este aviso: renombrarlo rompería ese include.",
+      "helper_no_icon": "El ayudante '{name}' no tiene icono. Añada uno en Configuración → Ayudantes.",
+      "helper_no_area": "El ayudante '{name}' no tiene área. Asigne una en Configuración → Ayudantes."
     },
     "tab_tooltips": {
       "issues": "Problemas de auditoría — automatizaciones, entidades, scripts, escenas, blueprints, seguridad",
@@ -1040,7 +1050,8 @@
       "col_days": "Días restantes",
       "urgent": "Urgente",
       "ok": "OK",
-      "click_detail": "Haz clic para ver el gráfico de tendencia"
+      "click_detail": "Haz clic para ver el gráfico de tendencia",
+      "now": "Ahora"
     },
     "area_complexity": {
       "title": "Complejidad por área",
@@ -1048,8 +1059,8 @@
       "error": "Error al cargar los datos de áreas",
       "no_data": "No hay datos de áreas. Compruebe que sus dispositivos tengan un área asignada.",
       "run_scan_first": "Ejecute un análisis para cargar los datos de complejidad por área.",
-      "automations": "automations",
-      "col_automation": "Automation",
+      "automations": "automatizaciones",
+      "col_automation": "Automatización",
       "cross_area_title": "Automatizaciones entre áreas",
       "no_area_count": "{count} automatización(es) sin área asignada",
       "suggestions_title": "Sugerencias de consolidación",
@@ -1061,20 +1072,20 @@
     },
     "redundancy": {
       "title": "Análisis de redundancias",
-      "loading": "Analysing…",
+      "loading": "Analizando…",
       "error": "Error",
       "no_data": "No hay datos de redundancia disponibles.",
       "run_scan_first": "Ejecute un análisis para detectar automatizaciones redundantes.",
-      "open": "Open",
+      "open": "Abrir",
       "section_blueprint": "Candidatas a blueprint",
       "section_native": "Hay una función nativa de HA",
       "section_overlap": "Disparadores idénticos",
       "type_blueprint": "Candidatas a blueprint",
-      "type_native": "Native HA",
+      "type_native": "Nativo de HA",
       "type_overlap": "Solapamientos de disparadores",
       "blueprint_hint": "Podría sustituirse por un blueprint estándar",
       "native_hint": "Una función nativa de HA cubre esta necesidad",
-      "more_items": "+ {n} more…",
+      "more_items": "+ {n} más…",
       "all_good": "No se ha detectado ninguna redundancia"
     },
     "recorder_impact": {
@@ -1088,12 +1099,12 @@
       "potential_saved": "Ahorro potencial",
       "top10_title": "Las 10 automatizaciones que más cargan la BD",
       "exclude_title": "recorder.exclude sugerido",
-      "col_automation": "Automation",
-      "col_writes": "Writes/Day",
-      "col_size": "Size/Year",
-      "col_freq": "Trigger Freq",
-      "copy_yaml": "Copy YAML",
-      "copied": "Copied!",
+      "col_automation": "Automatización",
+      "col_writes": "Escrituras/día",
+      "col_size": "Tamaño/año",
+      "col_freq": "Frec. de disparo",
+      "copy_yaml": "Copiar YAML",
+      "copied": "¡Copiado!",
       "unit_day": "/día",
       "unit_year": "/año"
     },
@@ -1350,7 +1361,17 @@
       "export_md": "Exportar como Markdown",
       "stat_apps": "Apps",
       "no_supervisor": "Supervisor no detectado — los complementos (apps) no se muestran.",
-      "disabled": "Desactivada"
+      "disabled": "Desactivada",
+      "stat_custom": "Personalizadas",
+      "type_custom": "Personalizada",
+      "type_card": "Tarjeta",
+      "type_theme": "Tema",
+      "report_title": "Informe de integraciones",
+      "report_summary": "Resumen",
+      "report_count": "Cantidad",
+      "col_domain": "Dominio",
+      "col_version": "Versión",
+      "col_age": "Antigüedad"
     },
     "xray": {
       "filter_all": "Todo",
@@ -1542,7 +1563,40 @@
     "group_flatten": "Aplane la jerarquía de grupos a máximo 2 niveles de anidamiento",
     "entity_unknown_state_referenced": "La entidad tiene un estado desconocido y es utilizada por {count} automatización(es)",
     "noisy_entity": "Entidad ruidosa: {count} cambios de estado en 24h",
-    "noisy_entity_recommendation": "Considere excluirla del recorder o agregar un filtro de estado para reducir escrituras"
+    "noisy_entity_recommendation": "Considere excluirla del recorder o agregar un filtro de estado para reducir escrituras",
+    "blueprint_unknown_entity": "La entrada '{key}' del blueprint hace referencia a una entidad desconocida: {entity_id}",
+    "fix_blueprint_entity": "Pon una entidad válida en la entrada '{key}' del blueprint",
+    "blueprint_no_entity": "La entrada '{key}' del blueprint no tiene ninguna entidad",
+    "verify_blueprint_empty": "Comprueba que '{key}' está vacía a propósito",
+    "blueprint_falsy_input": "La entrada '{key}' del blueprint está vacía o desactivada",
+    "verify_blueprint_disabled": "Comprueba que '{key}' está vacía o desactivada a propósito"
+  },
+  "fixes": {
+    "label_trigger": "Disparador {n}",
+    "label_condition": "Condición {n}",
+    "label_action": "Acción {n}",
+    "to_trigger": "{what} → disparador {platform} en {target}",
+    "to_condition": "{what} → condición {platform} en {target}",
+    "to_action": "{what} → {service} en {target}",
+    "no_equivalent": "{what}: no se conoce ningún equivalente basado en una entidad para este tipo",
+    "own_integration": "{what}: propio de la integración {domain}, sin equivalente en una entidad",
+    "entity_gone": "{what}: su entidad ya no está en el registro",
+    "wrong_domain": "{what}: {entity_id} no es una entidad {domain}",
+    "missing_field": "{what}: la acción del dispositivo no tiene '{field}'",
+    "no_service": "{what}: la acción no indica ningún servicio",
+    "template_target": "{what}: una plantilla, que solo se resuelve al ejecutar la acción",
+    "every_domain": "{what}: {service} actúa sobre todos los dominios del dispositivo",
+    "nothing_to_act_on": "{what}: el dispositivo no tiene ninguna entidad {domain} sobre la que {service} pueda actuar",
+    "change_mode": "Cambiar el modo de '{old}' a '{new}'",
+    "add_max": "Añadir 'max' (por defecto: 10)",
+    "template_to_state": "plantilla → condición de estado ({entity_id} es {state})",
+    "applied": "El archivo de la automatización está corregido. Recarga las automatizaciones, o reinicia Home Assistant, para aplicarlo.",
+    "description_saved": "Descripción guardada. Recarga las automatizaciones o los scripts para aplicarla.",
+    "backup_restored": "Copia de seguridad restaurada. Reinicia Home Assistant para aplicarla.",
+    "automation_not_found": "No se encuentra la automatización {automation_id}",
+    "nothing_to_change": "Nada que cambiar",
+    "changed_since_preview": "La automatización {automation_id} ha cambiado desde la vista previa; no se ha escrito nada",
+    "no_simple_template": "Aquí ninguna condición de plantilla puede sustituirse por una condición de estado"
   },
   "stats": {
     "dashboards": "Paneles",
@@ -1727,16 +1781,6 @@
     "complexity_fallback": "Puntuación de complejidad: {score}. Este {kind} contiene {triggers} disparador(es), {conditions} condición(es), {actions} acción(es) recursiva(s) y {templates} plantilla(s). Considera extraer bloques de acciones repetitivas en scripts reutilizables.",
     "mcp_explain_issue": "[H.A.C.A Audit] Problema detectado en la configuración de Home Assistant.\nTipo: {type}\nGravedad: {severity}\nEntidad: {entity}\nMensaje: {message}\n\nExplica este problema en 2-3 frases claras y propón una corrección concreta.",
     "mcp_no_ai_available": "No hay ningún servicio de IA disponible."
-  },
-  "actions": {
-    "close": "Close",
-    "open_entity": "Abrir entidad",
-    "view_entities_list": "Ver entidades"
-  },
-  "compliance_messages": {
-    "helper_no_icon": "El ayudante '{name}' no tiene icono. Añada uno en Configuración → Ayudantes.",
-    "helper_no_area": "El ayudante '{name}' no tiene área. Asigne una en Configuración → Ayudantes.",
-    "entity_no_area": "La entidad '{name}' ({entity_id}) no tiene área. Asigne mediante Configuración → Dispositivos."
   },
   "llm_prompt": {
     "system_role": "Eres HACA, asistente experto en configuración de Home Assistant.",

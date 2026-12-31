@@ -221,7 +221,7 @@ function renderConfigTab(options, lang, t, floors, esc) {
     '<div class="cfg-section">' +
     '<div class="cfg-section-title">' + _icon("magnify-scan", 18) + t('config.automatic_scan') + '</div>' +
     '<div class="cfg-row">' +
-    '<div class="cfg-row-label"><span>' + t('config.scan_interval_minutes') + '</span><span class="cfg-row-hint">0 = ' + t('config.manual_only') + ' · 5 – 1440 min</span></div>' +
+    '<div class="cfg-row-label"><span>' + t('config.scan_interval_minutes') + '</span><span class="cfg-row-hint">0 = ' + t('config.manual_only') + ' · 5 – 1440</span></div>' +
     '<input type="number" id="cfg-scan-interval" class="cfg-input" min="0" max="1440" value="' + (options.scan_interval != null ? options.scan_interval : 60) + '">' +
     '</div>' +
     '<div class="cfg-row">' +
@@ -452,7 +452,7 @@ function renderConfigTab(options, lang, t, floors, esc) {
     // ── v1.4.0 : Section MCP + Agent IA ──────────────────────────────────
     '<div id="mcp-section-container" style="margin-top:8px;padding:0 4px;">' +
     '<div style="padding:20px;text-align:center;color:var(--secondary-text-color);font-size:13px;">' +
-    _icon("loading", 20) + ' MCP / AI Agent...' +
+    _icon("loading", 20) + ' ' + t('misc.loading') +
     '</div></div>' +
 
     '</div>';

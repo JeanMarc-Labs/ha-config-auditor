@@ -32,10 +32,15 @@ from homeassistant.helpers.config_validation import determine_script_action
 
 
 class Conversion(NamedTuple):
-    """The entity-based replacement, or None, and a note saying which or why."""
+    """The entity-based replacement, or None, and what says which or why.
+
+    *note* is a key of the `fixes` texts and *params* what goes in it: the
+    sentence itself is written in the user's language, by the one showing it.
+    """
 
     new: dict | None
     note: str
+    params: dict[str, str]
 
 
 # Keys every trigger, condition or action may carry, whatever its type: a
@@ -44,8 +49,6 @@ class Conversion(NamedTuple):
 _TRIGGER_KEEP = ("id", "alias", "enabled", "variables")
 _CONDITION_KEEP = ("alias", "enabled")
 _ACTION_KEEP = ("alias", "enabled", "continue_on_error")
-
-_NO_EQUIVALENT = "no entity-based equivalent is known for this type"
 
 
 # -- Triggers -----------------------------------------------------------------
@@ -150,19 +153,20 @@ def _numeric_trigger(domain: str, kind: str) -> tuple[str | None, bool] | None:
 def convert_trigger(hass: Any, trigger: Mapping) -> Conversion:
     """The state, numeric_state or zone trigger a device trigger stands for."""
     domain, kind = str(trigger.get("domain", "")), str(trigger.get("type", ""))
-    entity_id, why = _entity(hass, trigger, domain, "an event")
+    what = {"what": f"{domain}.{kind}"}
+    entity_id, why = _entity(hass, trigger, domain, what)
     if entity_id is None:
-        return Conversion(None, f"{domain}.{kind}: {why}")
+        return why
     found = _trigger(domain, kind, trigger, entity_id)
     if found is None:
-        return Conversion(None, f"{domain}.{kind}: {_NO_EQUIVALENT}")
+        return Conversion(None, "no_equivalent", what)
 
     platform, body = found
     # The same key the device trigger used: `trigger:` since HA 2024.10,
     # `platform:` before -- both still load.
     key = "trigger" if "trigger" in trigger else "platform"
     new = {key: platform, **body, **_kept(trigger, _TRIGGER_KEEP)}
-    return Conversion(new, f"{domain}.{kind} → {platform} trigger on {_describe(body)}")
+    return Conversion(new, "to_trigger", {**what, "platform": platform, "target": _describe(body)})
 
 
 # -- Conditions ---------------------------------------------------------------
@@ -242,14 +246,15 @@ def _condition(domain: str, kind: str, config: Mapping, entity_id: str) -> dict 
 def convert_condition(hass: Any, condition: Mapping) -> Conversion:
     """The state or numeric_state condition a device condition stands for."""
     domain, kind = str(condition.get("domain", "")), str(condition.get("type", ""))
-    entity_id, why = _entity(hass, condition, domain, "a check")
+    what = {"what": f"{domain}.{kind}"}
+    entity_id, why = _entity(hass, condition, domain, what)
     if entity_id is None:
-        return Conversion(None, f"{domain}.{kind}: {why}")
+        return why
     body = _condition(domain, kind, condition, entity_id)
     if body is None:
-        return Conversion(None, f"{domain}.{kind}: {_NO_EQUIVALENT}")
+        return Conversion(None, "no_equivalent", what)
     new = {**body, **_kept(condition, _CONDITION_KEEP)}
-    return Conversion(new, f"{domain}.{kind} → {body['condition']} condition on {_describe(body)}")
+    return Conversion(new, "to_condition", {**what, "platform": body["condition"], "target": _describe(body)})
 
 
 # -- Actions ------------------------------------------------------------------
@@ -347,23 +352,24 @@ def convert_action(hass: Any, action: Mapping, *, service_key: str) -> Conversio
     actions use (`action:` needs HA 2024.8).
     """
     domain, kind = str(action.get("domain", "")), str(action.get("type", ""))
-    entity_id, why = _entity(hass, action, domain, "an action")
+    what = {"what": f"{domain}.{kind}"}
+    entity_id, why = _entity(hass, action, domain, what)
     if entity_id is None:
-        return Conversion(None, f"{domain}.{kind}: {why}")
+        return why
     found = _ACTIONS.get(domain, {}).get(kind)
     if found is None:
-        return Conversion(None, f"{domain}.{kind}: {_NO_EQUIVALENT}")
+        return Conversion(None, "no_equivalent", what)
     service, build = found
     try:
         data = build(action)
     except KeyError as missing:
-        return Conversion(None, f"{domain}.{kind}: the device action has no {missing}")
+        return Conversion(None, "missing_field", {**what, "field": missing.args[0]})
 
     new: dict[str, Any] = {service_key: f"{domain}.{service}", "target": {"entity_id": entity_id}}
     if data:
         new["data"] = data
     new.update(_kept(action, _ACTION_KEEP))
-    return Conversion(new, f"{domain}.{kind} → {domain}.{service} on {entity_id}")
+    return Conversion(new, "to_action", {**what, "service": f"{domain}.{service}", "target": entity_id})
 
 
 def convert_device_target(hass: Any, action: Mapping) -> Conversion:
@@ -378,19 +384,20 @@ def convert_device_target(hass: Any, action: Mapping) -> Conversion:
     service_key = "action" if "action" in action else "service"
     service = action.get(service_key)
     target = action.get("target")
+    what = {"what": "target.device_id"}
     if not isinstance(service, str) or not isinstance(target, Mapping):
-        return Conversion(None, "target.device_id: the action names no service")
+        return Conversion(None, "no_service", what)
     device_ids = target.get("device_id")
     device_ids = [device_ids] if isinstance(device_ids, str) else list(device_ids or [])
     if not device_ids or any(not isinstance(d, str) or "{" in d for d in [service, *device_ids]):
-        return Conversion(None, "target.device_id: a template, resolved only when the action runs")
+        return Conversion(None, "template_target", what)
 
     domain = service.split(".", 1)[0]
     if domain == "homeassistant":
-        return Conversion(None, f"target.device_id: {service} acts on every domain of the device")
+        return Conversion(None, "every_domain", {**what, "service": service})
     entities = sorted(e for e in _device_entities(hass, device_ids) if e.split(".", 1)[0] == domain)
     if not entities:
-        return Conversion(None, f"target.device_id: no {domain} entity on the device for {service} to act on")
+        return Conversion(None, "nothing_to_act_on", {**what, "domain": domain, "service": service})
 
     new = copy.deepcopy(dict(action))
     new_target = dict(target)
@@ -400,7 +407,7 @@ def convert_device_target(hass: Any, action: Mapping) -> Conversion:
     merged = existing + [e for e in entities if e not in existing]
     new_target["entity_id"] = merged[0] if len(merged) == 1 else merged
     new["target"] = new_target
-    return Conversion(new, f"{service}: target.device_id → target.entity_id: {', '.join(entities)}")
+    return Conversion(new, "to_action", {**what, "service": service, "target": ", ".join(entities)})
 
 
 def device_reference(role: str, item: Mapping) -> str | None:
@@ -547,12 +554,6 @@ def parse_location(text: str) -> tuple[str | int, ...] | None:
     return tuple(path)
 
 
-def label(path: tuple) -> str:
-    """`Action 2`, or `Action 2 › choose[0].conditions[1]` for a nested block."""
-    head = f"{str(path[0]).capitalize()} {path[1]}"
-    return f"{head} › {location(path[2:])}" if len(path) > 2 else head
-
-
 def _section_key(automation: Mapping, role: str) -> str:
     """`actions:` since HA 2024.10, `action:` before -- both still load."""
     return f"{role}s" if f"{role}s" in automation else role
@@ -625,19 +626,21 @@ def _nested_conditions_key(item: Mapping) -> str | None:
 
 # -- Shared -------------------------------------------------------------------
 
-def _entity(hass: Any, config: Mapping, domain: str, what: str) -> tuple[str | None, str]:
-    """The entity a device block acts on, resolved from its registry id."""
+def _entity(
+    hass: Any, config: Mapping, domain: str, what: dict[str, str]
+) -> tuple[str, None] | tuple[None, Conversion]:
+    """The entity a device block acts on, resolved from its registry id, or why there is none."""
     raw = config.get("entity_id")
     if not isinstance(raw, str):
         # Entity-based device automations always carry one; an integration's
         # own (ZHA, MQTT, Hue remote...) never does.
-        return None, f"{what} of the {domain} integration itself, with no entity equivalent"
+        return None, Conversion(None, "own_integration", {**what, "domain": domain})
     entity_id = er.async_resolve_entity_id(er.async_get(hass), raw)
     if entity_id is None:
-        return None, "its entity is no longer in the registry"
+        return None, Conversion(None, "entity_gone", what)
     if entity_id.split(".", 1)[0] != domain:
-        return None, f"{entity_id} is not a {domain} entity"
-    return entity_id, ""
+        return None, Conversion(None, "wrong_domain", {**what, "entity_id": entity_id, "domain": domain})
+    return entity_id, None
 
 
 def _kept(config: Mapping, keys: tuple[str, ...]) -> dict:

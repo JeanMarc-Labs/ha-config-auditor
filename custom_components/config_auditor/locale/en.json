@@ -535,7 +535,8 @@
       "applied": "Applied!",
       "description_updated": "Description updated successfully.",
       "alias_updated": "Alias updated successfully.",
-      "last_scan": "Last scan"
+      "last_scan": "Last scan",
+      "delete_all": "Delete all"
     },
     "history": {
       "days": "{n} days",
@@ -565,16 +566,17 @@
       "diff_resolved": "Resolved",
       "diff_none": "None",
       "diff_export_md": "Export Markdown",
-      "diff_cat_automation": "Auto",
+      "diff_cat_automation": "Automation",
       "diff_cat_script": "Script",
       "diff_cat_scene": "Scene",
       "diff_cat_entity": "Entity",
-      "diff_cat_performance": "Perf",
+      "diff_cat_performance": "Performance",
       "diff_cat_security": "Security",
       "diff_cat_blueprint": "Blueprint",
       "diff_cat_dashboard": "Dashboard",
       "model_change": "New score calculation",
-      "model_change_note": "The way the score is calculated changed between these two scans: their scores cannot be compared."
+      "model_change_note": "The way the score is calculated changed between these two scans: their scores cannot be compared.",
+      "diff_btn": "Diff"
     },
     "pagination": {
       "show": "Show:",
@@ -703,7 +705,13 @@
       "new_badge": "NEW",
       "blueprint_yaml": "Blueprint usage YAML",
       "automations_written": "{count} automation(s) written.",
-      "apply_blueprint": "Apply blueprint"
+      "apply_blueprint": "Apply blueprint",
+      "title": "AI optimizer",
+      "running": "Optimisation in progress…",
+      "tab_analysis": "Diagnosis",
+      "tab_modern": "Modernisation",
+      "match_badge": "MATCH",
+      "label_original": "◀ Original"
     },
     "complexity": {
       "level_god": "🚨 God",
@@ -1000,7 +1008,9 @@
       "script_no_description": "Script '{alias}' has no description. Add a 'description:' field to document what it does.",
       "entity_no_area": "Entity '{name}' ({entity_id}) has no area assigned. Assign it via Settings → Devices.",
       "entities_no_area_bulk": "{count} physical entities have no area assigned. Assign areas via Settings → Devices & Services → Devices.",
-      "yaml_file_not_loaded": "'{file}' sits in a folder merged by '{key}:', but Home Assistant only merges '*.yaml' files there — and nothing in that folder pulls it in, so it is never loaded and whatever it defines does not exist. Rename it to '.yaml' if it should be loaded, or delete it if it is a leftover. If a file outside that folder '!include's it, ignore this — renaming would break that include."
+      "yaml_file_not_loaded": "'{file}' sits in a folder merged by '{key}:', but Home Assistant only merges '*.yaml' files there — and nothing in that folder pulls it in, so it is never loaded and whatever it defines does not exist. Rename it to '.yaml' if it should be loaded, or delete it if it is a leftover. If a file outside that folder '!include's it, ignore this — renaming would break that include.",
+      "helper_no_icon": "Helper '{name}' has no icon. Add one in Settings → Helpers.",
+      "helper_no_area": "Helper '{name}' has no area. Assign it in Settings → Helpers."
     },
     "tab_tooltips": {
       "issues": "Audit issues — automations, entities, scripts, scenes, blueprints, security",
@@ -1040,7 +1050,8 @@
       "col_days": "Days Left",
       "urgent": "Urgent",
       "ok": "OK",
-      "click_detail": "Click to see trend chart"
+      "click_detail": "Click to see trend chart",
+      "now": "Now"
     },
     "area_complexity": {
       "title": "Complexity by Area",
@@ -1350,7 +1361,17 @@
       "export_md": "Export as Markdown",
       "stat_apps": "Apps",
       "no_supervisor": "Supervisor not detected — add-ons (apps) are not shown.",
-      "disabled": "Disabled"
+      "disabled": "Disabled",
+      "stat_custom": "Custom",
+      "type_custom": "Custom",
+      "type_card": "Card",
+      "type_theme": "Theme",
+      "report_title": "Integrations report",
+      "report_summary": "Summary",
+      "report_count": "Count",
+      "col_domain": "Domain",
+      "col_version": "Version",
+      "col_age": "Age"
     },
     "xray": {
       "filter_all": "All",
@@ -1542,7 +1563,40 @@
     "group_flatten": "Flatten the group hierarchy to maximum 2 nesting levels",
     "entity_unknown_state_referenced": "Entity has unknown state and is used by {count} automation(s)",
     "noisy_entity": "Noisy entity: {count} state changes in 24h",
-    "noisy_entity_recommendation": "Consider excluding from recorder or adding a state filter to reduce database writes"
+    "noisy_entity_recommendation": "Consider excluding from recorder or adding a state filter to reduce database writes",
+    "blueprint_unknown_entity": "Blueprint input '{key}' references unknown entity: {entity_id}",
+    "fix_blueprint_entity": "Update blueprint input '{key}' with a valid entity",
+    "blueprint_no_entity": "Blueprint input '{key}' has no entity configured",
+    "verify_blueprint_empty": "Verify that leaving '{key}' empty is intentional",
+    "blueprint_falsy_input": "Blueprint input '{key}' has an empty or disabled value",
+    "verify_blueprint_disabled": "Verify that leaving '{key}' empty/disabled is intentional"
+  },
+  "fixes": {
+    "label_trigger": "Trigger {n}",
+    "label_condition": "Condition {n}",
+    "label_action": "Action {n}",
+    "to_trigger": "{what} → {platform} trigger on {target}",
+    "to_condition": "{what} → {platform} condition on {target}",
+    "to_action": "{what} → {service} on {target}",
+    "no_equivalent": "{what}: no entity-based equivalent is known for this type",
+    "own_integration": "{what}: belongs to the {domain} integration itself, with no entity equivalent",
+    "entity_gone": "{what}: its entity is no longer in the registry",
+    "wrong_domain": "{what}: {entity_id} is not a {domain} entity",
+    "missing_field": "{what}: the device action has no '{field}'",
+    "no_service": "{what}: the action names no service",
+    "template_target": "{what}: a template, resolved only when the action runs",
+    "every_domain": "{what}: {service} acts on every domain of the device",
+    "nothing_to_act_on": "{what}: no {domain} entity on the device for {service} to act on",
+    "change_mode": "Change mode from '{old}' to '{new}'",
+    "add_max": "Add 'max' (default: 10)",
+    "template_to_state": "template → state condition ({entity_id} is {state})",
+    "applied": "The automation file is corrected. Reload the automations, or restart Home Assistant, to apply it.",
+    "description_saved": "Description saved. Reload the automations or scripts to apply it.",
+    "backup_restored": "Backup restored. Restart Home Assistant to apply it.",
+    "automation_not_found": "Automation {automation_id} not found",
+    "nothing_to_change": "Nothing to change",
+    "changed_since_preview": "Automation {automation_id} changed since the preview; nothing was written",
+    "no_simple_template": "No template condition here can be replaced by a state condition"
   },
   "stats": {
     "dashboards": "Dashboards",
@@ -1727,16 +1781,6 @@
     "complexity_fallback": "Complexity score: {score}. This {kind} contains {triggers} trigger(s), {conditions} condition(s), {actions} recursive action(s) and {templates} template(s). Consider extracting repetitive action blocks into reusable scripts.",
     "mcp_explain_issue": "[H.A.C.A Audit] Issue detected in the Home Assistant configuration.\nType: {type}\nSeverity: {severity}\nEntity: {entity}\nMessage: {message}\n\nExplain this issue in 2-3 clear sentences and propose a concrete fix.",
     "mcp_no_ai_available": "No AI service available."
-  },
-  "actions": {
-    "close": "Close",
-    "open_entity": "Open entity",
-    "view_entities_list": "View entities"
-  },
-  "compliance_messages": {
-    "helper_no_icon": "Helper '{name}' has no icon. Add one in Settings → Helpers.",
-    "helper_no_area": "Helper '{name}' has no area. Assign it in Settings → Helpers.",
-    "entity_no_area": "Entity '{name}' ({entity_id}) has no area. Assign via Settings → Devices."
   },
   "llm_prompt": {
     "system_role": "You are HACA, an expert Home Assistant configuration assistant.",

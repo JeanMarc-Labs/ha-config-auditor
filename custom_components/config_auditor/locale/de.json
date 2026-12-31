@@ -535,7 +535,8 @@
       "applied": "Angewendet!",
       "description_updated": "Beschreibung erfolgreich aktualisiert.",
       "alias_updated": "Alias erfolgreich aktualisiert.",
-      "last_scan": "Letzter Scan"
+      "last_scan": "Letzter Scan",
+      "delete_all": "Alle löschen"
     },
     "history": {
       "days": "{n} Tage",
@@ -559,22 +560,23 @@
       "score_tooltip": "Score:",
       "diff_loading": "Vergleich wird geladen …",
       "diff_error": "Fehler beim Laden des Vergleichs",
-      "diff_title": "Scan Diff",
+      "diff_title": "Vergleich der Scans",
       "diff_no_predecessor": "Kein früherer Scan zum Vergleichen.",
-      "diff_new_issues": "New Issues",
-      "diff_resolved": "Resolved",
-      "diff_none": "None",
+      "diff_new_issues": "Neue Probleme",
+      "diff_resolved": "Behoben",
+      "diff_none": "Keine",
       "diff_export_md": "Als Markdown exportieren",
-      "diff_cat_automation": "Auto",
-      "diff_cat_script": "Script",
-      "diff_cat_scene": "Scene",
-      "diff_cat_entity": "Entity",
-      "diff_cat_performance": "Perf",
-      "diff_cat_security": "Security",
+      "diff_cat_automation": "Automatisierung",
+      "diff_cat_script": "Skript",
+      "diff_cat_scene": "Szene",
+      "diff_cat_entity": "Entität",
+      "diff_cat_performance": "Leistung",
+      "diff_cat_security": "Sicherheit",
       "diff_cat_blueprint": "Blueprint",
       "diff_cat_dashboard": "Dashboard",
       "model_change": "Neue Score-Berechnung",
-      "model_change_note": "Zwischen diesen beiden Scans hat sich die Berechnung des Scores geändert: Die beiden Werte sind nicht vergleichbar."
+      "model_change_note": "Zwischen diesen beiden Scans hat sich die Berechnung des Scores geändert: Die beiden Werte sind nicht vergleichbar.",
+      "diff_btn": "Vergleichen"
     },
     "pagination": {
       "show": "Anzeigen:",
@@ -703,10 +705,16 @@
       "new_badge": "NEU",
       "blueprint_yaml": "Blueprint-Nutzungs-YAML",
       "automations_written": "{count} Automatisierung(en) geschrieben.",
-      "apply_blueprint": "Blueprint anwenden"
+      "apply_blueprint": "Blueprint anwenden",
+      "title": "KI-Optimierung",
+      "running": "Optimierung läuft …",
+      "tab_analysis": "Diagnose",
+      "tab_modern": "Modernisierung",
+      "match_badge": "TREFFER",
+      "label_original": "◀ Original"
     },
     "complexity": {
-      "level_god": "🚨 Gott",
+      "level_god": "🚨 Zu komplex",
       "level_complex": "⚠️ Komplex",
       "level_medium": "🔶 Mittel",
       "level_simple": "✅ Einfach",
@@ -1000,7 +1008,9 @@
       "script_no_description": "Skript '{alias}' hat keine Beschreibung. Fügen Sie ein 'description:' Feld hinzu, um zu dokumentieren, was es tut.",
       "entity_no_area": "Entität '{name}' ({entity_id}) hat keinen Bereich zugewiesen. Weisen Sie ihn über Einstellungen → Geräte zu.",
       "entities_no_area_bulk": "{count} physische Entitäten haben keinen Bereich zugewiesen. Weisen Sie Bereiche über Einstellungen → Geräte & Dienste → Geräte zu.",
-      "yaml_file_not_loaded": "'{file}' liegt in einem Ordner, den '{key}:' zusammenführt, aber Home Assistant führt dort nur '*.yaml'-Dateien zusammen — und keine Datei in diesem Ordner bindet sie ein, sie wird also nie geladen und was sie definiert, existiert nicht. Benennen Sie sie in '.yaml' um, wenn sie geladen werden soll, oder löschen Sie sie, wenn sie ein Überbleibsel ist. Bindet eine Datei außerhalb dieses Ordners sie per '!include' ein, ignorieren Sie diesen Hinweis — das Umbenennen würde diesen Include zerstören."
+      "yaml_file_not_loaded": "'{file}' liegt in einem Ordner, den '{key}:' zusammenführt, aber Home Assistant führt dort nur '*.yaml'-Dateien zusammen — und keine Datei in diesem Ordner bindet sie ein, sie wird also nie geladen und was sie definiert, existiert nicht. Benennen Sie sie in '.yaml' um, wenn sie geladen werden soll, oder löschen Sie sie, wenn sie ein Überbleibsel ist. Bindet eine Datei außerhalb dieses Ordners sie per '!include' ein, ignorieren Sie diesen Hinweis — das Umbenennen würde diesen Include zerstören.",
+      "helper_no_icon": "Helfer '{name}' hat kein Symbol. Fügen Sie eines in Einstellungen → Helfer hinzu.",
+      "helper_no_area": "Helfer '{name}' hat keinen Bereich. Zuweisen in Einstellungen → Helfer."
     },
     "tab_tooltips": {
       "issues": "Audit-Probleme — Automationen, Entitäten, Skripte, Szenen, Blueprints, Sicherheit",
@@ -1040,7 +1050,8 @@
       "col_days": "Restliche Tage",
       "urgent": "Dringend",
       "ok": "OK",
-      "click_detail": "Klicken Sie, um die Trendkurve anzuzeigen"
+      "click_detail": "Klicken Sie, um die Trendkurve anzuzeigen",
+      "now": "Jetzt"
     },
     "area_complexity": {
       "title": "Komplexität nach Bereich",
@@ -1048,8 +1059,8 @@
       "error": "Fehler beim Laden der Bereichsdaten",
       "no_data": "Keine Bereichsdaten. Prüfen Sie, ob Ihren Geräten ein Bereich zugewiesen ist.",
       "run_scan_first": "Starten Sie einen Scan, um die Bereichskomplexität zu laden.",
-      "automations": "automations",
-      "col_automation": "Automation",
+      "automations": "Automatisierungen",
+      "col_automation": "Automatisierung",
       "cross_area_title": "Bereichsübergreifende Automationen",
       "no_area_count": "{count} Automation(en) ohne zugewiesenen Bereich",
       "suggestions_title": "Vorschläge zur Zusammenlegung",
@@ -1061,20 +1072,20 @@
     },
     "redundancy": {
       "title": "Redundanzanalyse",
-      "loading": "Analysing…",
-      "error": "Error",
+      "loading": "Analyse läuft …",
+      "error": "Fehler",
       "no_data": "Keine Redundanzdaten verfügbar.",
       "run_scan_first": "Starten Sie einen Scan, um redundante Automationen zu finden.",
-      "open": "Open",
+      "open": "Öffnen",
       "section_blueprint": "Blueprint-Kandidaten",
       "section_native": "Native HA-Funktion vorhanden",
       "section_overlap": "Identische Auslöser",
       "type_blueprint": "Blueprint-Kandidaten",
-      "type_native": "Native HA",
+      "type_native": "HA-eigen",
       "type_overlap": "Auslöser-Überschneidungen",
       "blueprint_hint": "Könnte durch einen Standard-Blueprint ersetzt werden",
       "native_hint": "Eine native HA-Funktion deckt diesen Bedarf ab",
-      "more_items": "+ {n} more…",
+      "more_items": "+ {n} weitere …",
       "all_good": "Keine Redundanz gefunden"
     },
     "recorder_impact": {
@@ -1088,12 +1099,12 @@
       "potential_saved": "Mögliche Einsparung",
       "top10_title": "Die 10 datenbanklastigsten Automationen",
       "exclude_title": "Vorgeschlagenes recorder.exclude",
-      "col_automation": "Automation",
-      "col_writes": "Writes/Day",
-      "col_size": "Size/Year",
-      "col_freq": "Trigger Freq",
-      "copy_yaml": "Copy YAML",
-      "copied": "Copied!",
+      "col_automation": "Automatisierung",
+      "col_writes": "Schreibvorgänge/Tag",
+      "col_size": "Größe/Jahr",
+      "col_freq": "Auslösehäufigkeit",
+      "copy_yaml": "YAML kopieren",
+      "copied": "Kopiert!",
       "unit_day": "/Tag",
       "unit_year": "/J"
     },
@@ -1350,7 +1361,17 @@
       "export_md": "Als Markdown exportieren",
       "stat_apps": "Apps",
       "no_supervisor": "Supervisor nicht erkannt — Add-ons (Apps) werden nicht angezeigt.",
-      "disabled": "Deaktiviert"
+      "disabled": "Deaktiviert",
+      "stat_custom": "Benutzerdefiniert",
+      "type_custom": "Benutzerdefiniert",
+      "type_card": "Karte",
+      "type_theme": "Theme",
+      "report_title": "Integrationsbericht",
+      "report_summary": "Zusammenfassung",
+      "report_count": "Anzahl",
+      "col_domain": "Domain",
+      "col_version": "Version",
+      "col_age": "Alter"
     },
     "xray": {
       "filter_all": "Alles",
@@ -1542,7 +1563,40 @@
     "group_flatten": "Gruppenhierarchie auf maximal 2 Verschachtelungsebenen abflachen",
     "entity_unknown_state_referenced": "Entität hat unbekannten Status und wird von {count} Automatisierung(en) verwendet",
     "noisy_entity": "Laute Entität: {count} Statusänderungen in 24h",
-    "noisy_entity_recommendation": "Erwägen Sie, sie vom Recorder auszuschließen oder einen Statusfilter hinzuzufügen"
+    "noisy_entity_recommendation": "Erwägen Sie, sie vom Recorder auszuschließen oder einen Statusfilter hinzuzufügen",
+    "blueprint_unknown_entity": "Blueprint-Input '{key}' verweist auf eine unbekannte Entität: {entity_id}",
+    "fix_blueprint_entity": "Trage eine gültige Entität in Blueprint-Input '{key}' ein",
+    "blueprint_no_entity": "Für Blueprint-Input '{key}' ist keine Entität eingetragen",
+    "verify_blueprint_empty": "Prüfe, ob '{key}' absichtlich leer ist",
+    "blueprint_falsy_input": "Blueprint-Input '{key}' ist leer oder deaktiviert",
+    "verify_blueprint_disabled": "Prüfe, ob '{key}' absichtlich leer oder deaktiviert ist"
+  },
+  "fixes": {
+    "label_trigger": "Auslöser {n}",
+    "label_condition": "Bedingung {n}",
+    "label_action": "Aktion {n}",
+    "to_trigger": "{what} → {platform}-Auslöser auf {target}",
+    "to_condition": "{what} → {platform}-Bedingung auf {target}",
+    "to_action": "{what} → {service} auf {target}",
+    "no_equivalent": "{what}: Für diesen Typ ist keine entitätsbasierte Entsprechung bekannt",
+    "own_integration": "{what}: gehört zur Integration {domain} selbst, ohne entitätsbasierte Entsprechung",
+    "entity_gone": "{what}: Die zugehörige Entität ist nicht mehr im Register",
+    "wrong_domain": "{what}: {entity_id} ist keine {domain}-Entität",
+    "missing_field": "{what}: Die Geräteaktion hat kein '{field}'",
+    "no_service": "{what}: Die Aktion nennt keinen Dienst",
+    "template_target": "{what}: ein Template, das erst beim Ausführen der Aktion aufgelöst wird",
+    "every_domain": "{what}: {service} wirkt auf alle Domains des Geräts",
+    "nothing_to_act_on": "{what}: Das Gerät hat keine {domain}-Entität, auf die {service} wirken könnte",
+    "change_mode": "Modus von '{old}' auf '{new}' ändern",
+    "add_max": "'max' hinzufügen (Standard: 10)",
+    "template_to_state": "Template → Zustandsbedingung ({entity_id} ist {state})",
+    "applied": "Die Datei der Automatisierung ist korrigiert. Lade die Automatisierungen neu oder starte Home Assistant neu, um die Änderung anzuwenden.",
+    "description_saved": "Beschreibung gespeichert. Lade die Automatisierungen oder Skripte neu, um sie anzuwenden.",
+    "backup_restored": "Backup wiederhergestellt. Starte Home Assistant neu, um es anzuwenden.",
+    "automation_not_found": "Automatisierung {automation_id} nicht gefunden",
+    "nothing_to_change": "Nichts zu ändern",
+    "changed_since_preview": "Die Automatisierung {automation_id} hat sich seit der Vorschau geändert; es wurde nichts geschrieben",
+    "no_simple_template": "Hier lässt sich keine Template-Bedingung durch eine Zustandsbedingung ersetzen"
   },
   "stats": {
     "dashboards": "Dashboards",
@@ -1727,16 +1781,6 @@
     "complexity_fallback": "Komplexitätswert: {score}. Diese {kind} enthält {triggers} Trigger, {conditions} Bedingung(en), {actions} rekursive Aktion(en) und {templates} Template(s). Erwäge, wiederkehrende Aktionsblöcke in wiederverwendbare Skripte auszulagern.",
     "mcp_explain_issue": "[H.A.C.A Audit] Problem in der Home-Assistant-Konfiguration erkannt.\nTyp: {type}\nSchweregrad: {severity}\nEntität: {entity}\nMeldung: {message}\n\nErkläre dieses Problem in 2-3 klaren Sätzen und schlage eine konkrete Korrektur vor.",
     "mcp_no_ai_available": "Kein KI-Dienst verfügbar."
-  },
-  "actions": {
-    "close": "Close",
-    "open_entity": "Entität öffnen",
-    "view_entities_list": "Entitäten anzeigen"
-  },
-  "compliance_messages": {
-    "helper_no_icon": "Helfer '{name}' hat kein Symbol. Fügen Sie eines in Einstellungen → Helfer hinzu.",
-    "helper_no_area": "Helfer '{name}' hat keinen Bereich. Zuweisen in Einstellungen → Helfer.",
-    "entity_no_area": "Entität '{name}' ({entity_id}) hat keinen Bereich. Zuweisen in Einstellungen → Geräte."
   },
   "llm_prompt": {
     "system_role": "Du bist HACA, ein Experte für Home Assistant Konfiguration.",

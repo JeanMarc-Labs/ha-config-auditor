@@ -169,15 +169,13 @@
   // ═══════════════════════════════════════════════════════════════════════
 
   async _showComplexityAI(row) {
-    const kind = row.entity_id.startsWith('script.') ? 'Script' : 'Automation';
-
     // ── Loading modal ──────────────────────────────────────────────────
     const modal = this.createModal(`
       <div style="padding:40px;text-align:center;display:flex;flex-direction:column;align-items:center;">
         <div class="loader"></div>
         <div style="margin-top:20px;font-size:18px;font-weight:500;">${this.t('ai_explain.analyzing')}</div>
         <div style="margin-top:8px;font-size:13px;color:var(--secondary-text-color);">
-          ${this.escapeHtml(row.alias)} — Score ${row.score}
+          ${this.escapeHtml(row.alias)} — ${this.t('history.score_tooltip')} ${row.score}
         </div>
       </div>
     `);

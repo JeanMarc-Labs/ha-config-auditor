@@ -33,6 +33,8 @@ Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 - **Sur téléphone, une partie du panel sortait de l'écran** — noms longs coupés sur les cartes d'anomalie, bouton *Purger* des orphelins de la base inaccessible, champs et boutons de l'onglet *Configuration*, tableaux, fenêtres, et barre de l'onglet *Intégrations*, dont le champ de recherche était trop étroit pour y écrire. Tout passe désormais à la ligne, ou glisse dans son propre cadre pour un tableau.
 - **Dans l'optimiseur, le bouton de l'onglet *Blueprint* sortait de son cadre**, même sur ordinateur.
 - **En thème sombre, les champs de patterns de l'onglet *Configuration* restaient blancs**.
+- **Une partie du panel était en français ou en anglais, quelle que soit la langue** — l'optimiseur, la comparaison de deux scans, les prédictions de batterie, l'impact sur la base de données, les redondances, la fenêtre de correction, l'export Markdown des intégrations, et trois messages sur les entrées d'un blueprint. Tout suit désormais la langue du panel, dans les 13 langues.
+- **Dans l'onglet Conformité, un helper sans icône ou sans pièce affichait `compliance_messages.helper_no_icon` au lieu d'une phrase**.
 
 ---
 ## [1.9.0] — 2026-12-30 — Une anomalie précise peut être ignorée, avec une raison et une échéance, une page montre tout ce que H.A.C.A ignore, et le panel dit par où commencer

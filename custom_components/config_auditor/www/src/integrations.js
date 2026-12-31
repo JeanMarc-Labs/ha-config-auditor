@@ -32,6 +32,13 @@
     return this._integrationsData?.store === 'hacs' ? 'HACS' : 'Marketplace';
   }
 
+  _integrationTypeLabels() {
+    return {
+      hacs: this._integrationsStore(), core: 'Core', custom: this.t('integrations.type_custom'),
+      hacs_card: this.t('integrations.type_card'), hacs_theme: this.t('integrations.type_theme'), app: 'App',
+    };
+  }
+
   // A commit is shown as it is.
   _versionText(version) {
     return /^\d+(\.|$)/.test(version) ? `v${version}` : version;
@@ -62,7 +69,7 @@
         ${statCard(data.core_count, 'Core', 'core', '#2196f3')}
         ${data.card_count ? statCard(data.card_count, t('integrations.stat_cards'), 'cards', '#e91e63') : ''}
         ${data.theme_count ? statCard(data.theme_count, t('integrations.stat_themes'), 'themes', '#4caf50') : ''}
-        ${data.custom_count ? statCard(data.custom_count, 'Custom', 'custom', '#ff9800') : ''}
+        ${data.custom_count ? statCard(data.custom_count, t('integrations.stat_custom'), 'custom', '#ff9800') : ''}
         ${data.app_count ? statCard(data.app_count, t('integrations.stat_apps'), 'apps', 'rgb(241,196,71)') : ''}
         ${statCard(data.unused_count, t('integrations.stat_unused'), 'unused', 'var(--error-color,#ef5350)')}
         ${data.update_count ? statCard(data.update_count, t('integrations.stat_updates'), 'updates', 'var(--warning-color,#ff9800)') : ''}
@@ -161,13 +168,14 @@
     const t = (k, p) => this.t(k, p);
     const esc = (s) => this.escapeHtml(s);
 
+    const typeLabel = this._integrationTypeLabels();
     const TYPE_CFG = {
-      hacs:       { color: '#9c27b0', bg: 'rgba(156,39,176,0.08)', label: this._integrationsStore().toUpperCase(), icon: 'puzzle' },
-      custom:     { color: '#ff9800', bg: 'rgba(255,152,0,0.08)',   label: 'CUSTOM', icon: 'code-tags' },
-      core:       { color: '#2196f3', bg: 'rgba(33,150,243,0.08)',  label: 'CORE',   icon: 'home-assistant' },
-      hacs_card:  { color: '#e91e63', bg: 'rgba(233,30,99,0.08)',   label: 'CARD',   icon: 'card-outline' },
-      hacs_theme: { color: '#4caf50', bg: 'rgba(76,175,80,0.08)',   label: 'THEME',  icon: 'palette' },
-      app:        { color: 'rgb(241,196,71)', bg: 'rgba(241,196,71,0.10)', label: 'APP', icon: 'package-variant' },
+      hacs:       { color: '#9c27b0', bg: 'rgba(156,39,176,0.08)', label: typeLabel.hacs, icon: 'puzzle' },
+      custom:     { color: '#ff9800', bg: 'rgba(255,152,0,0.08)',   label: typeLabel.custom, icon: 'code-tags' },
+      core:       { color: '#2196f3', bg: 'rgba(33,150,243,0.08)',  label: typeLabel.core,   icon: 'home-assistant' },
+      hacs_card:  { color: '#e91e63', bg: 'rgba(233,30,99,0.08)',   label: typeLabel.hacs_card, icon: 'card-outline' },
+      hacs_theme: { color: '#4caf50', bg: 'rgba(76,175,80,0.08)',   label: typeLabel.hacs_theme, icon: 'palette' },
+      app:        { color: 'rgb(241,196,71)', bg: 'rgba(241,196,71,0.10)', label: typeLabel.app, icon: 'package-variant' },
     };
 
     const filter = this._integrationsFilter || 'all';
@@ -251,7 +259,7 @@
           <div style="flex:1;min-width:160px;">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <span style="font-weight:600;font-size:13px;">${esc(i.name)}</span>
-              <span style="font-size:9px;background:${tc.color};color:white;border-radius:4px;padding:1px 6px;font-weight:600;">${tc.label}</span>
+              <span style="font-size:9px;background:${tc.color};color:white;border-radius:4px;padding:1px 6px;font-weight:600;text-transform:uppercase;">${tc.label}</span>
               ${useBadge}
               ${updateBadge}
               ${orphanBadge}
@@ -354,47 +362,51 @@
     if (!this._integrationsData) return;
     const data = this._integrationsData;
     const items = data.integrations || [];
-    const store = this._integrationsStore();
-    const typeLabel = { hacs: store.toUpperCase(), custom: 'CUSTOM', core: 'CORE', hacs_card: 'CARD', hacs_theme: 'THEME', app: 'APP' };
+    const typeLabel = this._integrationTypeLabels();
+    const t = (k, p) => this.t(k, p);
 
     const lines = [];
-    lines.push('# HACA — Integration Monitor Report');
+    lines.push(`# HACA — ${t('integrations.report_title')}`);
     lines.push('');
-    lines.push(`Generated: ${new Date().toLocaleString()}`);
+    lines.push(`${t('report.generated')}: ${new Date().toLocaleString()}`);
     lines.push('');
 
     // Summary
-    lines.push('## Summary');
+    lines.push(`## ${t('integrations.report_summary')}`);
     lines.push('');
-    lines.push(`| Metric | Count |`);
-    lines.push(`|--------|-------|`);
-    lines.push(`| Total integrations | ${data.total} |`);
-    lines.push(`| ${store} integrations | ${data.hacs_count} |`);
-    lines.push(`| Core integrations | ${data.core_count} |`);
-    if (data.custom_count) lines.push(`| Custom integrations | ${data.custom_count} |`);
-    if (data.card_count) lines.push(`| ${store} cards | ${data.card_count} |`);
-    if (data.theme_count) lines.push(`| ${store} themes | ${data.theme_count} |`);
-    if (data.app_count) lines.push(`| Apps (add-ons) | ${data.app_count} |`);
-    lines.push(`| **Unused** | **${data.unused_count}** |`);
-    if (data.update_count) lines.push(`| Updates available | ${data.update_count} |`);
+    lines.push(`| ${t('report.metric')} | ${t('integrations.report_count')} |`);
+    lines.push('|--------|-------|');
+    lines.push(`| ${t('integrations.stat_total')} | ${data.total} |`);
+    lines.push(`| ${typeLabel.hacs} | ${data.hacs_count} |`);
+    lines.push(`| ${typeLabel.core} | ${data.core_count} |`);
+    if (data.custom_count) lines.push(`| ${t('integrations.stat_custom')} | ${data.custom_count} |`);
+    if (data.card_count) lines.push(`| ${t('integrations.stat_cards')} | ${data.card_count} |`);
+    if (data.theme_count) lines.push(`| ${t('integrations.stat_themes')} | ${data.theme_count} |`);
+    if (data.app_count) lines.push(`| ${t('integrations.stat_apps')} | ${data.app_count} |`);
+    lines.push(`| **${t('integrations.stat_unused')}** | **${data.unused_count}** |`);
+    if (data.update_count) lines.push(`| ${t('integrations.stat_updates')} | ${data.update_count} |`);
     lines.push('');
 
     // Group by type
     const groups = {};
     for (const i of items) {
-      const t = i.type || 'unknown';
-      if (!groups[t]) groups[t] = [];
-      groups[t].push(i);
+      const type = i.type || 'unknown';
+      if (!groups[type]) groups[type] = [];
+      groups[type].push(i);
     }
 
+    const columns = [
+      t('tables.name'), t('integrations.col_domain'), t('integrations.col_version'),
+      t('tables.status_col'), t('stats.entities'), t('integrations.col_age'),
+    ];
     for (const [type, list] of Object.entries(groups)) {
-      lines.push(`## ${typeLabel[type] || type.toUpperCase()} (${list.length})`);
+      lines.push(`## ${typeLabel[type] || type} (${list.length})`);
       lines.push('');
-      lines.push('| Name | Domain | Version | Status | Entities | Age |');
+      lines.push(`| ${columns.join(' | ')} |`);
       lines.push('|------|--------|---------|--------|----------|-----|');
       for (const i of list) {
-        const status = i.in_use ? '✅ In use' : '❌ Unused';
-        const age = i.age_days != null ? `${i.age_days}d` : '—';
+        const status = i.in_use ? `✅ ${t('integrations.in_use')}` : `❌ ${t('integrations.unused')}`;
+        const age = i.age_days != null ? t('integrations.age_days', { days: i.age_days }) : '—';
         const ver = i.version || '—';
         const upd = i.update_available ? ` → ${i.available_version}` : '';
         lines.push(`| ${i.name} | \`${i.domain}\` | ${ver}${upd} | ${status} | ${i.entity_count || 0} | ${age} |`);
@@ -405,11 +417,11 @@
     // Unused section
     const unused = items.filter(i => !i.in_use);
     if (unused.length > 0) {
-      lines.push('## ⚠️ Unused Integrations');
+      lines.push(`## ⚠️ ${t('integrations.stat_unused')}`);
       lines.push('');
       for (const i of unused) {
-        const orphan = (i.entity_count > 0 && i.config_entries === 0) ? ' — ⚠️ ORPHAN ENTITIES' : '';
-        lines.push(`- **${i.name}** (\`${i.domain}\`) — ${typeLabel[i.type] || i.type}${i.entity_count ? `, ${i.entity_count} entities` : ''}${orphan}`);
+        const orphan = (i.entity_count > 0 && i.config_entries === 0) ? ` — ⚠️ ${t('integrations.orphan')}` : '';
+        lines.push(`- **${i.name}** (\`${i.domain}\`) — ${typeLabel[i.type] || i.type}${i.entity_count ? `, ${i.entity_count} ${t('integrations.entities')}` : ''}${orphan}`);
       }
       lines.push('');
     }

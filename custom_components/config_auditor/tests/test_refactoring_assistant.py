@@ -11,6 +11,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from custom_components.config_auditor.tests.conftest import MockHass
 
+pytestmark = pytest.mark.usefixtures("server_texts")
+
 AUTOMATION_DEVICE_ID = {
     "id": "auto_001", "alias": "Device ID Test", "mode": "single",
     "triggers": [{"platform": "device", "device_id": "abc123", "domain": "light", "type": "turned_on"}],

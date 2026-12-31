@@ -201,6 +201,48 @@ def test_a_version_has_one_v():
     assert json.loads(done.stdout) == ["v1.8.3", "v1.9.0", "v2026.12.4", "v3", "a1b2c3d", "3f2a1b7", "vanilla"]
 
 
+def test_the_markdown_export_is_translated():
+    """Its headings and columns were in English, whatever the language of the panel."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node is not installed")
+    texts = json.loads((PANEL.parents[2] / "locale" / "fr.json").read_text(encoding="utf-8"))["panel"]
+    rows = [
+        {"name": "Pump", "domain": "pump", "type": "custom", "version": "1.0", "in_use": False, "entity_count": 2,
+         "config_entries": 0, "age_days": 3},
+        {"name": "Tile", "domain": "tile", "type": "hacs_card", "version": None, "in_use": True, "entity_count": 0},
+    ]
+    data = {"integrations": rows, "total": 2, "hacs_count": 0, "core_count": 0, "custom_count": 1, "card_count": 1,
+            "theme_count": 0, "app_count": 0, "unused_count": 1, "update_count": 0, "store": "marketplace"}
+    done = subprocess.run(
+        [node, "-e", """
+const { file, texts, data } = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+let written;
+globalThis.Blob = class { constructor(parts) { written = parts.join(''); } };
+globalThis.URL = { createObjectURL: () => '', revokeObjectURL() {} };
+globalThis.document = { createElement: () => ({ click() {} }), body: { appendChild() {}, removeChild() {} } };
+globalThis.setTimeout = () => {};
+const Panel = new Function(`return class { ${require('fs').readFileSync(file, 'utf8')} }`)();
+const panel = Object.assign(new Panel(), { _integrationsData: data, t(key, params = {}) {
+  let text = key.split('.').reduce((node, part) => node?.[part], texts) ?? key;
+  for (const [name, value] of Object.entries(params)) text = text.replaceAll(`{${name}}`, value);
+  return text;
+} });
+panel._exportIntegrationsMD();
+process.stdout.write(written);
+"""],
+        input=json.dumps({"file": str(PANEL), "texts": texts, "data": data}),
+        capture_output=True, text=True, encoding="utf-8", timeout=30, check=False)
+    assert done.returncode == 0, done.stderr
+    lines = done.stdout.splitlines()
+    assert lines[0] == "# HACA — Rapport des intégrations"
+    assert "| Nom | Domaine | Version | Statut | Entités | Ancienneté |" in lines
+    assert "| Pump | `pump` | 1.0 | ❌ Inutilisée | 2 | 3 jours |" in lines
+    assert "## Carte (1)" in lines
+    assert "- **Pump** (`pump`) — Personnalisée, 2 entités — ⚠️ Orpheline" in lines
+    assert not [line for line in lines if "integrations." in line or "report." in line]
+
+
 def test_the_bar_fits_a_phone():
     """On one line, it pushed the exports off the screen and left the search the width of its icon."""
     source = PANEL.read_text(encoding="utf-8")

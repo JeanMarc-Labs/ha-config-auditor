@@ -1,4 +1,4 @@
-// HACA-BUILD: bd68f270  2026-12-31T10:57:21Z
+// HACA-BUILD: 2046eab6  2026-12-31T11:23:42Z
 // ── config_tab.js ──────────────────────────────────────────
 // ── config_tab.js ─────────────────────────────────────────────────────────
 // Onglet Configuration du panel HACA
@@ -223,7 +223,7 @@ function renderConfigTab(options, lang, t, floors, esc) {
     '<div class="cfg-section">' +
     '<div class="cfg-section-title">' + _icon("magnify-scan", 18) + t('config.automatic_scan') + '</div>' +
     '<div class="cfg-row">' +
-    '<div class="cfg-row-label"><span>' + t('config.scan_interval_minutes') + '</span><span class="cfg-row-hint">0 = ' + t('config.manual_only') + ' · 5 – 1440 min</span></div>' +
+    '<div class="cfg-row-label"><span>' + t('config.scan_interval_minutes') + '</span><span class="cfg-row-hint">0 = ' + t('config.manual_only') + ' · 5 – 1440</span></div>' +
     '<input type="number" id="cfg-scan-interval" class="cfg-input" min="0" max="1440" value="' + (options.scan_interval != null ? options.scan_interval : 60) + '">' +
     '</div>' +
     '<div class="cfg-row">' +
@@ -454,7 +454,7 @@ function renderConfigTab(options, lang, t, floors, esc) {
     // ── v1.4.0 : Section MCP + Agent IA ──────────────────────────────────
     '<div id="mcp-section-container" style="margin-top:8px;padding:0 4px;">' +
     '<div style="padding:20px;text-align:center;color:var(--secondary-text-color);font-size:13px;">' +
-    _icon("loading", 20) + ' MCP / AI Agent...' +
+    _icon("loading", 20) + ' ' + t('misc.loading') +
     '</div></div>' +
 
     '</div>';
@@ -1405,7 +1405,7 @@ function _updateTypeCounts(el) {
         </style>
         <div class="haca-logo">H.A.C.A</div>
         <div class="haca-spinner"></div>
-        <div class="haca-msg">Home Assistant Config Auditor<br><span class="haca-dots">Loading</span></div>
+        <div class="haca-msg">Home Assistant Config Auditor<br><span class="haca-dots">${this.escapeHtml(this._hass?.localize?.('ui.common.loading') || 'Loading')}</span></div>
       `;
       document.body.appendChild(el);
     }
@@ -2379,7 +2379,7 @@ ${CONFIG_TAB_CSS}
         }      </style>
       <div class="container">
         <div class="header">
-          <button class="haca-back-btn" id="haca-back" title="Menu">${_icon("menu")}</button>
+          <button class="haca-back-btn" id="haca-back" title="${this.escapeHtml(this.hass?.localize?.('ui.sidebar.sidebar_toggle') || 'Menu')}">${_icon("menu")}</button>
           <div class="header-title">
             <img id="haca-logo" src="" width="42" height="42" style="flex-shrink:0;border-radius:8px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3));transition:opacity 0.2s;" alt="HACA">
             <div>
@@ -2416,7 +2416,7 @@ ${CONFIG_TAB_CSS}
                     </linearGradient>
                   </defs>
                   <text x="50%" y="50%" text-anchor="middle" fill="var(--secondary-text-color)"
-                    font-size="10" dominant-baseline="middle">Historique…</text>
+                    font-size="10" dominant-baseline="middle">${this.t('misc.loading')}</text>
                 </svg>
               </div>
             </div>
@@ -3017,7 +3017,7 @@ ${CONFIG_TAB_CSS}
                   ${_icon("delete-outline", 15)} ${this.t('misc.delete_selection')}
                 </button>
                 <button id="history-delete-all" style="background:transparent;color:var(--error-color,#ef5350);border:1px solid var(--error-color,#ef5350);border-radius:6px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;">
-                  Tout supprimer
+                  ${this.t('misc.delete_all')}
                 </button>
               </div>
               <div class="history-scroll" style="overflow-x:auto;">
@@ -3629,7 +3629,7 @@ ${CONFIG_TAB_CSS}
       if (issues.length > 0) {
         for (let i = 0; i < Math.min(issues.length, 3); i++) {
           const issue = issues[i];
-          message += `• **${issue.alias || issue.entity_id}** - ${issue.type || 'Issue'}\n`;
+          message += `• **${issue.alias || issue.entity_id}** - ${this._issueTypeLabel(issue.type)}\n`;
         }
         if (issues.length > 3) {
           message += this.t('notifications.and_others', { count: issues.length - 3 });
@@ -3941,7 +3941,7 @@ ${CONFIG_TAB_CSS}
       // pour laisser de la place au contexte système + historique + réponse.
       const MAX_PROMPT_CHARS = 6000;
       const truncated = message.length > MAX_PROMPT_CHARS
-        ? message.slice(0, MAX_PROMPT_CHARS) + '\n…[prompt tronqué]'
+        ? message.slice(0, MAX_PROMPT_CHARS) + '\n[…]'
         : message;
       // Les modales sont dans document.body (via createModal), pas dans shadowRoot
       document.body.querySelectorAll('.haca-modal').forEach(m => m.remove());
@@ -4125,7 +4125,7 @@ ${CONFIG_TAB_CSS}
         }
       } catch (err) {
         el.innerHTML = `<div style="padding:32px;text-align:center;color:var(--error-color);">
-        ❌ Erreur de chargement : ${this.escapeHtml(err.message)}
+        ${this.escapeHtml(this.t('misc.error_loading', { error: err.message }))}
       </div>`;
       }
     }
@@ -4201,7 +4201,7 @@ ${CONFIG_TAB_CSS}
       if (typeof renderComplianceTab === 'function') {
         el.innerHTML = renderComplianceTab(paged, this.t.bind(this), this._complianceSort, this._complianceFilter, pagHtml, counts, false);
       } else {
-        el.innerHTML = `<div style="padding:32px;color:var(--error-color);">renderComplianceTab not found</div>`;
+        el.innerHTML = `<div style="padding:32px;color:var(--error-color);">${this.t('misc.error_loading', { error: 'renderComplianceTab' })}</div>`;
         return;
       }
 
@@ -4859,7 +4859,7 @@ ${CONFIG_TAB_CSS}
               </td>
               <td style="padding:8px 12px;min-width:150px;overflow-wrap:anywhere;font-family:monospace;color:var(--primary-text-color);">
                 ${this.escapeHtml(o.entity_id)}
-                ${o.has_stats ? '<span style="font-size:10px;background:var(--info-color,#26c6da);color:#fff;padding:1px 5px;border-radius:8px;margin-left:4px;">stats</span>' : ''}
+                ${o.has_stats ? `<span style="font-size:10px;background:var(--info-color,#26c6da);color:#fff;padding:1px 5px;border-radius:8px;margin-left:4px;">${this.t('tables.stats_col')}</span>` : ''}
               </td>
               <td style="padding:8px 12px;text-align:right;color:var(--secondary-text-color);">${o.state_rows.toLocaleString()}</td>
               <td style="padding:8px 12px;text-align:right;color:var(--secondary-text-color);">${o.stat_rows.toLocaleString()}</td>
@@ -4977,7 +4977,7 @@ ${CONFIG_TAB_CSS}
         `<li style="font-family:monospace;font-size:12px;padding:2px 0;">${this.escapeHtml(e)}</li>`
       ).join('');
       const more = entityIds.length > 6
-        ? `<li style="color:var(--secondary-text-color);font-size:12px;">...et ${entityIds.length - 6} autre(s)</li>` : '';
+        ? `<li style="color:var(--secondary-text-color);font-size:12px;">${this.t('notifications.and_others', { count: entityIds.length - 6 })}</li>` : '';
 
       // Append to document.body so position:fixed works regardless of panel ancestors
       const modal = document.createElement('div');
@@ -5701,7 +5701,7 @@ ${CONFIG_TAB_CSS}
       card(this.t('history.avg'), avg + '%'),
       trend7 !== null
         ? card(this.t('history.trend_7d'),
-            (trend7 >= 0 ? '+' : '') + trend7 + ' pts',
+            this.t('score.points', { n: (trend7 >= 0 ? '+' : '') + trend7 }),
             trend7 > 0 ? '#4caf50' : trend7 < 0 ? '#ef5350' : 'var(--secondary-text-color)')
         : '',
       card(this.t('history.scans'), history.length),
@@ -5750,7 +5750,7 @@ ${CONFIG_TAB_CSS}
         <td style="padding:8px 10px;text-align:center;">${entry.total ?? '—'}</td>
         <td style="padding:6px 8px;text-align:center;">
           <button class="history-diff-btn" data-ts="${tsEsc}" style="background:none;border:1px solid var(--divider-color);border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11px;color:var(--primary-color);display:flex;align-items:center;gap:4px;">
-            ${_icon('source-branch-check', 12)} Diff
+            ${_icon('source-branch-check', 12)} ${this.t('history.diff_btn')}
           </button>
         </td>
       </tr>`;
@@ -5945,7 +5945,7 @@ ${CONFIG_TAB_CSS}
       const sign  = d.delta > 0 ? '+' : '';
       const bg    = d.delta < 0 ? 'rgba(76,175,80,0.08)' : d.delta > 0 ? 'rgba(239,83,80,0.08)' : 'var(--secondary-background-color)';
       return `<div style="background:${bg};border-radius:8px;padding:8px 12px;text-align:center;border:1px solid var(--divider-color);">
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--secondary-text-color);margin-bottom:2px;">${catLabels[cat] || cat}</div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--secondary-text-color);margin-bottom:2px;overflow-wrap:anywhere;">${catLabels[cat] || cat}</div>
         <div style="font-size:18px;font-weight:800;">${d.new}</div>
         <div style="font-size:12px;color:${color};font-weight:600;">${sign}${d.delta}</div>
       </div>`;
@@ -5982,7 +5982,7 @@ ${CONFIG_TAB_CSS}
       </div>`;
 
     body.innerHTML = headerHtml
-      + `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-bottom:8px;">${catCells}</div>`
+      + `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:8px;">${catCells}</div>`
       + issuesHtml
       + exportBtns;
 
@@ -6332,7 +6332,7 @@ ${CONFIG_TAB_CSS}
     const modal = this.createModal(`
       <div style="padding:40px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;">
         <div class="loader"></div>
-        <div style="font-size:18px;font-weight:600;">✨ Optimisation en cours…</div>
+        <div style="font-size:18px;font-weight:600;">✨ ${this.t('optimizer.running')}</div>
         <div style="font-size:13px;color:var(--secondary-text-color);">
           ${this.escapeHtml(alias)}<br>
           <span style="font-size:11px;opacity:0.7;">${this.t('optimizer.tagline')}</span>
@@ -6377,10 +6377,10 @@ ${CONFIG_TAB_CSS}
     const hasMod       = !!data.modernised_yaml?.trim();
 
     const tabs = [
-      { id: 'optim-tab-analysis',   icon: 'mdi:magnify',       label: 'Diagnostic',     show: true },
+      { id: 'optim-tab-analysis',   icon: 'mdi:magnify',       label: this.t('optimizer.tab_analysis'), show: true },
       { id: 'optim-tab-split',      icon: 'mdi:scissors-cutting', label: this.t('optimizer.tab_split'),   show: hasSplit },
-      { id: 'optim-tab-modern',     icon: 'mdi:code-braces',   label: 'Modernisation',  show: hasMod },
-      { id: 'optim-tab-blueprint',  icon: 'mdi:puzzle',        label: 'Blueprint',      show: hasBlueprint },
+      { id: 'optim-tab-modern',     icon: 'mdi:code-braces',   label: this.t('optimizer.tab_modern'), show: hasMod },
+      { id: 'optim-tab-blueprint',  icon: 'mdi:puzzle',        label: this.t('graph.legend_blueprint'), show: hasBlueprint },
     ].filter(t => t.show);
 
     const tabBtns = tabs.map((t, i) => `
@@ -6391,15 +6391,15 @@ ${CONFIG_TAB_CSS}
                font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;">
         ${_icon(t.icon.replace("mdi:",""), 15)} ${t.label}
         ${t.id === 'optim-tab-split' ? `<span style="background:#7b68ee;color:white;border-radius:8px;padding:0 6px;font-size:10px;">${this.t('optimizer.new_badge')}</span>` : ''}
-        ${t.id === 'optim-tab-blueprint' ? '<span style="background:#e8a838;color:white;border-radius:8px;padding:0 6px;font-size:10px;">MATCH</span>' : ''}
+        ${t.id === 'optim-tab-blueprint' ? `<span style="background:#e8a838;color:white;border-radius:8px;padding:0 6px;font-size:10px;">${this.t('optimizer.match_badge')}</span>` : ''}
       </button>`).join('');
 
     // ── Score badge ────────────────────────────────────────────────────
     const [scoreColor, levelLabel] =
-      score >= 50 ? ['#ef5350', '🚨 God Automation'] :
-      score >= 30 ? ['#ffa726', '⚠️ Complexe']       :
-      score >= 15 ? ['#ffd54f', '🔶 Moyen']           :
-                    ['#66bb6a', '✅ Simple'];
+      score >= 50 ? ['#ef5350', this.t('complexity.level_god')] :
+      score >= 30 ? ['#ffa726', this.t('complexity.level_complex')] :
+      score >= 15 ? ['#ffd54f', this.t('complexity.level_medium')] :
+                    ['#66bb6a', this.t('complexity.level_simple')];
 
     // ── Patterns pills ─────────────────────────────────────────────────
     const patternPills = patterns.map(p =>
@@ -6443,7 +6443,7 @@ ${CONFIG_TAB_CSS}
           <div style="overflow:auto;border-right:1px solid var(--divider-color);">
             <div style="padding:8px 12px;font-size:11px;font-weight:700;text-transform:uppercase;
                  color:#ef5350;background:rgba(239,83,80,0.05);border-bottom:1px solid var(--divider-color);">
-              ◀ Original
+              ${this.t('optimizer.label_original')}
             </div>
             <pre style="margin:0;padding:14px;font-size:11px;line-height:1.5;overflow:auto;
                  max-height:380px;background:var(--secondary-background-color);">${this.escapeHtml(data.original_yaml || '')}</pre>
@@ -6472,10 +6472,10 @@ ${CONFIG_TAB_CSS}
       </div>`;
 
     const panelSplit = hasSplit
-      ? mkYamlPanel('optim-tab-split', data.split_automations, this.t('misc.apply_split') || 'Apply split', true)
+      ? mkYamlPanel('optim-tab-split', data.split_automations, this.t('misc.apply_split'), true)
       : '';
     const panelModern = hasMod
-      ? mkYamlPanel('optim-tab-modern', data.modernised_yaml, this.t('misc.apply_modernize') || 'Apply modernization', false)
+      ? mkYamlPanel('optim-tab-modern', data.modernised_yaml, this.t('misc.apply_modernize'), false)
       : '';
 
     // Blueprint panel
@@ -6519,7 +6519,7 @@ ${CONFIG_TAB_CSS}
             <div style="display:flex;align-items:center;gap:10px;">
               ${_icon("auto-fix", 28)}
               <div>
-                <div style="font-size:16px;font-weight:700;">${this.t('actions.ai_explain')} Optimizer — ${this.escapeHtml(alias)}</div>
+                <div style="font-size:16px;font-weight:700;">${this.t('optimizer.title')} — ${this.escapeHtml(alias)}</div>
                 <div style="font-size:11px;color:var(--secondary-text-color);">${this.escapeHtml(entityId)}</div>
               </div>
             </div>
@@ -6572,7 +6572,7 @@ ${CONFIG_TAB_CSS}
         if (!yamlText || !eid) return;
 
         btn.disabled = true;
-        btn.innerHTML = '<span class="btn-loader"></span> Application…';
+        btn.innerHTML = `<span class="btn-loader"></span> ${this.t('fix.applying')}`;
 
         try {
           const res = await this.hass.callWS({
@@ -6596,13 +6596,13 @@ ${CONFIG_TAB_CSS}
                 <div style="background:var(--secondary-background-color);padding:10px;border-radius:10px;
                      display:inline-flex;align-items:center;gap:8px;border:1px solid var(--divider-color);font-size:12px;">
                   ${_icon("zip-box-outline")}
-                  Backup : ${this.escapeHtml(r.backup_path.split(/[\\/]/).pop())}
+                  ${this.t('backup.backup_created')}: ${this.escapeHtml(r.backup_path.split(/[\\/]/).pop())}
                 </div>` : ''}
                 <div style="margin-top:28px;">
                   <button onclick="this.closest('.haca-modal').remove()"
                     style="background:linear-gradient(135deg,#7b68ee,#a855f7);color:white;
                            padding:12px 32px;border-radius:10px;font-weight:700;">
-                    Fermer & Relancer le scan
+                    ${this.t('optimizer.close')}
                   </button>
                 </div>
               </div>
@@ -6794,15 +6794,13 @@ ${CONFIG_TAB_CSS}
   // ═══════════════════════════════════════════════════════════════════════
 
   async _showComplexityAI(row) {
-    const kind = row.entity_id.startsWith('script.') ? 'Script' : 'Automation';
-
     // ── Loading modal ──────────────────────────────────────────────────
     const modal = this.createModal(`
       <div style="padding:40px;text-align:center;display:flex;flex-direction:column;align-items:center;">
         <div class="loader"></div>
         <div style="margin-top:20px;font-size:18px;font-weight:500;">${this.t('ai_explain.analyzing')}</div>
         <div style="margin-top:8px;font-size:13px;color:var(--secondary-text-color);">
-          ${this.escapeHtml(row.alias)} — Score ${row.score}
+          ${this.escapeHtml(row.alias)} — ${this.t('history.score_tooltip')} ${row.score}
         </div>
       </div>
     `);
@@ -10266,7 +10264,7 @@ ${CONFIG_TAB_CSS}
         ${i.complexity_detail ? `
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
           <span style="background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:6px;padding:2px 9px;font-size:11px;font-family:monospace;font-weight:700;">
-            ⚡ Score ${i.complexity_detail.score}
+            ⚡ ${this.t('history.score_tooltip')} ${i.complexity_detail.score}
           </span>
           <span style="background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:6px;padding:2px 9px;font-size:11px;">
             🔀 ${i.complexity_detail.triggers} ${this.t('issues.complexity_triggers')}
@@ -11431,11 +11429,11 @@ ${CONFIG_TAB_CSS}
     }
 
     const slopeColor = p.slope_per_day < -2 ? '#ef5350' : p.slope_per_day < 0 ? '#ffa726' : '#4caf50';
-    const slopeStr = noData ? '—' : `${p.slope_per_day > 0 ? '+' : ''}${p.slope_per_day}%/j`;
+    const slopeStr = noData ? '—' : `${p.slope_per_day > 0 ? '+' : ''}${p.slope_per_day}%${this.t('recorder_impact.unit_day')}`;
 
     const daysStr = noData ? '—'
-      : p.days_to_critical === 0 ? '<span style="color:#ef5350;font-weight:700;">⚠ Maintenant</span>'
-      : `${Math.ceil(p.days_to_critical)} j`;
+      : p.days_to_critical === 0 ? `<span style="color:#ef5350;font-weight:700;">⚠ ${this.t('battery_predict.now')}</span>`
+      : Math.ceil(p.days_to_critical);
 
     const dateStr = p.predicted_date ? p.predicted_date.slice(0, 10) : '—';
 
@@ -11524,7 +11522,7 @@ ${CONFIG_TAB_CSS}
     modal.querySelector('#predict-modal-stats').innerHTML = `
       <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;padding-top:8px;">
         <span>${this.t('battery_predict.col_current')}: <strong>${pred.current_level}%</strong></span>
-        <span>${this.t('battery_predict.col_slope')}: <strong style="color:${pred.slope_per_day < 0 ? '#ef5350' : '#4caf50'}">${pred.slope_per_day > 0 ? '+' : ''}${pred.slope_per_day}%/j</strong></span>
+        <span>${this.t('battery_predict.col_slope')}: <strong style="color:${pred.slope_per_day < 0 ? '#ef5350' : '#4caf50'}">${pred.slope_per_day > 0 ? '+' : ''}${pred.slope_per_day}%${this.t('recorder_impact.unit_day')}</strong></span>
         ${pred.predicted_date ? `<span>${this.t('battery_predict.col_predicted_date')}: <strong>${pred.predicted_date.slice(0,10)}</strong></span>` : ''}
         <span>R²: <strong>${pred.r2}</strong></span>
       </div>`;
@@ -11582,7 +11580,7 @@ ${CONFIG_TAB_CSS}
                title="${this.escapeHtml(s.area_name)}">${this.escapeHtml(s.area_name)}</div>
           <div style="font-size:26px;font-weight:800;color:${textColor};line-height:1;">${h}</div>
           <div style="font-size:11px;color:var(--secondary-text-color);margin-top:3px;">
-            ${s.auto_count} auto · Ø${s.avg_score}
+            ${s.auto_count} ${this.t('area_complexity.automations')} · Ø${s.avg_score}
             ${s.high_complexity > 0 ? `<span style="color:#ef5350;font-weight:600;margin-left:4px;">⬆${s.high_complexity}</span>` : ''}
           </div>
         </div>`;
@@ -12212,6 +12210,13 @@ ${CONFIG_TAB_CSS}
     return this._integrationsData?.store === 'hacs' ? 'HACS' : 'Marketplace';
   }
 
+  _integrationTypeLabels() {
+    return {
+      hacs: this._integrationsStore(), core: 'Core', custom: this.t('integrations.type_custom'),
+      hacs_card: this.t('integrations.type_card'), hacs_theme: this.t('integrations.type_theme'), app: 'App',
+    };
+  }
+
   // A commit is shown as it is.
   _versionText(version) {
     return /^\d+(\.|$)/.test(version) ? `v${version}` : version;
@@ -12242,7 +12247,7 @@ ${CONFIG_TAB_CSS}
         ${statCard(data.core_count, 'Core', 'core', '#2196f3')}
         ${data.card_count ? statCard(data.card_count, t('integrations.stat_cards'), 'cards', '#e91e63') : ''}
         ${data.theme_count ? statCard(data.theme_count, t('integrations.stat_themes'), 'themes', '#4caf50') : ''}
-        ${data.custom_count ? statCard(data.custom_count, 'Custom', 'custom', '#ff9800') : ''}
+        ${data.custom_count ? statCard(data.custom_count, t('integrations.stat_custom'), 'custom', '#ff9800') : ''}
         ${data.app_count ? statCard(data.app_count, t('integrations.stat_apps'), 'apps', 'rgb(241,196,71)') : ''}
         ${statCard(data.unused_count, t('integrations.stat_unused'), 'unused', 'var(--error-color,#ef5350)')}
         ${data.update_count ? statCard(data.update_count, t('integrations.stat_updates'), 'updates', 'var(--warning-color,#ff9800)') : ''}
@@ -12341,13 +12346,14 @@ ${CONFIG_TAB_CSS}
     const t = (k, p) => this.t(k, p);
     const esc = (s) => this.escapeHtml(s);
 
+    const typeLabel = this._integrationTypeLabels();
     const TYPE_CFG = {
-      hacs:       { color: '#9c27b0', bg: 'rgba(156,39,176,0.08)', label: this._integrationsStore().toUpperCase(), icon: 'puzzle' },
-      custom:     { color: '#ff9800', bg: 'rgba(255,152,0,0.08)',   label: 'CUSTOM', icon: 'code-tags' },
-      core:       { color: '#2196f3', bg: 'rgba(33,150,243,0.08)',  label: 'CORE',   icon: 'home-assistant' },
-      hacs_card:  { color: '#e91e63', bg: 'rgba(233,30,99,0.08)',   label: 'CARD',   icon: 'card-outline' },
-      hacs_theme: { color: '#4caf50', bg: 'rgba(76,175,80,0.08)',   label: 'THEME',  icon: 'palette' },
-      app:        { color: 'rgb(241,196,71)', bg: 'rgba(241,196,71,0.10)', label: 'APP', icon: 'package-variant' },
+      hacs:       { color: '#9c27b0', bg: 'rgba(156,39,176,0.08)', label: typeLabel.hacs, icon: 'puzzle' },
+      custom:     { color: '#ff9800', bg: 'rgba(255,152,0,0.08)',   label: typeLabel.custom, icon: 'code-tags' },
+      core:       { color: '#2196f3', bg: 'rgba(33,150,243,0.08)',  label: typeLabel.core,   icon: 'home-assistant' },
+      hacs_card:  { color: '#e91e63', bg: 'rgba(233,30,99,0.08)',   label: typeLabel.hacs_card, icon: 'card-outline' },
+      hacs_theme: { color: '#4caf50', bg: 'rgba(76,175,80,0.08)',   label: typeLabel.hacs_theme, icon: 'palette' },
+      app:        { color: 'rgb(241,196,71)', bg: 'rgba(241,196,71,0.10)', label: typeLabel.app, icon: 'package-variant' },
     };
 
     const filter = this._integrationsFilter || 'all';
@@ -12431,7 +12437,7 @@ ${CONFIG_TAB_CSS}
           <div style="flex:1;min-width:160px;">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <span style="font-weight:600;font-size:13px;">${esc(i.name)}</span>
-              <span style="font-size:9px;background:${tc.color};color:white;border-radius:4px;padding:1px 6px;font-weight:600;">${tc.label}</span>
+              <span style="font-size:9px;background:${tc.color};color:white;border-radius:4px;padding:1px 6px;font-weight:600;text-transform:uppercase;">${tc.label}</span>
               ${useBadge}
               ${updateBadge}
               ${orphanBadge}
@@ -12534,47 +12540,51 @@ ${CONFIG_TAB_CSS}
     if (!this._integrationsData) return;
     const data = this._integrationsData;
     const items = data.integrations || [];
-    const store = this._integrationsStore();
-    const typeLabel = { hacs: store.toUpperCase(), custom: 'CUSTOM', core: 'CORE', hacs_card: 'CARD', hacs_theme: 'THEME', app: 'APP' };
+    const typeLabel = this._integrationTypeLabels();
+    const t = (k, p) => this.t(k, p);
 
     const lines = [];
-    lines.push('# HACA — Integration Monitor Report');
+    lines.push(`# HACA — ${t('integrations.report_title')}`);
     lines.push('');
-    lines.push(`Generated: ${new Date().toLocaleString()}`);
+    lines.push(`${t('report.generated')}: ${new Date().toLocaleString()}`);
     lines.push('');
 
     // Summary
-    lines.push('## Summary');
+    lines.push(`## ${t('integrations.report_summary')}`);
     lines.push('');
-    lines.push(`| Metric | Count |`);
-    lines.push(`|--------|-------|`);
-    lines.push(`| Total integrations | ${data.total} |`);
-    lines.push(`| ${store} integrations | ${data.hacs_count} |`);
-    lines.push(`| Core integrations | ${data.core_count} |`);
-    if (data.custom_count) lines.push(`| Custom integrations | ${data.custom_count} |`);
-    if (data.card_count) lines.push(`| ${store} cards | ${data.card_count} |`);
-    if (data.theme_count) lines.push(`| ${store} themes | ${data.theme_count} |`);
-    if (data.app_count) lines.push(`| Apps (add-ons) | ${data.app_count} |`);
-    lines.push(`| **Unused** | **${data.unused_count}** |`);
-    if (data.update_count) lines.push(`| Updates available | ${data.update_count} |`);
+    lines.push(`| ${t('report.metric')} | ${t('integrations.report_count')} |`);
+    lines.push('|--------|-------|');
+    lines.push(`| ${t('integrations.stat_total')} | ${data.total} |`);
+    lines.push(`| ${typeLabel.hacs} | ${data.hacs_count} |`);
+    lines.push(`| ${typeLabel.core} | ${data.core_count} |`);
+    if (data.custom_count) lines.push(`| ${t('integrations.stat_custom')} | ${data.custom_count} |`);
+    if (data.card_count) lines.push(`| ${t('integrations.stat_cards')} | ${data.card_count} |`);
+    if (data.theme_count) lines.push(`| ${t('integrations.stat_themes')} | ${data.theme_count} |`);
+    if (data.app_count) lines.push(`| ${t('integrations.stat_apps')} | ${data.app_count} |`);
+    lines.push(`| **${t('integrations.stat_unused')}** | **${data.unused_count}** |`);
+    if (data.update_count) lines.push(`| ${t('integrations.stat_updates')} | ${data.update_count} |`);
     lines.push('');
 
     // Group by type
     const groups = {};
     for (const i of items) {
-      const t = i.type || 'unknown';
-      if (!groups[t]) groups[t] = [];
-      groups[t].push(i);
+      const type = i.type || 'unknown';
+      if (!groups[type]) groups[type] = [];
+      groups[type].push(i);
     }
 
+    const columns = [
+      t('tables.name'), t('integrations.col_domain'), t('integrations.col_version'),
+      t('tables.status_col'), t('stats.entities'), t('integrations.col_age'),
+    ];
     for (const [type, list] of Object.entries(groups)) {
-      lines.push(`## ${typeLabel[type] || type.toUpperCase()} (${list.length})`);
+      lines.push(`## ${typeLabel[type] || type} (${list.length})`);
       lines.push('');
-      lines.push('| Name | Domain | Version | Status | Entities | Age |');
+      lines.push(`| ${columns.join(' | ')} |`);
       lines.push('|------|--------|---------|--------|----------|-----|');
       for (const i of list) {
-        const status = i.in_use ? '✅ In use' : '❌ Unused';
-        const age = i.age_days != null ? `${i.age_days}d` : '—';
+        const status = i.in_use ? `✅ ${t('integrations.in_use')}` : `❌ ${t('integrations.unused')}`;
+        const age = i.age_days != null ? t('integrations.age_days', { days: i.age_days }) : '—';
         const ver = i.version || '—';
         const upd = i.update_available ? ` → ${i.available_version}` : '';
         lines.push(`| ${i.name} | \`${i.domain}\` | ${ver}${upd} | ${status} | ${i.entity_count || 0} | ${age} |`);
@@ -12585,11 +12595,11 @@ ${CONFIG_TAB_CSS}
     // Unused section
     const unused = items.filter(i => !i.in_use);
     if (unused.length > 0) {
-      lines.push('## ⚠️ Unused Integrations');
+      lines.push(`## ⚠️ ${t('integrations.stat_unused')}`);
       lines.push('');
       for (const i of unused) {
-        const orphan = (i.entity_count > 0 && i.config_entries === 0) ? ' — ⚠️ ORPHAN ENTITIES' : '';
-        lines.push(`- **${i.name}** (\`${i.domain}\`) — ${typeLabel[i.type] || i.type}${i.entity_count ? `, ${i.entity_count} entities` : ''}${orphan}`);
+        const orphan = (i.entity_count > 0 && i.config_entries === 0) ? ` — ⚠️ ${t('integrations.orphan')}` : '';
+        lines.push(`- **${i.name}** (\`${i.domain}\`) — ${typeLabel[i.type] || i.type}${i.entity_count ? `, ${i.entity_count} ${t('integrations.entities')}` : ''}${orphan}`);
       }
       lines.push('');
     }
@@ -12707,7 +12717,9 @@ var COMPLIANCE_TYPE_TEXT_COLORS = {
  */
 function complianceMessage(issue, t) {
   if (!issue.message_key) return issue.message || '';
-  var raw = t('compliance_messages.' + issue.message_key) || issue.message || '';
+  var key = 'compliance_messages.' + issue.message_key;
+  var raw = t(key);
+  if (raw === key) raw = issue.message || '';  // t() answers a key it does not know with the key
   var params = issue.message_params || {};
   return raw.replace(/\{(\w+)\}/g, function(_, k) {
     return String(params[k] !== undefined ? params[k] : '{' + k + '}');
