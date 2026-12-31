@@ -103,7 +103,7 @@
             <textarea name="reason" rows="2" maxlength="500" style="${field}resize:vertical;">${this.escapeHtml(issue.ignore_reason || '')}</textarea>
           </label>
         </div>
-        <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;">
           <button type="button" data-part="cancel" style="${button}background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);">${this.t('actions.cancel')}</button>
           <button type="submit" style="${button}background:var(--primary-color);color:white;border:none;">${this.t('ignore.button')}</button>
         </div>

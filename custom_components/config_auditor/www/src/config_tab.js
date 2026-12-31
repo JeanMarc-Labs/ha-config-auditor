@@ -366,7 +366,7 @@ function renderConfigTab(options, lang, t, floors, esc) {
     '<div style="margin-top:12px;padding:10px 14px;background:var(--secondary-background-color);border-radius:8px;font-size:11px;color:var(--secondary-text-color);line-height:1.9;">' +
     t('config.filter_in_ha_logs') + ' <code>custom_components.config_auditor</code><br>' +
     t('config.persist_hint') + ' <code>configuration.yaml</code> :<br>' +
-    '<code style="display:block;margin-top:4px;padding:6px 8px;background:rgba(0,0,0,0.1);border-radius:4px;white-space:pre;">logger:\n  logs:\n    custom_components.config_auditor: debug</code>' +
+    '<code style="display:block;margin-top:4px;padding:6px 8px;background:rgba(0,0,0,0.1);border-radius:4px;white-space:pre;overflow-x:auto;">logger:\n  logs:\n    custom_components.config_auditor: debug</code>' +
     '</div>' +
     '</div>' +
 
@@ -459,6 +459,7 @@ function renderConfigTab(options, lang, t, floors, esc) {
 }
 
 // ─── CSS ──────────────────────────────────────────────────────────────────
+// Read by the <style> of core.js: there is no other copy.
 
 var CONFIG_TAB_CSS = `
   .cfg-root { max-width: 860px; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 20px; }
@@ -466,11 +467,11 @@ var CONFIG_TAB_CSS = `
   .cfg-header-title { font-size: 1.2em; font-weight: 700; color: var(--primary-text-color); }
   .cfg-header-sub { font-size: 0.85em; color: var(--secondary-text-color); margin-top: 2px; }
   .cfg-section { background: var(--card-background-color); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: hidden; }
-  .cfg-section-title { display: flex; align-items: center; gap: 8px; padding: 16px 20px 12px; font-weight: 700; font-size: 0.9em; color: var(--primary-color); text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--divider-color); }
+  .cfg-section-title { overflow-wrap: anywhere; display: flex; align-items: center; gap: 8px; padding: 16px 20px 12px; font-weight: 700; font-size: 0.9em; color: var(--primary-color); text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--divider-color); }
   .cfg-section-hint { font-size: 0.82em; color: var(--secondary-text-color); padding: 10px 20px; background: rgba(var(--rgb-primary-color,33,150,243),0.04); border-bottom: 1px solid var(--divider-color); line-height: 1.5; }
   .cfg-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 16px; border-bottom: 1px solid var(--divider-color); }
   .cfg-row:last-child { border-bottom: none; }
-  .cfg-row-label { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .cfg-row-label { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .cfg-row-label > span:first-child { font-size: 0.92em; color: var(--primary-text-color); }
   .cfg-row-hint { font-size: 0.78em; color: var(--secondary-text-color); }
   .cfg-input { width: 90px; padding: 8px 12px; border: 1.5px solid var(--divider-color); border-radius: 8px; background: var(--primary-background-color); color: var(--primary-text-color); font-size: 0.9em; text-align: center; flex-shrink: 0; transition: border-color 0.2s; }
@@ -488,11 +489,11 @@ var CONFIG_TAB_CSS = `
   .cfg-categories-root { padding: 0 0 8px; }
   .cfg-cat-section { border-bottom: 1px solid var(--divider-color); }
   .cfg-cat-section:last-child { border-bottom: none; }
-  .cfg-cat-section-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: rgba(var(--rgb-primary-color,33,150,243),0.04); cursor: pointer; }
+  .cfg-cat-section-header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 12px 20px; background: rgba(var(--rgb-primary-color,33,150,243),0.04); cursor: pointer; }
   .cfg-cat-header-left { display: flex; align-items: center; gap: 10px; }
   .cfg-cat-section-title { font-weight: 700; font-size: 0.88em; color: var(--primary-text-color); }
   .cfg-cat-count { font-size: 0.78em; color: var(--secondary-text-color); margin-left: 4px; }
-  .cfg-cat-header-actions { display: flex; gap: 6px; }
+  .cfg-cat-header-actions { display: flex; flex-wrap: wrap; gap: 6px; }
   .cfg-cat-all-btn { font-size: 0.75em; padding: 3px 8px; border: 1px solid var(--divider-color); border-radius: 4px; background: var(--card-background-color); color: var(--secondary-text-color); cursor: pointer; }
   .cfg-cat-all-btn:hover { background: var(--primary-background-color); color: var(--primary-text-color); }
   .cfg-type-list { display: flex; flex-direction: column; }
@@ -504,13 +505,13 @@ var CONFIG_TAB_CSS = `
   .cfg-badge { font-size: 0.72em; padding: 1px 6px; border-radius: 3px; margin-left: 6px; font-weight: 600; vertical-align: middle; }
   .cfg-badge-fix { background: rgba(34,197,94,0.15); color: #15803d; border: 1px solid rgba(34,197,94,0.4); }
   /* ── Actions ── */
-  .cfg-actions { display: flex; gap: 12px; justify-content: flex-end; padding: 8px 0; flex-wrap: wrap; }
-  .cfg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border-radius: 8px; font-size: 0.9em; font-weight: 600; cursor: pointer; border: none; transition: background 0.2s, transform 0.1s; white-space: nowrap; height: 40px; box-sizing: border-box; }
+  .cfg-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; padding: 8px 0; }
+  .cfg-btn { max-width: 100%; white-space: normal; display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px; font-size: 0.9em; font-weight: 600; cursor: pointer; border: none; transition: background 0.2s, transform 0.1s; }
   .cfg-btn:active { transform: scale(0.97); }
   .cfg-btn-primary { background: var(--primary-color); color: white; border-color: transparent; }
   .cfg-btn-primary:hover { background: var(--primary-color); color: white; filter: brightness(1.1); border-color: transparent; }
   .cfg-btn-secondary { background: var(--card-background-color); color: var(--primary-text-color); border: 1.5px solid var(--divider-color); }
-  .cfg-btn-secondary:hover { background: var(--primary-color); color: white; border-color: var(--primary-color); }
+  .cfg-btn-secondary:hover { background: color-mix(in srgb, var(--error-color, #ef5350) 15%, transparent); color: var(--error-color, #ef5350); border-color: var(--error-color, #ef5350); }
   .cfg-save-status { padding: 12px 20px; border-radius: 8px; font-size: 0.88em; font-weight: 500; text-align: center; animation: fadeIn 0.2s ease-out; }
   .cfg-save-status.success { background: rgba(34,197,94,0.15); color: #15803d; border: 1px solid rgba(34,197,94,0.3); }
   .cfg-save-status.error { background: rgba(239,68,68,0.12); color: #dc2626; border: 1px solid rgba(239,68,68,0.3); }

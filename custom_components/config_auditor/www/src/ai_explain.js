@@ -147,7 +147,7 @@
 
       card._updateContent(`
         <div style="padding: 24px;">
-            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--divider-color); padding-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--divider-color); padding: 0 32px 16px 0;">
                 ${_icon("robot", 48)}
                 <div>
                     <h2 style="margin: 0;">${this.t('modals.ai_analysis')}</h2>
@@ -208,7 +208,7 @@
         <div style="display:flex;flex-direction:column;height:100%;max-height:90vh;">
 
           <!-- Header -->
-          <div style="padding:20px 60px 20px 24px;border-bottom:1px solid var(--divider-color);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;">
+          <div style="padding:20px 60px 20px 24px;border-bottom:1px solid var(--divider-color);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;">
             <div style="display:flex;align-items:center;gap:12px;">
               ${_icon("robot", 36)}
               <div>
@@ -238,9 +238,7 @@
               <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--secondary-text-color);margin-bottom:8px;">
                 ${_icon("lightbulb-outline", 14)} ${this.t('ai_explain.analysis_title')}
               </div>
-              <div style="background:var(--secondary-background-color);padding:16px;border-radius:12px;line-height:1.7;font-size:14px;white-space:pre-wrap;border-left:4px solid var(--primary-color);">
-                ${this.escapeHtml(explanation)}
-              </div>
+              <div style="background:var(--secondary-background-color);padding:16px;border-radius:12px;line-height:1.7;font-size:14px;white-space:pre-wrap;border-left:4px solid var(--primary-color);">${this.escapeHtml(explanation)}</div>
             </div>
 
             ${hasProposal ? `

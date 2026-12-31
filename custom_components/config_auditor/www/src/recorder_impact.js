@@ -55,7 +55,7 @@
         <td style="padding:8px 6px;text-align:center;font-size:14px;">${rank}</td>
         <td style="padding:8px 10px;max-width:240px;">
           <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${this.escapeHtml(a.alias)}">${this.escapeHtml(a.alias)}</div>
-          <div style="font-size:11px;color:var(--secondary-text-color);">${this.escapeHtml(a.entity_id)}</div>
+          <div style="font-size:11px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${this.escapeHtml(a.entity_id)}">${this.escapeHtml(a.entity_id)}</div>
           <div style="margin-top:4px;height:4px;background:var(--divider-color);border-radius:2px;overflow:hidden;">
             <div style="width:${barPct}%;height:100%;background:${i < 3 ? '#ef5350' : '#ffa726'};border-radius:2px;"></div>
           </div>
@@ -73,9 +73,9 @@
       </h4>
       <div style="background:rgba(76,175,80,0.08);border-radius:10px;padding:14px;border:1px solid rgba(76,175,80,0.2);">
         ${excludes.slice(0, 10).map(s => `
-          <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--divider-color);">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 0;border-bottom:1px solid var(--divider-color);">
             ${_icon('code-tags', 14, '#4caf50')}
-            <code style="flex:1;font-size:12px;">${this.escapeHtml(s.entity_id)}</code>
+            <code style="flex:1 1 180px;min-width:0;overflow-wrap:anywhere;font-size:12px;">${this.escapeHtml(s.entity_id)}</code>
             <span style="font-size:12px;color:var(--secondary-text-color);">${s.writes_per_day}${this.t('recorder_impact.unit_day')}</span>
             <span style="font-size:12px;color:#4caf50;font-weight:600;">−${s.mb_saved_per_year} MB${this.t('recorder_impact.unit_year')}</span>
           </div>`).join('')}

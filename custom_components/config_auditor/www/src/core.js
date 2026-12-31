@@ -629,6 +629,9 @@
             color: inherit;
             pointer-events: none;
           }
+          /* The windows hold entity_ids, each one long word. */
+          .modal-content-wrapper { overflow-wrap: anywhere; }
+          .haca-modal button, #haca-purge-modal button { overflow-wrap: normal; }
           .haca-modal button {
             cursor: pointer;
             transition: filter 0.15s ease, transform 0.1s ease;
@@ -1305,7 +1308,9 @@
           border-left: 6px solid var(--primary-color);
           border-radius: 12px;
           transition: all 0.2s ease;
+          overflow-wrap: anywhere; /* an entity_id is one long word */
         }
+        .issue-item button { overflow-wrap: normal; }
         .issue-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
         .issue-item.high   { border-left-color: var(--error-color, #ef5350); background: rgba(239,83,80,0.02); }
         .issue-item.medium { border-left-color: var(--warning-color, #ffa726); background: rgba(255,167,38,0.02); }
@@ -1428,7 +1433,7 @@
         .xray-tag.missing { color: var(--primary-text-color); border-color: var(--error-color, #ef5350); }
         .xray-line .xray-marks { margin-left: auto; }
         .xray-sheet .issue-item { padding: 12px; margin: 10px 0; }
-        .xray-sheet .issue-main { flex-direction: column; gap: 10px; }
+        .xray-sheet .issue-main { flex-direction: column; align-items: stretch; gap: 10px; }
         .xray-sheet .issue-btns { max-width: 100%; justify-content: flex-start; }
         .xray-sheet .issue-btns button { padding: 7px 12px; font-size: 12px; }
         .xray-sheet .ignored-row { flex-direction: column; align-items: stretch; }
@@ -1576,10 +1581,10 @@
           .actions button { flex: 1; justify-content: center; }
 
           /* Stats: 2-col grid */
-          .stats { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+          .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
           .stat-card { padding: 12px; gap: 4px; }
           .stat-value { font-size: 28px; }
-          .stat-label { font-size: 10px; }
+          .stat-label { min-width: 0; overflow-wrap: anywhere; font-size: 10px; }
           .stat-desc { display: none; }
 
           /* Top-level tabs: keep labels visible at < 600px via icon-only already */
@@ -1592,7 +1597,8 @@
           .issue-list { padding: 6px 10px 16px; }
           .issue-item { padding: 12px; margin: 10px 0; }
           .object-issues { padding: 0 8px; }
-          .issue-main { flex-direction: column; gap: 10px; }
+          .issue-main { flex-direction: column; align-items: stretch; gap: 10px; }
+          .issue-entity { white-space: normal; }
           .issue-btns { width: 100%; max-width: 100%; }
           .issue-btns button { flex: 1; justify-content: center; }
           .ignored-row { flex-direction: column; align-items: stretch; }
@@ -1618,6 +1624,9 @@
           .filter-bar { padding: 8px 12px; gap: 8px; }
           .export-csv-btn { margin-left: 0; width: 100%; justify-content: center; }
 
+          /* So that the Diff button of each line is on the screen */
+          .history-scroll th, .history-scroll td { padding-left: 4px !important; padding-right: 4px !important; }
+
           /* Tables → card view */
           .table-wrap { display: none; }
           .mobile-cards { display: block; }
@@ -1633,60 +1642,8 @@
             border-radius: 16px 16px 0 0 !important;
           }
         }
-        /* ── Config tab (injected from config_tab.js) ─── */
-  .cfg-root { max-width: 860px; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 20px; }
-  .cfg-header { display: flex; align-items: center; gap: 16px; padding: 20px 24px; background: var(--card-background-color); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-  .cfg-header-title { font-size: 1.2em; font-weight: 700; color: var(--primary-text-color); }
-  .cfg-header-sub { font-size: 0.85em; color: var(--secondary-text-color); margin-top: 2px; }
-  .cfg-section { background: var(--card-background-color); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: hidden; }
-  .cfg-section-title { display: flex; align-items: center; gap: 8px; padding: 16px 20px 12px; font-weight: 700; font-size: 0.9em; color: var(--primary-color); text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--divider-color); }
-  .cfg-section-hint { font-size: 0.82em; color: var(--secondary-text-color); padding: 10px 20px; background: rgba(var(--rgb-primary-color,33,150,243),0.04); border-bottom: 1px solid var(--divider-color); line-height: 1.5; }
-  .cfg-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 16px; border-bottom: 1px solid var(--divider-color); }
-  .cfg-row:last-child { border-bottom: none; }
-  .cfg-row-label { display: flex; flex-direction: column; gap: 3px; flex: 1; }
-  .cfg-row-label > span:first-child { font-size: 0.92em; color: var(--primary-text-color); }
-  .cfg-row-hint { font-size: 0.78em; color: var(--secondary-text-color); }
-  .cfg-input { width: 90px; padding: 8px 12px; border: 1.5px solid var(--divider-color); border-radius: 8px; background: var(--primary-background-color); color: var(--primary-text-color); font-size: 0.9em; text-align: center; flex-shrink: 0; transition: border-color 0.2s; }
-  .cfg-input:focus { outline: none; border-color: var(--primary-color); }
-  .cfg-toggle { position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0; cursor: pointer; }
-  .cfg-toggle-sm { width: 40px; height: 22px; }
-  .cfg-toggle input { opacity: 0; width: 0; height: 0; }
-  .cfg-toggle-slider { position: absolute; inset: 0; background: var(--disabled-text-color,#bbb); border-radius: 26px; transition: 0.25s; }
-  .cfg-toggle-slider::before { content: ''; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.25s; box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
-  .cfg-toggle-sm .cfg-toggle-slider::before { height: 16px; width: 16px; left: 3px; bottom: 3px; }
-  .cfg-toggle input:checked + .cfg-toggle-slider { background: var(--primary-color); }
-  .cfg-toggle input:checked + .cfg-toggle-slider::before { transform: translateX(22px); }
-  .cfg-toggle-sm input:checked + .cfg-toggle-slider::before { transform: translateX(18px); }
-  /* ── Issue type list ── */
-  .cfg-categories-root { padding: 0 0 8px; }
-  .cfg-cat-section { border-bottom: 1px solid var(--divider-color); }
-  .cfg-cat-section:last-child { border-bottom: none; }
-  .cfg-cat-section-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: rgba(var(--rgb-primary-color,33,150,243),0.04); cursor: pointer; }
-  .cfg-cat-header-left { display: flex; align-items: center; gap: 10px; }
-  .cfg-cat-section-title { font-weight: 700; font-size: 0.88em; color: var(--primary-text-color); }
-  .cfg-cat-count { font-size: 0.78em; color: var(--secondary-text-color); margin-left: 4px; }
-  .cfg-cat-header-actions { display: flex; gap: 6px; }
-  .cfg-cat-all-btn { font-size: 0.75em; padding: 3px 8px; border: 1px solid var(--divider-color); border-radius: 4px; background: var(--card-background-color); color: var(--secondary-text-color); cursor: pointer; }
-  .cfg-cat-all-btn:hover { background: var(--primary-background-color); color: var(--primary-text-color); }
-  .cfg-type-list { display: flex; flex-direction: column; }
-  .cfg-type-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 20px 9px 32px; gap: 12px; border-bottom: 1px solid var(--divider-color); transition: background 0.15s; cursor: default; }
-  .cfg-type-row:last-child { border-bottom: none; }
-  .cfg-type-row.disabled { opacity: 0.45; background: rgba(0,0,0,0.015); }
-  .cfg-type-row:hover { background: rgba(var(--rgb-primary-color,33,150,243),0.03); }
-  .cfg-type-label { font-size: 0.85em; color: var(--primary-text-color); flex: 1; }
-  .cfg-badge { font-size: 0.72em; padding: 1px 6px; border-radius: 3px; margin-left: 6px; font-weight: 600; vertical-align: middle; }
-  .cfg-badge-fix { background: rgba(34,197,94,0.15); color: #15803d; border: 1px solid rgba(34,197,94,0.4); }
-  /* ── Actions ── */
-  .cfg-actions { display: flex; gap: 12px; justify-content: flex-end; padding: 8px 0; }
-  .cfg-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px; font-size: 0.9em; font-weight: 600; cursor: pointer; border: none; transition: background 0.2s, transform 0.1s; }
-  .cfg-btn:active { transform: scale(0.97); }
-  .cfg-btn-primary { background: var(--primary-color); color: white; border-color: transparent; }
-  .cfg-btn-primary:hover { background: var(--primary-color); color: white; filter: brightness(1.1); border-color: transparent; }
-  .cfg-btn-secondary { background: var(--card-background-color); color: var(--primary-text-color); border: 1.5px solid var(--divider-color); }
-  .cfg-btn-secondary:hover { background: color-mix(in srgb, var(--error-color, #ef5350) 15%, transparent); color: var(--error-color, #ef5350); border-color: var(--error-color, #ef5350); }
-  .cfg-save-status { padding: 12px 20px; border-radius: 8px; font-size: 0.88em; font-weight: 500; text-align: center; animation: fadeIn 0.2s ease-out; }
-  .cfg-save-status.success { background: rgba(34,197,94,0.15); color: #15803d; border: 1px solid rgba(34,197,94,0.3); }
-  .cfg-save-status.error { background: rgba(239,68,68,0.12); color: #dc2626; border: 1px solid rgba(239,68,68,0.3); }
+        /* ── Config tab: its styles are in config_tab.js ─── */
+${CONFIG_TAB_CSS}
 
         /* ════════════════════════════════════════════════════════════════════
            DARK MODE OVERRIDES
@@ -2431,7 +2388,7 @@
             </div>
             <div id="history-summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;padding:0 20px 20px;"></div>
             <div style="padding:0 20px 20px;">
-              <div id="history-delete-bar" style="display:none;padding:8px 0 12px;display:flex;align-items:center;gap:10px;">
+              <div id="history-delete-bar" style="display:none;padding:8px 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
                 <span id="history-selected-count" style="font-size:13px;color:var(--secondary-text-color);"></span>
                 <button id="history-delete-selected" style="background:var(--error-color,#ef5350);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;">
                   ${_icon("delete-outline", 15)} ${this.t('misc.delete_selection')}
@@ -2440,6 +2397,7 @@
                   Tout supprimer
                 </button>
               </div>
+              <div class="history-scroll" style="overflow-x:auto;">
               <table style="width:100%;border-collapse:collapse;font-size:13px;" id="history-table">
                 <thead>
                   <tr style="border-bottom:2px solid var(--divider-color);">
@@ -2456,6 +2414,7 @@
                   <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--secondary-text-color);">${this.t('misc.loading')}</td></tr>
                 </tbody>
               </table>
+              </div>
             </div>
           </div><!-- /tab-history -->
 
@@ -2642,9 +2601,9 @@
 
           <!-- Predict detail modal -->
           <div id="predict-detail-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;">
-            <div style="background:var(--card-background-color);border-radius:14px;padding:20px;width:90%;max-width:480px;position:relative;">
-              <button id="predict-modal-close" style="position:absolute;top:10px;right:12px;background:none;border:none;cursor:pointer;font-size:20px;color:var(--secondary-text-color);">&#x2715;</button>
-              <h3 id="predict-modal-title" style="margin:0 0 12px;font-size:16px;font-weight:700;"></h3>
+            <div style="background:var(--card-background-color);border-radius:14px;padding:20px;width:90%;max-width:480px;position:relative;box-sizing:border-box;">
+              <button id="predict-modal-close" style="position:absolute;top:10px;right:12px;padding:4px 8px;background:none;border:none;cursor:pointer;font-size:20px;color:var(--secondary-text-color);">&#x2715;</button>
+              <h3 id="predict-modal-title" style="margin:0 0 12px;padding-right:36px;overflow-wrap:anywhere;font-size:16px;font-weight:700;"></h3>
               <div id="predict-modal-chart"></div>
               <div id="predict-modal-stats"></div>
             </div>
@@ -2736,9 +2695,9 @@
 
           <!-- ── History diff modal ─────────────────────────────────── -->
           <div id="history-diff-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:1000;align-items:center;justify-content:center;">
-            <div style="background:var(--card-background-color);border-radius:14px;padding:20px;width:95%;max-width:680px;max-height:85vh;overflow-y:auto;position:relative;">
-              <button id="history-diff-close" style="position:absolute;top:10px;right:12px;background:none;border:none;cursor:pointer;font-size:20px;color:var(--secondary-text-color);">&#x2715;</button>
-              <h3 style="margin:0 0 16px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;">
+            <div style="background:var(--card-background-color);border-radius:14px;padding:20px;width:95%;max-width:680px;max-height:85vh;overflow-y:auto;position:relative;box-sizing:border-box;">
+              <button id="history-diff-close" style="position:absolute;top:10px;right:12px;padding:4px 8px;background:none;border:none;cursor:pointer;font-size:20px;color:var(--secondary-text-color);">&#x2715;</button>
+              <h3 style="margin:0 0 16px;padding-right:36px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;">
                 ${_icon("source-branch-check", 18)} ${this.t('history.diff_title')}
               </h3>
               <div id="diff-modal-body"></div>
@@ -2770,7 +2729,7 @@
         return '<button class="chat-example-chip" data-example="' + safe + '"'
           + ' style="font-size:11px;padding:4px 10px;border-radius:16px;border:1px solid var(--divider-color);'
           + 'background:var(--card-background-color);color:var(--primary-text-color);cursor:pointer;'
-          + 'white-space:nowrap;transition:all 0.15s;display:inline-flex;align-items:center;gap:4px;"'
+          + 'white-space:normal;text-align:left;overflow-wrap:anywhere;transition:all 0.15s;display:inline-flex;align-items:center;gap:4px;"'
           + ' onmouseover="this.style.background=\'var(--primary-color)\';this.style.color=\'white\';this.style.borderColor=\'var(--primary-color)\';"'
           + ' onmouseout="this.style.background=\'var(--card-background-color)\';this.style.color=\'var(--primary-text-color)\';this.style.borderColor=\'var(--divider-color)\';">'
           + safe
@@ -4255,6 +4214,7 @@
           ${label}${sortArrow(key)}</button>`;
 
       listEl.innerHTML = `
+      <div style="overflow-x:auto;">
       <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:13px;">
         <thead>
           <tr style="border-bottom:2px solid var(--divider-color);text-align:left;">
@@ -4274,7 +4234,7 @@
               <td style="padding:8px 12px;">
                 <input type="checkbox" class="recorder-orphan-cb" data-entity="${this.escapeHtml(o.entity_id)}"${this._orphanSel.has(o.entity_id) ? ' checked' : ''}>
               </td>
-              <td style="padding:8px 12px;font-family:monospace;color:var(--primary-text-color);">
+              <td style="padding:8px 12px;min-width:150px;overflow-wrap:anywhere;font-family:monospace;color:var(--primary-text-color);">
                 ${this.escapeHtml(o.entity_id)}
                 ${o.has_stats ? '<span style="font-size:10px;background:var(--info-color,#26c6da);color:#fff;padding:1px 5px;border-radius:8px;margin-left:4px;">stats</span>' : ''}
               </td>
@@ -4292,6 +4252,7 @@
             </tr>`).join('')}
         </tbody>
       </table>
+      </div>
       <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
         <span style="font-size:12px;color:var(--secondary-text-color);">
           ${this.t('recorder.estimated_total', {mb, count})}
@@ -4407,7 +4368,7 @@
       const box = document.createElement('div');
       box.style.cssText = [
         'background:var(--card-background-color)', 'border-radius:12px', 'padding:28px',
-        'max-width:480px', 'width:90%', 'box-shadow:0 8px 40px rgba(0,0,0,0.3)',
+        'max-width:480px', 'width:90%', 'box-sizing:border-box', 'overflow-wrap:anywhere', 'box-shadow:0 8px 40px rgba(0,0,0,0.3)',
         'color:var(--primary-text-color)',
       ].join(';');
       box.innerHTML = `
@@ -4418,7 +4379,7 @@
         ${this.t('recorder.purge_confirm_body').replace('{count}', entityIds.length)}
       </p>
       <ul style="margin:0 0 20px;padding-left:16px;">${preview}${more}</ul>
-      <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;">
         <button id="haca-purge-cancel"
           style="padding:8px 18px;border-radius:6px;border:1px solid var(--divider-color);background:var(--secondary-background-color);color:var(--primary-text-color);cursor:pointer;font-size:14px;">
           ${this.t('actions.cancel')}

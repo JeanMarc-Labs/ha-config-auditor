@@ -275,9 +275,7 @@
             <div style="padding: 16px 60px 16px 16px; border-bottom: 1px solid var(--divider-color); display: flex; justify-content: space-between; align-items: center;">
                 <h2 style="margin:0">${esc(name)}</h2>
             </div>
-            <div style="padding: 16px; flex: 1; max-height: 60vh; overflow-y: auto; background: var(--secondary-background-color); font-family: monospace; white-space: pre-wrap; font-size: 13px;">
-                ${esc(data.type === 'json' ? JSON.stringify(data.content, null, 2) : data.content)}
-            </div>
+            <div style="padding: 16px; flex: 1; max-height: 60vh; overflow-y: auto; background: var(--secondary-background-color); font-family: monospace; white-space: pre-wrap; font-size: 13px;">${esc(data.type === 'json' ? JSON.stringify(data.content, null, 2) : data.content)}</div>
         `);
       } else {
         card._updateContent(`<div style="padding:20px;color:red">${this.t('notifications.error')}: ${esc(data.error)}</div>`);
