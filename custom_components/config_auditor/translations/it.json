@@ -508,6 +508,38 @@
           "description": "Tutta la configurazione dell'automazione, in YAML."
         }
       }
+    },
+    "replace_device": {
+      "name": "Sostituisci un dispositivo",
+      "description": "Dà a un nuovo dispositivo il posto di uno vecchio: nomi delle entità, automazioni, plance e cronologia. Lo simula soltanto, a meno che la simulazione non venga disattivata.",
+      "fields": {
+        "old_device": {
+          "name": "Vecchio dispositivo",
+          "description": "Il dispositivo da sostituire. I nomi delle sue entità finiranno con _old."
+        },
+        "new_device": {
+          "name": "Nuovo dispositivo",
+          "description": "Il dispositivo che prende il suo posto, già aggiunto a Home Assistant."
+        },
+        "pairs": {
+          "name": "Coppie di entità",
+          "description": "Quale nuova entità sostituisce quale vecchia, dove la proposta non va bene. Un valore vuoto lascia la vecchia entità senza sostituta."
+        },
+        "dry_run": {
+          "name": "Simulazione",
+          "description": "Mostra il risultato senza modificare nulla."
+        }
+      }
+    },
+    "undo_replace_device": {
+      "name": "Annulla la sostituzione di un dispositivo",
+      "description": "Rimette tutto com'era prima di una sostituzione.",
+      "fields": {
+        "replacement_id": {
+          "name": "ID della sostituzione",
+          "description": "Il replacement_id restituito quando il dispositivo è stato sostituito."
+        }
+      }
     }
   },
   "issues": {

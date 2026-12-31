@@ -508,6 +508,38 @@
           "description": "De volledige configuratie van de automatisering, in YAML."
         }
       }
+    },
+    "replace_device": {
+      "name": "Een apparaat vervangen",
+      "description": "Geeft een nieuw apparaat de plaats van een oud: entiteitsnamen, automatiseringen, dashboards en geschiedenis. Simuleert alleen, tenzij de simulatie wordt uitgezet.",
+      "fields": {
+        "old_device": {
+          "name": "Oud apparaat",
+          "description": "Het te vervangen apparaat. De namen van zijn entiteiten eindigen daarna op _old."
+        },
+        "new_device": {
+          "name": "Nieuw apparaat",
+          "description": "Het apparaat dat zijn plaats inneemt en al aan Home Assistant is toegevoegd."
+        },
+        "pairs": {
+          "name": "Entiteitsparen",
+          "description": "Welke nieuwe entiteit welke oude vervangt, waar het voorstel niet past. Een lege waarde laat de oude entiteit zonder vervanger."
+        },
+        "dry_run": {
+          "name": "Simulatie",
+          "description": "Toont het resultaat zonder iets te wijzigen."
+        }
+      }
+    },
+    "undo_replace_device": {
+      "name": "Vervanging van een apparaat ongedaan maken",
+      "description": "Zet alles terug zoals het vóór een vervanging was.",
+      "fields": {
+        "replacement_id": {
+          "name": "ID van de vervanging",
+          "description": "De replacement_id die bij het vervangen van het apparaat is teruggegeven."
+        }
+      }
     }
   },
   "issues": {

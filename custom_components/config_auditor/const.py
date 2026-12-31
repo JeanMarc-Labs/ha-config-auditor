@@ -32,6 +32,8 @@ SERVICE_FUZZY_SUGGESTIONS = "get_fuzzy_suggestions"
 SERVICE_PURGE_RECORDER_ORPHANS = "purge_recorder_orphans"
 SERVICE_FIX_DESCRIPTION = "fix_description"
 SERVICE_SUGGEST_DESCRIPTION = "suggest_description_ai"
+SERVICE_REPLACE_DEVICE = "replace_device"
+SERVICE_UNDO_REPLACE_DEVICE = "undo_replace_device"
 
 # Module Status
 MODULE_1_AUTOMATION_SCANNER = True  

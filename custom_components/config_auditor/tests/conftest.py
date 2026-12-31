@@ -292,6 +292,16 @@ def mock_hass_fr(tmp_path):
     return hass
 
 
+@pytest.fixture(autouse=True)
+def _no_texts_left_over(monkeypatch):
+    """Setting H.A.C.A up loads its texts for as long as Python runs: a test that
+    does it changed what the next ones read, depending on their order."""
+    import custom_components.config_auditor as haca
+
+    monkeypatch.setattr(haca, "_TS_CACHE", {})
+    monkeypatch.setattr(haca, "_TS_PANEL_CACHE", {})
+
+
 @pytest.fixture
 def server_texts(monkeypatch):
     """H.A.C.A's own texts, loaded as they are at startup: without them, a text is its key."""

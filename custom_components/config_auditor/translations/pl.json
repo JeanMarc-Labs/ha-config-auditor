@@ -508,6 +508,38 @@
           "description": "Cała konfiguracja automatyzacji w YAML."
         }
       }
+    },
+    "replace_device": {
+      "name": "Wymień urządzenie",
+      "description": "Daje nowemu urządzeniu miejsce starego: nazwy encji, automatyzacje, pulpity i historię. Tylko symuluje, chyba że symulacja zostanie wyłączona.",
+      "fields": {
+        "old_device": {
+          "name": "Stare urządzenie",
+          "description": "Urządzenie do wymiany. Nazwy jego encji będą się potem kończyć na _old."
+        },
+        "new_device": {
+          "name": "Nowe urządzenie",
+          "description": "Urządzenie, które zajmuje jego miejsce, dodane już do Home Assistant."
+        },
+        "pairs": {
+          "name": "Pary encji",
+          "description": "Która nowa encja zastępuje którą starą tam, gdzie propozycja nie pasuje. Pusta wartość pozostawia starą encję bez zastępstwa."
+        },
+        "dry_run": {
+          "name": "Symulacja",
+          "description": "Pokazuje wynik bez wprowadzania zmian."
+        }
+      }
+    },
+    "undo_replace_device": {
+      "name": "Cofnij wymianę urządzenia",
+      "description": "Przywraca wszystko do stanu sprzed wymiany.",
+      "fields": {
+        "replacement_id": {
+          "name": "ID wymiany",
+          "description": "Wartość replacement_id zwrócona podczas wymiany urządzenia."
+        }
+      }
     }
   },
   "issues": {

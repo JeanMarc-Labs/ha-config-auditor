@@ -22,6 +22,7 @@ from .const import (
     OPT_PROACTIVE_AGENT_ENABLED,
     OPT_LLM_API_ENABLED,
 )
+from .device_replacement import async_replace, async_undo
 from .health_score import SCORE_MODEL
 from .yaml_sources import skipped_note
 from .yaml_writer import (
@@ -187,6 +188,8 @@ def async_register_websocket_handlers(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, handle_xray_overview)
     websocket_api.async_register_command(hass, handle_xray_graph)
     websocket_api.async_register_command(hass, handle_xray_node)
+    websocket_api.async_register_command(hass, handle_replace_device)
+    websocket_api.async_register_command(hass, handle_undo_replace_device)
     _LOGGER.info("[HACA] WebSocket handlers registered")
 
 
@@ -2562,3 +2565,49 @@ async def handle_xray_node(
     except Exception as exc:
         _LOGGER.error("HACA xray_node error: %s", exc, exc_info=True)
         connection.send_error(msg["id"], "xray_error", str(exc))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "haca/replace_device",
+    vol.Required("old_device"): str,
+    vol.Required("new_device"): str,
+    # Old entity to new, or to nothing: what the user chose over the proposal.
+    vol.Optional("pairs"): {str: vol.Any(None, str)},
+    vol.Optional("dry_run", default=True): bool,
+    vol.Optional("token"): str,
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def handle_replace_device(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Preview the replacement of a device, or do it.
+
+    The preview carries a ``token``. Sent back with ``dry_run: false``, it makes
+    sure that what is done is what was shown.
+    """
+    _entry, coordinator = _get_coordinator(hass)
+    connection.send_result(msg["id"], await async_replace(
+        hass, msg["old_device"], msg["new_device"],
+        pairs=msg.get("pairs"), dry_run=msg["dry_run"], token=msg.get("token"),
+        index=(getattr(coordinator, "data", None) or {}).get("reference_index"),
+        context=connection.context(msg),
+    ))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "haca/undo_replace_device",
+    vol.Required("replacement_id"): str,
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def handle_undo_replace_device(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Put everything back as it was before a replacement."""
+    connection.send_result(msg["id"], await async_undo(
+        hass, msg["replacement_id"], context=connection.context(msg)))

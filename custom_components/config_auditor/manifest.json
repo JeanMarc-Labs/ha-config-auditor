@@ -4,6 +4,7 @@
   "after_dependencies": [
     "assist_pipeline",
     "backup",
+    "energy",
     "logbook",
     "lovelace",
     "recorder",

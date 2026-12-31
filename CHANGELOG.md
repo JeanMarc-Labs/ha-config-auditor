@@ -13,6 +13,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 - **The sheet of an object: who uses it, and what breaks without it** — in the X-ray, a click on a device or an area, or the new *X-ray* button of an issue, shows what uses the object, what it uses, its issues with their usual buttons, and what would break without it; the devices it is linked to are outlined in the house. The links are read at each scan in the automations, scripts, scenes, groups, blueprints and dashboards, down to the templates and the inputs of a blueprint.
 - **The X-ray as a list** — the new *House / List* switch shows the same house as a tree: floor, area, device, entities. A click on a line opens it with its sheet, and it is made for the keyboard and screen readers: the arrows go through it and open it, Enter opens the sheet.
 - **CSV and Markdown exports of the relations** — for the whole graph, in the bar of the *Dep. Graph* tab, and for one object, at the bottom of its sheet.
+- **Replace a device with another, in one action** — the `config_auditor.replace_device` action gives a new device the place of the old one: its entities take over the names, and automations, dashboards, helpers and history carry on without a break. It simulates first and shows every difference; if Home Assistant rejects a single change, nothing is written, and `config_auditor.undo_replace_device` puts everything back.
 
 ### Changed
 
@@ -34,7 +35,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 - **In the optimizer, the button of the *Blueprint* tab was out of its frame**, even on a computer.
 - **In the dark theme, the pattern fields of the *Configuration* tab stayed white**.
 - **Part of H.A.C.A was in French or in English, whatever the language** — whole parts of the panel (optimizer, comparison of two scans, battery predictions, redundancies, correction window…), the error messages, the two Lovelace cards, the severities in the reports, the types of issues in the Repairs of Home Assistant, and English words left in the middle of sentences. Everything now follows the language of the user, in the 13 languages; only the logs and what is written for AI agents stay in English.
-- **The actions of H.A.C.A were in English in Home Assistant, and seven of them had no description at all** — the 26 actions, their fields, the run modes and the attributes of the sensors now have a name and a description in the 13 languages. Their identifiers do not change.
+- **The actions of H.A.C.A were in English in Home Assistant, and seven of them had no description at all** — the 28 actions, their fields, the run modes and the attributes of the sensors now have a name and a description in the 13 languages. Their identifiers do not change.
 - **The *HACA overview* card overflowed when it was narrow, and ran over the card below in a *Sections* view** — it now goes down to two columns, and both cards take the height of their content. A size you set by hand is kept.
 - **The recommendations of a report were numbered 2, then 4** — each number was tied to one piece of advice.
 - **In the Compliance tab, a helper without an icon or an area showed `compliance_messages.helper_no_icon` instead of a sentence**.
