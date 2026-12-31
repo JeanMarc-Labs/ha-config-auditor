@@ -14,6 +14,7 @@ from homeassistant.helpers import entity_registry as er
 
 from . import device_conversion
 from .const import BACKUP_DIR
+from .translation_utils import notification_ts
 from .yaml_sources import iter_domain_files
 from .yaml_writer import (
     EditScan,
@@ -143,6 +144,16 @@ class RefactoringAssistant:
         # `[Errno 2] .../automations.yaml`. Each read-modify-write now locates
         # the holding file first and writes back only there.
 
+    def _text(self, key: str, **params: Any) -> str:
+        """One of the `fixes` texts, in the language of the notifications."""
+        return notification_ts(self.hass, "fixes", key, **params)
+
+    def _change_note(self, path: tuple, key: str, **params: Any) -> str:
+        """`Action 2: …`, or `Action 2 › choose[0].conditions[1]: …` for a nested block."""
+        head = self._text(f"label_{path[0]}", n=path[1])
+        nested = f" › {device_conversion.location(path[2:])}" if len(path) > 2 else ""
+        return f"{head}{nested}: {self._text(key, **params)}"
+
     # ── Locating the file that holds an entry ─────────────────────────────
     #   Everything below writes back to the one file a target actually lives
     #   in, resolved through the shared yaml_sources helpers, so a split
@@ -222,7 +233,7 @@ class RefactoringAssistant:
         if not automation_config:
             return {
                 "success": False,
-                "error": f"Automation {automation_id} not found"
+                "error": self._text("automation_not_found", automation_id=automation_id)
             }
 
         # A location naming no trigger, condition or action ("root") scopes nothing.
@@ -247,7 +258,7 @@ class RefactoringAssistant:
                 "section": block.path[0], "index": block.path[1],
                 "location": device_conversion.location(block.path),
             }
-            note = f"{device_conversion.label(block.path)}: {conversion.note}"
+            note = self._change_note(block.path, conversion.note, **conversion.params)
             if conversion.new is None:
                 skipped.append({**where, "reason": note})
             else:
@@ -296,7 +307,7 @@ class RefactoringAssistant:
         if not preview.get("changes"):
             return {
                 "success": False,
-                "error": "No changes to apply"
+                "error": self._text("nothing_to_change")
             }
             
         if dry_run:
@@ -306,12 +317,12 @@ class RefactoringAssistant:
                 "changes_applied": 0,
                 "dry_run": True,
                 "preview": preview,
-                "message": "Dry run complete. No changes applied."
+                "message": notification_ts(self.hass, "services_notif", "dry_run_no_changes")
             }
         
         scan = await self._async_locate_automation(automation_id)
         if not scan.found:
-            return {"success": False, "error": f"Automation not found: {automation_id}"}
+            return {"success": False, "error": self._text("automation_not_found", automation_id=automation_id)}
 
         try:
             automation = scan.entry
@@ -324,7 +335,7 @@ class RefactoringAssistant:
                 if path is None or not device_conversion.replace(automation, path, change["to"]):
                     return {
                         "success": False,
-                        "error": f"Automation {automation_id} changed since the preview; nothing was written",
+                        "error": self._text("changed_since_preview", automation_id=automation_id),
                     }
 
             # No reload here, so HA would only disable a broken conversion at
@@ -339,7 +350,7 @@ class RefactoringAssistant:
                 "automation_id": automation_id,
                 "changes_applied": len(preview["changes"]),
                 "backup_path": str(backup_path),
-                "message": "Changes applied successfully. Restart Home Assistant to apply."
+                "message": self._text("applied")
             }
 
         except RejectedByHomeAssistant as e:
@@ -364,7 +375,7 @@ class RefactoringAssistant:
         if not automation_config:
             return {
                 "success": False,
-                "error": f"Automation {automation_id} not found"
+                "error": self._text("automation_not_found", automation_id=automation_id)
             }
         
         current_mode = automation_config.get("mode", "single")
@@ -373,7 +384,7 @@ class RefactoringAssistant:
             "field": "mode",
             "from": current_mode,
             "to": new_mode,
-            "description": f"Change mode from '{current_mode}' to '{new_mode}'"
+            "description": self._text("change_mode", old=current_mode, new=new_mode)
         }]
         
         # Add max parameter for queued/parallel
@@ -383,7 +394,7 @@ class RefactoringAssistant:
                     "field": "max",
                     "from": None,
                     "to": 10,
-                    "description": "Add max parameter (default: 10)"
+                    "description": self._text("add_max")
                 })
         
         # Generate YAML previews
@@ -425,12 +436,12 @@ class RefactoringAssistant:
                 "new_mode": new_mode,
                 "dry_run": True,
                 "preview": preview,
-                "message": "Dry run complete. No changes applied."
+                "message": notification_ts(self.hass, "services_notif", "dry_run_no_changes")
             }
         
         scan = await self._async_locate_automation(automation_id)
         if not scan.found:
-            return {"success": False, "error": f"Automation not found: {automation_id}"}
+            return {"success": False, "error": self._text("automation_not_found", automation_id=automation_id)}
 
         try:
             automation = scan.entry
@@ -447,7 +458,7 @@ class RefactoringAssistant:
                 "automation_id": automation_id,
                 "new_mode": new_mode,
                 "backup_path": str(backup_path),
-                "message": "Mode changed successfully. Restart Home Assistant to apply."
+                "message": self._text("applied")
             }
 
         except RejectedByHomeAssistant as e:
@@ -462,7 +473,7 @@ class RefactoringAssistant:
         automation_config = await self._load_automation_by_id(automation_id)
         
         if not automation_config:
-            return {"success": False, "error": f"Automation {automation_id} not found"}
+            return {"success": False, "error": self._text("automation_not_found", automation_id=automation_id)}
             
         changes = []
         
@@ -490,11 +501,11 @@ class RefactoringAssistant:
                     "section": "condition",
                     "index": idx,
                     "to": new_condition,
-                    "description": f"Condition {idx}: Template → state condition ({parsed['entity_id']} is {parsed['state']})"
+                    "description": self._change_note(("condition", idx), "template_to_state", **parsed)
                 })
 
         if not changes:
-            return {"success": False, "error": "No simple template conditions found to fix"}
+            return {"success": False, "error": self._text("no_simple_template")}
 
         # Generate YAML previews
         import copy
@@ -531,12 +542,12 @@ class RefactoringAssistant:
                 "automation_id": automation_id,
                 "dry_run": True,
                 "preview": preview,
-                "message": "Dry run complete."
+                "message": notification_ts(self.hass, "services_notif", "dry_run_no_changes")
             }
             
         scan = await self._async_locate_automation(automation_id)
         if not scan.found:
-            return {"success": False, "error": f"Automation not found: {automation_id}"}
+            return {"success": False, "error": self._text("automation_not_found", automation_id=automation_id)}
 
         try:
             automation = scan.entry
@@ -560,7 +571,7 @@ class RefactoringAssistant:
                 "automation_id": automation_id,
                 "changes_applied": len(preview["changes"]),
                 "backup_path": str(backup_path),
-                "message": "Template fix applied successfully."
+                "message": self._text("applied")
             }
         except RejectedByHomeAssistant as e:
             _LOGGER.info("Template fix on %s not applied: %s", automation_id, e)
@@ -693,7 +704,7 @@ class RefactoringAssistant:
                 "restored_from": str(backup_file),
                 "restored_to": str(destination),
                 "backup_before_restore": pre_restore_backup,
-                "message": "Backup restored. Restart Home Assistant to apply."
+                "message": self._text("backup_restored")
             }
             
         except Exception as e:
@@ -742,7 +753,7 @@ class RefactoringAssistant:
             return {
                 "success": True,
                 "backup_path": str(backup_path),
-                "message": f"Backup created: {backup_path.name}"
+                "message": backup_path.name
             }
         except Exception as e:
             _LOGGER.error("Error creating backup: %s", e)
@@ -780,7 +791,7 @@ class RefactoringAssistant:
             return {
                 "success": True,
                 "deleted_file": backup_file.name,
-                "message": f"Backup deleted: {backup_file.name}"
+                "message": backup_file.name
             }
         except Exception as e:
             _LOGGER.error("Error deleting backup: %s", e)
@@ -877,7 +888,7 @@ class RefactoringAssistant:
         try:
             scan = await self._async_locate_automation(automation_id)
             if not scan.found:
-                return {"success": False, "error": f"Automation not found: {automation_id}"}
+                return {"success": False, "error": self._text("automation_not_found", automation_id=automation_id)}
             config = scan.entry
 
             changed = self._replace_entity_in_config(config, old_entity_id, new_entity_id)
@@ -1078,7 +1089,7 @@ class RefactoringAssistant:
                 "entity_id": entity_id,
                 "description": description,
                 "backup_path": str(backup_path),
-                "message": "Description saved. Reload automations/scripts to apply.",
+                "message": self._text("description_saved"),
             }
 
         except RejectedByHomeAssistant as exc:

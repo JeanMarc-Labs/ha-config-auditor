@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -33,6 +34,11 @@ FOLDERS = (INTEGRATION / "translations", INTEGRATION / "locale")
 # Below this length a match says nothing: "OK", "Wi-Fi", "{n}" and the like are
 # the same everywhere. The audit that opened this work used the same threshold.
 MIN_LENGTH = 12
+
+# …but a short word that this many languages share was never translated: "Error",
+# "Open" and "Copy YAML" sat below the threshold in 11 of the 12 until 1.9.1.
+SHARED_BY = 9
+PLACEHOLDER = re.compile(r"\{\w+\}")
 
 # {dotted key: (languages it is legitimately identical in, why)}. "*" means all.
 EXPECTED_IDENTICAL: dict[str, tuple[tuple[str, ...], str]] = {
@@ -54,6 +60,11 @@ EXPECTED_IDENTICAL: dict[str, tuple[tuple[str, ...], str]] = {
     "panel.complexity.triggers_label": (("nl",), "'triggers' is the Dutch plural"),
     "panel.pagination.page_of": (("fr",), "'Page {page} / {total}' is already French"),
     "panel.tabs.config": (("fr",), "'Configuration' is already French"),
+    "panel.optimizer.tab_modern": (("fr",), "'Modernisation' is the French word"),
+    "fixes.label_condition": (("fr",), "'Condition' is the French word"),
+    "title": (("*",), "the product name"),
+    "panel.title": (("*",), "the product name"),
+    "panel.misc.alias": (("*",), "Home Assistant's own word for it"),
 }
 
 
@@ -87,12 +98,17 @@ def find_untranslated() -> dict[str, list[str]]:
     """{language: [keys still carrying the English string]}, worst language first."""
     english = _load("en")
     languages = sorted(p.stem for p in FOLDERS[0].glob("*.json") if p.stem != "en")
+    others = {lang: _load(lang) for lang in languages}
+    shared = {
+        key for key, value in english.items()
+        if sum(char.isalpha() for char in PLACEHOLDER.sub("", value)) > 2
+        and sum(other.get(key) == value for other in others.values()) >= SHARED_BY
+    }
     out: dict[str, list[str]] = {}
-    for lang in languages:
-        other = _load(lang)
+    for lang, other in others.items():
         stale = [
             key for key, value in english.items()
-            if len(value) > MIN_LENGTH
+            if (len(value) > MIN_LENGTH or key in shared)
             and other.get(key) == value
             and not _expected(key, lang)
         ]

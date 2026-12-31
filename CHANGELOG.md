@@ -33,6 +33,8 @@ Versioning: [Semantic Versioning](https://semver.org/)
 - **On a phone, part of the panel went off the screen** — long names cut on the issue cards, the *Purge* button of the orphans of the database out of reach, fields and buttons of the *Configuration* tab, tables, windows, and the bar of the *Integrations* tab, whose search field was too narrow to type in. Everything now goes to the next line, or slides in its own frame for a table.
 - **In the optimizer, the button of the *Blueprint* tab was out of its frame**, even on a computer.
 - **In the dark theme, the pattern fields of the *Configuration* tab stayed white**.
+- **Part of the panel was in French or in English, whatever the language** — the optimizer, the comparison of two scans, the battery predictions, the impact on the database, the redundancies, the correction window, the Markdown export of the integrations, and three messages about the inputs of a blueprint. They now follow the language of the panel, in the 13 languages.
+- **In the Compliance tab, a helper without an icon or an area showed `compliance_messages.helper_no_icon` instead of a sentence**.
 
 ---
 ## [1.9.0] — 2026-12-30 — One precise issue can be ignored, with a reason and an end date, one page shows everything H.A.C.A ignores, and the panel says where to start

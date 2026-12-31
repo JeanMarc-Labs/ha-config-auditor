@@ -39,7 +39,9 @@ var COMPLIANCE_TYPE_TEXT_COLORS = {
  */
 function complianceMessage(issue, t) {
   if (!issue.message_key) return issue.message || '';
-  var raw = t('compliance_messages.' + issue.message_key) || issue.message || '';
+  var key = 'compliance_messages.' + issue.message_key;
+  var raw = t(key);
+  if (raw === key) raw = issue.message || '';  // t() answers a key it does not know with the key
   var params = issue.message_params || {};
   return raw.replace(/\{(\w+)\}/g, function(_, k) {
     return String(params[k] !== undefined ? params[k] : '{' + k + '}');

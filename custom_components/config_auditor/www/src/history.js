@@ -262,7 +262,7 @@
       card(this.t('history.avg'), avg + '%'),
       trend7 !== null
         ? card(this.t('history.trend_7d'),
-            (trend7 >= 0 ? '+' : '') + trend7 + ' pts',
+            this.t('score.points', { n: (trend7 >= 0 ? '+' : '') + trend7 }),
             trend7 > 0 ? '#4caf50' : trend7 < 0 ? '#ef5350' : 'var(--secondary-text-color)')
         : '',
       card(this.t('history.scans'), history.length),
@@ -311,7 +311,7 @@
         <td style="padding:8px 10px;text-align:center;">${entry.total ?? '—'}</td>
         <td style="padding:6px 8px;text-align:center;">
           <button class="history-diff-btn" data-ts="${tsEsc}" style="background:none;border:1px solid var(--divider-color);border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11px;color:var(--primary-color);display:flex;align-items:center;gap:4px;">
-            ${_icon('source-branch-check', 12)} Diff
+            ${_icon('source-branch-check', 12)} ${this.t('history.diff_btn')}
           </button>
         </td>
       </tr>`;
@@ -506,7 +506,7 @@
       const sign  = d.delta > 0 ? '+' : '';
       const bg    = d.delta < 0 ? 'rgba(76,175,80,0.08)' : d.delta > 0 ? 'rgba(239,83,80,0.08)' : 'var(--secondary-background-color)';
       return `<div style="background:${bg};border-radius:8px;padding:8px 12px;text-align:center;border:1px solid var(--divider-color);">
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--secondary-text-color);margin-bottom:2px;">${catLabels[cat] || cat}</div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--secondary-text-color);margin-bottom:2px;overflow-wrap:anywhere;">${catLabels[cat] || cat}</div>
         <div style="font-size:18px;font-weight:800;">${d.new}</div>
         <div style="font-size:12px;color:${color};font-weight:600;">${sign}${d.delta}</div>
       </div>`;
@@ -543,7 +543,7 @@
       </div>`;
 
     body.innerHTML = headerHtml
-      + `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-bottom:8px;">${catCells}</div>`
+      + `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:8px;">${catCells}</div>`
       + issuesHtml
       + exportBtns;
 

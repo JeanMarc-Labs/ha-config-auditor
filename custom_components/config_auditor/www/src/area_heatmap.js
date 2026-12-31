@@ -47,7 +47,7 @@
                title="${this.escapeHtml(s.area_name)}">${this.escapeHtml(s.area_name)}</div>
           <div style="font-size:26px;font-weight:800;color:${textColor};line-height:1;">${h}</div>
           <div style="font-size:11px;color:var(--secondary-text-color);margin-top:3px;">
-            ${s.auto_count} auto · Ø${s.avg_score}
+            ${s.auto_count} ${this.t('area_complexity.automations')} · Ø${s.avg_score}
             ${s.high_complexity > 0 ? `<span style="color:#ef5350;font-weight:600;margin-left:4px;">⬆${s.high_complexity}</span>` : ''}
           </div>
         </div>`;

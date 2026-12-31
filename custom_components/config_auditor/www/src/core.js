@@ -782,7 +782,7 @@
         </style>
         <div class="haca-logo">H.A.C.A</div>
         <div class="haca-spinner"></div>
-        <div class="haca-msg">Home Assistant Config Auditor<br><span class="haca-dots">Loading</span></div>
+        <div class="haca-msg">Home Assistant Config Auditor<br><span class="haca-dots">${this.escapeHtml(this._hass?.localize?.('ui.common.loading') || 'Loading')}</span></div>
       `;
       document.body.appendChild(el);
     }
@@ -1756,7 +1756,7 @@ ${CONFIG_TAB_CSS}
         }      </style>
       <div class="container">
         <div class="header">
-          <button class="haca-back-btn" id="haca-back" title="Menu">${_icon("menu")}</button>
+          <button class="haca-back-btn" id="haca-back" title="${this.escapeHtml(this.hass?.localize?.('ui.sidebar.sidebar_toggle') || 'Menu')}">${_icon("menu")}</button>
           <div class="header-title">
             <img id="haca-logo" src="" width="42" height="42" style="flex-shrink:0;border-radius:8px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3));transition:opacity 0.2s;" alt="HACA">
             <div>
@@ -1793,7 +1793,7 @@ ${CONFIG_TAB_CSS}
                     </linearGradient>
                   </defs>
                   <text x="50%" y="50%" text-anchor="middle" fill="var(--secondary-text-color)"
-                    font-size="10" dominant-baseline="middle">Historique…</text>
+                    font-size="10" dominant-baseline="middle">${this.t('misc.loading')}</text>
                 </svg>
               </div>
             </div>
@@ -2394,7 +2394,7 @@ ${CONFIG_TAB_CSS}
                   ${_icon("delete-outline", 15)} ${this.t('misc.delete_selection')}
                 </button>
                 <button id="history-delete-all" style="background:transparent;color:var(--error-color,#ef5350);border:1px solid var(--error-color,#ef5350);border-radius:6px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;">
-                  Tout supprimer
+                  ${this.t('misc.delete_all')}
                 </button>
               </div>
               <div class="history-scroll" style="overflow-x:auto;">
@@ -3006,7 +3006,7 @@ ${CONFIG_TAB_CSS}
       if (issues.length > 0) {
         for (let i = 0; i < Math.min(issues.length, 3); i++) {
           const issue = issues[i];
-          message += `• **${issue.alias || issue.entity_id}** - ${issue.type || 'Issue'}\n`;
+          message += `• **${issue.alias || issue.entity_id}** - ${this._issueTypeLabel(issue.type)}\n`;
         }
         if (issues.length > 3) {
           message += this.t('notifications.and_others', { count: issues.length - 3 });
@@ -3318,7 +3318,7 @@ ${CONFIG_TAB_CSS}
       // pour laisser de la place au contexte système + historique + réponse.
       const MAX_PROMPT_CHARS = 6000;
       const truncated = message.length > MAX_PROMPT_CHARS
-        ? message.slice(0, MAX_PROMPT_CHARS) + '\n…[prompt tronqué]'
+        ? message.slice(0, MAX_PROMPT_CHARS) + '\n[…]'
         : message;
       // Les modales sont dans document.body (via createModal), pas dans shadowRoot
       document.body.querySelectorAll('.haca-modal').forEach(m => m.remove());
@@ -3502,7 +3502,7 @@ ${CONFIG_TAB_CSS}
         }
       } catch (err) {
         el.innerHTML = `<div style="padding:32px;text-align:center;color:var(--error-color);">
-        ❌ Erreur de chargement : ${this.escapeHtml(err.message)}
+        ${this.escapeHtml(this.t('misc.error_loading', { error: err.message }))}
       </div>`;
       }
     }
@@ -3578,7 +3578,7 @@ ${CONFIG_TAB_CSS}
       if (typeof renderComplianceTab === 'function') {
         el.innerHTML = renderComplianceTab(paged, this.t.bind(this), this._complianceSort, this._complianceFilter, pagHtml, counts, false);
       } else {
-        el.innerHTML = `<div style="padding:32px;color:var(--error-color);">renderComplianceTab not found</div>`;
+        el.innerHTML = `<div style="padding:32px;color:var(--error-color);">${this.t('misc.error_loading', { error: 'renderComplianceTab' })}</div>`;
         return;
       }
 
@@ -4236,7 +4236,7 @@ ${CONFIG_TAB_CSS}
               </td>
               <td style="padding:8px 12px;min-width:150px;overflow-wrap:anywhere;font-family:monospace;color:var(--primary-text-color);">
                 ${this.escapeHtml(o.entity_id)}
-                ${o.has_stats ? '<span style="font-size:10px;background:var(--info-color,#26c6da);color:#fff;padding:1px 5px;border-radius:8px;margin-left:4px;">stats</span>' : ''}
+                ${o.has_stats ? `<span style="font-size:10px;background:var(--info-color,#26c6da);color:#fff;padding:1px 5px;border-radius:8px;margin-left:4px;">${this.t('tables.stats_col')}</span>` : ''}
               </td>
               <td style="padding:8px 12px;text-align:right;color:var(--secondary-text-color);">${o.state_rows.toLocaleString()}</td>
               <td style="padding:8px 12px;text-align:right;color:var(--secondary-text-color);">${o.stat_rows.toLocaleString()}</td>
@@ -4354,7 +4354,7 @@ ${CONFIG_TAB_CSS}
         `<li style="font-family:monospace;font-size:12px;padding:2px 0;">${this.escapeHtml(e)}</li>`
       ).join('');
       const more = entityIds.length > 6
-        ? `<li style="color:var(--secondary-text-color);font-size:12px;">...et ${entityIds.length - 6} autre(s)</li>` : '';
+        ? `<li style="color:var(--secondary-text-color);font-size:12px;">${this.t('notifications.and_others', { count: entityIds.length - 6 })}</li>` : '';
 
       // Append to document.body so position:fixed works regardless of panel ancestors
       const modal = document.createElement('div');

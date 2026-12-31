@@ -123,11 +123,11 @@
     }
 
     const slopeColor = p.slope_per_day < -2 ? '#ef5350' : p.slope_per_day < 0 ? '#ffa726' : '#4caf50';
-    const slopeStr = noData ? '—' : `${p.slope_per_day > 0 ? '+' : ''}${p.slope_per_day}%/j`;
+    const slopeStr = noData ? '—' : `${p.slope_per_day > 0 ? '+' : ''}${p.slope_per_day}%${this.t('recorder_impact.unit_day')}`;
 
     const daysStr = noData ? '—'
-      : p.days_to_critical === 0 ? '<span style="color:#ef5350;font-weight:700;">⚠ Maintenant</span>'
-      : `${Math.ceil(p.days_to_critical)} j`;
+      : p.days_to_critical === 0 ? `<span style="color:#ef5350;font-weight:700;">⚠ ${this.t('battery_predict.now')}</span>`
+      : Math.ceil(p.days_to_critical);
 
     const dateStr = p.predicted_date ? p.predicted_date.slice(0, 10) : '—';
 
@@ -216,7 +216,7 @@
     modal.querySelector('#predict-modal-stats').innerHTML = `
       <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;padding-top:8px;">
         <span>${this.t('battery_predict.col_current')}: <strong>${pred.current_level}%</strong></span>
-        <span>${this.t('battery_predict.col_slope')}: <strong style="color:${pred.slope_per_day < 0 ? '#ef5350' : '#4caf50'}">${pred.slope_per_day > 0 ? '+' : ''}${pred.slope_per_day}%/j</strong></span>
+        <span>${this.t('battery_predict.col_slope')}: <strong style="color:${pred.slope_per_day < 0 ? '#ef5350' : '#4caf50'}">${pred.slope_per_day > 0 ? '+' : ''}${pred.slope_per_day}%${this.t('recorder_impact.unit_day')}</strong></span>
         ${pred.predicted_date ? `<span>${this.t('battery_predict.col_predicted_date')}: <strong>${pred.predicted_date.slice(0,10)}</strong></span>` : ''}
         <span>R²: <strong>${pred.r2}</strong></span>
       </div>`;

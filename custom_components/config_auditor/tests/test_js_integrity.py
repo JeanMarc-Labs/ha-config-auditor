@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import re
 import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -452,3 +454,72 @@ class TestNarrowScreens:
         assert not re.findall(r"(?m)^\s*\.cfg-[\w-]+[^{\n]*\{", core)
         styles = config[config.index("CONFIG_TAB_CSS = `"):]
         assert ".cfg-textarea {" in styles[:styles.index("`;")]
+
+
+class TestHardcodedText:
+    """A sentence written in the panel's code is shown as it is, whatever the language.
+
+    "Tout supprimer", "⚠ Maintenant" and half of the optimizer were French for
+    everyone. The locale files cannot show it: the reading of the sources lives
+    in scripts/check_hardcoded_text.py.
+    """
+
+    @pytest.fixture
+    def find(self, monkeypatch):
+        monkeypatch.syspath_prepend(str(BASE.parent.parent / "scripts"))
+        from check_hardcoded_text import find_hardcoded_text
+        return find_hardcoded_text
+
+    def test_every_text_of_the_panel_is_translated(self, find):
+        assert not find()
+
+    @pytest.mark.parametrize("code, seen", [
+        ("a = `<button>\n  Tout supprimer\n</button>`;", "Tout supprimer"),
+        ("a = done ? '<b>⚠ Maintenant</b>' : `${n} j`;", "Maintenant"),
+        ("a = `<i title=\"Close it\">${icon}</i>`;", "Close it"),
+        ("a = `<p>${x ? `<b>Nested ${y}</b>` : ''}</p>`;", "Nested"),
+        ("a = '>Fermer</button>';", "Fermer"),
+        ("btn.textContent = 'Terminé';", "Terminé"),
+        ("a = b / c; d = `<b>After a division</b>`; e = /['\"`]/g;", "After a division"),
+    ])
+    def test_what_is_not_translated_is_seen(self, find, tmp_path, code, seen):
+        (tmp_path / "one.js").write_text(code, encoding="utf-8")
+        found = find(tmp_path)
+        assert len(found) == 1 and seen in found[0], found
+
+    @pytest.mark.parametrize("code", [
+        "a = `<b title=\"${this.t('a.b')}\">${this.t('a.c')} ${n} KB &amp; CSV</b>`;",
+        "a = `<code>haca_ignore: anything</code><pre>pip install x</pre><style>.one { color: red; }</style>`;",
+        "a = _t('agent.title', 'Agent IA Proactif, activé');",
+        "// <b>Un commentaire</b>\n/* <b>Un autre</b> */",
+        "const CSS = `.one > span:first-child { color: red; } .two { margin: 0; }`;",
+    ])
+    def test_the_rest_is_left_alone(self, find, tmp_path, code):
+        (tmp_path / "one.js").write_text(code, encoding="utf-8")
+        assert find(tmp_path) == []
+
+
+class TestComplianceMessages:
+    """The texts of two checks were beside the panel's own: the tab showed `compliance_messages.helper_no_area`."""
+
+    def test_every_check_has_its_text(self):
+        source = (BASE / "compliance_analyzer.py").read_text(encoding="utf-8")
+        keys = set(re.findall(r'message_key\s*=\s*"(\w+)"', source))
+        assert {"helper_no_icon", "helper_no_area"} <= keys and len(keys) >= 12
+        for path in (BASE / "locale").glob("*.json"):
+            texts = json.loads(path.read_text(encoding="utf-8"))["panel"]["compliance_messages"]
+            assert not keys - set(texts), path.name
+
+    def test_a_text_that_is_missing_leaves_the_one_of_the_server(self):
+        node = shutil.which("node")
+        if node is None:
+            pytest.skip("Node is not installed")
+        done = subprocess.run(
+            [node, "-e", "const say = new Function(require('fs').readFileSync(0, 'utf8') + ';return complianceMessage;')();"
+             "const t = key => key === 'compliance_messages.known' ? \"'{name}' has no area\" : key;"
+             "const params = { message: 'From the server', message_params: { name: 'Pump' } };"
+             "process.stdout.write(JSON.stringify(['known', 'unknown'].map(key => say({ ...params, message_key: key }, t))));"],
+            input=(SRC / "compliance.js").read_text(encoding="utf-8"),
+            capture_output=True, text=True, encoding="utf-8", timeout=30, check=False)
+        assert done.returncode == 0, done.stderr
+        assert json.loads(done.stdout) == ["'Pump' has no area", "From the server"]

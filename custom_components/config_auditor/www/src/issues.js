@@ -277,7 +277,7 @@
         ${i.complexity_detail ? `
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
           <span style="background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:6px;padding:2px 9px;font-size:11px;font-family:monospace;font-weight:700;">
-            ⚡ Score ${i.complexity_detail.score}
+            ⚡ ${this.t('history.score_tooltip')} ${i.complexity_detail.score}
           </span>
           <span style="background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:6px;padding:2px 9px;font-size:11px;">
             🔀 ${i.complexity_detail.triggers} ${this.t('issues.complexity_triggers')}

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import json
 import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -25,6 +26,14 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from custom_components.config_auditor import device_conversion as dc
 from custom_components.config_auditor.tests.conftest import MockHass, MockRegistryEntry
+from custom_components.config_auditor.translation_utils import LOCALE_DIR
+
+FIXES = json.loads((LOCALE_DIR / "en.json").read_text(encoding="utf-8"))["fixes"]
+
+
+def _sentence(conversion) -> str:
+    """What the correction window says of it, in English."""
+    return FIXES[conversion.note].format(**conversion.params)
 
 pytest.importorskip("homeassistant", reason="the tables mirror Home Assistant's modules")
 
@@ -148,7 +157,7 @@ class TestTriggers:
     def test_what_has_no_equivalent_stays_with_its_reason(self, hass, trigger, reason):
         conversion = dc.convert_trigger(hass, trigger)
         assert conversion.new is None
-        assert reason in conversion.note
+        assert reason in _sentence(conversion)
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -268,7 +277,7 @@ class TestActions:
     def test_what_has_no_equivalent_stays_with_its_reason(self, hass, action, reason):
         conversion = dc.convert_action(hass, action, service_key="action")
         assert conversion.new is None
-        assert reason in conversion.note
+        assert reason in _sentence(conversion)
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -308,7 +317,7 @@ class TestDeviceTarget:
         with _device_holds(*held):
             conversion = dc.convert_device_target(hass, action)
         assert conversion.new is None
-        assert reason in conversion.note
+        assert reason in _sentence(conversion)
 
     def test_resolution_is_home_assistants_own(self, hass):
         """No home-made expansion: HA's resolver, with its child devices and filters."""

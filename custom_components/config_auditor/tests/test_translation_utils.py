@@ -363,7 +363,7 @@ class TestSourceCodeKeyReferences:
         import re
         # Matches:  _ts(hass, "section", "key"  …
         ts_pat = re.compile(
-            r"""\b_ts\s*\(\s*[A-Za-z_][\w.]*\s*,\s*  # first arg: hass-like identifier
+            r"""\b(?:_ts|notification_ts)\s*\(\s*[A-Za-z_][\w.]*\s*,\s*  # first arg: hass-like identifier
                 ["']([A-Za-z_][\w]*)["']\s*,\s*       # section literal
                 ["']([A-Za-z_][\w]*)["']               # key literal
             """,
@@ -411,6 +411,26 @@ class TestSourceCodeKeyReferences:
             f"Source code references {len(missing)} translation key(s) "
             f"that are absent from en.json:\n" + "\n".join(missing)
         )
+
+
+    def test_the_texts_of_the_corrections(self):
+        """The correction window names its sentences by key: each exists, and each is used."""
+        used = set()
+        for name in ("device_conversion.py", "refactoring_assistant.py"):
+            text = (Path(__file__).parent.parent / name).read_text(encoding="utf-8")
+            used.update(re.findall(r'\bConversion\(\w+, "(\w+)"', text))
+            used.update(re.findall(r'\bself\._text\("(\w+)"', text))
+            used.update(re.findall(r'\bself\._change_note\(\("condition", idx\), "(\w+)"', text))
+        used |= {f"label_{role}" for role in ("trigger", "condition", "action")}
+        assert used == set(_load_translation_file("en")["fixes"])
+
+    def test_the_messages_of_the_automation_checks(self):
+        source = (Path(__file__).parent.parent / "automation_analyzer.py").read_text(encoding="utf-8")
+        keys = set(re.findall(r'(?<![\w.])t\("(\w+)"', source))
+        assert len(keys) > 50
+        assert not keys - set(_load_translation_file("en")["analyzer"])
+        # A sentence built on the spot is English for everyone.
+        assert not re.findall(r'"(?:message|recommendation)":\s*f?"[^"]* [^"]*"', source)
 
 
 # ── Dead keys ──────────────────────────────────────────────────────────────────
@@ -473,6 +493,19 @@ class TestNoUntranslatedStrings:
                 for lang, keys in stale.items()
             )
         )
+
+
+    def test_a_short_word_that_every_language_shares_is_seen(self, tmp_path, monkeypatch):
+        """"Open" and "Copy YAML" were in English in 11 languages, too short to be looked at."""
+        monkeypatch.syspath_prepend(str(Path(__file__).parent.parent.parent.parent / "scripts"))
+        import check_untranslated
+
+        for lang in _ALL_LANGUAGES:
+            texts = {"open": "Open", "scan": "Scan" if lang in ("en", "de", "nl") else f"Scan {lang}", "size": "{n} KB"}
+            (tmp_path / f"{lang}.json").write_text(json.dumps(texts), encoding="utf-8")
+        monkeypatch.setattr(check_untranslated, "FOLDERS", (tmp_path,))
+        assert check_untranslated.find_untranslated() == {
+            lang: ["open"] for lang in _ALL_LANGUAGES if lang != "en"}
 
 
 # ── Placeholder parity ─────────────────────────────────────────────────────────

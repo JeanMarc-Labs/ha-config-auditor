@@ -532,6 +532,21 @@ class TestTheFindings:
         assert [i["severity"] for i in a.issues] == ["low"]
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize("inputs, message, advice", [
+        ({"helper_entity": "light.gone"}, "blueprint_unknown_entity", "fix_blueprint_entity"),
+        ({"helper_entity": []}, "blueprint_no_entity", "verify_blueprint_empty"),
+        ({"transition": 0}, "blueprint_falsy_input", "verify_blueprint_disabled"),
+    ])
+    async def test_what_it_says_is_translated(self, tmp_path, inputs, message, advice):
+        """These three were written in English in the code."""
+        a = self._run(tmp_path, {"automation.a": using("motion.yaml", inputs)})
+        await a._check_blueprint_issues()
+        issue, = a.issues
+        assert issue["message"].split()[0] == message
+        assert issue["recommendation"].split()[0] == advice
+        assert f"key={next(iter(inputs))}" in issue["message"]
+
+    @pytest.mark.asyncio
     async def test_a_configured_input_raises_nothing(self, tmp_path):
         a = self._run(tmp_path, {"automation.a": using(
             "motion.yaml", {"no_motion_wait": 300})})

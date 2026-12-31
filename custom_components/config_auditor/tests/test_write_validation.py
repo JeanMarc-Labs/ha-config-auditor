@@ -35,6 +35,8 @@ pytest.importorskip("homeassistant", reason="the validators are Home Assistant's
 
 import voluptuous as vol  # after Home Assistant, which may alias it
 
+pytestmark = pytest.mark.usefixtures("server_texts")
+
 # What Home Assistant's own validator says about a bare `to: off`. Before
 # 2026.12 it named the key alone, "expected str at 'to'"; since, the whole
 # path: "expected str at 'triggers[0].to'".
@@ -528,7 +530,7 @@ class TestFixesWithoutReload:
             "Action 0: light.toggle → light.toggle on light.kitchen",
         ]
         assert [s["reason"] for s in preview["skipped"]] == [
-            "Trigger 0: zha.remote_button_short_press: an event of the zha "
+            "Trigger 0: zha.remote_button_short_press: belongs to the zha "
             "integration itself, with no entity equivalent"
         ]
         # PyYAML printed the round-trip nodes as python objects.
@@ -538,6 +540,15 @@ class TestFixesWithoutReload:
         scoped = await assistant.preview_device_id_fix("remote", location="action[0]")
         assert [c["section"] for c in scoped["changes"]] == ["action"]
         assert scoped["skipped"] == []
+
+        # The window that shows them was in English for everyone.
+        hass.config.language = "fr"
+        preview = await assistant.preview_device_id_fix("remote")
+        assert [c["description"] for c in preview["changes"]] == [
+            "Déclencheur 1: light.turned_on → déclencheur state sur light.kitchen (to: on)",
+            "Action 0: light.toggle → light.toggle sur light.kitchen",
+        ]
+        assert "propre à l'intégration zha" in preview["skipped"][0]["reason"]
 
 
 # A device block in every place HA reads one below the top level. Only the top

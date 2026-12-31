@@ -10,7 +10,7 @@
     const modal = this.createModal(`
       <div style="padding:40px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;">
         <div class="loader"></div>
-        <div style="font-size:18px;font-weight:600;">✨ Optimisation en cours…</div>
+        <div style="font-size:18px;font-weight:600;">✨ ${this.t('optimizer.running')}</div>
         <div style="font-size:13px;color:var(--secondary-text-color);">
           ${this.escapeHtml(alias)}<br>
           <span style="font-size:11px;opacity:0.7;">${this.t('optimizer.tagline')}</span>
@@ -55,10 +55,10 @@
     const hasMod       = !!data.modernised_yaml?.trim();
 
     const tabs = [
-      { id: 'optim-tab-analysis',   icon: 'mdi:magnify',       label: 'Diagnostic',     show: true },
+      { id: 'optim-tab-analysis',   icon: 'mdi:magnify',       label: this.t('optimizer.tab_analysis'), show: true },
       { id: 'optim-tab-split',      icon: 'mdi:scissors-cutting', label: this.t('optimizer.tab_split'),   show: hasSplit },
-      { id: 'optim-tab-modern',     icon: 'mdi:code-braces',   label: 'Modernisation',  show: hasMod },
-      { id: 'optim-tab-blueprint',  icon: 'mdi:puzzle',        label: 'Blueprint',      show: hasBlueprint },
+      { id: 'optim-tab-modern',     icon: 'mdi:code-braces',   label: this.t('optimizer.tab_modern'), show: hasMod },
+      { id: 'optim-tab-blueprint',  icon: 'mdi:puzzle',        label: this.t('graph.legend_blueprint'), show: hasBlueprint },
     ].filter(t => t.show);
 
     const tabBtns = tabs.map((t, i) => `
@@ -69,15 +69,15 @@
                font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;">
         ${_icon(t.icon.replace("mdi:",""), 15)} ${t.label}
         ${t.id === 'optim-tab-split' ? `<span style="background:#7b68ee;color:white;border-radius:8px;padding:0 6px;font-size:10px;">${this.t('optimizer.new_badge')}</span>` : ''}
-        ${t.id === 'optim-tab-blueprint' ? '<span style="background:#e8a838;color:white;border-radius:8px;padding:0 6px;font-size:10px;">MATCH</span>' : ''}
+        ${t.id === 'optim-tab-blueprint' ? `<span style="background:#e8a838;color:white;border-radius:8px;padding:0 6px;font-size:10px;">${this.t('optimizer.match_badge')}</span>` : ''}
       </button>`).join('');
 
     // ── Score badge ────────────────────────────────────────────────────
     const [scoreColor, levelLabel] =
-      score >= 50 ? ['#ef5350', '🚨 God Automation'] :
-      score >= 30 ? ['#ffa726', '⚠️ Complexe']       :
-      score >= 15 ? ['#ffd54f', '🔶 Moyen']           :
-                    ['#66bb6a', '✅ Simple'];
+      score >= 50 ? ['#ef5350', this.t('complexity.level_god')] :
+      score >= 30 ? ['#ffa726', this.t('complexity.level_complex')] :
+      score >= 15 ? ['#ffd54f', this.t('complexity.level_medium')] :
+                    ['#66bb6a', this.t('complexity.level_simple')];
 
     // ── Patterns pills ─────────────────────────────────────────────────
     const patternPills = patterns.map(p =>
@@ -121,7 +121,7 @@
           <div style="overflow:auto;border-right:1px solid var(--divider-color);">
             <div style="padding:8px 12px;font-size:11px;font-weight:700;text-transform:uppercase;
                  color:#ef5350;background:rgba(239,83,80,0.05);border-bottom:1px solid var(--divider-color);">
-              ◀ Original
+              ${this.t('optimizer.label_original')}
             </div>
             <pre style="margin:0;padding:14px;font-size:11px;line-height:1.5;overflow:auto;
                  max-height:380px;background:var(--secondary-background-color);">${this.escapeHtml(data.original_yaml || '')}</pre>
@@ -150,10 +150,10 @@
       </div>`;
 
     const panelSplit = hasSplit
-      ? mkYamlPanel('optim-tab-split', data.split_automations, this.t('misc.apply_split') || 'Apply split', true)
+      ? mkYamlPanel('optim-tab-split', data.split_automations, this.t('misc.apply_split'), true)
       : '';
     const panelModern = hasMod
-      ? mkYamlPanel('optim-tab-modern', data.modernised_yaml, this.t('misc.apply_modernize') || 'Apply modernization', false)
+      ? mkYamlPanel('optim-tab-modern', data.modernised_yaml, this.t('misc.apply_modernize'), false)
       : '';
 
     // Blueprint panel
@@ -197,7 +197,7 @@
             <div style="display:flex;align-items:center;gap:10px;">
               ${_icon("auto-fix", 28)}
               <div>
-                <div style="font-size:16px;font-weight:700;">${this.t('actions.ai_explain')} Optimizer — ${this.escapeHtml(alias)}</div>
+                <div style="font-size:16px;font-weight:700;">${this.t('optimizer.title')} — ${this.escapeHtml(alias)}</div>
                 <div style="font-size:11px;color:var(--secondary-text-color);">${this.escapeHtml(entityId)}</div>
               </div>
             </div>
@@ -250,7 +250,7 @@
         if (!yamlText || !eid) return;
 
         btn.disabled = true;
-        btn.innerHTML = '<span class="btn-loader"></span> Application…';
+        btn.innerHTML = `<span class="btn-loader"></span> ${this.t('fix.applying')}`;
 
         try {
           const res = await this.hass.callWS({
@@ -274,13 +274,13 @@
                 <div style="background:var(--secondary-background-color);padding:10px;border-radius:10px;
                      display:inline-flex;align-items:center;gap:8px;border:1px solid var(--divider-color);font-size:12px;">
                   ${_icon("zip-box-outline")}
-                  Backup : ${this.escapeHtml(r.backup_path.split(/[\\/]/).pop())}
+                  ${this.t('backup.backup_created')}: ${this.escapeHtml(r.backup_path.split(/[\\/]/).pop())}
                 </div>` : ''}
                 <div style="margin-top:28px;">
                   <button onclick="this.closest('.haca-modal').remove()"
                     style="background:linear-gradient(135deg,#7b68ee,#a855f7);color:white;
                            padding:12px 32px;border-radius:10px;font-weight:700;">
-                    Fermer & Relancer le scan
+                    ${this.t('optimizer.close')}
                   </button>
                 </div>
               </div>

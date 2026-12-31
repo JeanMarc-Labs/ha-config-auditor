@@ -2479,9 +2479,9 @@ class AutomationAnalyzer:
                                         "alias": alias,
                                         "type": "blueprint_empty_input",
                                         "severity": "medium",
-                                        "message": f"Blueprint input '{input_key}' references unknown entity: {_eid}",
+                                        "message": t("blueprint_unknown_entity", key=input_key, entity_id=_eid),
                                         "location": f"use_blueprint.input.{input_key}",
-                                        "recommendation": f"Update blueprint input '{input_key}' with a valid entity",
+                                        "recommendation": t("fix_blueprint_entity", key=input_key),
                                         "fix_available": False,
                                     })
                             # Also flag if the entity input itself is empty (no entity configured)
@@ -2491,9 +2491,9 @@ class AutomationAnalyzer:
                                     "alias": alias,
                                     "type": "blueprint_empty_input",
                                     "severity": "low",
-                                    "message": f"Blueprint input '{input_key}' has no entity configured",
+                                    "message": t("blueprint_no_entity", key=input_key),
                                     "location": f"use_blueprint.input.{input_key}",
-                                    "recommendation": f"Verify that leaving '{input_key}' empty is intentional",
+                                    "recommendation": t("verify_blueprint_empty", key=input_key),
                                     "fix_available": False,
                                 })
 
@@ -2507,9 +2507,9 @@ class AutomationAnalyzer:
                                 "alias": alias,
                                 "type": "blueprint_empty_input",
                                 "severity": "low",
-                                "message": f"Blueprint input '{input_key}' has an empty or disabled value",
+                                "message": t("blueprint_falsy_input", key=input_key),
                                 "location": f"use_blueprint.input.{input_key}",
-                                "recommendation": f"Verify that leaving '{input_key}' empty/disabled is intentional",
+                                "recommendation": t("verify_blueprint_disabled", key=input_key),
                                 "fix_available": False,
                             })
 
