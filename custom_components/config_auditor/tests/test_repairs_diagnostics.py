@@ -85,7 +85,6 @@ class TestDiagnosticsPayload:
     @pytest.fixture
     def mock_hass(self):
         hass = MagicMock()
-        hass.config.version = "2025.1.0"
         hass.config.language = "fr"
         hass.data = {}
 
@@ -161,7 +160,8 @@ class TestDiagnosticsPayload:
 
         assert result["health_score"] == 75
         assert result["total_issues"] == 10
-        assert result["ha_version"] == "2025.1.0"
+        from homeassistant.const import __version__
+        assert result["ha_version"] == __version__
         assert "issue_counts" in result
         assert "severity_breakdown" in result
         assert "recorder" in result

@@ -2,7 +2,7 @@
   "panel": {
     "title": "H.A.C.A",
     "subtitle": "Home Assistant Config Auditor",
-    "version": "v1.9.0",
+    "version": "v1.9.1",
     "buttons": {
       "scan_all": "Full Scan",
       "automations": "Automations",

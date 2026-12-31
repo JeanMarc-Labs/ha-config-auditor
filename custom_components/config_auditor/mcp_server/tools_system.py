@@ -5,6 +5,7 @@ import asyncio
 from pathlib import Path
 from typing import Any
 
+from homeassistant.const import __version__ as HA_VERSION
 from homeassistant.core import HomeAssistant
 
 from ..yaml_sources import is_within, iter_domain_files
@@ -416,7 +417,7 @@ async def _tool_ha_get_system_health(hass: HomeAssistant, params: dict) -> dict:
         from homeassistant.components import system_health as sh
 
         info: dict[str, Any] = {
-            "ha_version": hass.config.version if hasattr(hass.config, "version") else "unknown",
+            "ha_version": HA_VERSION,
             "config_dir": hass.config.config_dir,
             "timezone": str(hass.config.time_zone),
             "unit_system": hass.config.units.name if hasattr(hass.config.units, "name") else str(hass.config.units),
@@ -464,7 +465,7 @@ async def _tool_ha_get_system_health(hass: HomeAssistant, params: dict) -> dict:
             return {
                 "success": True,
                 "system": {
-                    "ha_version": hass.config.version if hasattr(hass.config, "version") else "unknown",
+                    "ha_version": HA_VERSION,
                     "state_count": len(hass.states.async_all()),
                     "note": f"Full system health unavailable: {exc}",
                 },

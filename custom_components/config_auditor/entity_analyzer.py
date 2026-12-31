@@ -3,7 +3,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 import logging
 import re
-from typing import Any
+from typing import Any, NamedTuple
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import (
@@ -55,7 +55,15 @@ _ENTITY_ID_RE = re.compile(r"^[a-z_][a-z0-9_]*\.[a-z0-9_]+$")
 _TEMPLATE_ENTITY_RE = re.compile(r"\b([a-z][a-z0-9_]*)\.([a-z0-9_]+)\b")
 
 # `target:` selectors that reach entities indirectly.
-_TARGET_ID_FIELDS: frozenset[str] = frozenset({"device_id", "area_id", "label_id"})
+_TARGET_ID_FIELDS: frozenset[str] = frozenset(
+    {"device_id", "area_id", "label_id", "floor_id"}
+)
+
+# The two spellings of the key that names a service call.
+_SERVICE_KEYS: frozenset[str] = frozenset({"service", "action"})
+
+# Text written for people. An entity named there is not used there.
+_PROSE_KEYS: frozenset[str] = frozenset({"alias", "description"})
 
 # A service call — `light.turn_on`. Same slugified shape as an entity id, and
 # its domain is the only entity domain a `target:` beside it can ever reach.
@@ -64,6 +72,30 @@ _SERVICE_CALL_RE = re.compile(r"^[a-z_][a-z0-9_]*\.[a-z0-9_]+$")
 # Depth cap for the config walk — real automations nest a handful of levels;
 # this only guards against a pathological or hand-crafted config.
 _MAX_CONFIG_DEPTH = 30
+
+
+class ConfigReferences(NamedTuple):
+    """Everything one automation or script config refers to, as it is written.
+
+    Nothing here is resolved: which of these strings name something real is for
+    the reader to say, against the registries it holds.
+    """
+
+    # Entities named in an `entity_id:` field.
+    entity_ids: set[str]
+    # Strings that hold Jinja.
+    templates: list[str]
+    # (field, value, scope domain) of each device / area / label / floor id.
+    targets: list[tuple[str, str, str | None]]
+    # Every `domain.object_id` shaped token, prose included.
+    text_tokens: set[str]
+    # Whole strings, under any key but a service's or prose: the entity of a
+    # blueprint input, of `at:` or of `zone:`, a registry id, a device id.
+    values: set[str]
+    # The services called.
+    services: set[str]
+    # `text_tokens` without what only prose mentions.
+    mentions: set[str]
 
 
 def _iter_entity_tokens(text: str):
@@ -94,6 +126,10 @@ class EntityAnalyzer:
         # set rather than as one multi-megabyte blob of text: the check used to
         # be a substring scan of the whole dump *per helper*.
         self._all_config_entity_ids: set[str] = set()
+        # What each config refers to, and the automation configs it was read
+        # from: the reference index takes it from here, see
+        # async_take_config_references.
+        self._config_references: tuple[dict, dict[str, ConfigReferences]] | None = None
         # Maps automation/script entity_id → human-readable alias
         self._automation_alias_map: dict[str, str] = {}
         # Automations that do not run: never loaded by Home Assistant, or turned
@@ -272,12 +308,31 @@ class EntityAnalyzer:
         # the target indexes. The job below touches no hass object, only those
         # results and the config dicts, which belong to automation_analyzer and
         # are not written while the scan runs.
-        strong, combined, text_ids = await self.hass.async_add_executor_job(
+        strong, combined, text_ids, by_source = await self.hass.async_add_executor_job(
             self._resolve_references, sources, known_ids, indexes, entity_domains
         )
         self._strong_entity_references.update(strong)
         self._entity_references.update(combined)
         self._all_config_entity_ids = text_ids
+        self._config_references = (automation_configs, by_source)
+
+    async def async_take_config_references(
+        self, automation_configs: dict[str, dict], script_configs: dict[str, dict]
+    ) -> dict[str, ConfigReferences]:
+        """What each of these configs refers to, for the reference index.
+
+        The walk that just built the tables above has it already. It is done
+        again only when it was not for these configs: the "entities" category is
+        excluded from the scan, or only the automations were scanned again. The
+        automation analyzer makes a new dict at each load, so being the same
+        object is being the same read.
+
+        Handed over once: nothing else needs it, and it repeats the configs.
+        """
+        if self._config_references is None or self._config_references[0] is not automation_configs:
+            await self._build_entity_references(automation_configs, script_configs)
+        taken, self._config_references = self._config_references, None
+        return taken[1]
 
     def _resolve_references(
         self,
@@ -285,10 +340,13 @@ class EntityAnalyzer:
         known_ids: set[str],
         indexes: dict[str, dict[str, set[str]]],
         entity_domains: set[str],
-    ) -> tuple[dict[str, list[str]], dict[str, list[str]], set[str]]:
+    ) -> tuple[
+        dict[str, list[str]], dict[str, list[str]], set[str], dict[str, ConfigReferences]
+    ]:
         """Resolve every source's references — the executor half of the walk.
 
-        Returns ``(strong, strong + weak, entity-shaped tokens)``. Runs in a
+        Returns ``(strong, strong + weak, entity-shaped tokens, what each source
+        refers to as written)``. Runs in a
         worker thread, so it must stay pure: no ``self.hass``, no registry, no
         state machine, nothing but ``_walk_config`` and the two structures the
         caller built while it held the loop. There is no ``sleep(0)`` in here
@@ -298,9 +356,11 @@ class EntityAnalyzer:
         strong: dict[str, list[str]] = defaultdict(list)
         combined: dict[str, list[str]] = defaultdict(list)
         text_ids: set[str] = set()
+        by_source: dict[str, ConfigReferences] = {}
 
         for source_id, config in sources:
-            explicit, templates, targets, tokens = self._walk_config(config)
+            references = by_source[source_id] = self._walk_config(config)
+            explicit, templates, targets, tokens = references[:4]
 
             weak: set[str] = set()
             for text in templates:
@@ -312,6 +372,8 @@ class EntityAnalyzer:
                     if candidate in known_ids:
                         weak.add(candidate)
             for field, value, scope in targets:
+                if field not in indexes:
+                    continue
                 hits = indexes[field].get(value, ())
                 # `light.turn_on` on an area reaches the lights of that area, not
                 # its thermostats, its update entities or its diagnostic sensors.
@@ -336,7 +398,7 @@ class EntityAnalyzer:
             # on the way through now.
             text_ids.update(tokens)
 
-        return strong, combined, text_ids
+        return strong, combined, text_ids, by_source
 
     def _collect_known_entity_ids(self) -> set[str]:
         """Every entity id Home Assistant knows about (state machine + registry)."""
@@ -407,14 +469,11 @@ class EntityAnalyzer:
 
         return by_device, by_area, by_label
 
-    def _walk_config(
-        self, config: Any
-    ) -> tuple[set[str], list[str], list[tuple[str, str, str | None]], set[str]]:
+    def _walk_config(self, config: Any) -> ConfigReferences:
         """Walk one automation/script config and collect every reference it holds.
 
-        Returns ``(entity_ids, template_strings, target_ids, text_tokens)``, where
-        ``target_ids`` is a list of ``(field, value, scope_domain)`` triples for
-        device_id / area_id / label_id — ``scope_domain`` being the entity domain
+        In the result, ``targets`` is a list of ``(field, value, scope_domain)`` triples for
+        device_id / area_id / label_id / floor_id — ``scope_domain`` being the entity domain
         the enclosing service call or device block can reach, or ``None`` when
         nothing in scope names one — and ``text_tokens`` is every ``domain.object_id``
         shaped token found anywhere in the config — the safety net the unused
@@ -438,6 +497,9 @@ class EntityAnalyzer:
         templates: list[str] = []
         targets: list[tuple[str, str, str | None]] = []
         text_parts: list[str] = []
+        prose_parts: list[str] = []
+        values: set[str] = set()
+        services: set[str] = set()
 
         def _add_entity(value: Any) -> None:
             if isinstance(value, str):
@@ -505,6 +567,18 @@ class EntityAnalyzer:
                     # The dump quoted the keys too, and an entity id does turn
                     # up as one — `input_boolean.x: {...}` in a package file.
                     _add_tokens(key)
+                    if isinstance(key, str) and "." in key:
+                        values.add(key)
+                    if isinstance(value, str) and depth < _MAX_CONFIG_DEPTH:
+                        if key in _PROSE_KEYS:
+                            if "{{" in value or "{%" in value:
+                                templates.append(value)
+                            prose_parts.append(value)
+                            continue
+                        if key in _SERVICE_KEYS and _SERVICE_CALL_RE.match(value):
+                            services.add(value)
+                            text_parts.append(value)
+                            continue
                     _walk(value, depth + 1, scope)
             elif isinstance(node, list):
                 for item in node:
@@ -512,6 +586,8 @@ class EntityAnalyzer:
             elif isinstance(node, str):
                 if "{{" in node or "{%" in node:
                     templates.append(node)
+                else:
+                    values.add(node)
                 _add_tokens(node)
             else:
                 _add_tokens(node)
@@ -520,8 +596,16 @@ class EntityAnalyzer:
         # One pass over everything the walk kept. A newline cannot glue two
         # halves into a token: the regex is anchored on word boundaries, and
         # the dump separated its values the same way.
-        text_ids = set(_iter_entity_tokens("\n".join(text_parts)))
-        return entity_ids, templates, targets, text_ids
+        mentions = set(_iter_entity_tokens("\n".join(text_parts)))
+        return ConfigReferences(
+            entity_ids=entity_ids,
+            templates=templates,
+            targets=targets,
+            text_tokens=mentions.union(_iter_entity_tokens("\n".join(prose_parts))),
+            values=values,
+            services=services,
+            mentions=mentions,
+        )
 
     async def _analyze_entity_states(self) -> None:
         """Analyze entity states."""

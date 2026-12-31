@@ -59,6 +59,10 @@ _SKIP_KEYS = {
 _ENTITY_RE = re.compile(r"^[a-z][a-z0-9_]+\.[a-z0-9][a-z0-9_]+$")
 
 
+# How the location of an entity read out of a template says so.
+_TEMPLATE_MARK = "[template:"
+
+
 def _looks_like_entity(value: str) -> bool:
     """Return True if the string matches HA entity_id pattern."""
     return bool(_ENTITY_RE.match(value))
@@ -71,11 +75,15 @@ class DashboardAnalyzer:
         self.issues: list[dict[str, Any]] = []
         self._translator = TranslationHelper(hass)
         self._registered_services: set[str] = set()
+        # (url_path, title, {entity_id: only seen in a template}) for each
+        # dashboard of the last analysis; None until one has run to its end.
+        self.references: list[tuple[str, str, dict[str, bool]]] | None = None
 
     # ── Public API ────────────────────────────────────────────────────────
 
     async def analyze_all(self) -> list[dict[str, Any]]:
         self.issues = []
+        self.references = None
         from .translation_utils import resolve_notification_language, async_get_haca_ignored_entity_ids
         language = resolve_notification_language(self.hass)
         await self._translator.async_load_language(language)
@@ -93,6 +101,7 @@ class DashboardAnalyzer:
             len(dashboards), list(dashboards.keys()),
         )
 
+        references: list[tuple[str, str, dict[str, bool]]] = []
         for title, (config, url_path) in dashboards.items():
             await asyncio.sleep(0)
             if not isinstance(config, dict):
@@ -111,8 +120,14 @@ class DashboardAnalyzer:
                 list({r[0] for r in refs})[:20],
             )
 
+            shown: dict[str, bool] = {}
+            references.append((url_path, title, shown))
             missing = []
             for entity_id, card_path in refs:
+                # A script is both an entity and a service, and a card shows it.
+                if entity_id in known or entity_id not in self._registered_services:
+                    in_template = _TEMPLATE_MARK in card_path
+                    shown[entity_id] = shown.get(entity_id, True) and in_template
                 if entity_id in self._registered_services:
                     continue
                 if entity_id not in known:
@@ -127,6 +142,7 @@ class DashboardAnalyzer:
         _LOGGER.debug(
             "[HACA Dashboard] analyze_all() END — %d total issue(s)", len(self.issues)
         )
+        self.references = references
         return self.issues
 
     # ── Registered services ───────────────────────────────────────────────
@@ -455,7 +471,7 @@ class DashboardAnalyzer:
                 for match in _JINJA_ENTITY_RE.finditer(val):
                     eid = match.group(1)
                     if _looks_like_entity(eid):
-                        refs.append((eid, f"{card_path}[template:{key}]"))
+                        refs.append((eid, f"{card_path}{_TEMPLATE_MARK}{key}]"))
                 continue
 
             # ── Generic scan: any other string value that looks like entity_id

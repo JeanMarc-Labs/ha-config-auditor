@@ -11,6 +11,7 @@ from typing import Any
 
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import __version__ as HA_VERSION
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN, VERSION
@@ -89,7 +90,7 @@ async def async_get_config_entry_diagnostics(
     # Build the full diagnostics payload
     diag = {
         "haca_version": VERSION,
-        "ha_version": hass.config.version,
+        "ha_version": HA_VERSION,
         "ha_language": hass.config.language,
         "entry_id": entry.entry_id,
         "entry_options": dict(entry.options),
@@ -106,6 +107,12 @@ async def async_get_config_entry_diagnostics(
             "nodes": len(cdata.get("dependency_graph", {}).get("nodes", [])),
             "edges": len(cdata.get("dependency_graph", {}).get("edges", [])),
         },
+        # Counts and source names only, no entity names.
+        "reference_index": {
+            **index.stats(),
+            "sources_failed": index.sources_failed,
+            "sources_excluded": index.sources_excluded,
+        } if (index := cdata.get("reference_index")) is not None else None,
         "area_complexity_zones": len(cdata.get("area_complexity", {}).get("areas", [])),
         "redundancy_groups": len(cdata.get("redundancy", {}).get("groups", [])),
         "scan_interval_minutes": entry.options.get("scan_interval", 60),

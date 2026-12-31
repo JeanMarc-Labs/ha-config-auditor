@@ -5,6 +5,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 ---
+## [1.9.1] — 2026-12-31 — H.A.C.A sait qui utilise quoi
+
+### Ajouté
+
+- **H.A.C.A sait maintenant ce qui utilise chaque objet, et ce qui casse s'il disparaît** — chaque scan relie les automations, scripts, scènes, groupes, blueprints et tableaux de bord aux entités, appareils, pièces, étages et labels qu'ils citent, jusque dans les templates et les champs d'un blueprint. Rien ne se voit encore à l'écran : l'onglet Radiographie s'en servira.
+
+### Corrigé
+
+- **Le téléchargement du diagnostic échouait toujours** — H.A.C.A cherchait la version de Home Assistant là où elle n'est pas. Pour la même raison, l'outil MCP `ha_get_system_health` la donnait comme *unknown*.
+
+---
 ## [1.9.0] — 2026-12-30 — Une anomalie précise peut être ignorée, avec une raison et une échéance, une page montre tout ce que H.A.C.A ignore, et le panel dit par où commencer
 
 ### Ajouté

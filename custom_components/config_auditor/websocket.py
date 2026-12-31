@@ -174,6 +174,9 @@ def async_register_websocket_handlers(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, handle_unignore_issue)
     websocket_api.async_register_command(hass, handle_list_ignored)
     websocket_api.async_register_command(hass, handle_list_ignore_sources)
+    # v1.9.1 — X-ray
+    websocket_api.async_register_command(hass, handle_xray_overview)
+    websocket_api.async_register_command(hass, handle_xray_node)
     _LOGGER.info("[HACA] WebSocket handlers registered")
 
 
@@ -2459,3 +2462,68 @@ async def handle_list_ignore_sources(
             result[source] = []
             result["failed"].append(source)
     connection.send_result(msg["id"], result)
+
+
+# ── v1.9.1 — X-ray ──────────────────────────────────────────────────────────
+
+
+async def _async_xray(hass: HomeAssistant):
+    """The X-ray of the last scan's results, or None before the first one."""
+    from .translation_utils import async_get_haca_ignored_entity_ids
+    from .xray import XRay
+
+    _entry, coordinator = _get_coordinator(hass)
+    cdata = (coordinator.data if coordinator else None) or {}
+    if (index := cdata.get("reference_index")) is None:
+        return None
+    return XRay(hass, index, cdata, await async_get_haca_ignored_entity_ids(hass))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "haca/xray_overview"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def handle_xray_overview(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """The house: floors, rooms and devices, each with its state.
+
+    ``{"ready": False}`` until the first scan has run.
+    """
+    try:
+        xray = await _async_xray(hass)
+        connection.send_result(
+            msg["id"],
+            await hass.async_add_executor_job(xray.overview) if xray else {"ready": False},
+        )
+    except Exception as exc:
+        _LOGGER.error("HACA xray_overview error: %s", exc, exc_info=True)
+        connection.send_error(msg["id"], "xray_error", str(exc))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "haca/xray_node",
+    vol.Required("node"): str,
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def handle_xray_node(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """One object: where it is, who uses it, what it reaches, its issues, and
+    what breaks if it goes. ``node`` is an entity id, or an id that
+    ``haca/xray_overview`` gave (``device:…``, ``area:…``)."""
+    try:
+        xray = await _async_xray(hass)
+        if xray is None:
+            connection.send_error(msg["id"], "not_ready", "No scan has run yet")
+        elif (found := await hass.async_add_executor_job(xray.node, msg["node"])) is None:
+            connection.send_error(msg["id"], "not_found", "Not in the results of the last scan")
+        else:
+            connection.send_result(msg["id"], found)
+    except Exception as exc:
+        _LOGGER.error("HACA xray_node error: %s", exc, exc_info=True)
+        connection.send_error(msg["id"], "xray_error", str(exc))

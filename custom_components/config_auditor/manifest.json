@@ -27,5 +27,5 @@
     "fpdf2>=2.7.4",
     "ruamel.yaml>=0.17.21"
   ],
-  "version": "1.9.0"
+  "version": "1.9.1"
 }
