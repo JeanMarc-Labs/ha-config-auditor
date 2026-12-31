@@ -448,7 +448,7 @@
                 <h2 style="color: var(--error-color);">❌ ${this.t('notifications.error')}</h2>
                 <p>${this.escapeHtml(e.message)}</p>
                 <div style="margin-top: 24px; display: flex; justify-content: flex-end;">
-                    <button class="close-btn" style="background: var(--primary-color);">${this.t('actions.close')}</button>
+                    <button class="close-btn" style="background: var(--primary-color); color: white;">${this.t('actions.close')}</button>
                 </div>
             </div>
         `);

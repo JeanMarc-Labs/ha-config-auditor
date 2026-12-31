@@ -1,4 +1,4 @@
-// HACA-BUILD: 2e09a6f8  2026-12-31T10:27:30Z
+// HACA-BUILD: 1afe5394  2026-12-31T10:33:40Z
 // ── config_tab.js ──────────────────────────────────────────
 // ── config_tab.js ─────────────────────────────────────────────────────────
 // Onglet Configuration du panel HACA
@@ -1666,7 +1666,9 @@ function _updateTypeCounts(el) {
         .header button:hover { background: rgba(255,255,255,0.25); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
         .header button:active { transform: translateY(0); }
 
-        /* Boutons hors header : fond neutre, hover coloré lisible */
+        /* Boutons hors header : fond neutre, hover coloré lisible.
+           Un bouton qui fixe son fond doit fixer sa couleur aussi : sinon le survol
+           ne change que le texte, en blanc sur ce fond. */
         button {
           background: var(--secondary-background-color);
           color: var(--primary-text-color);
@@ -1891,7 +1893,8 @@ function _updateTypeCounts(el) {
           color: var(--primary-color);
           box-shadow: 0 1px 4px rgba(0,0,0,0.10);
         }
-        .segment-btn:hover:not(.active) { color: var(--primary-text-color); }
+        /* Le texte seul change : sur le bleu de button:hover, il serait illisible en thème sombre. */
+        .segment-btn:hover:not(.active) { color: var(--primary-text-color); background: transparent; border-color: transparent; transform: none; box-shadow: none; }
         .segment-panel { display: none; }
         .segment-panel.active { display: block; animation: haca-fadeIn 0.2s ease-out; }
 
@@ -6012,7 +6015,7 @@ function _updateTypeCounts(el) {
     // Export buttons
     const exportBtns = `
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--divider-color);">
-        <button id="diff-export-md-btn" style="background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px;">
+        <button id="diff-export-md-btn" style="background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px;">
           ${_icon('file-document-outline', 14)} ${this.t('history.diff_export_md')}
         </button>
       </div>`;
@@ -9452,7 +9455,7 @@ function _updateTypeCounts(el) {
                 <h2 style="color: var(--error-color);">❌ ${this.t('notifications.error')}</h2>
                 <p>${this.escapeHtml(e.message)}</p>
                 <div style="margin-top: 24px; display: flex; justify-content: flex-end;">
-                    <button class="close-btn" style="background: var(--primary-color);">${this.t('actions.close')}</button>
+                    <button class="close-btn" style="background: var(--primary-color); color: white;">${this.t('actions.close')}</button>
                 </div>
             </div>
         `);
@@ -11690,7 +11693,7 @@ function _updateTypeCounts(el) {
         </div>
         <span style="font-weight:800;font-size:15px;color:${scoreColor};flex-shrink:0;">${c.score}</span>
         <div style="display:flex;gap:6px;flex-shrink:0;">
-          ${editUrl ? `<a href="${editUrl}" target="_blank" style="text-decoration:none;"><button style="background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;">${_icon('pencil-outline',12)} ${this.t('area_complexity.btn_edit')}</button></a>` : ''}
+          ${editUrl ? `<a href="${editUrl}" target="_blank" style="text-decoration:none;"><button style="border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;">${_icon('pencil-outline',12)} ${this.t('area_complexity.btn_edit')}</button></a>` : ''}
           <button data-area-ai-btn="${this.escapeHtml(c.entity_id)}" data-alias="${this.escapeHtml(c.alias)}" data-area="${this.escapeHtml((c.area_names||[]).join(', '))}" data-suggestion="cross_area"
             style="background:var(--primary-color);color:white;border:none;border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;">
             ${_icon('robot',12)} ${this.t('area_complexity.btn_ai')}
@@ -11713,7 +11716,7 @@ function _updateTypeCounts(el) {
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;align-self:center;">
           <a href="/config/automation" target="_blank" style="text-decoration:none;">
-            <button style="background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;">${_icon('pencil-outline',12)} ${this.t('area_complexity.btn_edit')}</button>
+            <button style="border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;">${_icon('pencil-outline',12)} ${this.t('area_complexity.btn_edit')}</button>
           </a>
           <button data-area-ai-btn="_area_${this.escapeHtml(s.area_id)}" data-alias="${this.escapeHtml(s.area_name)}" data-area="${this.escapeHtml(s.area_name)}" data-suggestion="${s.suggestion}" data-count="${s.auto_count||''}" data-avg="${s.avg_score||''}"
             style="background:var(--primary-color);color:white;border:none;border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;">
@@ -11934,7 +11937,7 @@ function _updateTypeCounts(el) {
           <div style="font-size:11px;color:var(--secondary-text-color);margin-top:3px;">${this.t('redundancy.blueprint_hint')}</div>
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;align-self:center;">
-          ${editUrl ? `<a href="${editUrl}" target="_blank" style="text-decoration:none;"><button style="background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;">${_icon('pencil-outline',12)} ${this.t('area_complexity.btn_edit')}</button></a>` : ''}
+          ${editUrl ? `<a href="${editUrl}" target="_blank" style="text-decoration:none;"><button style="border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;">${_icon('pencil-outline',12)} ${this.t('area_complexity.btn_edit')}</button></a>` : ''}
           <button data-redund-ai-btn="${this.escapeHtml(b.entity_id)}" data-alias="${this.escapeHtml(b.alias)}" data-type="blueprint" data-detail="${this.escapeHtml(b.pattern || b.blueprint_id || '')}" data-haca-id="${this.escapeHtml(_rid)}"
             style="background:var(--primary-color);color:white;border:none;border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;">
             ${_icon('robot',12)} ${this.t('area_complexity.btn_ai')}
@@ -11965,7 +11968,7 @@ function _updateTypeCounts(el) {
           <div style="font-size:11px;color:var(--secondary-text-color);margin-top:3px;">${this.t('redundancy.native_hint')}</div>
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;align-self:center;">
-          ${editUrl ? `<a href="${editUrl}" target="_blank" style="text-decoration:none;"><button style="background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;">${_icon('pencil-outline',12)} ${this.t('area_complexity.btn_edit')}</button></a>` : ''}
+          ${editUrl ? `<a href="${editUrl}" target="_blank" style="text-decoration:none;"><button style="border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;">${_icon('pencil-outline',12)} ${this.t('area_complexity.btn_edit')}</button></a>` : ''}
           <button data-redund-ai-btn="${this.escapeHtml(n.entity_id)}" data-alias="${this.escapeHtml(n.alias)}" data-type="native" data-detail="${this.escapeHtml(n.native_feature || n.pattern || '')}" data-haca-id="${this.escapeHtml(_rid)}"
             style="background:var(--primary-color);color:white;border:none;border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;">
             ${_icon('robot',12)} ${this.t('area_complexity.btn_ai')}
@@ -12002,8 +12005,8 @@ function _updateTypeCounts(el) {
             </div>
           </div>
           <div style="display:flex;gap:6px;flex-shrink:0;align-self:center;flex-wrap:wrap;">
-            ${edit1 ? `<a href="${edit1}" target="_blank" style="text-decoration:none;"><button style="background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:7px;padding:4px 9px;cursor:pointer;font-size:11px;display:flex;align-items:center;gap:3px;">${_icon('pencil-outline',11)} A</button></a>` : ''}
-            ${edit2 ? `<a href="${edit2}" target="_blank" style="text-decoration:none;"><button style="background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:7px;padding:4px 9px;cursor:pointer;font-size:11px;display:flex;align-items:center;gap:3px;">${_icon('pencil-outline',11)} B</button></a>` : ''}
+            ${edit1 ? `<a href="${edit1}" target="_blank" style="text-decoration:none;"><button style="border-radius:7px;padding:4px 9px;cursor:pointer;font-size:11px;display:flex;align-items:center;gap:3px;">${_icon('pencil-outline',11)} A</button></a>` : ''}
+            ${edit2 ? `<a href="${edit2}" target="_blank" style="text-decoration:none;"><button style="border-radius:7px;padding:4px 9px;cursor:pointer;font-size:11px;display:flex;align-items:center;gap:3px;">${_icon('pencil-outline',11)} B</button></a>` : ''}
             <button data-redund-ai-btn="${this.escapeHtml(o.entity_id_a)}" data-alias="${this.escapeHtml(o.alias_a + ' ↔ ' + o.alias_b)}" data-type="overlap" data-detail="${this.escapeHtml(o.entity_id_b + '|' + o.trigger_sig)}" data-haca-id="${this.escapeHtml(_rid)}"
               style="background:var(--primary-color);color:white;border:none;border-radius:7px;padding:4px 9px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;">
               ${_icon('robot',12)} ${this.t('area_complexity.btn_ai')}
@@ -12454,7 +12457,7 @@ function _updateTypeCounts(el) {
           ? `<a href="${esc(i.documentation)}" target="_blank" rel="noopener" style="color:var(--primary-color);text-decoration:none;font-size:11px;display:inline-flex;align-items:center;gap:3px;">${_icon('open-in-new',11)} ${t('integrations.docs')}</a>`
           : '';
         const settingsLink = i.type !== 'hacs_theme' && i.type !== 'hacs_card' && i.in_use
-          ? `<a href="/config/integrations/integration/${esc(i.domain)}" target="_top" style="text-decoration:none;"><button style="background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:7px;padding:4px 9px;cursor:pointer;font-size:11px;display:inline-flex;align-items:center;gap:3px;">${_icon('cog-outline',11)} ${t('integrations.settings')}</button></a>`
+          ? `<a href="/config/integrations/integration/${esc(i.domain)}" target="_top" style="text-decoration:none;"><button style="border-radius:7px;padding:4px 9px;cursor:pointer;font-size:11px;display:inline-flex;align-items:center;gap:3px;">${_icon('cog-outline',11)} ${t('integrations.settings')}</button></a>`
           : '';
         const aiBtn = (!i.in_use || isOrphan)
           ? `<button class="integ-ai-btn" data-domain="${esc(i.domain)}" data-name="${esc(i.name)}" data-type="${esc(i.type)}" data-entities="${i.entity_count}"

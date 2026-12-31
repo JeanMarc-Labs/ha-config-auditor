@@ -386,3 +386,31 @@ class TestBackupsPanel:
         """`backup_enabled` was shown as "Auto-backup before fix" and read by nothing."""
         assert "backup_enabled" not in (SRC / "config_tab.js").read_text(encoding="utf-8")
         assert "backup_enabled" not in (BASE / "config_flow.py").read_text(encoding="utf-8")
+
+
+# ── Buttons ───────────────────────────────────────────────────────────────────
+
+class TestButtons:
+    @staticmethod
+    def _styles(source: str):
+        """The style of every `<button …>`, over the `${…}` in it, which may hold a `>`."""
+        for found in re.finditer(r"<button\b", source):
+            depth = 0
+            for at in range(found.end(), len(source)):
+                depth += (source[at] == "{") - (source[at] == "}")
+                if source[at] == ">" and depth <= 0:
+                    break
+            style = re.search(r'\sstyle="([^"]*)"', source[found.start():at])
+            if style:
+                yield style[1]
+
+    def test_a_button_that_sets_its_background_sets_its_colour(self):
+        """`button:hover` turns the text white and the background blue. With a
+        background of its own and no colour, a button got the white text only:
+        white on light grey."""
+        styles = [(path.name, style) for path in sorted(SRC.glob("*.js"))
+                  for style in self._styles(path.read_text(encoding="utf-8"))]
+        assert len(styles) > 80
+        assert not [(name, style) for name, style in styles
+                    if re.search(r"(?<![-\w])background(-color)?\s*:", style)
+                    and not re.search(r"(?<![-\w])color\s*:", style)]

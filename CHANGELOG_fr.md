@@ -25,6 +25,7 @@ Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 - **Les intégrations fournies avec Home Assistant n'avaient pas de version dans l'onglet *Intégrations*** — elles affichent désormais celle de Home Assistant.
 - **Une intégration mise à jour en copiant ses fichiers gardait son ancienne version dans l'onglet *Intégrations*, avec une mise à jour plus ancienne que ses fichiers** — l'onglet affichait ce que le Marketplace avait installé lui-même. Il affiche désormais la version des fichiers quand elle est plus récente, et signale quand la mise à jour proposée les remplacerait.
 - **Les versions s'affichaient avec deux *v*, comme *vv1.8.3*** — le Marketplace en écrit déjà un.
+- **Des boutons devenaient presque illisibles au survol de la souris** — *Paramètres* dans l'onglet Intégrations, et les boutons de modification des redondances et de l'analyse par pièce, passaient en blanc sur gris clair ; en thème sombre, les bascules comme *Par objet* passaient en gris clair sur bleu.
 - **24 icônes du panel étaient vides** — entre autres dans les onglets Batteries et Configuration, et sur le badge *Non corrigible*.
 - **Le téléchargement du diagnostic échouait toujours** — H.A.C.A cherchait la version de Home Assistant là où elle n'est pas. Pour la même raison, l'outil MCP `ha_get_system_health` la donnait comme *unknown*.
 - **H.A.C.A comptait parmi les appareils sans pièce** — il est désormais déclaré à Home Assistant comme un service. Ses entités ne changent pas.
