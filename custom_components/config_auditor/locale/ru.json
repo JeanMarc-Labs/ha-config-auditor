@@ -461,8 +461,6 @@
       "legend_scene": "Сцена",
       "legend_entity": "Сущность",
       "legend_device": "Устройство",
-      "no_issues": "✅ Проблемы не обнаружены",
-      "view_state": "Просмотр состояния",
       "legend_automation": "Автоматизация",
       "legend_script": "Скрипт",
       "legend_blueprint": "Шаблон",
@@ -470,14 +468,11 @@
       "reset_view": "Подогнать к экрану",
       "export_svg": "Экспорт SVG",
       "export_png": "Экспорт PNG",
-      "used_by": "Используется в",
-      "uses": "Использует",
       "orphan": "Нет связей",
-      "export_node_csv": "Экспорт (CSV)",
-      "export_node_md": "Экспорт (Markdown)",
+      "export_csv": "Экспорт (CSV)",
+      "export_md": "Экспорт (Markdown)",
       "md_nodes": "узлы",
-      "md_edges": "связи",
-      "connections": "связей"
+      "md_edges": "связи"
     },
     "chat": {
       "title": "Чат с AI помощником",
@@ -1383,7 +1378,9 @@
       "excluded": "Исключено из сканирования в настройках ({sources}): связи с другими объектами не показаны.",
       "areas": "Области",
       "floors": "Этажи",
-      "labels": "Метки"
+      "labels": "Метки",
+      "view_house": "Дом",
+      "view_list": "Список"
     }
   },
   "analyzer": {

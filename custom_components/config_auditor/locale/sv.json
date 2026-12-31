@@ -461,8 +461,6 @@
       "legend_scene": "Scen",
       "legend_entity": "Enhet",
       "legend_device": "Enhet",
-      "no_issues": "✅ Inga problem upptäckta",
-      "view_state": "Visa tillstånd",
       "legend_automation": "Automatisering",
       "legend_script": "Script",
       "legend_blueprint": "Blueprint",
@@ -470,14 +468,11 @@
       "reset_view": "Anpassa vy",
       "export_svg": "Exportera SVG",
       "export_png": "Exportera PNG",
-      "used_by": "Används av",
-      "uses": "Använder",
       "orphan": "Inga anslutningar",
-      "export_node_csv": "Exportera (CSV)",
-      "export_node_md": "Exportera (Markdown)",
+      "export_csv": "Exportera (CSV)",
+      "export_md": "Exportera (Markdown)",
       "md_nodes": "noder",
-      "md_edges": "anslutningar",
-      "connections": "anslutningar"
+      "md_edges": "anslutningar"
     },
     "chat": {
       "title": "Chatta med AI-assistent",
@@ -1383,7 +1378,9 @@
       "excluded": "Uteslutna från skanningen i Konfiguration ({sources}): deras kopplingar till andra objekt visas inte.",
       "areas": "Områden",
       "floors": "Våningar",
-      "labels": "Etiketter"
+      "labels": "Etiketter",
+      "view_house": "Hus",
+      "view_list": "Lista"
     }
   },
   "analyzer": {

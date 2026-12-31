@@ -141,3 +141,16 @@ def test_the_panel_names_the_store_it_read():
     assert "store === 'hacs' ? 'HACS' : 'Marketplace'" in source
     # Nowhere else: a label written out would be wrong for one of the two.
     assert len(re.findall(r"HACS", re.sub(r"//[^\n]*", "", source))) == 1
+
+
+@pytest.mark.asyncio
+async def test_what_comes_with_home_assistant_has_its_version(tmp_path):
+    """In a real one: `hass.config.version`, which does not exist, was read as empty."""
+    from homeassistant.const import __version__
+    from custom_components.config_auditor.tests.test_ignore_areas import _entry
+
+    async with _running_hass(tmp_path) as hass:
+        _entry(hass, "sun")
+        result = await IntegrationAnalyzer(hass).async_analyze()
+    (sun,) = [i for i in result["integrations"] if i["domain"] == "sun"]
+    assert (sun["type"], sun["version"]) == ("core", __version__)

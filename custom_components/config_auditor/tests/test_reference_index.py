@@ -41,13 +41,13 @@ from homeassistant.helpers import (
 from custom_components.config_auditor import reference_index as ri, websocket as ws
 from custom_components.config_auditor.const import DOMAIN
 from custom_components.config_auditor.dashboard_analyzer import DashboardAnalyzer
-from custom_components.config_auditor.dependency_mapper import DependencyMapper
 from custom_components.config_auditor.entity_analyzer import EntityAnalyzer
 from custom_components.config_auditor.tests.conftest import MockHass, MockState
 from custom_components.config_auditor.tests.test_ignore_areas import _entry
 from custom_components.config_auditor.tests.test_issue_ignores import _call, _haca
 from custom_components.config_auditor.tests.test_never_triggered_traces import _create_labels, _running_hass
 from custom_components.config_auditor.tests.test_reference_walk import _entity_analyzer, _TrapHass
+from custom_components.config_auditor.xray import XRay
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -482,7 +482,7 @@ class TestReading:
 
         hass = MockHass(str(tmp_path))
         hass.add_state("light.one")
-        with patch.object(ri, "_registry_readers", lambda hass: {**readers, source: _broken}):
+        with patch.object(ri, "registry_readers", lambda hass: {**readers, source: _broken}):
             index = await self._build(hass, _automation_analyzer(
                 {"automation.a": {"triggers": [{"entity_id": "light.one"}]}}))
         assert index.sources_failed == [source]
@@ -494,7 +494,7 @@ class TestReading:
         hass = MockHass(str(tmp_path))
         hass.add_state("light.one")
         # No icon, no name: not a floor.
-        with patch.object(ri, "_registry_readers", lambda hass: {"floors": lambda: [object()]}):
+        with patch.object(ri, "registry_readers", lambda hass: {"floors": lambda: [object()]}):
             index = await self._build(hass, dashboards=[("home", "Home", {"light.one": False})])
         assert index.sources_failed == ["floors"]
         assert _ids(index.who_uses("light.one")) == ["dashboard:home"]
@@ -502,7 +502,7 @@ class TestReading:
     @pytest.mark.asyncio
     async def test_an_analyzer_that_stopped(self, tmp_path):
         hass = MockHass(str(tmp_path))
-        with patch.object(ri, "_registry_readers", lambda hass: {}):
+        with patch.object(ri, "registry_readers", lambda hass: {}):
             index = await self._build(hass, dashboards=None, incomplete=ri.CONFIG_SOURCES)
         assert index.sources_failed == ["automations", "scripts", "scenes", "dashboards"]
         assert index.sources_excluded == []
@@ -512,7 +512,7 @@ class TestReading:
         """Its last results are not used, and it is no failure."""
         hass = MockHass(str(tmp_path))
         hass.add_state("light.one")
-        with patch.object(ri, "_registry_readers", lambda hass: {}):
+        with patch.object(ri, "registry_readers", lambda hass: {}):
             index = await self._build(
                 hass, _automation_analyzer({"automation.old": {"triggers": [{"entity_id": "light.one"}]}}),
                 dashboards=[("home", "Home", {"light.one": False})], excluded=["automations", "dashboards"])
@@ -593,13 +593,31 @@ class TestReading:
         assert analyzer.references is None, "an analysis that stopped has no result"
 
 
-class TestAgainstTheMap:
-    @pytest.mark.asyncio
-    async def test_every_link_of_the_map_is_in_the_index(self, tmp_path):
-        """The map (`dependency_mapper`) goes once the index has all it shows."""
+class TestTheMap:
+    """The animated graph. Up to 1.9.0 a calculation of its own made it."""
+
+    @staticmethod
+    async def _graph(tmp_path, automations, scripts=None, scenes=None, **index) -> dict:
         hass = MockHass(str(tmp_path))
         analyzer = _entity_analyzer(hass)
-        automations = {
+        await analyzer._build_entity_references(automations, scripts or {})
+        built = await ri.async_build_index(
+            hass, automation_analyzer=_automation_analyzer(automations, scripts or {}, scenes or {}),
+            entity_analyzer=analyzer, dashboard_analyzer=None, **index)
+        graph = XRay(hass, built, {}, set()).graph()
+        json.dumps(graph)
+        return graph
+
+    @staticmethod
+    def _links(graph: dict) -> set[tuple[str, str, str]]:
+        links = [(link["source"], link["target"], link["kind"]) for link in graph["links"]]
+        assert len({link[:2] for link in links}) == len(links), "one line between two objects"
+        assert {end for link in links for end in link[:2]} <= {node["id"] for node in graph["nodes"]}
+        return set(links)
+
+    @pytest.mark.asyncio
+    async def test_what_is_written_and_what_it_names(self, tmp_path):
+        graph = await self._graph(tmp_path, {
             "automation.a": {
                 "alias": "A", "triggers": [{"entity_id": "binary_sensor.door"}],
                 "actions": [
@@ -609,27 +627,75 @@ class TestAgainstTheMap:
                 ],
             },
             "automation.b": {"use_blueprint": {"path": "me/motion.yaml", "input": {}}},
-        }
-        scripts = {
+            "automation.alone": {"alias": "Alone"},
+        }, {
             "script.siren": {"sequence": [_call_service("siren.turn_on", entity_id="siren.x")]},
             "script.other": {"sequence": [{"action": "script.siren"}]},
+        }, {"scene.film": {"name": "Film", "entities": {"light.one": "off"}}})
+        assert self._links(graph) == {
+            ("automation.a", "binary_sensor.door", ri.USES),
+            ("automation.a", "light.one", ri.USES),
+            ("automation.a", "light.two", ri.USES),
+            ("automation.a", "script.siren", ri.CALLS),
+            ("automation.a", "script.other", ri.CALLS),
+            ("automation.b", "blueprint:automation/me/motion.yaml", ri.FROM_BLUEPRINT),
+            ("script.siren", "siren.x", ri.USES),
+            ("script.other", "script.siren", ri.CALLS),
+            ("scene.film", "light.one", ri.USES),
         }
-        scenes = {"scene.film": {"name": "Film", "entities": {"light.one": "off"}}}
-        await analyzer._build_entity_references(automations, scripts)
-        graph = await DependencyMapper(hass).build(
-            automations, scripts, scenes, analyzer.strong_entity_references, {}, [])
-        index = await ri.async_build_index(
-            hass, automation_analyzer=_automation_analyzer(automations, scripts, scenes),
-            entity_analyzer=analyzer, dashboard_analyzer=None)
+        names = {node["id"]: (node["type"], node["name"]) for node in graph["nodes"]}
+        assert names["automation.a"] == ("automation", "A")
+        assert names["blueprint:automation/me/motion.yaml"] == ("blueprint", "motion.yaml")
+        # Linked to nothing, it is there all the same.
+        assert names["automation.alone"] == ("automation", "Alone")
 
-        kinds = {"controls": ri.USES, "uses": ri.USES, "calls_script": ri.CALLS,
-                 "uses_blueprint": ri.FROM_BLUEPRINT}
-        expected = {
-            (e["source"], e["target"].replace("blueprint:", "blueprint:automation/"), kinds[e["rel"]])
-            for e in graph["edges"]
-        }
-        assert len(expected) == 9
-        assert expected <= {(e.source, e.target, e.kind) for e in index.edges()}
+    @pytest.mark.asyncio
+    async def test_a_script_both_named_and_called_has_one_line(self, tmp_path):
+        steps = [_call_service("script.turn_on", entity_id="script.siren"), {"action": "script.siren"}]
+        for actions in (steps, steps[::-1]):
+            graph = await self._graph(tmp_path, {"automation.a": {"actions": actions}}, {"script.siren": {}})
+            assert self._links(graph) == {("automation.a", "script.siren", ri.CALLS)}
+
+    @pytest.mark.asyncio
+    async def test_it_does_not_grow_with_the_house(self, tmp_path):
+        """Neither the entities behind a room, nor a guess, nor what no file holds."""
+        async with _house(tmp_path) as house:
+            house.hass.states.async_set("scene.from_a_bridge", "scening")
+            automations = {"automation.room": {"alias": "Room", "actions": [
+                {"action": "light.turn_on", "target": {"area_id": "salon"}},
+                {"action": "notify.notify", "data": {"message": "{{ states('light.alone') }}"}},
+            ]}}
+            index = await ri.async_build_index(
+                house.hass, automation_analyzer=_automation_analyzer(automations),
+                entity_analyzer=_entity_analyzer(house.hass), dashboard_analyzer=None)
+            assert {use.node_id for use in index.what_it_reaches("automation.room")} >= {"area:salon", "light.alone"}
+            graph = XRay(house.hass, index, {}, set()).graph()
+        assert [node["id"] for node in graph["nodes"]] == ["automation.room"] and graph["links"] == []
+
+    @pytest.mark.asyncio
+    async def test_what_is_left_out_of_the_scan_is_said(self, tmp_path):
+        graph = await self._graph(tmp_path, {"automation.a": {}}, excluded=["automations"])
+        assert graph["nodes"] == [] and "automations" in graph["sources_excluded"]
+
+    @pytest.mark.asyncio
+    async def test_after_a_scan(self, tmp_path):
+        """The device of each entity, and the marks that its sheet gives."""
+        async with _scanned_house(tmp_path) as house:
+            await house.haca.scan()
+            graph = await _call(house.hass, ws.handle_xray_graph)
+            lamp = house.ids["Lamp"]
+            assert self._links(graph) == {
+                ("automation.lamp_follows_the_door", "light.lamp", ri.USES),
+                ("automation.lamp_follows_the_door", "binary_sensor.door", ri.USES),
+                ("light.lamp", lamp, ri.MEMBER_OF),
+            }
+            nodes = {node["id"]: node for node in graph["nodes"]}
+            assert set(nodes) == {"automation.lamp_follows_the_door", "automation.good_night",
+                                  "light.lamp", "binary_sensor.door", lamp}
+            assert nodes["light.lamp"]["issues"] and nodes["light.lamp"]["severity"] == "high"
+            for key, node in nodes.items():
+                state = (await _call(house.hass, ws.handle_xray_node, node=key))["state"]
+                assert (node["issues"], node["severity"]) == (state["issues"], state["severity"]), key
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -715,7 +781,7 @@ class TestTargetsAreHomeAssistants:
             child = SimpleNamespace(
                 id="child", name="Channel", name_by_user=None, area_id=None, labels=set(),
                 disabled_by=None, parent_device_id=house.ids["Relay"])
-            readers = ri._registry_readers(house.hass)
+            readers = ri.registry_readers(house.hass)
             assert readers["devices"]() == [*devices.devices, *devices.child_devices]
             index = ri.build_index({
                 "devices": [*devices.devices, child], "areas": readers["areas"](),
@@ -782,6 +848,7 @@ class TestTheCommands:
     async def test_before_the_first_scan(self, tmp_path):
         async with _haca(tmp_path) as haca:
             assert await _call(haca.hass, ws.handle_xray_overview) == {"ready": False}
+            assert await _call(haca.hass, ws.handle_xray_graph) == {"ready": False}
             assert await _call(haca.hass, ws.handle_xray_node, node="light.x") == {"error": "not_ready"}
 
     @pytest.mark.asyncio
@@ -968,11 +1035,12 @@ class TestTheCommands:
             view = await _call(hass, ws.handle_xray_overview)
             assert view["unassigned"]["others"]["state"]["unavailable"] == 1
             assert (await _call(hass, ws.handle_xray_node, node="light.one"))["state"]["entities"] == 1
-        assert hass.executor_jobs == 2
+            assert (await _call(hass, ws.handle_xray_graph))["nodes"] == []
+        assert hass.executor_jobs == 3
 
     def test_the_commands_are_registered_for_administrators(self):
         source = inspect.getsource(ws.async_register_websocket_handlers)
-        for handler in (ws.handle_xray_overview, ws.handle_xray_node):
+        for handler in (ws.handle_xray_overview, ws.handle_xray_graph, ws.handle_xray_node):
             assert f"async_register_command(hass, {handler.__name__})" in source
             text = Path(ws.__file__).read_text(encoding="utf-8")
             before = text[:text.index(f"async def {handler.__name__}")]

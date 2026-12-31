@@ -461,8 +461,6 @@
       "legend_scene": "Scene",
       "legend_entity": "Entity",
       "legend_device": "Device",
-      "no_issues": "✅ No issues detected",
-      "view_state": "View state",
       "legend_automation": "Automation",
       "legend_script": "Script",
       "legend_blueprint": "Blueprint",
@@ -470,14 +468,11 @@
       "reset_view": "Fit view",
       "export_svg": "Export SVG",
       "export_png": "Export PNG",
-      "used_by": "Used by",
-      "uses": "Uses",
       "orphan": "No connections",
-      "export_node_csv": "Export (CSV)",
-      "export_node_md": "Export (Markdown)",
+      "export_csv": "Export (CSV)",
+      "export_md": "Export (Markdown)",
       "md_nodes": "nodes",
-      "md_edges": "connections",
-      "connections": "connections"
+      "md_edges": "connections"
     },
     "chat": {
       "title": "Chat with AI assistant",
@@ -1383,7 +1378,9 @@
       "excluded": "Left out of the scan in Configuration ({sources}): what links them to the other objects is not shown.",
       "areas": "Areas",
       "floors": "Floors",
-      "labels": "Labels"
+      "labels": "Labels",
+      "view_house": "House",
+      "view_list": "List"
     }
   },
   "analyzer": {

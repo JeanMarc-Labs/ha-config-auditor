@@ -461,8 +461,6 @@
       "legend_scene": "シーン",
       "legend_entity": "エンティティ",
       "legend_device": "デバイス",
-      "no_issues": "✅ 問題は検出されませんでした",
-      "view_state": "状態を見る",
       "legend_automation": "オートメーション",
       "legend_script": "スクリプト",
       "legend_blueprint": "ブループリント",
@@ -470,14 +468,11 @@
       "reset_view": "表示をフィット",
       "export_svg": "SVG エクスポート",
       "export_png": "PNG エクスポート",
-      "used_by": "使用元",
-      "uses": "使用先",
       "orphan": "接続なし",
-      "export_node_csv": "エクスポート (CSV)",
-      "export_node_md": "エクスポート (Markdown)",
+      "export_csv": "エクスポート (CSV)",
+      "export_md": "エクスポート (Markdown)",
       "md_nodes": "ノード",
-      "md_edges": "接続",
-      "connections": "接続"
+      "md_edges": "接続"
     },
     "chat": {
       "title": "AIアシスタントとチャット",
@@ -1383,7 +1378,9 @@
       "excluded": "設定でスキャンから除外されています ({sources})。ほかのオブジェクトとのつながりは表示されません。",
       "areas": "エリア",
       "floors": "フロア",
-      "labels": "ラベル"
+      "labels": "ラベル",
+      "view_house": "家",
+      "view_list": "リスト"
     }
   },
   "analyzer": {

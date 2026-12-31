@@ -10,7 +10,7 @@ whole Python stack** to work out which integration made the call.
 The warning it produces is logged once per integration, which is what makes
 this expensive to find: the log looks quiet while the stack walk keeps
 happening on every single call. Audit 5-3 measured it on the user's Raspberry
-Pi 3 — ``entity_analyzer._build_target_indexes`` looked up one device per
+Pi 3 — the entity checks looked up one device per
 registry entry, 539 of them, and spent **10.1 seconds of CPU on the event
 loop** doing so, for a config of twelve automations. The lookups themselves
 are worth microseconds.

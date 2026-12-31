@@ -461,8 +461,6 @@
       "legend_scene": "Scena",
       "legend_entity": "Encja",
       "legend_device": "Urządzenie",
-      "no_issues": "✅ Nie wykryto problemów",
-      "view_state": "Podgląd stanu",
       "legend_automation": "Automatyzacja",
       "legend_script": "Skrypt",
       "legend_blueprint": "Blueprint",
@@ -470,14 +468,11 @@
       "reset_view": "Dopasuj widok",
       "export_svg": "Eksportuj SVG",
       "export_png": "Eksportuj PNG",
-      "used_by": "Używany przez",
-      "uses": "Używa",
       "orphan": "Brak połączeń",
-      "export_node_csv": "Eksportuj (CSV)",
-      "export_node_md": "Eksportuj (Markdown)",
+      "export_csv": "Eksportuj (CSV)",
+      "export_md": "Eksportuj (Markdown)",
       "md_nodes": "węzły",
-      "md_edges": "połączenia",
-      "connections": "połączeń"
+      "md_edges": "połączenia"
     },
     "chat": {
       "title": "Czat z asystentem AI",
@@ -1383,7 +1378,9 @@
       "excluded": "Wykluczone ze skanowania w Konfiguracji ({sources}): ich powiązania z innymi obiektami nie są pokazane.",
       "areas": "Obszary",
       "floors": "Piętra",
-      "labels": "Etykiety"
+      "labels": "Etykiety",
+      "view_house": "Dom",
+      "view_list": "Lista"
     }
   },
   "analyzer": {

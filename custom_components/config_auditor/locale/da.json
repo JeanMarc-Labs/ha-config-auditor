@@ -461,8 +461,6 @@
       "legend_scene": "Scene",
       "legend_entity": "Enhed",
       "legend_device": "Enhed",
-      "no_issues": "✅ Ingen problemer opdaget",
-      "view_state": "Vis tilstand",
       "legend_automation": "Automatisering",
       "legend_script": "Script",
       "legend_blueprint": "Blueprint",
@@ -470,14 +468,11 @@
       "reset_view": "Tilpas visning",
       "export_svg": "Eksportér SVG",
       "export_png": "Eksportér PNG",
-      "used_by": "Brugt af",
-      "uses": "Bruger",
       "orphan": "Ingen forbindelser",
-      "export_node_csv": "Eksporter (CSV)",
-      "export_node_md": "Eksporter (Markdown)",
+      "export_csv": "Eksporter (CSV)",
+      "export_md": "Eksporter (Markdown)",
       "md_nodes": "knudepunkter",
-      "md_edges": "forbindelser",
-      "connections": "forbindelser"
+      "md_edges": "forbindelser"
     },
     "chat": {
       "title": "Chat med AI-assistent",
@@ -1383,7 +1378,9 @@
       "excluded": "Udeladt af scanningen i Konfiguration ({sources}): deres forbindelser til andre objekter vises ikke.",
       "areas": "Områder",
       "floors": "Etager",
-      "labels": "Etiketter"
+      "labels": "Etiketter",
+      "view_house": "Hus",
+      "view_list": "Liste"
     }
   },
   "analyzer": {

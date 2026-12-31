@@ -12,12 +12,15 @@ They do exist. Z-Wave JS creates its RF-statistics sensors disabled, so they
 sit in the entity registry and never reach the state machine — which is why
 looking them up by state answered "no such entity". What was wrong is the
 second half of the sentence: nothing referenced them. Two automations named
-their *device*, and `_build_target_indexes` expanded a device target to every
+their *device*, and a device target was expanded to every
 registry entry of that device, disabled ones included.
+
+Since 1.9.1 the checks resolve a target with `targets.Targets`, as the reference
+index does; `test_reference_index.py` compares it with Home Assistant's own.
 
 Three fixes, one class each:
 
-  1  the target indexes skip disabled entries — a target cannot reach one
+  1  the target resolution skips disabled entries — a target cannot reach one
   2  a target is narrowed by the domain of the service call it belongs to,
      the way Home Assistant narrows it
   3  zombie detection reads the registry, so a disabled entity is reported
@@ -41,6 +44,7 @@ from custom_components.config_auditor.tests.conftest import (
     MockHass,
     MockRegistryEntry,
 )
+from custom_components.config_auditor.tests.test_never_triggered_traces import _create_labels, _running_hass
 
 
 def _hass(tmp_path) -> MockHass:
@@ -60,6 +64,11 @@ def _entity_analyzer(hass):
         analyzer = EntityAnalyzer(hass)
     analyzer._ignored_entity_ids = set()
     return analyzer
+
+
+def _targets(hass):
+    analyzer = _entity_analyzer(hass)
+    return analyzer._targets_of(analyzer._read_registries())
 
 
 _NODE_50_DIAGNOSTICS = (
@@ -85,12 +94,12 @@ def _node_50(hass) -> None:
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# 1 — a disabled entity is in no target index
+# 1 — a disabled entity is behind no target
 # ══════════════════════════════════════════════════════════════════════════════
 
 class TestDisabledEntitiesAreNotTargets:
 
-    def test_disabled_entry_is_absent_from_all_three_indexes(self, tmp_path):
+    def test_disabled_entry_is_behind_none_of_the_three_targets(self, tmp_path):
         hass = _hass(tmp_path)
         hass.add_device(MockDeviceEntry("dev1", area_id="salon"))
         hass.add_registry_entry(
@@ -105,11 +114,11 @@ class TestDisabledEntitiesAreNotTargets:
             )
         )
 
-        by_device, by_area, by_label = _entity_analyzer(hass)._build_target_indexes()
+        targets = _targets(hass)
 
-        assert by_device["dev1"] == {"light.lamp"}
-        assert by_area["salon"] == {"light.lamp"}
-        assert by_label["night"] == {"light.lamp"}
+        assert targets.entities("device_id", "dev1") == {"light.lamp"}
+        assert targets.entities("area_id", "salon") == {"light.lamp"}
+        assert targets.entities("label_id", "night") == {"light.lamp"}
 
     @pytest.mark.asyncio
     async def test_the_reported_false_positive_is_gone(self, tmp_path):
@@ -355,3 +364,65 @@ class TestDisabledEntityIsNotAZombie:
 
         types = [i["type"] for i in analyzer.issues]
         assert types == ["disabled_but_referenced"], types
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 4 — in a real Home Assistant, a floor and the label of a room reach too
+# ══════════════════════════════════════════════════════════════════════════════
+
+class TestFloorsAndLabelledRooms:
+    """Up to 1.9.0 a helper reached only so was called unused."""
+
+    @staticmethod
+    async def _found(tmp_path, target: dict, state: str = "on") -> dict[str, set[tuple[str, str]]]:
+        """The issues of each entity, with one automation that acts on `target`."""
+        from homeassistant.const import EntityCategory
+        from homeassistant.helpers import area_registry as ar, entity_registry as er, floor_registry as fr
+
+        async with _running_hass(tmp_path) as hass:
+            floor = fr.async_get(hass).async_create("Ground")
+            _create_labels(hass, "night")
+            ar.async_get(hass).async_create("Salon", floor_id=floor.floor_id, labels={"night"})
+            entities = er.async_get(hass)
+            for entity_id, extra in (
+                ("input_boolean.guests", {}),
+                ("timer.lights", {}),
+                ("sensor.humidity", {}),
+                ("sensor.signal", {"entity_category": EntityCategory.DIAGNOSTIC}),
+            ):
+                domain, name = entity_id.split(".")
+                entities.async_get_or_create(domain, "test", name, suggested_object_id=name, original_name=name, **extra)
+                entities.async_update_entity(entity_id, area_id="salon")
+                hass.states.async_set(entity_id, state, {"duration": "0:05:00", "friendly_name": name})
+            analyzer = _entity_analyzer(hass)
+            analyzer._load_ignored_entity_ids = AsyncMock(return_value=set())
+            await analyzer.analyze_all({"automation.off": {"alias": "Off", "actions": [
+                {"action": "homeassistant.turn_off", "target": target}]}}, {})
+            found: dict[str, set[tuple[str, str]]] = {}
+            for issue in analyzer.issues:
+                found.setdefault(issue["entity_id"], set()).add((issue["type"], issue["severity"]))
+            return found
+
+    @pytest.mark.parametrize("target", [{"floor_id": "ground"}, {"label_id": "night"}, {"area_id": "salon"}])
+    @pytest.mark.asyncio
+    async def test_a_helper_reached_so_is_used(self, tmp_path, target):
+        assert await self._found(tmp_path, target) == {}
+
+    @pytest.mark.asyncio
+    async def test_a_helper_out_of_reach_is_unused(self, tmp_path):
+        found = await self._found(tmp_path, {"floor_id": "elsewhere"})
+        assert found["input_boolean.guests"] == {("helper_unused", "low")}
+        assert ("timer_orphaned", "low") in found["timer.lights"]
+
+    @pytest.mark.asyncio
+    async def test_what_is_reached_counts_for_more(self, tmp_path):
+        """Not the diagnostic sensor: Home Assistant leaves it out of a room."""
+        found = await self._found(tmp_path, {"floor_id": "ground"}, "unavailable")
+        assert ("unavailable_entity", "high") in found["sensor.humidity"]
+        assert ("unavailable_entity", "medium") in found["sensor.signal"]
+
+    @pytest.mark.asyncio
+    async def test_an_unknown_state_is_said_of_what_is_reached(self, tmp_path):
+        found = await self._found(tmp_path, {"floor_id": "ground"}, "unknown")
+        assert ("unknown_state", "medium") in found["sensor.humidity"]
+        assert "sensor.signal" not in found

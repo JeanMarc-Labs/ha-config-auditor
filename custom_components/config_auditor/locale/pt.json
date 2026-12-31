@@ -461,8 +461,6 @@
       "legend_scene": "Cena",
       "legend_entity": "Entidade",
       "legend_device": "Dispositivo",
-      "no_issues": "✅ Nenhum problema detectado",
-      "view_state": "Visualizar estado",
       "legend_automation": "Automação",
       "legend_script": "Script",
       "legend_blueprint": "Blueprint",
@@ -470,14 +468,11 @@
       "reset_view": "Ajustar visão",
       "export_svg": "Exportar SVG",
       "export_png": "Exportar PNG",
-      "used_by": "Usado por",
-      "uses": "Usa",
       "orphan": "Sem conexões",
-      "export_node_csv": "Exportar (CSV)",
-      "export_node_md": "Exportar (Markdown)",
+      "export_csv": "Exportar (CSV)",
+      "export_md": "Exportar (Markdown)",
       "md_nodes": "nós",
-      "md_edges": "conexões",
-      "connections": "conexões"
+      "md_edges": "conexões"
     },
     "chat": {
       "title": "Chat com Assistente IA",
@@ -1383,7 +1378,9 @@
       "excluded": "Excluídos da análise na Configuração ({sources}): o que os liga aos outros objetos não é mostrado.",
       "areas": "Áreas",
       "floors": "Andares",
-      "labels": "Rótulos"
+      "labels": "Rótulos",
+      "view_house": "Casa",
+      "view_list": "Lista"
     }
   },
   "analyzer": {

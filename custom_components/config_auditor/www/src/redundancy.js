@@ -121,7 +121,7 @@
             <code class="haca-id-badge-redund" data-haca-id="${this.escapeHtml(_rid)}" title="${this.t('issues.click_to_copy_id')}" style="font-size:9px;font-family:monospace;background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:4px;padding:2px 7px;color:var(--primary-text-color);cursor:pointer;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('content-copy',9)} ${this.escapeHtml(_rid)}</code>` : ''}
             ${_fixable
               ? `<span style="font-size:9px;background:var(--success-color,#4caf50);color:white;border-radius:4px;padding:2px 7px;font-weight:700;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('wrench',9)} ${this.t('issues.fixable')}</span>`
-              : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('wrench-off',9)} ${this.t('issues.not_fixable')}</span>`
+              : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('cancel',9)} ${this.t('issues.not_fixable')}</span>`
             }
           </div>
           <div style="font-size:11px;color:var(--secondary-text-color);margin-top:3px;">${this.t('redundancy.blueprint_hint')}</div>
@@ -152,7 +152,7 @@
             <code class="haca-id-badge-redund" data-haca-id="${this.escapeHtml(_rid)}" title="${this.t('issues.click_to_copy_id')}" style="font-size:9px;font-family:monospace;background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:4px;padding:2px 7px;color:var(--primary-text-color);cursor:pointer;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('content-copy',9)} ${this.escapeHtml(_rid)}</code>` : ''}
             ${_fixable
               ? `<span style="font-size:9px;background:var(--success-color,#4caf50);color:white;border-radius:4px;padding:2px 7px;font-weight:700;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('wrench',9)} ${this.t('issues.fixable')}</span>`
-              : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('wrench-off',9)} ${this.t('issues.not_fixable')}</span>`
+              : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('cancel',9)} ${this.t('issues.not_fixable')}</span>`
             }
           </div>
           <div style="font-size:11px;color:var(--secondary-text-color);margin-top:3px;">${this.t('redundancy.native_hint')}</div>
@@ -190,7 +190,7 @@
               <code class="haca-id-badge-redund" data-haca-id="${this.escapeHtml(_rid)}" title="${this.t('issues.click_to_copy_id')}" style="font-size:9px;font-family:monospace;background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:4px;padding:2px 7px;color:var(--primary-text-color);cursor:pointer;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('content-copy',9)} ${this.escapeHtml(_rid)}</code>` : ''}
               ${_fixable
                 ? `<span style="font-size:9px;background:var(--success-color,#4caf50);color:white;border-radius:4px;padding:2px 7px;font-weight:700;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('wrench',9)} ${this.t('issues.fixable')}</span>`
-                : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('wrench-off',9)} ${this.t('issues.not_fixable')}</span>`
+                : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('cancel',9)} ${this.t('issues.not_fixable')}</span>`
               }
             </div>
           </div>

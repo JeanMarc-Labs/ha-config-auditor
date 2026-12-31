@@ -133,7 +133,6 @@ class TestDiagnosticsPayload:
             "battery_alerts": 2,
             "battery_alert_7d": 1,
             "battery_predictions_count": 5,
-            "dependency_graph": {"nodes": [1, 2, 3], "edges": [1]},
             "area_complexity": {"areas": [1, 2]},
             "redundancy": {"groups": []},
             "automation_issue_list": [],

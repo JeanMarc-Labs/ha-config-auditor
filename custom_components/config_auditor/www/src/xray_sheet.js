@@ -1,6 +1,6 @@
   // ═══════════════════════════════════════════════════════════════════
-  //  THE SHEET OF ONE OBJECT — beside the house: where it is, who uses
-  //  it, what it uses, its issues, and what breaks if it goes
+  //  THE SHEET OF ONE OBJECT — beside the house or the map: where it is,
+  //  who uses it, what it uses, its issues, and what breaks if it goes
   //  _showInXray · _openXraySheet · _loadXraySheet · _closeXraySheet
   // ═══════════════════════════════════════════════════════════════════
 
@@ -10,6 +10,12 @@
   _xrayNodeOf(issue) {
     const id = issue.entity_id || '';
     return id.includes('.') && !id.startsWith('file.') ? id : null;
+  }
+
+  // The house and the map each have a sheet, on the same object: what is open in
+  // one is open in the other. Here, the one of the tab that is open.
+  _xrayHost() {
+    return this.shadowRoot.querySelector(this._activeTab === 'carte' ? '#graph-root' : '#xray-root');
   }
 
   // From the card of an issue. The whole house is shown, or a filter could hide
@@ -29,14 +35,19 @@
   }
 
   _closeXraySheet() {
-    const root = this.shadowRoot.querySelector('#xray-root');
-    const sheet = root?.querySelector('#xray-sheet');
+    const root = this._xrayHost();
+    const sheet = root?.querySelector('.xray-sheet');
     const place = this._xraySheet?.found?.place;
     this._xraySheet = null;
     this._xraySheetRequest = (this._xraySheetRequest || 0) + 1; // an answer on its way comes too late
     if (!sheet) return;
     this._foldXraySheet(root, sheet, true);
-    this._markXrayLinks(root);
+    this._markXraySheet(root);
+    if (this._activeTab === 'carte') return;
+    if (this._xrayIsList()) {
+      this._focusXrayItem(root, this._xrayAt);
+      return;
+    }
     // An id can hold any character: compared, not put in a selector.
     [...root.querySelectorAll('#xray-house [data-xray]')]
       .find(el => el.dataset.xray === place)?.focus({ preventScroll: true });
@@ -44,19 +55,25 @@
 
   _foldXraySheet(root, sheet, hidden) {
     sheet.hidden = hidden;
-    root.querySelector('#xray-split').classList.toggle('open', !hidden);
+    root.querySelector('.xray-split').classList.toggle('open', !hidden);
     if (hidden) {
       sheet.innerHTML = '';
       sheet._drawn = null;
     }
   }
 
-  // Asked for again with the house: after a scan, or an issue ignored.
+  // Asked for again with the house or the map: after a scan, or an issue ignored.
   async _loadXraySheet() {
-    const root = this.shadowRoot.querySelector('#xray-root');
-    const sheet = root?.querySelector('#xray-sheet');
+    const root = this._xrayHost();
+    const sheet = root?.querySelector('.xray-sheet');
     const asked = this._xraySheet;
-    if (!sheet || !asked) return;
+    if (!sheet) return;
+    if (!asked) {
+      if (sheet.hidden) return;
+      this._foldXraySheet(root, sheet, true); // closed from the other view
+      this._markXraySheet(root);
+      return;
+    }
     const request = this._xraySheetRequest = (this._xraySheetRequest || 0) + 1;
     if (sheet.hidden) {
       this._foldXraySheet(root, sheet, false);
@@ -67,21 +84,30 @@
       .catch(e => { error = e || {}; return null; });
     if (request !== this._xraySheetRequest) return; // closed, or another object opened
     this._renderXraySheet(sheet, asked, error);
-    this._markXrayLinks(root, asked);
+    this._markXraySheet(root, asked);
     asked.focus = asked.centre = false;
+  }
+
+  _markXraySheet(root, asked = null) {
+    if (this._activeTab === 'carte') this._markGraphNode(!!asked?.focus);
+    else this._markXrayLinks(root, asked);
   }
 
   // ── The house, seen from the object ─────────────────────────────────
 
-  // The object is marked where it is, and what it is linked to is outlined.
+  // The object is marked, or where it is: an entity has a line in the list only.
+  // What it is linked to is outlined.
   // `asked` when it has just been opened: it is brought into view.
   _markXrayLinks(root, asked = null) {
     const { place = null, linked = [] } = this._xraySheet?.found || {};
+    if (asked?.centre && place && this._xrayIsList()) this._revealInXrayTree(root, place);
     const around = new Set(linked);
+    const objects = [...root.querySelectorAll('#xray-house [data-xray]')];
+    const at = objects.some(el => el.dataset.xray === this._xraySheet?.key) ? this._xraySheet.key : place;
     let current = null;
     let first = null;
-    root.querySelectorAll('#xray-house [data-xray]').forEach(el => {
-      const here = el.dataset.xray === place;
+    objects.forEach(el => {
+      const here = el.dataset.xray === at;
       const near = around.has(el.dataset.xray);
       el.classList.toggle('current', here);
       el.classList.toggle('linked', near);
@@ -191,7 +217,12 @@
       ${this._xraySection('issues', this.t('xray.issues'), this._xrayIssues(found).length, '')}
       ${this._xrayRemarks(found).length ? this._xraySection('compliance', this.t('tabs.compliance'), this._xrayRemarks(found).length, '', true) : ''}
       ${impact && !node.missing ? this._xraySection('breaks', this.t('xray.breaks'), impact.breaks.length, this._xrayLines(impact.breaks, '→')) : ''}
-      ${impact?.goes_on.length ? this._xraySection('goes_on', this.t('xray.goes_on'), impact.goes_on.length, this._xrayLines(impact.goes_on, '→'), true) : ''}`;
+      ${impact?.goes_on.length ? this._xraySection('goes_on', this.t('xray.goes_on'), impact.goes_on.length, this._xrayLines(impact.goes_on, '→'), true) : ''}
+      ${found.who_uses.length || found.reaches.length ? `
+        <div class="xray-section">
+          <button class="xray-open" data-xray-do="csv">${_icon('file-delimited-outline', 14)} ${this.t('graph.export_csv')}</button>
+          <button class="xray-open" data-xray-do="md">${_icon('language-markdown-outline', 14)} ${this.t('graph.export_md')}</button>
+        </div>` : ''}`;
   }
 
   // A long list starts folded; what was folded or not by hand stays so from one
@@ -296,6 +327,41 @@
     });
   }
 
+  // ── What it is linked to, as a file ─────────────────────────────────
+
+  _exportXraySheet(format) {
+    const { node, state, who_uses: usedBy, reaches: uses } = this._xraySheet?.found || {};
+    if (!node) return;
+    const slug = node.name.replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 40);
+    if (format === 'csv') {
+      const rows = (items, direction) => items.map(item => [
+        item.id, item.name, item.type, item.kind, direction, item.strength, item.via?.name, item.through?.name,
+      ]);
+      this._downloadText(this._csvText([
+        ['entity_id', 'label', 'type', 'relationship', 'direction', 'strength', 'via', 'through'],
+        ...rows(usedBy, 'used_by'), ...rows(uses, 'uses'),
+      ]), `haca-relations-${slug}.csv`, 'text/csv');
+      return;
+    }
+    const types = this._xrayTypes();
+    const lines = [`# ${this._mdText(node.name)}`, `\`${node.id}\` · ${this.t('xray.issues')}: ${state.issues}`, ''];
+    for (const [title, items] of [[`← ${this.t('xray.used_by')}`, usedBy], [`→ ${this.t('xray.uses')}`, uses]]) {
+      if (!items.length) continue;
+      lines.push(`## ${title} (${items.length})`, '');
+      for (const [type, [, label]] of Object.entries(types)) {
+        const own = items.filter(item => item.type === type);
+        if (!own.length) continue;
+        lines.push(`**${label}**`, '', ...own.map(item => {
+          const more = [item.via?.name, item.through?.name].filter(Boolean).map(name => this._mdText(name));
+          if (item.strength === 'template') more.push(this.t('xray.probable'));
+          return `- ${this._mdText(item.name)}  \`${item.id}\`${more.length ? ` — ${more.join(' · ')}` : ''}`;
+        }), '');
+      }
+    }
+    lines.push('---', `*HACA — ${this._fileDate()}*`, '');
+    this._downloadText(lines.join('\n'), `haca-${slug}.md`, 'text/markdown');
+  }
+
   // ── Clicks ──────────────────────────────────────────────────────────
 
   _onXraySheetClick(event) {
@@ -311,6 +377,8 @@
       this._closeXraySheet();
     } else if (target.dataset.xrayDo === 'more-info') {
       this._openMoreInfo(key);
+    } else if (target.dataset.xrayDo) {
+      this._exportXraySheet(target.dataset.xrayDo);
     } else if (target.parentElement.dataset.section) {
       const { dataset, open } = target.parentElement; // still as it was before the click
       this._xrayFolds = { ...this._xrayFolds, [dataset.section]: !open };

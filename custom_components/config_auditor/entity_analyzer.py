@@ -11,7 +11,8 @@ from homeassistant.helpers import (
     device_registry as dr,
 )
 
-from .registry_utils import disabled_automation_ids, iter_devices
+from .registry_utils import disabled_automation_ids
+from .targets import Targets, registry_readers
 from .translation_utils import TranslationHelper
 
 _LOGGER = logging.getLogger(__name__)
@@ -144,11 +145,6 @@ class EntityAnalyzer:
         return dict(self._entity_references)
 
     @property
-    def strong_entity_references(self) -> dict[str, list[str]]:
-        """Same map, restricted to explicit `entity_id:` references."""
-        return dict(self._strong_entity_references)
-
-    @property
     def automation_alias_map(self) -> dict[str, str]:
         """Public view of automation_id → friendly alias map."""
         return dict(self._automation_alias_map)
@@ -259,7 +255,7 @@ class EntityAnalyzer:
         The walk is fully recursive, so `choose:`, `if / then / else`, `repeat:`,
         `parallel:`, nested `sequence:`, `default:` and service `data:` blocks are
         covered, as are Jinja templates and `target.device_id` / `area_id` /
-        `label_id`.
+        `floor_id` / `label_id`.
 
         Two maps come out of it:
 
@@ -267,7 +263,7 @@ class EntityAnalyzer:
           ``entity_id`` field. Only those can prove that a *missing* entity is
           still referenced, so this is what zombie detection reads.
         * ``_entity_references`` — the strong references plus the "weak" ones
-          inferred from templates and from device / area / label targets. A weak
+          inferred from templates and from device / area / floor / label targets. A weak
           reference proves an entity is *used*; it can never prove a zombie,
           because a regex hit or a registry lookup may be coincidental.
 
@@ -288,8 +284,7 @@ class EntityAnalyzer:
                 self._automation_alias_map[script_id] = alias
 
         known_ids = self._collect_known_entity_ids()
-        by_device, by_area, by_label = self._build_target_indexes()
-        indexes = {"device_id": by_device, "area_id": by_area, "label_id": by_label}
+        registries = self._read_registries()
         # Every domain Home Assistant actually holds entities in. A service whose
         # domain is not one of them — `zwave_js.set_value`, `homeassistant.turn_on`
         # — acts through something other than its own domain, so its target stays
@@ -303,13 +298,13 @@ class EntityAnalyzer:
         # Audit 5-3 step 2(b): the walk itself goes to a worker thread in one
         # trip. It was 9.9s of a 10.0s entity analysis on the user's Raspberry
         # Pi 3, and the loop-latency probe caught it as a single 9.8s freeze —
-        # the whole of it pure Python on the event loop. What stays here is the
-        # 7ms that reads Home Assistant: the alias map above, the known ids and
-        # the target indexes. The job below touches no hass object, only those
-        # results and the config dicts, which belong to automation_analyzer and
-        # are not written while the scan runs.
+        # the whole of it pure Python on the event loop. What stays here is what
+        # reads Home Assistant: the alias map above, the known ids and the
+        # entries of the registries. The job below touches no hass object, only
+        # those results and the config dicts, which belong to
+        # automation_analyzer and are not written while the scan runs.
         strong, combined, text_ids, by_source = await self.hass.async_add_executor_job(
-            self._resolve_references, sources, known_ids, indexes, entity_domains
+            self._resolve_references, sources, known_ids, registries, entity_domains
         )
         self._strong_entity_references.update(strong)
         self._entity_references.update(combined)
@@ -338,7 +333,7 @@ class EntityAnalyzer:
         self,
         sources: list[tuple[str, dict]],
         known_ids: set[str],
-        indexes: dict[str, dict[str, set[str]]],
+        registries: dict[str, list],
         entity_domains: set[str],
     ) -> tuple[
         dict[str, list[str]], dict[str, list[str]], set[str], dict[str, ConfigReferences]
@@ -348,8 +343,8 @@ class EntityAnalyzer:
         Returns ``(strong, strong + weak, entity-shaped tokens, what each source
         refers to as written)``. Runs in a
         worker thread, so it must stay pure: no ``self.hass``, no registry, no
-        state machine, nothing but ``_walk_config`` and the two structures the
-        caller built while it held the loop. There is no ``sleep(0)`` in here
+        state machine, nothing but ``_walk_config`` and what the caller read
+        while it held the loop. There is no ``sleep(0)`` in here
         either — a thread is preempted by the interpreter every few
         milliseconds, which is the whole point of moving the work.
         """
@@ -357,6 +352,7 @@ class EntityAnalyzer:
         combined: dict[str, list[str]] = defaultdict(list)
         text_ids: set[str] = set()
         by_source: dict[str, ConfigReferences] = {}
+        reached_by = self._targets_of(registries)
 
         for source_id, config in sources:
             references = by_source[source_id] = self._walk_config(config)
@@ -372,15 +368,18 @@ class EntityAnalyzer:
                     if candidate in known_ids:
                         weak.add(candidate)
             for field, value, scope in targets:
-                if field not in indexes:
-                    continue
-                hits = indexes[field].get(value, ())
+                hits = reached_by.entities(field, value)
                 # `light.turn_on` on an area reaches the lights of that area, not
                 # its thermostats, its update entities or its diagnostic sensors.
                 # Home Assistant narrows a target by the service's domain, and so
                 # must this: without it a single area-wide call marked every
                 # entity of the area as referenced, which is what turned
                 # unknown_state and disabled_but_referenced into noise.
+                #
+                # A service whose domain holds no entity keeps them all, for a
+                # device too, where the reference index keeps none: here, an
+                # entity of a silent remote control that starts an automation is
+                # worth more attention than one that nothing depends on.
                 if scope and scope in entity_domains:
                     prefix = f"{scope}."
                     hits = [eid for eid in hits if eid.startswith(prefix)]
@@ -409,65 +408,25 @@ class EntityAnalyzer:
             pass
         return known
 
-    def _build_target_indexes(
-        self,
-    ) -> tuple[dict[str, set[str]], dict[str, set[str]], dict[str, set[str]]]:
-        """Index entities by device_id, area_id and label_id.
+    def _read_registries(self) -> dict[str, list]:
+        """The entries of each registry. One that is not loaded is empty."""
+        registries: dict[str, list] = {}
+        for name, read in registry_readers(self.hass).items():
+            try:
+                registries[name] = read()
+            except Exception as err:  # noqa: BLE001 — one registry must not cost the others
+                _LOGGER.debug("Entity checks: the %s registry could not be read: %s", name, err)
+                registries[name] = []
+        return registries
 
-        Built once per scan so that resolving a `target:` block is a dict lookup.
-        An entity inherits the area and the labels of its device, which is how
-        Home Assistant itself resolves a service call. Disabled entities are left
-        out for the same reason: Home Assistant cannot reach one either.
-        """
-        by_device: dict[str, set[str]] = defaultdict(set)
-        by_area: dict[str, set[str]] = defaultdict(set)
-        by_label: dict[str, set[str]] = defaultdict(set)
-
-        try:
-            ent_reg = er.async_get(self.hass)
-            dev_reg = dr.async_get(self.hass)
-        except Exception:  # noqa: BLE001 — registries not loaded yet
-            return by_device, by_area, by_label
-
-        # One pass over the registry, keyed by id, and then ordinary dict
-        # lookups. Asking `dev_reg.devices` for one device per entry costs a
-        # full Python stack walk each time — see registry_utils. On the user's
-        # Raspberry Pi 3 that was 10.1s of CPU on the event loop, for 539
-        # entries, and it was invisible in the log because the deprecation
-        # warning behind it is only ever printed once.
-        devices = {
-            device_id: device
-            for device in iter_devices(dev_reg)
-            if (device_id := getattr(device, "id", None))
-        }
-
-        for entry in (getattr(ent_reg, "entities", None) or {}).values():
-            entity_id = getattr(entry, "entity_id", None)
-            if not entity_id:
-                continue
-            # A disabled entity is not loaded, so a device / area / label target
-            # never reaches it — Home Assistant resolves a target against the
-            # state machine, which a disabled entity is absent from. Indexing it
-            # made every diagnostic sensor of a device look referenced by
-            # whatever automation names that device, and disabled_but_referenced
-            # then asked the user to repair a link that was never there.
-            if getattr(entry, "disabled_by", None) is not None:
-                continue
-            device_id = getattr(entry, "device_id", None)
-            device = devices.get(device_id) if device_id else None
-            if device_id:
-                by_device[device_id].add(entity_id)
-
-            area_id = getattr(entry, "area_id", None) or getattr(device, "area_id", None)
-            if area_id:
-                by_area[area_id].add(entity_id)
-
-            labels = set(getattr(entry, "labels", None) or ())
-            labels.update(getattr(device, "labels", None) or ())
-            for label in labels:
-                by_label[label].add(entity_id)
-
-        return by_device, by_area, by_label
+    @staticmethod
+    def _targets_of(registries: dict[str, list]) -> Targets:
+        """What each `target:` reaches, as the reference index resolves it."""
+        targets = Targets()
+        targets.add_areas(registries["areas"])
+        targets.add_devices(registries["devices"])
+        targets.add_entities(registries["entities"])
+        return targets
 
     def _walk_config(self, config: Any) -> ConfigReferences:
         """Walk one automation/script config and collect every reference it holds.

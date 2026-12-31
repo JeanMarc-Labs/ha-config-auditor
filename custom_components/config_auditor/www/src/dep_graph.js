@@ -1,11 +1,13 @@
   // ═══════════════════════════════════════════════════════════════════════
-  //  DEPENDENCY GRAPH — D3.js force-directed
+  //  THE MAP — what names what, as an animated graph. A click opens the
+  //  sheet of an object beside it (xray_sheet.js)
+  //  loadGraph · _graphShown · _drawD3Graph · _markGraphNode · exports
   // ═══════════════════════════════════════════════════════════════════════
 
   _graphNodeColor(node) {
-    if (node.has_issues) {
-      return node.max_severity === 'high' ? '#ef5350' :
-             node.max_severity === 'medium' ? '#ffa726' : '#ffd54f';
+    if (node.issues) {
+      return node.severity === 'high' ? '#ef5350' :
+             node.severity === 'medium' ? '#ffa726' : '#ffd54f';
     }
     return {
       automation: '#7b68ee',
@@ -22,71 +24,127 @@
     return (base[node.type] || 6) + Math.min(node.degree * 1.2, 12);
   }
 
+  // The parts of D3 the map needs come with H.A.C.A, so it works without the
+  // Internet. Read at the first opening of the tab only.
   async _loadD3() {
-    if (window.d3) return window.d3;
-    return new Promise((resolve, reject) => {
+    if (window.d3?.forceSimulation) return window.d3;
+    this._d3Loading ??= new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js';
+      s.src = '/config_auditor_static/haca-d3.cc92601e.js';
       s.onload = () => resolve(window.d3);
-      s.onerror = reject;
+      s.onerror = () => reject(new Error(s.src));
       document.head.appendChild(s);
     });
+    try {
+      return await this._d3Loading;
+    } catch (e) {
+      this._d3Loading = null; // asked for again at the next opening
+      throw e;
+    }
   }
 
-  async _renderDepGraph(graphData) {
-    const svg = this.shadowRoot.querySelector('#dep-graph-svg');
-    const empty = this.shadowRoot.querySelector('#graph-empty');
-    if (!svg) return;
-
-    if (!graphData || !graphData.nodes || graphData.nodes.length === 0) {
-      svg.style.display = 'none';
-      if (empty) empty.style.display = 'flex';
-      return;
+  // Asked for at each opening and after each scan. The graph on screen stays
+  // until the answer comes, and after it when nothing has changed.
+  async loadGraph() {
+    const root = this.shadowRoot.querySelector('#graph-root');
+    if (!root) return;
+    const request = this._graphRequest = (this._graphRequest || 0) + 1;
+    if (!this._graphDrawn) this._graphMessage(root, this.t('misc.loading'));
+    try {
+      const view = await this._hass.callWS({ type: 'haca/xray_graph' });
+      const d3 = view.nodes?.length ? await this._loadD3() : null;
+      // A newer answer is on its way, or the tab was left: it asks again when it opens.
+      if (request !== this._graphRequest || this._activeTab !== 'carte') return;
+      const failed = view.sources_failed || [];
+      root.querySelector('#graph-partial').hidden = !failed.length;
+      root.querySelector('#graph-partial-text').textContent = this.t('xray.partial', { sources: failed.join(', ') });
+      if (!d3) {
+        const excluded = view.ready && view.sources_excluded.length;
+        this._graphMessage(root, excluded ? this.t('xray.excluded', {
+          sources: view.sources_excluded.map(source => this.t('tabs.' + source)).join(', '),
+        }) : this.t(view.ready ? 'xray.nothing' : 'misc.run_scan_graph'));
+      } else {
+        this._graphMessage(root, '');
+        const drawn = JSON.stringify([view.nodes, view.links]);
+        if (drawn !== this._graphDrawn) {
+          this._graphView = this._graphPrepare(view);
+          this._graphDrawn = drawn;
+          this._drawD3Graph(d3);
+        }
+      }
+      await this._loadXraySheet();
+    } catch (e) {
+      if (request !== this._graphRequest) return;
+      this._graphMessage(root, this.t('misc.error_loading', { error: e?.message || String(e) }));
     }
-
-    svg.style.display = 'block';
-    if (empty) empty.style.display = 'none';
-
-    // Load D3 lazily
-    let d3;
-    try { d3 = await this._loadD3(); }
-    catch(e) { return; }
-
-    // Store raw data for filter reuse
-    this._graphRawData = graphData;
-    this._graphIssuesOnly = this._graphIssuesOnly || false;
-
-    this._drawD3Graph(d3, graphData);
   }
 
-  _drawD3Graph(d3, graphData) {
-    const svg = this.shadowRoot.querySelector('#dep-graph-svg');
-    if (!svg) return;
-
-    // ── Stopper l'ancienne simulation AVANT d'en créer une nouvelle ──────────
-    // Sans ce stop(), chaque refresh (toutes les 60s sur l'onglet Carte) laisse
-    // une simulation D3 zombie tourner en requestAnimationFrame : memory/CPU leak
-    // critique qui provoque la page blanche après quelques heures.
-    if (this._graphSimulation) {
-      this._graphSimulation.stop();
-      this._graphSimulation = null;
+  // Said in the place of the graph, or '' to show it.
+  _graphMessage(root, text) {
+    root.querySelector('#graph-empty').style.display = text ? 'flex' : 'none';
+    root.querySelector('#graph-empty-text').textContent = text;
+    root.querySelector('#dep-graph-svg').style.display = text ? 'none' : 'block';
+    if (text) {
+      this._graphStopAll();
+      this._graphDrawn = null;
     }
+  }
 
-    // Get dimensions — si le SVG est dans un onglet caché (display:none),
-    // clientWidth = 0. On reporte le rendu via requestAnimationFrame pour
-    // éviter que la simulation tourne avec W=0 → translate(NaN,NaN) en boucle.
-    let W = svg.clientWidth  || svg.parentElement?.clientWidth  || 0;
-    let H = svg.clientHeight || svg.parentElement?.clientHeight || 0;
+  _graphPrepare({ nodes, links }) {
+    const degree = new Map();
+    for (const { source, target } of links) {
+      for (const end of [source, target]) degree.set(end, (degree.get(end) || 0) + 1);
+    }
+    return {
+      // A group is an entity among others here.
+      nodes: nodes.map(node => ({
+        ...node, type: node.type === 'group' ? 'entity' : node.type, degree: degree.get(node.id) || 0,
+      })),
+      links,
+    };
+  }
 
+  // What the filters keep, with what it is linked to, or its lines would lead
+  // nowhere.
+  _graphShown() {
+    const { nodes, links } = this._graphView;
+    const type = this.shadowRoot.querySelector('#graph-type-filter')?.value || 'all';
+    const kept = new Set(nodes
+      .filter(node => (type === 'all' || node.type === type) && (!this._graphIssuesOnly || node.issues))
+      .map(node => node.id));
+    const shown = new Set(kept);
+    for (const { source, target } of links) {
+      if (kept.has(source)) shown.add(target);
+      if (kept.has(target)) shown.add(source);
+    }
+    return {
+      nodes: nodes.filter(node => shown.has(node.id)),
+      links: links.filter(link => shown.has(link.source) && shown.has(link.target)),
+    };
+  }
+
+  _drawD3Graph(d3) {
+    const svg = this.shadowRoot.querySelector('#dep-graph-svg');
+    if (!svg || !this._graphView) return;
+
+    // Without a size yet, the simulation would only give NaN: at the next frame,
+    // unless the tab was left.
+    const W = svg.clientWidth  || svg.parentElement?.clientWidth  || 0;
+    const H = svg.clientHeight || svg.parentElement?.clientHeight || 0;
     if (W < 10 || H < 10) {
-      // SVG pas encore layouté ou dans onglet caché — on retente dans le prochain frame
-      requestAnimationFrame(() => {
-        if (this._graphData) this._drawD3Graph(d3, graphData);
-      });
+      if (this._activeTab === 'carte') requestAnimationFrame(() => this._drawD3Graph(d3));
+      else this._graphDrawn = null;
       return;
     }
 
-    // Clear previous render
+    // What was there stays where it was: an issue ignored from the sheet, or a
+    // filter put and taken off, must not throw the whole graph up in the air.
+    const before = this._graphPlaces ??= new Map();
+    for (const node of this._graphSimulation?.nodes() || []) before.set(node.id, node);
+
+    // A simulation left running keeps asking for frames: a leak that ended in a
+    // blank page after a few hours.
+    this._graphSimulation?.stop();
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
     const svgSel = d3.select(svg);
@@ -102,80 +160,57 @@
     mkArrow('arrow-issue', '#ef5350');
     mkArrow('arrow-blueprint', '#e8a838');
 
-    // Apply active filter
-    const typeFilter = this.shadowRoot.querySelector('#graph-type-filter')?.value || 'all';
-    const issuesOnly = this._graphIssuesOnly;
+    // D3 writes in what it is given: copies.
+    const shown = this._graphShown();
+    const simNodes = shown.nodes.map(node => ({ ...node, x: before.get(node.id)?.x, y: before.get(node.id)?.y }));
+    const simLinks = shown.links.map(link => ({ ...link }));
+    const known = simNodes.filter(node => before.has(node.id)).length;
+    const settled = known > 0 && known >= simNodes.length * 0.8;
 
-    let nodes = graphData.nodes.filter(n =>
-      (typeFilter === 'all' || n.type === typeFilter) &&
-      (!issuesOnly || n.has_issues)
-    );
-    const nodeIds = new Set(nodes.map(n => n.id));
-    // Include neighbors of filtered nodes so edges make sense
-    if (typeFilter !== 'all' || issuesOnly) {
-      graphData.edges.forEach(e => {
-        if (nodeIds.has(e.source) || nodeIds.has(e.target)) {
-          if (!nodeIds.has(e.source)) {
-            const nb = graphData.nodes.find(n => n.id === e.source);
-            if (nb) { nodes.push(nb); nodeIds.add(nb.id); }
-          }
-          if (!nodeIds.has(e.target)) {
-            const nb = graphData.nodes.find(n => n.id === e.target);
-            if (nb) { nodes.push(nb); nodeIds.add(nb.id); }
-          }
-        }
-      });
-    }
-    const edges = graphData.edges.filter(e => nodeIds.has(e.source) && nodeIds.has(e.target));
-
-    // Deep-clone for simulation (D3 mutates objects)
-    const simNodes = nodes.map(n => ({ ...n }));
-    const nodeById = Object.fromEntries(simNodes.map(n => [n.id, n]));
-    const simEdges = edges.map(e => ({
-      ...e,
-      source: nodeById[e.source] || e.source,
-      target: nodeById[e.target] || e.target,
-    })).filter(e => e.source && e.target);
-
-    // Zoom behaviour
+    // Zoom behaviour. Once moved by hand, the view is left where it was put.
     const zoomG = svgSel.append('g').attr('class', 'zoom-root');
     const zoom = d3.zoom().scaleExtent([0.05, 4]).on('zoom', ev => {
       zoomG.attr('transform', ev.transform);
+      if (ev.sourceEvent) this._graphMoved = true;
     });
     svgSel.call(zoom);
     this._d3Zoom   = zoom;
     this._d3SvgSel = svgSel;
+    // D3 keeps the place of the view on the element, from one drawing to the next.
+    zoomG.attr('transform', d3.zoomTransform(svg));
 
     // Force simulation
     const simulation = d3.forceSimulation(simNodes)
-      .force('link',   d3.forceLink(simEdges).id(d => d.id).distance(d => {
+      .force('link',   d3.forceLink(simLinks).id(d => d.id).distance(d => {
         const types = d.source.type + '-' + d.target.type;
         if (types.includes('blueprint')) return 50;
         if (types.includes('device'))    return 40;
         if (types.includes('entity'))    return 30;
         return 45;
       }).strength(0.8))
-      .force('charge', d3.forceManyBody().strength(d => -60 - d.degree * 5))
+      // Not from further away: groups without a link to each other would drift
+      // apart until the names are too small to read.
+      .force('charge', d3.forceManyBody().strength(d => -60 - d.degree * 5).distanceMax(150))
       .force('center', d3.forceCenter(W / 2, H / 2).strength(0.08))
       .force('collide', d3.forceCollide(d => this._graphNodeRadius(d) + 3))
+      .alpha(settled ? 0.1 : 1)
       .alphaDecay(0.03);
 
     this._graphSimulation = simulation;
 
     // ── Edges ──────────────────────────────────────────────────────────
-    const edgeColor = e => e.rel === 'uses_blueprint' ? '#e8a838' :
-                            e.rel === 'calls_script'   ? '#20b2aa' :
-                            (e.source.has_issues || e.target.has_issues) ? '#ef535066' :
-                            'var(--divider-color, #aaa)';
-    const arrowId = e => e.rel === 'uses_blueprint' ? 'arrow-blueprint' :
-                          (e.source.has_issues || e.target.has_issues) ? 'arrow-issue' :
-                          'arrow-normal';
+    const hasIssue = e => e.source.issues || e.target.issues;
+    const edgeColor = e => e.kind === 'from_blueprint' ? '#e8a838' :
+                            e.kind === 'calls'          ? '#20b2aa' :
+                            hasIssue(e) ? '#ef535066' : 'var(--divider-color, #aaa)';
+    const arrowId = e => e.kind === 'from_blueprint' ? 'arrow-blueprint' :
+                          hasIssue(e) ? 'arrow-issue' : 'arrow-normal';
 
     const link = zoomG.append('g').attr('class', 'links')
-      .selectAll('line').data(simEdges).join('line')
+      .selectAll('line').data(simLinks).join('line')
       .attr('stroke', edgeColor)
-      .attr('stroke-width', e => e.rel === 'calls_script' ? 2 : 1)
-      .attr('stroke-dasharray', e => e.rel === 'belongs_to_device' ? '4 3' : null)
+      .attr('stroke-width', e => e.kind === 'calls' ? 2 : 1)
+      .attr('stroke-dasharray', e => e.kind === 'member_of' ? '4 3' : null)
       .attr('stroke-opacity', 0.6)
       .attr('marker-end', e => 'url(#' + arrowId(e) + ')');
 
@@ -185,11 +220,11 @@
       .attr('class', 'node-g')
       .style('cursor', 'pointer')
       .call(d3.drag()
-        .on('start', (ev, d) => {
-          if (!ev.active) simulation.alphaTarget(0.3).restart();
-          d.fx = d.x; d.fy = d.y;
+        // Not from the start: a click is one too, and would move them all.
+        .on('drag', (ev, d) => {
+          simulation.alphaTarget(0.3).restart();
+          d.fx = ev.x; d.fy = ev.y;
         })
-        .on('drag', (ev, d) => { d.fx = ev.x; d.fy = ev.y; })
         .on('end', (ev, d) => {
           if (!ev.active) simulation.alphaTarget(0);
           d.fx = null; d.fy = null;
@@ -197,19 +232,18 @@
       )
       .on('click', (ev, d) => {
         ev.stopPropagation();
-        this._graphShowSidebar(d);
+        this._openXraySheet(d.id);
       });
 
-    // Circle
+    // Circle, its border in _markGraphNode()
     node.append('circle')
+      .attr('class', 'node-dot')
       .attr('r', d => this._graphNodeRadius(d))
       .attr('fill', d => this._graphNodeColor(d))
-      .attr('stroke', d => d.has_issues ? '#b71c1c' : (this._isDarkMode() ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.15)'))
-      .attr('stroke-width', d => d.has_issues ? 2.5 : 1)
-      .attr('filter', d => d.has_issues ? 'drop-shadow(0 0 4px rgba(239,83,80,0.6))' : null);
+      .attr('filter', d => d.issues ? 'drop-shadow(0 0 4px rgba(239,83,80,0.6))' : null);
 
-    // Issue badge ring (pulsing)
-    node.filter(d => d.has_issues && d.max_severity === 'high')
+    // Issue badge ring
+    node.filter(d => d.severity === 'high')
       .append('circle')
       .attr('r', d => this._graphNodeRadius(d) + 4)
       .attr('fill', 'none')
@@ -218,9 +252,9 @@
       .attr('stroke-opacity', 0.5);
 
     // Label — only show for non-entity or high-degree nodes
-    node.filter(d => d.type !== 'entity' || d.degree > 3 || d.has_issues)
+    node.filter(d => d.type !== 'entity' || d.degree > 3 || d.issues)
       .append('text')
-      .text(d => d.label.length > 22 ? d.label.slice(0, 20) + '…' : d.label)
+      .text(d => d.name.length > 22 ? d.name.slice(0, 20) + '…' : d.name)
       .attr('dy', d => -this._graphNodeRadius(d) - 4)
       .attr('text-anchor', 'middle')
       .attr('font-size', '10px')
@@ -228,9 +262,9 @@
       .attr('pointer-events', 'none');
 
     // Issue count badge
-    node.filter(d => d.issue_count > 0)
+    node.filter(d => d.issues)
       .append('text')
-      .text(d => d.issue_count)
+      .text(d => d.issues)
       .attr('dy', '0.35em')
       .attr('text-anchor', 'middle')
       .attr('font-size', '9px')
@@ -238,16 +272,14 @@
       .attr('fill', 'white')
       .attr('pointer-events', 'none');
 
-    // Click on SVG background → close sidebar
-    svgSel.on('click', () => {
-      const sb = this.shadowRoot.querySelector('#graph-sidebar');
-      if (sb) sb.style.display = 'none';
-      node.select('circle').attr('stroke-width', d => d.has_issues ? 2.5 : 1);
-    });
+    // The whole name, for what has no label or a cut one
+    node.append('title').text(d => d.name);
 
-    // Tick — guard NaN : si les positions ne sont pas encore calculées (debut simulation)
-    // ou si le SVG a été masqué entre-temps, on saute ce frame pour éviter le spam
-    // "Expected number, translate(NaN,NaN)" dans la console
+    // Click on the background → close the sheet
+    svgSel.on('click', () => this._closeXraySheet());
+
+    // Tick — a node without a position yet stays in the middle, rather than
+    // filling the console with "Expected number, translate(NaN,NaN)"
     simulation.on('tick', () => {
       link.attr('x1', d => isNaN(d.source.x) ? 0 : d.source.x)
           .attr('y1', d => isNaN(d.source.y) ? 0 : d.source.y)
@@ -259,417 +291,163 @@
       });
     });
 
-    // Auto-fit after stabilisation
-    simulation.on('end', () => this._graphResetZoom());
+    simulation.on('end', () => {
+      if (!this._graphMoved && !this._xraySheet) this._graphResetZoom();
+    });
+
+    this._markGraphNode();
+    this._graphSearch(this.shadowRoot.querySelector('#graph-search')?.value || '');
   }
 
-  // ── Nettoyage complet D3 (appelé depuis disconnectedCallback) ───────────────
-  _graphStopAll() {
-    if (this._graphSimulation) {
-      this._graphSimulation.stop();
-      this._graphSimulation = null;
+  // The object whose sheet is open has a thick border. `bring` when it has just
+  // been opened: from the sheet, one can go to an object that is out of view.
+  _markGraphNode(bring = false) {
+    if (!this._d3SvgSel) return;
+    const key = this._xraySheet?.key;
+    const plain = this._isDarkMode() ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.15)';
+    this._d3SvgSel.selectAll('.node-dot')
+      .attr('stroke-width', d => d.id === key ? 4 : (d.issues ? 2.5 : 1))
+      .attr('stroke', d => d.id === key ? 'var(--primary-color, #03a9f4)' : (d.issues ? '#b71c1c' : plain));
+
+    const node = bring && this._graphSimulation?.nodes().find(d => d.id === key);
+    if (!node || isNaN(node.x)) return;
+    const svg = this._d3SvgSel.node();
+    const width = svg.clientWidth;
+    // On a narrow screen the sheet is over the lower half: the graph goes up to
+    // the bar of the tabs, and the object in what is left.
+    let height = svg.clientHeight;
+    if (window.innerWidth < 1000) {
+      svg.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      height = Math.max(120, Math.min(height, window.innerHeight * 0.45 - 84));
     }
+    const [x, y] = window.d3.zoomTransform(svg).apply([node.x, node.y]);
+    if (x > 40 && x < width - 40 && y > 40 && y < height - 40) return;
+    this._d3SvgSel.transition().duration(400)
+      .call(this._d3Zoom.translateTo, node.x, node.y, [width / 2, height / 2]);
+  }
+
+  // ── Stopping it all (disconnectedCallback) ──────────────────────────────
+  _graphStopAll() {
+    this._graphSimulation?.stop();
+    this._graphSimulation = null;
     this._d3Zoom   = null;
     this._d3SvgSel = null;
-    this._graphRawData = null;
+    this._graphDrawn = null;
   }
 
+  // All that is drawn, in view. The margin is for the names.
   _graphResetZoom() {
     const svg = this.shadowRoot.querySelector('#dep-graph-svg');
-    if (!svg || !this._d3Zoom || !this._d3SvgSel || !window.d3) return;
-    const d3 = window.d3;
+    const nodes = this._graphSimulation?.nodes() || [];
+    if (!svg || !this._d3Zoom || !nodes.length || !window.d3) return;
     const W = svg.clientWidth  || 800;
     const H = svg.clientHeight || 600;
+    const { x, y, scale } = this._graphFrame(nodes, W - 120, H - 80);
+    this._graphMoved = false;
     this._d3SvgSel.transition().duration(500)
-      .call(this._d3Zoom.transform, d3.zoomIdentity.translate(W / 2, H / 2).scale(0.9).translate(-W / 2, -H / 2));
+      .call(this._d3Zoom.transform, window.d3.zoomIdentity.translate(W / 2, H / 2).scale(scale).translate(-x, -y));
+  }
+
+  // The middle of the nodes, and the scale at which they fit: never larger than
+  // drawn, nor smaller than one can zoom out.
+  _graphFrame(nodes, width, height) {
+    const span = (axis) => {
+      const all = nodes.map(node => node[axis]);
+      const [from, to] = [Math.min(...all), Math.max(...all)];
+      return { middle: (from + to) / 2, size: Math.max(to - from, 1) };
+    };
+    const [x, y] = [span('x'), span('y')];
+    return { x: x.middle, y: y.middle, scale: Math.max(0.05, Math.min(1, width / x.size, height / y.size)) };
   }
 
   _graphApplyFilters() {
-    if (!this._graphRawData || !window.d3) return;
-    this._drawD3Graph(window.d3, this._graphRawData);
+    if (this._graphDrawn && window.d3) this._drawD3Graph(window.d3);
   }
 
   _graphSearch(query) {
-    if (!this._d3SvgSel || !window.d3) return;
-    const q = query.toLowerCase().trim();
-    this._d3SvgSel.selectAll('.node-g circle').attr('opacity', d => {
-      if (!q) return 1;
-      const match = d.id.toLowerCase().includes(q) || d.label.toLowerCase().includes(q);
-      return match ? 1 : 0.15;
-    });
-    this._d3SvgSel.selectAll('.node-g text').attr('opacity', d => {
-      if (!q) return 1;
-      return (d.id.toLowerCase().includes(q) || d.label.toLowerCase().includes(q)) ? 1 : 0.1;
-    });
+    if (!this._d3SvgSel) return;
+    const q = this._xrayPlain(query);
+    const match = d => !q || this._xrayPlain(d.id).includes(q) || this._xrayPlain(d.name).includes(q);
+    this._d3SvgSel.selectAll('.node-g circle').attr('opacity', d => match(d) ? 1 : 0.15);
+    this._d3SvgSel.selectAll('.node-g text').attr('opacity', d => match(d) ? 1 : 0.1);
   }
 
-  _graphShowSidebar(node) {
-    const sb   = this.shadowRoot.querySelector('#graph-sidebar');
-    const title = this.shadowRoot.querySelector('#sidebar-title');
-    const body  = this.shadowRoot.querySelector('#sidebar-body');
-    if (!sb || !title || !body) return;
+  // ── Exports ───────────────────────────────────────────────────────────
+  // All of the graph, whatever the filters.
 
-    // Highlight selected node
-    if (this._d3SvgSel) {
-      this._d3SvgSel.selectAll('.node-g circle')
-        .attr('stroke-width', d => d.id === node.id ? 4 : (d.has_issues ? 2.5 : 1))
-        .attr('stroke', d => d.id === node.id ? 'var(--primary-color)' : (d.has_issues ? '#b71c1c' : (this._isDarkMode() ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.15)')));
+  _graphExportCSV() {
+    if (!this._graphDrawn) return;
+    const nodes = new Map(this._graphView.nodes.map(node => [node.id, node]));
+    const end = (id) => [id, nodes.get(id).name, nodes.get(id).type];
+    this._downloadText(this._csvText([
+      ['source_id', 'source_label', 'source_type', 'relationship', 'target_id', 'target_label', 'target_type'],
+      ...this._graphView.links.map(({ source, target, kind }) => [...end(source), kind, ...end(target)]),
+    ]), `haca-relations-${this._fileDate()}.csv`, 'text/csv');
+  }
+
+  _graphExportMD() {
+    if (!this._graphDrawn) return;
+    const { nodes, links } = this._graphView;
+    const names = new Map(nodes.map(node => [node.id, node.name]));
+    const usedBy = new Map();
+    const uses = new Map();
+    const add = (map, key, id) => map.set(key, [...(map.get(key) || []), id]);
+    for (const { source, target } of links) {
+      add(uses, source, target);
+      add(usedBy, target, source);
     }
-
-    const typeLabels = { automation:'Automation', script:'Script', scene: this.t('graph.legend_scene'),
-                         entity: this.t('graph.legend_entity'), blueprint:'Blueprint', device: this.t('graph.legend_device') };
-    title.textContent = node.label;
-
-    const editUrl    = this.getHAEditUrl(node.id);
-    const haStateUrl = `/developer-tools/state`;
-
-    // ── Build relationship maps from raw graph data ───────────────────────
-    // IMPORTANT: D3 mute les edges pendant la simulation — source/target
-    // deviennent des objets nœuds, pas des strings. On normalise avec ?.id ?? e.source.
-    const edges     = (this._graphRawData?.edges  || []);
-    const nodeIndex = Object.fromEntries((this._graphRawData?.nodes || []).map(n => [n.id, n]));
-
-    const _edgeSrc = e => (typeof e.source === 'object' ? e.source?.id : e.source) ?? '';
-    const _edgeTgt = e => (typeof e.target === 'object' ? e.target?.id : e.target) ?? '';
-
-    // "Uses" = edges where this node is the source
-    const uses = edges
-      .filter(e => _edgeSrc(e) === node.id)
-      .map(e => ({ node: nodeIndex[_edgeTgt(e)], rel: e.rel, id: _edgeTgt(e) }))
-      .filter(e => e.node);
-
-    // "Used by" = edges where this node is the target
-    const usedBy = edges
-      .filter(e => _edgeTgt(e) === node.id)
-      .map(e => ({ node: nodeIndex[_edgeSrc(e)], rel: e.rel, id: _edgeSrc(e) }))
-      .filter(e => e.node);
-
-    const relColor = { automation:'#7b68ee', script:'#20b2aa', scene:'#ffa500',
-                       entity:'#6dbf6d', blueprint:'#e8a838', device:'#a0a0b0' };
-
-    const _relItem = (entry) => {
-      const n   = entry.node;
-      const col = relColor[n.type] || '#888';
-      const lbl = this.escapeHtml(n.label || n.id);
-      const eid = this.escapeHtml(n.id);
-      return `<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;background:var(--secondary-background-color);margin-bottom:4px;cursor:pointer;"
-                   data-node-id="${eid}" class="graph-rel-item">
-        <span style="width:8px;height:8px;border-radius:50%;background:${col};flex-shrink:0;"></span>
-        <div style="flex:1;min-width:0;">
-          <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${eid}">${lbl}</div>
-          <div style="font-size:10px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${eid}</div>
-        </div>
-        <span style="font-size:10px;background:${col}22;color:${col};border-radius:4px;padding:1px 5px;flex-shrink:0;">${n.type}</span>
-      </div>`;
+    const lines = [
+      `# ${this.t('graph.title')}`,
+      `${this._fileDate()} · ${nodes.length} ${this.t('graph.md_nodes')} · ${links.length} ${this.t('graph.md_edges')}`, '',
+    ];
+    const list = (title, ids) => {
+      if (ids) lines.push(`**${title}**`, ...ids.map(id => `- ${this._mdText(names.get(id))}  \`${id}\``), '');
     };
-
-    const _relSection = (label, items, icon) => {
-      if (!items.length) return '';
-      return `
-        <div style="margin-bottom:14px;">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;color:var(--secondary-text-color);margin-bottom:6px;display:flex;align-items:center;gap:4px;">
-            ${_icon(icon, 12)} ${label} <span style="margin-left:4px;background:var(--secondary-background-color);border-radius:10px;padding:1px 7px;font-size:10px;color:var(--primary-text-color);">${items.length}</span>
-          </div>
-          ${items.map(_relItem).join('')}
-        </div>`;
-    };
-
-    // ── Issues ────────────────────────────────────────────────────────────
-    const issueRows = (node.issue_summary || []).map(iss => {
-      const sCol = iss.severity === 'high' ? '#ef5350' : iss.severity === 'medium' ? '#ffa726' : '#ffd54f';
-      return `<div style="padding:8px;border-radius:8px;background:var(--secondary-background-color);margin-bottom:6px;border-left:3px solid ${sCol};">
-        <div style="font-size:11px;font-weight:700;color:${sCol};text-transform:uppercase;">${iss.severity}</div>
-        <div style="font-size:12px;margin-top:2px;line-height:1.4;">${this.escapeHtml(iss.message)}</div>
-      </div>`;
-    }).join('');
-
-    body.innerHTML = `
-      <!-- Type badge + degree -->
-      <div style="margin-bottom:12px;display:flex;align-items:center;gap:8px;">
-        <span style="background:${this._graphNodeColor(node)};color:white;border-radius:6px;padding:2px 10px;font-size:11px;font-weight:700;">
-          ${typeLabels[node.type] || node.type}
-        </span>
-        <span style="font-size:12px;color:var(--secondary-text-color);">${node.degree} connexion${node.degree !== 1 ? 's' : ''}</span>
-      </div>
-      <div style="font-size:11px;color:var(--secondary-text-color);margin-bottom:14px;word-break:break-all;">${this.escapeHtml(node.id)}</div>
-
-      <!-- Issues -->
-      ${node.issue_count > 0 ? `
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;color:var(--secondary-text-color);margin-bottom:6px;">
-          ${node.issue_count} issue${node.issue_count > 1 ? 's' : ''}
-        </div>
-        ${issueRows}
-      ` : `<div style="font-size:13px;color:#66bb6a;margin-bottom:14px;">${this.t('graph.no_issues')}</div>`}
-
-      <!-- Relationships -->
-      ${_relSection(this.t('graph.used_by'), usedBy, 'arrow-left-circle-outline')}
-      ${_relSection(this.t('graph.uses'), uses, 'arrow-right-circle-outline')}
-
-      ${!usedBy.length && !uses.length ? `
-        <div style="padding:12px;background:var(--secondary-background-color);border-radius:8px;font-size:12px;color:var(--secondary-text-color);text-align:center;margin-bottom:14px;">
-          ${_icon('link-off', 14)} ${this.t('graph.orphan')}
-        </div>` : ''}
-
-      <!-- Actions -->
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
-        ${editUrl ? `<a href="${editUrl}" target="_blank" style="text-decoration:none;">
-          <button style="width:100%;background:var(--primary-color);color:white;border-radius:8px;padding:8px;border:none;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">
-            ${_icon("pencil", 14)} Modifier dans HA
-          </button>
-        </a>` : ''}
-        ${node.type === 'entity' ? `<a href="${haStateUrl}" target="_blank" style="text-decoration:none;">
-          <button style="width:100%;background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">
-            ${_icon("eye", 14)} ${this.t('graph.view_state')}
-          </button>
-        </a>` : ''}
-        <button id="sidebar-export-csv"
-          style="width:100%;background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">
-          ${_icon("file-delimited-outline", 14)} ${this.t('graph.export_node_csv')}
-        </button>
-        <button id="sidebar-export-md"
-          style="width:100%;background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">
-          ${_icon("language-markdown-outline", 14)} ${this.t('graph.export_node_md')}
-        </button>
-      </div>`;
-
-    sb.style.display = 'block';
-
-    // Sauvegarder les données du nœud courant dans le sidebar lui-même.
-    // Si _graphStopAll() est appelé (disconnect, refresh), _graphRawData devient null
-    // mais les données déjà capturées restent disponibles via sb._hacaNodeData.
-    sb._hacaNodeData = { node, usedBy, uses,
-      allNodes: (this._graphRawData?.nodes || []) };
-
-    // Click on a relation item → navigate to that node in the sidebar
-    body.querySelectorAll('.graph-rel-item').forEach(el => {
-      el.addEventListener('click', () => {
-        const targetId = el.dataset.nodeId;
-        // Prefer live data, fallback to saved snapshot
-        const nodeList = this._graphRawData?.nodes || sb._hacaNodeData?.allNodes || [];
-        const targetNode = nodeList.find(n => n.id === targetId);
-        if (targetNode) this._graphShowSidebar(targetNode);
-      });
-    });
-
-    // Export CSV — données capturées en closure, indépendantes de _graphRawData
-    body.querySelector('#sidebar-export-csv')?.addEventListener('click', () => {
-      this._graphExportNodeCSV(node, usedBy, uses);
-    });
-    // Export MD — idem
-    body.querySelector('#sidebar-export-md')?.addEventListener('click', () => {
-      this._graphExportNodeMD(node, usedBy, uses);
-    });
-  }
-
-  // ── Export CSV: relations for one node ───────────────────────────────────
-  _graphExportNodeCSV(node, usedBy, uses) {
-    const rows = [['entity_id', 'label', 'type', 'relationship', 'direction']];
-    usedBy.forEach(e => rows.push([e.id, e.node.label || e.id, e.node.type, e.rel, 'used_by']));
-    uses.forEach(e   => rows.push([e.id, e.node.label || e.id, e.node.type, e.rel, 'uses']));
-    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
-    const slug = (node.label || node.id).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40);
-    this._downloadText(csv, `haca-relations-${slug}.csv`, 'text/csv');
-  }
-
-  // ── Export MD: relations for one node ────────────────────────────────────
-  _graphExportNodeMD(node, usedBy, uses) {
-    const typeLabel = this.t(`graph.legend_${node.type}`) || node.type;
-    const slug = (node.label || node.id).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40);
-    const date = new Date().toISOString().slice(0, 16).replace('T', ' ');
-
-    let md = `# ${node.label || node.id}\n`;
-    md += `\`${node.id}\` · ${typeLabel} · ${node.degree} ${this.t('graph.connections') || 'connections'}\n`;
-    if (node.issue_count > 0) md += `⚠️ ${node.issue_count} issue${node.issue_count > 1 ? 's' : ''}\n`;
-    md += '\n';
-
-    if (usedBy.length) {
-      md += `## ← ${this.t('graph.used_by')} (${usedBy.length})\n\n`;
-      usedBy.forEach(e => {
-        const tl = this.t(`graph.legend_${e.node.type}`) || e.node.type;
-        md += `- ${e.node.label || e.id}  \`${e.id}\`  *(${tl})*\n`;
-      });
-      md += '\n';
-    }
-
-    if (uses.length) {
-      md += `## → ${this.t('graph.uses')} (${uses.length})\n\n`;
-      uses.forEach(e => {
-        const tl = this.t(`graph.legend_${e.node.type}`) || e.node.type;
-        md += `- ${e.node.label || e.id}  \`${e.id}\`  *(${tl})*\n`;
-      });
-      md += '\n';
-    }
-
-    if (!usedBy.length && !uses.length) {
-      md += `> ${this.t('graph.orphan')}\n\n`;
-    }
-
-    md += `---\n*HACA — ${date}*\n`;
-    this._downloadText(md, `haca-${slug}.md`, 'text/markdown');
-  }
-
-  // ── Export CSV: ALL relationships in the graph ────────────────────────────
-  _graphExportRelationshipsCSV() {
-    if (!this._graphRawData) return;
-    const { nodes, edges } = this._graphRawData;
-    const nodeIndex = Object.fromEntries(nodes.map(n => [n.id, n]));
-    const _src = e => (typeof e.source === 'object' ? e.source?.id : e.source) ?? '';
-    const _tgt = e => (typeof e.target === 'object' ? e.target?.id : e.target) ?? '';
-
-    const rows = [['source_id', 'source_label', 'source_type', 'relationship', 'target_id', 'target_label', 'target_type']];
-    edges.forEach(e => {
-      const sid = _src(e); const tid = _tgt(e);
-      const s = nodeIndex[sid] || { label: sid, type: '' };
-      const t = nodeIndex[tid] || { label: tid, type: '' };
-      rows.push([sid, s.label || sid, s.type, e.rel, tid, t.label || tid, t.type]);
-    });
-    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
-    this._downloadText(csv, `haca-relations-${new Date().toISOString().slice(0,10)}.csv`, 'text/csv');
-  }
-
-  // ── Export MD: ALL relationships in the graph ─────────────────────────────
-  _graphExportRelationshipsMD() {
-    if (!this._graphRawData) return;
-    const { nodes, edges } = this._graphRawData;
-    const nodeIndex = Object.fromEntries(nodes.map(n => [n.id, n]));
-    const _src = e => (typeof e.source === 'object' ? e.source?.id : e.source) ?? '';
-    const _tgt = e => (typeof e.target === 'object' ? e.target?.id : e.target) ?? '';
-
-    // Index: node → qui l'utilise / ce qu'il utilise
-    const byTarget = {};
-    const bySource = {};
-    edges.forEach(e => {
-      const sid = _src(e); const tid = _tgt(e);
-      if (!byTarget[tid]) byTarget[tid] = [];
-      byTarget[tid].push(sid);
-      if (!bySource[sid]) bySource[sid] = [];
-      bySource[sid].push(tid);
-    });
-
-    const date = new Date().toISOString().slice(0, 10);
-    const order = { automation:0, script:1, scene:2, blueprint:3, entity:4, device:5 };
-    const sorted = [...nodes].sort((a, b) =>
-      (order[a.type] ?? 9) - (order[b.type] ?? 9) || (a.label || a.id).localeCompare(b.label || b.id)
-    );
-
-    let md = `# ${this.t('graph.title') || 'Dependency Graph'}\n`;
-    md += `${date} · ${nodes.length} ${this.t('graph.md_nodes') || 'nodes'} · ${edges.length} ${this.t('graph.md_edges') || 'connections'}\n\n`;
-
-    // Group by type for readability
-    const typeOrder = ['automation', 'script', 'scene', 'blueprint', 'entity', 'device'];
-    for (const type of typeOrder) {
-      const group = sorted.filter(n => n.type === type);
-      if (!group.length) continue;
-
-      const typeLabel = this.t(`graph.legend_${type}`) || type;
-      md += `---\n\n## ${typeLabel} (${group.length})\n\n`;
-
-      for (const node of group) {
-        const usedByIds = byTarget[node.id] || [];
-        const usesIds   = bySource[node.id] || [];
-
-        md += `### ${node.label || node.id}\n`;
-        md += `\`${node.id}\``;
-        if (node.issue_count > 0) md += ` · ⚠️ ${node.issue_count} issue${node.issue_count > 1 ? 's' : ''}`;
-        md += '\n\n';
-
-        if (usedByIds.length) {
-          md += `**← ${this.t('graph.used_by')}**\n`;
-          usedByIds.forEach(sid => {
-            const s = nodeIndex[sid];
-            md += `- ${s?.label || sid}  \`${sid}\`\n`;
-          });
-          md += '\n';
-        }
-        if (usesIds.length) {
-          md += `**→ ${this.t('graph.uses')}**\n`;
-          usesIds.forEach(tid => {
-            const t = nodeIndex[tid];
-            md += `- ${t?.label || tid}  \`${tid}\`\n`;
-          });
-          md += '\n';
-        }
-        if (!usedByIds.length && !usesIds.length) {
-          md += `*${this.t('graph.orphan')}*\n\n`;
-        }
+    for (const [type, [, label]] of Object.entries(this._xrayTypes())) {
+      const own = nodes.filter(node => node.type === type).sort((a, b) => a.name.localeCompare(b.name));
+      if (!own.length) continue;
+      lines.push('---', '', `## ${label} (${own.length})`, '');
+      for (const node of own) {
+        lines.push(`### ${this._mdText(node.name)}`);
+        lines.push(`\`${node.id}\`${node.issues ? ` · ⚠️ ${this.t('xray.issues')}: ${node.issues}` : ''}`, '');
+        list(`← ${this.t('xray.used_by')}`, usedBy.get(node.id));
+        list(`→ ${this.t('xray.uses')}`, uses.get(node.id));
+        if (!node.degree) lines.push(`*${this.t('graph.orphan')}*`, '');
       }
     }
-
-    md += `---\n*HACA*\n`;
-    this._downloadText(md, `haca-report-${date}.md`, 'text/markdown');
+    lines.push('---', '*HACA*', '');
+    this._downloadText(lines.join('\n'), `haca-report-${this._fileDate()}.md`, 'text/markdown');
   }
 
-  _downloadText(content, filename, mimeType) {
-    const blob = new Blob([content], { type: mimeType });
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement('a');
-    a.href = url; a.download = filename;
-    document.body.appendChild(a); a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  // The graph as it is on screen, with styles of its own: it is read alone.
+  _graphSVGText() {
+    const svg = this.shadowRoot.querySelector('#dep-graph-svg');
+    if (!svg || !this._graphDrawn) return null;
+    const W = svg.clientWidth  || 800;
+    const H = svg.clientHeight || 600;
+    const clone = svg.cloneNode(true);
+    clone.setAttribute('width',  W);
+    clone.setAttribute('height', H);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    style.textContent = [
+      'text { font-family: sans-serif; font-size: 10px; fill: #333; }',
+      'line { stroke-opacity: 0.6; }',
+      'circle { stroke-width: 1; }',
+    ].join(' ');
+    clone.insertBefore(style, clone.firstChild);
+    return { text: new XMLSerializer().serializeToString(clone), W, H };
   }
 
-  // ── Export SVG ────────────────────────────────────────────────────────────
   _graphExportSVG() {
-    const svg = this.shadowRoot.querySelector('#dep-graph-svg');
-    if (!svg) return;
-
-    // Clone so we can embed styles without touching the live DOM
-    const clone = svg.cloneNode(true);
-    const W = svg.clientWidth  || 800;
-    const H = svg.clientHeight || 600;
-    clone.setAttribute('width',  W);
-    clone.setAttribute('height', H);
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-
-    // Embed minimal inline styles so the SVG renders stand-alone
-    const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
-    style.textContent = [
-      'text { font-family: sans-serif; font-size: 10px; fill: #333; }',
-      'line { stroke-opacity: 0.6; }',
-      'circle { stroke-width: 1; }',
-    ].join(' ');
-    clone.insertBefore(style, clone.firstChild);
-
-    const serial  = new XMLSerializer();
-    const svgStr  = serial.serializeToString(clone);
-    const blob    = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-    const url     = URL.createObjectURL(blob);
-    const a       = document.createElement('a');
-    a.href        = url;
-    a.download    = `haca-graph-${new Date().toISOString().slice(0,10)}.svg`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    const svg = this._graphSVGText();
+    if (svg) this._downloadText(svg.text, `haca-graph-${this._fileDate()}.svg`, 'image/svg+xml;charset=utf-8');
   }
 
-  // ── Export PNG ────────────────────────────────────────────────────────────
   _graphExportPNG() {
-    const svg = this.shadowRoot.querySelector('#dep-graph-svg');
+    const svg = this._graphSVGText();
     if (!svg) return;
-
-    const W = svg.clientWidth  || 800;
-    const H = svg.clientHeight || 600;
-
-    // Serialise to SVG data-URI
-    const clone = svg.cloneNode(true);
-    clone.setAttribute('width',  W);
-    clone.setAttribute('height', H);
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
-    style.textContent = [
-      'text { font-family: sans-serif; font-size: 10px; fill: #333; }',
-      'line { stroke-opacity: 0.6; }',
-      'circle { stroke-width: 1; }',
-    ].join(' ');
-    clone.insertBefore(style, clone.firstChild);
-
-    const serial = new XMLSerializer();
-    const svgStr = serial.serializeToString(clone);
-    const svgB64 = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgStr)));
-
-    // Draw on canvas → PNG blob
+    const { text, W, H } = svg;
     const canvas  = document.createElement('canvas');
     canvas.width  = W * 2;   // 2x for retina
     canvas.height = H * 2;
@@ -681,20 +459,9 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, W, H);
       ctx.drawImage(img, 0, 0, W, H);
-      canvas.toBlob(blob => {
-        const url  = URL.createObjectURL(blob);
-        const a    = document.createElement('a');
-        a.href     = url;
-        a.download = `haca-graph-${new Date().toISOString().slice(0,10)}.png`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }, 'image/png');
+      canvas.toBlob(blob => this._downloadBlob(blob, `haca-graph-${this._fileDate()}.png`), 'image/png');
     };
-    img.onerror = () => {
-      // Fallback: download as SVG if PNG rendering fails
-      this._graphExportSVG();
-    };
-    img.src = svgB64;
+    // Fallback: download as SVG if PNG rendering fails
+    img.onerror = () => this._graphExportSVG();
+    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(text)));
   }

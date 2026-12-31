@@ -461,8 +461,6 @@
       "legend_scene": "Scène",
       "legend_entity": "Entiteit",
       "legend_device": "Apparaat",
-      "no_issues": "✅ Geen problemen gedetecteerd",
-      "view_state": "Bekijk status",
       "legend_automation": "Automatisering",
       "legend_script": "Script",
       "legend_blueprint": "Blauwdruk",
@@ -470,14 +468,11 @@
       "reset_view": "Pas zicht aan",
       "export_svg": "Exporteer SVG",
       "export_png": "Exporteer PNG",
-      "used_by": "Gebruikt door",
-      "uses": "Gebruikt",
       "orphan": "Geen verbindingen",
-      "export_node_csv": "Exporteren (CSV)",
-      "export_node_md": "Exporteren (Markdown)",
+      "export_csv": "Exporteren (CSV)",
+      "export_md": "Exporteren (Markdown)",
       "md_nodes": "knooppunten",
-      "md_edges": "verbindingen",
-      "connections": "verbindingen"
+      "md_edges": "verbindingen"
     },
     "chat": {
       "title": "Chat met AI-assistent",
@@ -1383,7 +1378,9 @@
       "excluded": "In de Configuratie uitgesloten van de scan ({sources}): hun verbindingen met andere objecten worden niet getoond.",
       "areas": "Gebieden",
       "floors": "Verdiepingen",
-      "labels": "Labels"
+      "labels": "Labels",
+      "view_house": "Huis",
+      "view_list": "Lijst"
     }
   },
   "analyzer": {

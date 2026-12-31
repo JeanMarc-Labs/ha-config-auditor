@@ -1,4 +1,4 @@
-// HACA-BUILD: 0de3b17c  2026-12-31T08:35:19Z
+// HACA-BUILD: f74f0be2  2026-12-31T09:35:45Z
 // ── config_tab.js ──────────────────────────────────────────
 // ── config_tab.js ─────────────────────────────────────────────────────────
 // Onglet Configuration du panel HACA
@@ -754,6 +754,29 @@ function _updateTypeCounts(el) {
     'pause-circle-outline': 'M13,16V8H15V16H13M9,16V8H11V16H9M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4Z',
     'cog-outline': 'M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10M10,22C9.75,22 9.54,21.82 9.5,21.58L9.13,18.93C8.5,18.68 7.96,18.34 7.44,17.94L4.95,18.95C4.73,19.03 4.46,18.95 4.34,18.73L2.34,15.27C2.21,15.05 2.27,14.78 2.46,14.63L4.57,12.97L4.5,12L4.57,11L2.46,9.37C2.27,9.22 2.21,8.95 2.34,8.73L4.34,5.27C4.46,5.05 4.73,4.96 4.95,5.05L7.44,6.05C7.96,5.66 8.5,5.32 9.13,5.07L9.5,2.42C9.54,2.18 9.75,2 10,2H14C14.25,2 14.46,2.18 14.5,2.42L14.87,5.07C15.5,5.32 16.04,5.66 16.56,6.05L19.05,5.05C19.27,4.96 19.54,5.05 19.66,5.27L21.66,8.73C21.79,8.95 21.73,9.22 21.54,9.37L19.43,11L19.5,12L19.43,13L21.54,14.63C21.73,14.78 21.79,15.05 21.66,15.27L19.66,18.73C19.54,18.95 19.27,19.04 19.05,18.95L16.56,17.95C16.04,18.34 15.5,18.68 14.87,18.93L14.5,21.58C14.46,21.82 14.25,22 14,22H10M11.25,4L10.88,6.61C9.68,6.86 8.62,7.5 7.85,8.39L5.44,7.35L4.69,8.65L6.8,10.2C6.4,11.37 6.4,12.64 6.8,13.8L4.68,15.36L5.43,16.66L7.86,15.62C8.63,16.5 9.68,17.14 10.87,17.38L11.24,20H12.76L13.13,17.39C14.32,17.14 15.37,16.5 16.14,15.62L18.57,16.66L19.32,15.36L17.2,13.81C17.6,12.64 17.6,11.37 17.2,10.2L19.31,8.65L18.56,7.35L16.15,8.39C15.38,7.5 14.32,6.86 13.12,6.62L12.75,4H11.25Z',
     'menu': 'M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z',
+    'battery-20': 'M16,17H8V6H16M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.67C6,21.4 6.6,22 7.33,22H16.67A1.33,1.33 0 0,0 18,20.67V5.33C18,4.6 17.4,4 16.67,4Z',
+    'battery-50': 'M16,13H8V6H16M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.67C6,21.4 6.6,22 7.33,22H16.67A1.33,1.33 0 0,0 18,20.67V5.33C18,4.6 17.4,4 16.67,4Z',
+    'battery-check': 'M16.75 21.16L14 18.16L15.16 17L16.75 18.59L20.34 15L21.5 16.41L16.75 21.16M12 18C12 14.69 14.69 12 18 12V5.33C18 4.6 17.4 4 16.67 4H15V2H9V4H7.33C6.6 4 6 4.6 6 5.33V20.67C6 21.4 6.6 22 7.33 22H13.54C12.58 20.94 12 19.54 12 18Z',
+    'battery-unknown': 'M15.07,12.25L14.17,13.17C13.63,13.71 13.25,14.18 13.09,15H11.05C11.16,14.1 11.56,13.28 12.17,12.67L13.41,11.41C13.78,11.05 14,10.55 14,10C14,8.89 13.1,8 12,8A2,2 0 0,0 10,10H8A4,4 0 0,1 12,6A4,4 0 0,1 16,10C16,10.88 15.64,11.68 15.07,12.25M13,19H11V17H13M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.66C6,21.4 6.6,22 7.33,22H16.67C17.4,22 18,21.4 18,20.66V5.33C18,4.59 17.4,4 16.67,4Z',
+    'book-open-variant': 'M12 21.5C10.65 20.65 8.2 20 6.5 20C4.85 20 3.15 20.3 1.75 21.05C1.65 21.1 1.6 21.1 1.5 21.1C1.25 21.1 1 20.85 1 20.6V6C1.6 5.55 2.25 5.25 3 5C4.11 4.65 5.33 4.5 6.5 4.5C8.45 4.5 10.55 4.9 12 6C13.45 4.9 15.55 4.5 17.5 4.5C18.67 4.5 19.89 4.65 21 5C21.75 5.25 22.4 5.55 23 6V20.6C23 20.85 22.75 21.1 22.5 21.1C22.4 21.1 22.35 21.1 22.25 21.05C20.85 20.3 19.15 20 17.5 20C15.8 20 13.35 20.65 12 21.5M12 8V19.5C13.35 18.65 15.8 18 17.5 18C18.7 18 19.9 18.15 21 18.5V7C19.9 6.65 18.7 6.5 17.5 6.5C15.8 6.5 13.35 7.15 12 8M13 11.5C14.11 10.82 15.6 10.5 17.5 10.5C18.41 10.5 19.26 10.59 20 10.78V9.23C19.13 9.08 18.29 9 17.5 9C15.73 9 14.23 9.28 13 9.84V11.5M17.5 11.67C15.79 11.67 14.29 11.93 13 12.46V14.15C14.11 13.5 15.6 13.16 17.5 13.16C18.54 13.16 19.38 13.24 20 13.4V11.9C19.13 11.74 18.29 11.67 17.5 11.67M20 14.57C19.13 14.41 18.29 14.33 17.5 14.33C15.67 14.33 14.17 14.6 13 15.13V16.82C14.11 16.16 15.6 15.83 17.5 15.83C18.54 15.83 19.38 15.91 20 16.07V14.57Z',
+    'cancel': 'M12 2C17.5 2 22 6.5 22 12S17.5 22 12 22 2 17.5 2 12 6.5 2 12 2M12 4C10.1 4 8.4 4.6 7.1 5.7L18.3 16.9C19.3 15.5 20 13.8 20 12C20 7.6 16.4 4 12 4M16.9 18.3L5.7 7.1C4.6 8.4 4 10.1 4 12C4 16.4 7.6 20 12 20C13.9 20 15.6 19.4 16.9 18.3Z',
+    'chevron-down': 'M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z',
+    'code-braces': 'M8,3A2,2 0 0,0 6,5V9A2,2 0 0,1 4,11H3V13H4A2,2 0 0,1 6,15V19A2,2 0 0,0 8,21H10V19H8V14A2,2 0 0,0 6,12A2,2 0 0,0 8,10V5H10V3M16,3A2,2 0 0,1 18,5V9A2,2 0 0,0 20,11H21V13H20A2,2 0 0,0 18,15V19A2,2 0 0,1 16,21H14V19H16V14A2,2 0 0,1 18,12A2,2 0 0,1 16,10V5H14V3H16Z',
+    'file-edit-outline': 'M10 20H6V4H13V9H18V12.1L20 10.1V8L14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H10V20M20.2 13C20.3 13 20.5 13.1 20.6 13.2L21.9 14.5C22.1 14.7 22.1 15.1 21.9 15.3L20.9 16.3L18.8 14.2L19.8 13.2C19.9 13.1 20 13 20.2 13M20.2 16.9L14.1 23H12V20.9L18.1 14.8L20.2 16.9Z',
+    'filter-variant': 'M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z',
+    'flask-outline': 'M5,19A1,1 0 0,0 6,20H18A1,1 0 0,0 19,19C19,18.79 18.93,18.59 18.82,18.43L13,8.35V4H11V8.35L5.18,18.43C5.07,18.59 5,18.79 5,19M6,22A3,3 0 0,1 3,19C3,18.4 3.18,17.84 3.5,17.37L9,7.81V6A1,1 0 0,1 8,5V4A2,2 0 0,1 10,2H14A2,2 0 0,1 16,4V5A1,1 0 0,1 15,6V7.81L20.5,17.37C20.82,17.84 21,18.4 21,19A3,3 0 0,1 18,22H6M13,16L14.34,14.66L16.27,18H7.73L10.39,13.39L13,16M12.5,12A0.5,0.5 0 0,1 13,12.5A0.5,0.5 0 0,1 12.5,13A0.5,0.5 0 0,1 12,12.5A0.5,0.5 0 0,1 12.5,12Z',
+    'format-list-bulleted': 'M7,5H21V7H7V5M7,13V11H21V13H7M4,4.5A1.5,1.5 0 0,1 5.5,6A1.5,1.5 0 0,1 4,7.5A1.5,1.5 0 0,1 2.5,6A1.5,1.5 0 0,1 4,4.5M4,10.5A1.5,1.5 0 0,1 5.5,12A1.5,1.5 0 0,1 4,13.5A1.5,1.5 0 0,1 2.5,12A1.5,1.5 0 0,1 4,10.5M7,19V17H21V19H7M4,16.5A1.5,1.5 0 0,1 5.5,18A1.5,1.5 0 0,1 4,19.5A1.5,1.5 0 0,1 2.5,18A1.5,1.5 0 0,1 4,16.5Z',
+    'group': 'M1,1V5H2V19H1V23H5V22H19V23H23V19H22V5H23V1H19V2H5V1M5,4H19V5H20V19H19V20H5V19H4V5H5M6,6V14H9V18H18V9H14V6M8,8H12V12H8M14,11H16V16H11V14H14',
+    'information': 'M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z',
+    'information-outline': 'M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z',
+    'language-markdown-outline': 'M20.56 18H3.44C2.65 18 2 17.37 2 16.59V7.41C2 6.63 2.65 6 3.44 6H20.56C21.35 6 22 6.63 22 7.41V16.59C22 17.37 21.35 18 20.56 18M3.44 6.94C3.18 6.94 2.96 7.15 2.96 7.41V16.6C2.96 16.85 3.18 17.06 3.44 17.06H20.56C20.82 17.06 21.04 16.85 21.04 16.6V7.41C21.04 7.15 20.82 6.94 20.56 6.94H3.44M4.89 15.19V8.81H6.81L8.73 11.16L10.65 8.81H12.58V15.19H10.65V11.53L8.73 13.88L6.81 11.53V15.19H4.89M16.9 15.19L14 12.09H15.94V8.81H17.86V12.09H19.79L16.9 15.19',
+    'scissors-cutting': 'M11,21H7V19H11V21M15.5,19H17V21H13V19H13.2L11.8,12.9L9.3,13.5C9.2,14 9,14.4 8.8,14.8C7.9,16.3 6,16.7 4.5,15.8C3,14.9 2.6,13 3.5,11.5C4.4,10 6.3,9.6 7.8,10.5C8.2,10.7 8.5,11.1 8.7,11.4L11.2,10.8L10.6,8.3C10.2,8.2 9.8,8 9.4,7.8C8,6.9 7.5,5 8.4,3.5C9.3,2 11.2,1.6 12.7,2.5C14.2,3.4 14.6,5.3 13.7,6.8C13.5,7.2 13.1,7.5 12.8,7.7L15.5,19M7,11.8C6.3,11.3 5.3,11.6 4.8,12.3C4.3,13 4.6,14 5.3,14.4C6,14.9 7,14.7 7.5,13.9C7.9,13.2 7.7,12.2 7,11.8M12.4,6C12.9,5.3 12.6,4.3 11.9,3.8C11.2,3.3 10.2,3.6 9.7,4.3C9.3,5 9.5,6 10.3,6.5C11,6.9 12,6.7 12.4,6M12.8,11.3C12.6,11.2 12.4,11.2 12.3,11.4C12.2,11.6 12.2,11.8 12.4,11.9C12.6,12 12.8,12 12.9,11.8C13.1,11.6 13,11.4 12.8,11.3M21,8.5L14.5,10L15,12.2L22.5,10.4L23,9.7L21,8.5M23,19H19V21H23V19M5,19H1V21H5V19Z',
+    'shield-lock-outline': 'M21,11C21,16.55 17.16,21.74 12,23C6.84,21.74 3,16.55 3,11V5L12,1L21,5V11M12,21C15.75,20 19,15.54 19,11.22V6.3L12,3.18L5,6.3V11.22C5,15.54 8.25,20 12,21M14.8,11V9.5C14.8,8.1 13.4,7 12,7C10.6,7 9.2,8.1 9.2,9.5V11C8.6,11 8,11.6 8,12.2V15.7C8,16.4 8.6,17 9.2,17H14.7C15.4,17 16,16.4 16,15.8V12.3C16,11.6 15.4,11 14.8,11M13.5,11H10.5V9.5C10.5,8.7 11.2,8.2 12,8.2C12.8,8.2 13.5,8.7 13.5,9.5V11Z',
+    'speedometer': 'M12,16A3,3 0 0,1 9,13C9,11.88 9.61,10.9 10.5,10.39L20.21,4.77L14.68,14.35C14.18,15.33 13.17,16 12,16M12,3C13.81,3 15.5,3.5 16.97,4.32L14.87,5.53C14,5.19 13,5 12,5A8,8 0 0,0 4,13C4,15.21 4.89,17.21 6.34,18.65H6.35C6.74,19.04 6.74,19.67 6.35,20.06C5.96,20.45 5.32,20.45 4.93,20.07V20.07C3.12,18.26 2,15.76 2,13A10,10 0 0,1 12,3M22,13C22,15.76 20.88,18.26 19.07,20.07V20.07C18.68,20.45 18.05,20.45 17.66,20.06C17.27,19.67 17.27,19.04 17.66,18.65V18.65C19.11,17.2 20,15.21 20,13C20,12 19.81,11 19.46,10.1L20.67,8C21.5,9.5 22,11.18 22,13Z',
+    'tag-multiple': 'M5.5,9A1.5,1.5 0 0,0 7,7.5A1.5,1.5 0 0,0 5.5,6A1.5,1.5 0 0,0 4,7.5A1.5,1.5 0 0,0 5.5,9M17.41,11.58C17.77,11.94 18,12.44 18,13C18,13.55 17.78,14.05 17.41,14.41L12.41,19.41C12.05,19.77 11.55,20 11,20C10.45,20 9.95,19.78 9.58,19.41L2.59,12.42C2.22,12.05 2,11.55 2,11V6C2,4.89 2.89,4 4,4H9C9.55,4 10.05,4.22 10.41,4.58L17.41,11.58M13.54,5.71L14.54,4.71L21.41,11.58C21.78,11.94 22,12.45 22,13C22,13.55 21.78,14.05 21.42,14.41L16.04,19.79L15.04,18.79L20.75,13L13.54,5.71Z',
+    'view-dashboard': 'M13,3V9H21V3M13,21H21V11H13M3,21H11V15H3M3,13H11V3H3V13Z',
+    'volume-mute': 'M3,9H7L12,4V20L7,15H3V9M16.59,12L14,9.41L15.41,8L18,10.59L20.59,8L22,9.41L19.41,12L22,14.59L20.59,16L18,13.41L15.41,16L14,14.59L16.59,12Z',
+    'wrench': 'M22.7,19L13.6,9.9C14.5,7.6 14,4.9 12.1,3C10.1,1 7.1,0.6 4.7,1.7L9,6L6,9L1.6,4.7C0.4,7.1 0.9,10.1 2.9,12.1C4.8,14 7.5,14.5 9.8,13.6L18.9,22.7C19.3,23.1 19.9,23.1 20.3,22.7L22.6,20.4C23.1,20 23.1,19.3 22.7,19Z',
   };
   function _icon(name, size) {
     const s = size || 24;
@@ -1489,8 +1512,8 @@ function _updateTypeCounts(el) {
     // l'événement, et le chronomètre n'est plus qu'un filet de sécurité (5 min)
     // pour un événement manqué pendant une reconnexion WebSocket. Il appelait
     // get_data toutes les 60 s pour une donnée qui change toutes les 60 min :
-    // 59 réponses sur 60 étaient identiques à la précédente — graphe de
-    // dépendances, liste des batteries et scores de complexité compris.
+    // 59 réponses sur 60 étaient identiques à la précédente — liste des
+    // batteries et scores de complexité compris.
     _SAFETY_REFRESH_MS = 5 * 60 * 1000;
 
     _subscribeToScanComplete() {
@@ -1984,7 +2007,7 @@ function _updateTypeCounts(el) {
         .xray-pill.gone { color: var(--secondary-text-color); border-style: dashed; }
         .xray-pill:hover, .xray-link:hover, .xray-line:hover { transform: none; box-shadow: none; }
         .xray-pill:hover { color: var(--primary-text-color); background: var(--secondary-background-color); border-color: var(--primary-color); }
-        .xray-pill:hover, #xray-root button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+        .xray-pill:hover, #xray-root button:focus-visible, .xray-sheet button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
         .xray-pill.gone:hover { color: var(--secondary-text-color); }
         #xray-house .linked { box-shadow: 0 0 0 2px var(--primary-color); }
         #xray-house .current { box-shadow: 0 0 0 3px var(--primary-color); background: color-mix(in srgb, var(--primary-color) 25%, var(--card-background-color)); font-weight: 700; }
@@ -1992,10 +2015,10 @@ function _updateTypeCounts(el) {
         .xray-link:hover { color: inherit; background: none; text-decoration: underline; }
 
         /* The sheet of an object: beside the house, or over its lower half */
-        #xray-split.open { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; align-items: start; }
+        .xray-split.open { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; align-items: start; }
         /* Below the bar of the tabs, which stays at the top. An overflow set to hidden would stop it from following the scroll. */
         .section-card:has(#tab-xray.active) { overflow: clip; }
-        #xray-root, #xray-house [data-xray] { scroll-margin-top: 84px; }
+        #xray-root, #xray-house [data-xray], #dep-graph-svg { scroll-margin-top: 84px; }
         .xray-sheet { position: sticky; top: 76px; max-height: calc(100vh - 88px); overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 18px; border: 1px solid var(--divider-color); border-radius: 14px; background: var(--card-background-color); font-size: 13px; }
         .xray-sheet[hidden] { display: none; }
         .xray-sheet-head { position: sticky; top: -14px; z-index: 1; display: flex; align-items: flex-start; gap: 8px; margin: -14px -16px 0; padding: 14px 16px 4px; background: var(--card-background-color); }
@@ -2029,9 +2052,38 @@ function _updateTypeCounts(el) {
         .xray-sheet .issue-btns button { padding: 7px 12px; font-size: 12px; }
         .xray-sheet .ignored-row { flex-direction: column; align-items: stretch; }
         @media (max-width: 999px) {
-          #xray-split.open { display: block; padding-bottom: 60vh; }
+          .xray-split.open { display: block; padding-bottom: 60vh; }
           .xray-sheet { position: fixed; z-index: 50; top: auto; bottom: 0; left: 0; right: 0; max-height: 55vh; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 24px rgba(0,0,0,0.3); }
         }
+        /* On the map, both take the height that is left. */
+        #graph-root .xray-split, #graph-root .xray-split.open { flex: 1; min-height: 0; padding-bottom: 0; align-items: stretch; gap: 0; }
+        #graph-container { position: relative; height: 100%; min-width: 0; overflow: hidden; }
+        /* With the "inherit" of all the others, each frame takes up to 0.2 s of styles. */
+        #dep-graph-svg *, #dep-graph-svg *::before, #dep-graph-svg *::after { box-sizing: border-box; }
+        #graph-partial { margin: 10px 16px; }
+        #graph-partial[hidden] { display: none; }
+        @media (max-width: 999px) {
+          #graph-root:has(.xray-split.open) { margin-bottom: 60vh; }
+        }
+        @media (min-width: 1000px) {
+          #graph-root .xray-split.open { grid-template-rows: minmax(0, 1fr); }
+          #graph-root .xray-sheet { position: static; max-height: none; border-width: 0 0 0 1px; border-radius: 0; }
+        }
+
+        /* The house as a list */
+        .xray-tree, .xray-tree ul { margin: 0; padding: 0; list-style: none; }
+        .xray-tree ul { margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--divider-color); }
+        .xray-tree li:focus { outline: none; }
+        .xray-tree li:focus-visible > .xray-row { outline: 2px solid var(--primary-color); outline-offset: -2px; }
+        .xray-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 6px 8px; font-size: 13px; border-radius: 8px; cursor: pointer; color: var(--primary-text-color); }
+        .xray-row:hover { background: var(--secondary-background-color); }
+        .xray-row .xray-marks { margin-left: auto; }
+        .xray-row-name { overflow-wrap: anywhere; }
+        .xray-tree > li > .xray-row > .xray-row-name { font-weight: 700; }
+        .xray-fold { display: inline-flex; flex-shrink: 0; width: 16px; }
+        .xray-fold > svg { transition: transform 0.15s ease; }
+        li[aria-expanded="true"] > .xray-row > .xray-fold > svg { transform: rotate(90deg); }
+        .xray-tree-note { padding: 6px 8px; font-size: 12px; color: var(--secondary-text-color); }
         .xray-name { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .xray-count { display: inline-block; min-width: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
         .xray-count.high   { background: var(--error-color, #ef5350); color: #fff; }
@@ -2360,9 +2412,6 @@ function _updateTypeCounts(el) {
           color: var(--primary-text-color);
         }
 
-        /* dep_graph node stroke (set via D3 .attr); the dark default
-           'rgba(0,0,0,0.15)' is invisible on dark — bump it via a CSS
-           variable consumed by dep_graph.js (see DARK_GRAPH_STROKE). */
 
         @keyframes hacarot {
           to { stroke-dashoffset: -120; }
@@ -3073,7 +3122,7 @@ function _updateTypeCounts(el) {
                TAB CARTE — Dependency graph
                ══════════════════════════════════════════════════════════ -->
           <div id="tab-carte" class="tab-content" style="padding:0;">
-            <div class="carte-inner" style="display:flex;flex-direction:column;height:calc(100vh - 180px);">
+            <div id="graph-root" class="carte-inner" style="display:flex;flex-direction:column;height:calc(100vh - 180px);">
 
             <!-- Toolbar -->
             <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--divider-color);flex-shrink:0;flex-wrap:wrap;background:var(--secondary-background-color);">
@@ -3092,7 +3141,7 @@ function _updateTypeCounts(el) {
                 <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#ef5350;display:inline-block;border:2px solid #b71c1c;"></span>${this.t('graph.legend_issue')}</span>
               </div>
 
-              <div style="display:flex;gap:6px;margin-left:8px;">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-left:8px;">
                 <!-- Type filter -->
                 <select id="graph-type-filter" style="padding:5px 8px;border-radius:8px;border:1px solid var(--divider-color);background:var(--card-background-color);color:var(--primary-text-color);font-size:12px;">
                   <option value="all">${this.t('filter_type.all')}</option>
@@ -3111,6 +3160,13 @@ function _updateTypeCounts(el) {
                 <button id="graph-reset-btn" style="padding:5px 10px;border-radius:8px;border:1px solid var(--divider-color);background:var(--card-background-color);color:var(--primary-text-color);font-size:12px;cursor:pointer;" title="${this.t('graph.reset_view')}">
                   ${_icon("fit-to-screen", 14)}
                 </button>
+                <!-- Export CSV, Markdown -->
+                <button id="graph-export-csv-btn" style="padding:5px 10px;border-radius:8px;border:1px solid var(--divider-color);background:var(--card-background-color);color:var(--primary-text-color);font-size:12px;cursor:pointer;" title="${this.t('graph.export_csv')}">
+                  ${_icon("file-delimited-outline", 14)} CSV
+                </button>
+                <button id="graph-export-md-btn" style="padding:5px 10px;border-radius:8px;border:1px solid var(--divider-color);background:var(--card-background-color);color:var(--primary-text-color);font-size:12px;cursor:pointer;" title="${this.t('graph.export_md')}">
+                  ${_icon("language-markdown-outline", 14)} MD
+                </button>
                 <!-- Export SVG -->
                 <button id="graph-export-svg-btn" style="padding:5px 10px;border-radius:8px;border:1px solid var(--divider-color);background:var(--card-background-color);color:var(--primary-text-color);font-size:12px;cursor:pointer;" title="${this.t('graph.export_svg')}">
                   ${_icon("image-outline", 14)} SVG
@@ -3126,21 +3182,18 @@ function _updateTypeCounts(el) {
                 style="padding:5px 10px;border-radius:8px;border:1px solid var(--divider-color);background:var(--card-background-color);color:var(--primary-text-color);font-size:12px;width:180px;">
             </div>
 
-            <!-- Graph canvas -->
-            <div id="graph-container" style="flex:1;position:relative;overflow:hidden;">
-              <div id="graph-empty" style="display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:12px;color:var(--secondary-text-color);">
-                ${_icon("graph", 48)}
-                <span>${this.t('misc.run_scan_graph')}</span>
-              </div>
-              <svg id="dep-graph-svg" style="width:100%;height:100%;display:none;"></svg>
-              <!-- Sidebar lives inside graph-container so it's clipped with the graph -->
-              <div id="graph-sidebar" style="display:none;position:absolute;top:0;right:0;width:300px;height:100%;background:var(--card-background-color);border-left:1px solid var(--divider-color);padding:16px;overflow-y:auto;box-shadow:-4px 0 12px rgba(0,0,0,0.1);z-index:10;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                  <strong id="sidebar-title" style="font-size:15px;"></strong>
-                  <button id="sidebar-close" style="background:none;border:none;cursor:pointer;color:var(--secondary-text-color);">✕</button>
+            <div id="graph-partial" class="xray-partial" role="status" hidden>${_icon('alert', 16)}<span id="graph-partial-text"></span></div>
+
+            <!-- Graph canvas, and the sheet of the object clicked (xray_sheet.js) -->
+            <div class="xray-split">
+              <div id="graph-container">
+                <div id="graph-empty" style="display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:12px;padding:0 24px;text-align:center;color:var(--secondary-text-color);">
+                  ${_icon("graph", 48)}
+                  <span id="graph-empty-text">${this.t('misc.run_scan_graph')}</span>
                 </div>
-                <div id="sidebar-body"></div>
+                <svg id="dep-graph-svg" role="img" aria-label="${this.t('graph.title')}" style="width:100%;height:100%;display:none;"></svg>
               </div>
+              <aside class="xray-sheet" hidden></aside>
             </div>
 
             </div><!-- /carte-inner -->
@@ -3431,6 +3484,8 @@ function _updateTypeCounts(el) {
 
       // Graph toolbar
       this.shadowRoot.querySelector('#graph-reset-btn')?.addEventListener('click', () => this._graphResetZoom());
+      this.shadowRoot.querySelector('#graph-export-csv-btn')?.addEventListener('click', () => this._graphExportCSV());
+      this.shadowRoot.querySelector('#graph-export-md-btn')?.addEventListener('click', () => this._graphExportMD());
       this.shadowRoot.querySelector('#graph-export-svg-btn')?.addEventListener('click', () => this._graphExportSVG());
       this.shadowRoot.querySelector('#graph-export-png-btn')?.addEventListener('click', () => this._graphExportPNG());
       this.shadowRoot.querySelector('#graph-type-filter')?.addEventListener('change', e => this._graphApplyFilters());
@@ -3442,10 +3497,7 @@ function _updateTypeCounts(el) {
         this._graphApplyFilters();
       });
       this.shadowRoot.querySelector('#graph-search')?.addEventListener('input', e => this._graphSearch(e.target.value));
-      this.shadowRoot.querySelector('#sidebar-close')?.addEventListener('click', () => {
-        const sb = this.shadowRoot.querySelector('#graph-sidebar');
-        if (sb) sb.style.display = 'none';
-      });
+      this.shadowRoot.querySelector('#graph-root .xray-sheet')?.addEventListener('click', e => this._onXraySheetClick(e));
 
       // Battery filter select
       this.shadowRoot.querySelector('#bat-filter-select')?.addEventListener('change', (e) => {
@@ -3473,8 +3525,6 @@ function _updateTypeCounts(el) {
             // Recorder data is already loaded via updateUI — nothing extra needed
           } else if (tabName === 'batteries') {
             // Battery data is already loaded via updateUI — nothing extra needed
-          } else if (tabName === 'carte') {
-            if (this._graphData) this._renderDepGraph(this._graphData);
           }
         });
       });
@@ -3915,6 +3965,7 @@ function _updateTypeCounts(el) {
       if (tabName === 'compliance') this.loadComplianceTab();
       if (tabName === 'integrations') this.loadIntegrations();
       if (tabName === 'xray') this.loadXray();
+      if (tabName === 'carte') this.loadGraph();
       // Scroll tab content into view on small screens where it may be hidden below the fold
       if (tabEl) {
         requestAnimationFrame(() => tabEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
@@ -4606,17 +4657,12 @@ function _updateTypeCounts(el) {
       // ── Complexity / stats tables ─────────────────────────────────────
       this._renderComplexityTable(data.complexity_scores || []);
 
-      // ── Dependency graph ─────────────────────────────────────────────
-      this._graphData = data.dependency_graph || { nodes: [], edges: [] };
-      if (this._activeTab === 'carte') {
-        this._renderDepGraph(this._graphData);
-      }
-
       // ── What HACA ignores (the rest of the tab is a form: left as is) ──
       if (this._activeTab === 'config') this._loadIgnoredPage();
 
-      // ── X-ray: read again, the house is not in this answer ────────────
+      // ── X-ray and map: read again, they are not in this answer ────────
       if (this._activeTab === 'xray') this.loadXray();
+      if (this._activeTab === 'carte') this.loadGraph();
 
       // ── Battery monitor ───────────────────────────────────────────────
       this._renderBatteryTables(data.battery_list || []);
@@ -5678,22 +5724,22 @@ function _updateTypeCounts(el) {
     const trend7 = scores.length >= 7
       ? latest.score - history[history.length - 7].score : null;
 
-    const card = (icon, label, value, color='var(--primary-text-color)') =>
+    const card = (label, value, color='var(--primary-text-color)') =>
       `<div style="background:var(--secondary-background-color);border-radius:10px;padding:12px 14px;">
         <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--secondary-text-color);letter-spacing:0.5px;margin-bottom:4px;">${label}</div>
         <div style="font-size:22px;font-weight:700;color:${color};">${value}</div>
       </div>`;
 
     el.innerHTML = [
-      card('mdi:star', this.t('history.best'), best + '%', '#4caf50'),
-      card('mdi:alert', this.t('history.worst'), worst + '%', worst < 50 ? '#ef5350' : 'var(--primary-text-color)'),
-      card('mdi:approximately-equal', this.t('history.avg'), avg + '%'),
+      card(this.t('history.best'), best + '%', '#4caf50'),
+      card(this.t('history.worst'), worst + '%', worst < 50 ? '#ef5350' : 'var(--primary-text-color)'),
+      card(this.t('history.avg'), avg + '%'),
       trend7 !== null
-        ? card('mdi:trending-up', this.t('history.trend_7d'),
+        ? card(this.t('history.trend_7d'),
             (trend7 >= 0 ? '+' : '') + trend7 + ' pts',
             trend7 > 0 ? '#4caf50' : trend7 < 0 ? '#ef5350' : 'var(--secondary-text-color)')
         : '',
-      card('mdi:counter', this.t('history.scans'), history.length),
+      card(this.t('history.scans'), history.length),
     ].join('');
   }
 
@@ -7174,8 +7220,9 @@ function _updateTypeCounts(el) {
 
 // ── xray.js ──────────────────────────────────────────
   // ═══════════════════════════════════════════════════════════════════
-  //  X-RAY — the house floor by floor, with what is wrong on it. A click
-  //  opens the sheet of an object (xray_sheet.js)
+  //  X-RAY — the house floor by floor, with what is wrong on it, drawn or
+  //  as a list (xray_list.js). A click opens the sheet of an object
+  //  (xray_sheet.js)
   //  loadXray · _xrayBands · _renderXray · _renderXrayHouse · _xrayKey
   // ═══════════════════════════════════════════════════════════════════
 
@@ -7192,6 +7239,7 @@ function _updateTypeCounts(el) {
       const view = await this._hass.callWS({ type: 'haca/xray_overview' });
       if (request !== this._xrayRequest) return; // a newer answer is on its way
       this._xrayView = view.ready ? view : null;
+      this._forgetXrayInside();
       if (view.ready) {
         this._renderXray(root);
         await this._loadXraySheet();
@@ -7274,6 +7322,10 @@ function _updateTypeCounts(el) {
       root.innerHTML = `
         <div class="xray-bar">
           <div class="segment-bar" id="xray-filters" role="group"></div>
+          <div class="segment-bar" id="xray-shapes" role="group">
+            <button class="segment-btn" data-xray-shape="house">${_icon('home-outline', 16)} ${this.t('xray.view_house')}</button>
+            <button class="segment-btn" data-xray-shape="list">${_icon('view-list', 16)} ${this.t('xray.view_list')}</button>
+          </div>
           <input id="xray-search" type="search" autocomplete="off"
             placeholder="${this.escapeHtml(this.t('xray.search'))}" aria-label="${this.escapeHtml(this.t('xray.search'))}">
         </div>
@@ -7283,9 +7335,9 @@ function _updateTypeCounts(el) {
           ${key('battery-alert', this.t('xray.battery'))}
           ${key('pause-circle-outline', this.t('xray.disabled'))}
         </div>
-        <div id="xray-split">
+        <div class="xray-split">
           <div id="xray-house"></div>
-          <aside id="xray-sheet" class="xray-sheet" hidden></aside>
+          <aside class="xray-sheet" hidden></aside>
         </div>`;
       root.querySelector('#xray-search').addEventListener('input', () => this._renderXrayHouse(root));
       root.querySelector('#xray-filters').addEventListener('click', (e) => {
@@ -7294,14 +7346,25 @@ function _updateTypeCounts(el) {
         this._xrayFilter = chip.dataset.xrayFilter;
         this._renderXrayHouse(root);
       });
+      root.querySelector('#xray-shapes').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-xray-shape]');
+        if (chip) this._setXrayShape(root, chip.dataset.xrayShape);
+      });
+      root.querySelector('#xray-house').addEventListener('keydown', (e) => {
+        if (this._xrayIsList()) this._onXrayTreeKey(root, e);
+      });
       // The click only: a filter opens the block too, and is not a choice.
       root.querySelector('#xray-house').addEventListener('click', (e) => {
+        if (this._xrayIsList()) {
+          this._onXrayTreeClick(root, e);
+          return;
+        }
         const summary = e.target.closest('summary');
         if (summary) this._xrayServicesOpen = !summary.parentElement.open;
         const object = e.target.closest('[data-xray]');
         if (object) this._openXraySheet(object.dataset.xray);
       });
-      root.querySelector('#xray-sheet').addEventListener('click', (e) => this._onXraySheetClick(e));
+      root.querySelector('.xray-sheet').addEventListener('click', (e) => this._onXraySheetClick(e));
     }
     root.querySelector('#xray-filters').innerHTML = this._xrayFilters().map(([filter, label, count]) =>
       `<button class="segment-btn" data-xray-filter="${filter}">${label} <span class="xray-number">${count}</span></button>`
@@ -7315,6 +7378,13 @@ function _updateTypeCounts(el) {
     const search = this._xrayPlain(root.querySelector('#xray-search').value);
     root.querySelectorAll('[data-xray-filter]').forEach(chip => {
       const active = chip.dataset.xrayFilter === filter;
+      chip.classList.toggle('active', active);
+      chip.setAttribute('aria-pressed', String(active));
+    });
+
+    const list = this._xrayIsList();
+    root.querySelectorAll('[data-xray-shape]').forEach(chip => {
+      const active = (chip.dataset.xrayShape === 'list') === list;
       chip.classList.toggle('active', active);
       chip.setAttribute('aria-pressed', String(active));
     });
@@ -7341,19 +7411,25 @@ function _updateTypeCounts(el) {
         ${this._xrayPillList(pills)}
       </div>`;
 
+    // The line the keyboard is on, if it is in the list.
+    const at = list && this.shadowRoot.activeElement?.closest?.('#xray-house [role="treeitem"]');
     root.querySelector('#xray-house').innerHTML = [
       view.sources_failed.length
         ? `<div class="xray-partial" role="status">${_icon('alert', 16)}<span>${this.escapeHtml(this.t('xray.partial', { sources: view.sources_failed.join(', ') }))}</span></div>` : '',
-      ...bands.map(band => this._xrayBand(band)),
-      devices.length ? block(this.t('xray.no_area'), devices) : '',
-      services.length ? `
-        <details class="xray-room xray-tray" ${narrowed || this._xrayServicesOpen ? 'open' : ''}>
-          <summary><h4>${this.t('xray.services')} <span class="xray-number">${services.length}</span></h4> ${this._xrayTotals(services)}</summary>
-          ${this._xrayPillList(services)}
-        </details>` : '',
+      ...(list ? [this._xrayTree(root, this._xrayTreeItems(bands, devices, services), narrowed)] : [
+        ...bands.map(band => this._xrayBand(band)),
+        devices.length ? block(this.t('xray.no_area'), devices) : '',
+        services.length ? `
+          <details class="xray-room xray-tray" ${narrowed || this._xrayServicesOpen ? 'open' : ''}>
+            <summary><h4>${this.t('xray.services')} <span class="xray-number">${services.length}</span></h4> ${this._xrayTotals(services)}</summary>
+            ${this._xrayPillList(services)}
+          </details>` : '',
+      ]),
       !bands.length && !devices.length && !services.length
         ? `<div class="empty-state">${this.t('xray.nothing')}</div>` : '',
     ].join('');
+    if (at) this._focusXrayItem(root, at.dataset.path);
+    else if (list) this._placeXrayTab(root);
     this._markXrayLinks(root);
   }
 
@@ -7445,28 +7521,235 @@ function _updateTypeCounts(el) {
 
   // ── Keyboard ────────────────────────────────────────────────────────
 
-  // "/" goes to the search and Escape closes the sheet, unless something is
-  // being typed or a window is open.
+  // "/" goes to the search and Escape closes the sheet, here and on the map,
+  // unless something is being typed or a window is open.
   _xrayKey(event) {
     if (!['/', 'Escape'].includes(event.key) || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (this._activeTab !== 'xray' || document.querySelector('.haca-modal')) return;
+    const field = { xray: '#xray-search', carte: '#graph-search' }[this._activeTab];
+    if (!field || document.querySelector('.haca-modal')) return;
     const from = event.composedPath()[0];
     if (from?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(from?.tagName || '')) return;
     if (event.key === 'Escape') {
       if (this._xraySheet) this._closeXraySheet();
       return;
     }
-    const search = this.shadowRoot.querySelector('#xray-search');
+    const search = this.shadowRoot.querySelector(field);
     if (!search) return;
     event.preventDefault();
     search.focus();
     search.select();
   }
 
+// ── xray_list.js ──────────────────────────────────────────
+  // ═══════════════════════════════════════════════════════════════════
+  //  THE HOUSE AS A LIST — the same filters, the same objects, as a tree
+  //  one goes through with the arrows: floor, room, device, entities
+  //  _xrayTree · _onXrayTreeKey · _onXrayTreeClick · _focusXrayItem
+  // ═══════════════════════════════════════════════════════════════════
+
+  _xrayIsList() {
+    if (this._xrayShape === undefined) {
+      try { this._xrayShape = localStorage.getItem('haca_xray_view'); } catch (_) { /* the house */ }
+    }
+    return this._xrayShape === 'list';
+  }
+
+  _setXrayShape(root, shape) {
+    this._xrayShape = shape;
+    try { localStorage.setItem('haca_xray_view', shape); } catch (_) { /* not remembered */ }
+    this._renderXrayHouse(root);
+  }
+
+  // ── What is in it ───────────────────────────────────────────────────
+
+  // `path` names a line: a device whose entities are in two rooms has two.
+  // `key` is the object it opens; "No area" is none.
+  _xrayTreeItems(bands, devices, services) {
+    const marks = (pills) => this._xrayMarks(this._xrayTotal(pills));
+    const pill = (one, path) => ({
+      path: `${path}/${one.id}`, key: one.id, name: one.name, marks: this._xrayMarks(one.state, one.disabled), holds: true,
+    });
+    const room = (one) => ({
+      path: one.id, key: one.id, name: one.name, marks: marks(one.pills),
+      children: one.pills.map(child => pill(child, one.id)),
+    });
+    const block = (path, name, pills) => ({
+      path, key: null, name, marks: marks(pills), children: pills.map(child => pill(child, path)),
+    });
+    return [
+      ...bands.flatMap(band => band.name ? [{
+        path: band.id || 'no_floor', key: band.id || null, name: band.name, open: true,
+        marks: marks(band.rooms.flatMap(one => one.pills)), children: band.rooms.map(room),
+      }] : band.rooms.map(room)),
+      ...(devices.length ? [block('no_area', this.t('xray.no_area'), devices)] : []),
+      ...(services.length ? [block('services', this.t('xray.services'), services)] : []),
+    ];
+  }
+
+  // The entities of a device, asked for when it is opened. Those of the previous
+  // answer stay until the new ones are there.
+  _xrayInside(root, key) {
+    const { now, before } = this._xrayHeld ??= { now: new Map(), before: new Map() };
+    if (!now.has(key)) {
+      now.set(key, before.get(key));
+      this._hass.callWS({ type: 'haca/xray_node', node: key })
+        .then(found => found.contents.entities)
+        .catch(error => (error?.code === 'not_found' ? [] : { error }))
+        .then(entities => {
+          if (this._xrayHeld.now !== now) return; // the house was read again since
+          now.set(key, entities);
+          if (this._xrayIsList()) this._renderXrayHouse(root);
+        });
+    }
+    return now.get(key);
+  }
+
+  // The house was read again: what its devices hold is to be, too.
+  _forgetXrayInside() {
+    this._xrayHeld = { now: new Map(), before: this._xrayHeld?.now || new Map() };
+  }
+
+  // Under a filter or a search, the rooms are open: what was looked for is in
+  // them. What is opened or closed there is remembered apart.
+  _xrayFoldKey(path, narrowed) {
+    return `${narrowed ? 'narrowed' : 'all'}|${path}`;
+  }
+
+  // ── Drawing ─────────────────────────────────────────────────────────
+
+  _xrayTree(root, items, narrowed) {
+    this._xrayNarrowed = narrowed;
+    return !items.length ? '' : `<ul class="xray-tree" role="tree" aria-label="${this.escapeHtml(this.t('tabs.xray'))}">${
+      items.map(item => this._xrayTreeItem(root, item, 1)).join('')}</ul>`;
+  }
+
+  _xrayTreeItem(root, item, level) {
+    const esc = (text) => this.escapeHtml(text);
+    const chosen = this._xrayUnfolded?.get(this._xrayFoldKey(item.path, this._xrayNarrowed));
+    const wanted = chosen ?? !!(item.open || (this._xrayNarrowed && item.children));
+    let inside = item.children;
+    if (item.holds) inside = wanted ? this._xrayInside(root, item.key) : this._xrayHeld?.now.get(item.key);
+    // Known to hold nothing, it does not open.
+    const folds = item.holds ? !(Array.isArray(inside) && !inside.length) : !!inside?.length;
+    const open = folds && wanted;
+    const { words, marks } = item.marks;
+    let body = '';
+    if (open && Array.isArray(inside)) {
+      body = inside.map(child => this._xrayTreeItem(root, item.holds ? {
+        path: `${item.path}/${child.id}`, key: child.id, name: child.name, id: child.id,
+        marks: this._xrayMarks(child.state, child.disabled),
+      } : child, level + 1)).join('');
+    } else if (open) {
+      const text = inside?.error
+        ? this.t('misc.error_loading', { error: inside.error.message || String(inside.error) }) : this.t('misc.loading');
+      body = `<li role="none" class="xray-tree-note">${esc(text)}</li>`;
+    }
+    return `
+      <li role="treeitem" tabindex="-1" aria-level="${level}" ${folds ? `aria-expanded="${open}"` : ''}
+        data-path="${esc(item.path)}" aria-label="${esc(words ? `${item.name} — ${words}` : item.name)}">
+        <div class="xray-row" ${item.key ? `data-xray="${esc(item.key)}"` : ''} title="${esc(words)}">
+          <span class="xray-fold">${folds ? _icon('chevron-right', 16) : ''}</span>
+          <span class="xray-row-name">${esc(item.name)}</span>
+          ${item.id ? `<code class="xray-id">${esc(item.id)}</code>` : ''}
+          ${marks ? `<span class="xray-marks">${marks}</span>` : ''}
+        </div>
+        ${open ? `<ul role="group">${body}</ul>` : ''}
+      </li>`;
+  }
+
+  // ── Going through it ────────────────────────────────────────────────
+
+  _xrayTreeLines(root) {
+    return [...root.querySelectorAll('#xray-house [role="treeitem"]')];
+  }
+
+  // One line at a time is reached with Tab: the last one gone to, or the first.
+  _placeXrayTab(root) {
+    const lines = this._xrayTreeLines(root);
+    const at = lines.find(line => line.dataset.path === this._xrayAt) || lines[0];
+    lines.forEach(line => { line.tabIndex = line === at ? 0 : -1; });
+    return at;
+  }
+
+  _focusXrayItem(root, path) {
+    this._xrayAt = path;
+    const at = this._placeXrayTab(root);
+    at?.focus({ preventScroll: true });
+    at?.querySelector('.xray-row').scrollIntoView({ block: 'nearest' });
+  }
+
+  _foldXrayItem(root, line, open) {
+    this._xrayUnfolded ??= new Map();
+    this._xrayUnfolded.set(this._xrayFoldKey(line.dataset.path, this._xrayNarrowed), open);
+    this._xrayAt = line.dataset.path;
+    this._renderXrayHouse(root);
+    this._focusXrayItem(root, this._xrayAt);
+  }
+
+  _onXrayTreeClick(root, event) {
+    const line = event.target.closest('[role="treeitem"]');
+    if (!line) return;
+    this._xrayAt = line.dataset.path;
+    this._placeXrayTab(root);
+    const key = line.querySelector('.xray-row').dataset.xray;
+    if (key && !event.target.closest('.xray-fold')) this._openXraySheet(key);
+    else if (line.hasAttribute('aria-expanded')) this._foldXrayItem(root, line, line.getAttribute('aria-expanded') !== 'true');
+  }
+
+  // The keys of a tree, as everywhere: up and down from line to line, right
+  // opens then goes in, left closes then goes out, Enter opens the sheet.
+  _onXrayTreeKey(root, event) {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const line = event.target.closest('[role="treeitem"]');
+    if (!line) return;
+    const lines = this._xrayTreeLines(root);
+    const at = lines.indexOf(line);
+    const expanded = line.getAttribute('aria-expanded'); // null when it holds nothing
+    const go = (to) => { if (to) this._focusXrayItem(root, to.dataset.path); };
+    const actions = {
+      ArrowDown: () => go(lines[at + 1]),
+      ArrowUp: () => go(lines[at - 1]),
+      Home: () => go(lines[0]),
+      End: () => go(lines[lines.length - 1]),
+      ArrowRight: () => {
+        if (expanded === 'false') this._foldXrayItem(root, line, true);
+        else if (expanded === 'true') go(line.querySelector('[role="treeitem"]'));
+      },
+      ArrowLeft: () => {
+        if (expanded === 'true') this._foldXrayItem(root, line, false);
+        else go(line.parentElement.closest('[role="treeitem"]'));
+      },
+      Enter: () => {
+        const key = line.querySelector('.xray-row').dataset.xray;
+        this._xrayAt = line.dataset.path;
+        if (key) this._openXraySheet(key);
+        else if (expanded) this._foldXrayItem(root, line, expanded !== 'true');
+      },
+    };
+    actions[' '] = actions.Enter;
+    if (!actions[event.key]) return;
+    event.preventDefault();
+    actions[event.key]();
+  }
+
+  // Opens the lines that lead to a pill, when one comes from an issue.
+  _revealInXrayTree(root, place) {
+    if (this._xrayTreeLines(root).some(line => line.querySelector('.xray-row').dataset.xray === place)) return;
+    const view = this._xrayView;
+    const area = view.areas.find(one => one.id === place || this._xrayPills(one).some(pill => pill.id === place));
+    const { devices, services } = this._xrayUnplaced(view);
+    const has = (pills) => pills.some(pill => pill.id === place);
+    const paths = area ? [area.floor || 'no_floor', area.id] : has(devices) ? ['no_area'] : has(services) ? ['services'] : [];
+    if (!paths.length) return;
+    this._xrayUnfolded ??= new Map();
+    for (const path of paths) this._xrayUnfolded.set(this._xrayFoldKey(path, this._xrayNarrowed), true);
+    this._renderXrayHouse(root);
+  }
+
 // ── xray_sheet.js ──────────────────────────────────────────
   // ═══════════════════════════════════════════════════════════════════
-  //  THE SHEET OF ONE OBJECT — beside the house: where it is, who uses
-  //  it, what it uses, its issues, and what breaks if it goes
+  //  THE SHEET OF ONE OBJECT — beside the house or the map: where it is,
+  //  who uses it, what it uses, its issues, and what breaks if it goes
   //  _showInXray · _openXraySheet · _loadXraySheet · _closeXraySheet
   // ═══════════════════════════════════════════════════════════════════
 
@@ -7476,6 +7759,12 @@ function _updateTypeCounts(el) {
   _xrayNodeOf(issue) {
     const id = issue.entity_id || '';
     return id.includes('.') && !id.startsWith('file.') ? id : null;
+  }
+
+  // The house and the map each have a sheet, on the same object: what is open in
+  // one is open in the other. Here, the one of the tab that is open.
+  _xrayHost() {
+    return this.shadowRoot.querySelector(this._activeTab === 'carte' ? '#graph-root' : '#xray-root');
   }
 
   // From the card of an issue. The whole house is shown, or a filter could hide
@@ -7495,14 +7784,19 @@ function _updateTypeCounts(el) {
   }
 
   _closeXraySheet() {
-    const root = this.shadowRoot.querySelector('#xray-root');
-    const sheet = root?.querySelector('#xray-sheet');
+    const root = this._xrayHost();
+    const sheet = root?.querySelector('.xray-sheet');
     const place = this._xraySheet?.found?.place;
     this._xraySheet = null;
     this._xraySheetRequest = (this._xraySheetRequest || 0) + 1; // an answer on its way comes too late
     if (!sheet) return;
     this._foldXraySheet(root, sheet, true);
-    this._markXrayLinks(root);
+    this._markXraySheet(root);
+    if (this._activeTab === 'carte') return;
+    if (this._xrayIsList()) {
+      this._focusXrayItem(root, this._xrayAt);
+      return;
+    }
     // An id can hold any character: compared, not put in a selector.
     [...root.querySelectorAll('#xray-house [data-xray]')]
       .find(el => el.dataset.xray === place)?.focus({ preventScroll: true });
@@ -7510,19 +7804,25 @@ function _updateTypeCounts(el) {
 
   _foldXraySheet(root, sheet, hidden) {
     sheet.hidden = hidden;
-    root.querySelector('#xray-split').classList.toggle('open', !hidden);
+    root.querySelector('.xray-split').classList.toggle('open', !hidden);
     if (hidden) {
       sheet.innerHTML = '';
       sheet._drawn = null;
     }
   }
 
-  // Asked for again with the house: after a scan, or an issue ignored.
+  // Asked for again with the house or the map: after a scan, or an issue ignored.
   async _loadXraySheet() {
-    const root = this.shadowRoot.querySelector('#xray-root');
-    const sheet = root?.querySelector('#xray-sheet');
+    const root = this._xrayHost();
+    const sheet = root?.querySelector('.xray-sheet');
     const asked = this._xraySheet;
-    if (!sheet || !asked) return;
+    if (!sheet) return;
+    if (!asked) {
+      if (sheet.hidden) return;
+      this._foldXraySheet(root, sheet, true); // closed from the other view
+      this._markXraySheet(root);
+      return;
+    }
     const request = this._xraySheetRequest = (this._xraySheetRequest || 0) + 1;
     if (sheet.hidden) {
       this._foldXraySheet(root, sheet, false);
@@ -7533,21 +7833,30 @@ function _updateTypeCounts(el) {
       .catch(e => { error = e || {}; return null; });
     if (request !== this._xraySheetRequest) return; // closed, or another object opened
     this._renderXraySheet(sheet, asked, error);
-    this._markXrayLinks(root, asked);
+    this._markXraySheet(root, asked);
     asked.focus = asked.centre = false;
+  }
+
+  _markXraySheet(root, asked = null) {
+    if (this._activeTab === 'carte') this._markGraphNode(!!asked?.focus);
+    else this._markXrayLinks(root, asked);
   }
 
   // ── The house, seen from the object ─────────────────────────────────
 
-  // The object is marked where it is, and what it is linked to is outlined.
+  // The object is marked, or where it is: an entity has a line in the list only.
+  // What it is linked to is outlined.
   // `asked` when it has just been opened: it is brought into view.
   _markXrayLinks(root, asked = null) {
     const { place = null, linked = [] } = this._xraySheet?.found || {};
+    if (asked?.centre && place && this._xrayIsList()) this._revealInXrayTree(root, place);
     const around = new Set(linked);
+    const objects = [...root.querySelectorAll('#xray-house [data-xray]')];
+    const at = objects.some(el => el.dataset.xray === this._xraySheet?.key) ? this._xraySheet.key : place;
     let current = null;
     let first = null;
-    root.querySelectorAll('#xray-house [data-xray]').forEach(el => {
-      const here = el.dataset.xray === place;
+    objects.forEach(el => {
+      const here = el.dataset.xray === at;
       const near = around.has(el.dataset.xray);
       el.classList.toggle('current', here);
       el.classList.toggle('linked', near);
@@ -7657,7 +7966,12 @@ function _updateTypeCounts(el) {
       ${this._xraySection('issues', this.t('xray.issues'), this._xrayIssues(found).length, '')}
       ${this._xrayRemarks(found).length ? this._xraySection('compliance', this.t('tabs.compliance'), this._xrayRemarks(found).length, '', true) : ''}
       ${impact && !node.missing ? this._xraySection('breaks', this.t('xray.breaks'), impact.breaks.length, this._xrayLines(impact.breaks, '→')) : ''}
-      ${impact?.goes_on.length ? this._xraySection('goes_on', this.t('xray.goes_on'), impact.goes_on.length, this._xrayLines(impact.goes_on, '→'), true) : ''}`;
+      ${impact?.goes_on.length ? this._xraySection('goes_on', this.t('xray.goes_on'), impact.goes_on.length, this._xrayLines(impact.goes_on, '→'), true) : ''}
+      ${found.who_uses.length || found.reaches.length ? `
+        <div class="xray-section">
+          <button class="xray-open" data-xray-do="csv">${_icon('file-delimited-outline', 14)} ${this.t('graph.export_csv')}</button>
+          <button class="xray-open" data-xray-do="md">${_icon('language-markdown-outline', 14)} ${this.t('graph.export_md')}</button>
+        </div>` : ''}`;
   }
 
   // A long list starts folded; what was folded or not by hand stays so from one
@@ -7762,6 +8076,41 @@ function _updateTypeCounts(el) {
     });
   }
 
+  // ── What it is linked to, as a file ─────────────────────────────────
+
+  _exportXraySheet(format) {
+    const { node, state, who_uses: usedBy, reaches: uses } = this._xraySheet?.found || {};
+    if (!node) return;
+    const slug = node.name.replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 40);
+    if (format === 'csv') {
+      const rows = (items, direction) => items.map(item => [
+        item.id, item.name, item.type, item.kind, direction, item.strength, item.via?.name, item.through?.name,
+      ]);
+      this._downloadText(this._csvText([
+        ['entity_id', 'label', 'type', 'relationship', 'direction', 'strength', 'via', 'through'],
+        ...rows(usedBy, 'used_by'), ...rows(uses, 'uses'),
+      ]), `haca-relations-${slug}.csv`, 'text/csv');
+      return;
+    }
+    const types = this._xrayTypes();
+    const lines = [`# ${this._mdText(node.name)}`, `\`${node.id}\` · ${this.t('xray.issues')}: ${state.issues}`, ''];
+    for (const [title, items] of [[`← ${this.t('xray.used_by')}`, usedBy], [`→ ${this.t('xray.uses')}`, uses]]) {
+      if (!items.length) continue;
+      lines.push(`## ${title} (${items.length})`, '');
+      for (const [type, [, label]] of Object.entries(types)) {
+        const own = items.filter(item => item.type === type);
+        if (!own.length) continue;
+        lines.push(`**${label}**`, '', ...own.map(item => {
+          const more = [item.via?.name, item.through?.name].filter(Boolean).map(name => this._mdText(name));
+          if (item.strength === 'template') more.push(this.t('xray.probable'));
+          return `- ${this._mdText(item.name)}  \`${item.id}\`${more.length ? ` — ${more.join(' · ')}` : ''}`;
+        }), '');
+      }
+    }
+    lines.push('---', `*HACA — ${this._fileDate()}*`, '');
+    this._downloadText(lines.join('\n'), `haca-${slug}.md`, 'text/markdown');
+  }
+
   // ── Clicks ──────────────────────────────────────────────────────────
 
   _onXraySheetClick(event) {
@@ -7777,6 +8126,8 @@ function _updateTypeCounts(el) {
       this._closeXraySheet();
     } else if (target.dataset.xrayDo === 'more-info') {
       this._openMoreInfo(key);
+    } else if (target.dataset.xrayDo) {
+      this._exportXraySheet(target.dataset.xrayDo);
     } else if (target.parentElement.dataset.section) {
       const { dataset, open } = target.parentElement; // still as it was before the click
       this._xrayFolds = { ...this._xrayFolds, [dataset.section]: !open };
@@ -7785,13 +8136,15 @@ function _updateTypeCounts(el) {
 
 // ── dep_graph.js ──────────────────────────────────────────
   // ═══════════════════════════════════════════════════════════════════════
-  //  DEPENDENCY GRAPH — D3.js force-directed
+  //  THE MAP — what names what, as an animated graph. A click opens the
+  //  sheet of an object beside it (xray_sheet.js)
+  //  loadGraph · _graphShown · _drawD3Graph · _markGraphNode · exports
   // ═══════════════════════════════════════════════════════════════════════
 
   _graphNodeColor(node) {
-    if (node.has_issues) {
-      return node.max_severity === 'high' ? '#ef5350' :
-             node.max_severity === 'medium' ? '#ffa726' : '#ffd54f';
+    if (node.issues) {
+      return node.severity === 'high' ? '#ef5350' :
+             node.severity === 'medium' ? '#ffa726' : '#ffd54f';
     }
     return {
       automation: '#7b68ee',
@@ -7808,71 +8161,127 @@ function _updateTypeCounts(el) {
     return (base[node.type] || 6) + Math.min(node.degree * 1.2, 12);
   }
 
+  // The parts of D3 the map needs come with H.A.C.A, so it works without the
+  // Internet. Read at the first opening of the tab only.
   async _loadD3() {
-    if (window.d3) return window.d3;
-    return new Promise((resolve, reject) => {
+    if (window.d3?.forceSimulation) return window.d3;
+    this._d3Loading ??= new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js';
+      s.src = '/config_auditor_static/haca-d3.cc92601e.js';
       s.onload = () => resolve(window.d3);
-      s.onerror = reject;
+      s.onerror = () => reject(new Error(s.src));
       document.head.appendChild(s);
     });
+    try {
+      return await this._d3Loading;
+    } catch (e) {
+      this._d3Loading = null; // asked for again at the next opening
+      throw e;
+    }
   }
 
-  async _renderDepGraph(graphData) {
-    const svg = this.shadowRoot.querySelector('#dep-graph-svg');
-    const empty = this.shadowRoot.querySelector('#graph-empty');
-    if (!svg) return;
-
-    if (!graphData || !graphData.nodes || graphData.nodes.length === 0) {
-      svg.style.display = 'none';
-      if (empty) empty.style.display = 'flex';
-      return;
+  // Asked for at each opening and after each scan. The graph on screen stays
+  // until the answer comes, and after it when nothing has changed.
+  async loadGraph() {
+    const root = this.shadowRoot.querySelector('#graph-root');
+    if (!root) return;
+    const request = this._graphRequest = (this._graphRequest || 0) + 1;
+    if (!this._graphDrawn) this._graphMessage(root, this.t('misc.loading'));
+    try {
+      const view = await this._hass.callWS({ type: 'haca/xray_graph' });
+      const d3 = view.nodes?.length ? await this._loadD3() : null;
+      // A newer answer is on its way, or the tab was left: it asks again when it opens.
+      if (request !== this._graphRequest || this._activeTab !== 'carte') return;
+      const failed = view.sources_failed || [];
+      root.querySelector('#graph-partial').hidden = !failed.length;
+      root.querySelector('#graph-partial-text').textContent = this.t('xray.partial', { sources: failed.join(', ') });
+      if (!d3) {
+        const excluded = view.ready && view.sources_excluded.length;
+        this._graphMessage(root, excluded ? this.t('xray.excluded', {
+          sources: view.sources_excluded.map(source => this.t('tabs.' + source)).join(', '),
+        }) : this.t(view.ready ? 'xray.nothing' : 'misc.run_scan_graph'));
+      } else {
+        this._graphMessage(root, '');
+        const drawn = JSON.stringify([view.nodes, view.links]);
+        if (drawn !== this._graphDrawn) {
+          this._graphView = this._graphPrepare(view);
+          this._graphDrawn = drawn;
+          this._drawD3Graph(d3);
+        }
+      }
+      await this._loadXraySheet();
+    } catch (e) {
+      if (request !== this._graphRequest) return;
+      this._graphMessage(root, this.t('misc.error_loading', { error: e?.message || String(e) }));
     }
-
-    svg.style.display = 'block';
-    if (empty) empty.style.display = 'none';
-
-    // Load D3 lazily
-    let d3;
-    try { d3 = await this._loadD3(); }
-    catch(e) { return; }
-
-    // Store raw data for filter reuse
-    this._graphRawData = graphData;
-    this._graphIssuesOnly = this._graphIssuesOnly || false;
-
-    this._drawD3Graph(d3, graphData);
   }
 
-  _drawD3Graph(d3, graphData) {
-    const svg = this.shadowRoot.querySelector('#dep-graph-svg');
-    if (!svg) return;
-
-    // ── Stopper l'ancienne simulation AVANT d'en créer une nouvelle ──────────
-    // Sans ce stop(), chaque refresh (toutes les 60s sur l'onglet Carte) laisse
-    // une simulation D3 zombie tourner en requestAnimationFrame : memory/CPU leak
-    // critique qui provoque la page blanche après quelques heures.
-    if (this._graphSimulation) {
-      this._graphSimulation.stop();
-      this._graphSimulation = null;
+  // Said in the place of the graph, or '' to show it.
+  _graphMessage(root, text) {
+    root.querySelector('#graph-empty').style.display = text ? 'flex' : 'none';
+    root.querySelector('#graph-empty-text').textContent = text;
+    root.querySelector('#dep-graph-svg').style.display = text ? 'none' : 'block';
+    if (text) {
+      this._graphStopAll();
+      this._graphDrawn = null;
     }
+  }
 
-    // Get dimensions — si le SVG est dans un onglet caché (display:none),
-    // clientWidth = 0. On reporte le rendu via requestAnimationFrame pour
-    // éviter que la simulation tourne avec W=0 → translate(NaN,NaN) en boucle.
-    let W = svg.clientWidth  || svg.parentElement?.clientWidth  || 0;
-    let H = svg.clientHeight || svg.parentElement?.clientHeight || 0;
+  _graphPrepare({ nodes, links }) {
+    const degree = new Map();
+    for (const { source, target } of links) {
+      for (const end of [source, target]) degree.set(end, (degree.get(end) || 0) + 1);
+    }
+    return {
+      // A group is an entity among others here.
+      nodes: nodes.map(node => ({
+        ...node, type: node.type === 'group' ? 'entity' : node.type, degree: degree.get(node.id) || 0,
+      })),
+      links,
+    };
+  }
 
+  // What the filters keep, with what it is linked to, or its lines would lead
+  // nowhere.
+  _graphShown() {
+    const { nodes, links } = this._graphView;
+    const type = this.shadowRoot.querySelector('#graph-type-filter')?.value || 'all';
+    const kept = new Set(nodes
+      .filter(node => (type === 'all' || node.type === type) && (!this._graphIssuesOnly || node.issues))
+      .map(node => node.id));
+    const shown = new Set(kept);
+    for (const { source, target } of links) {
+      if (kept.has(source)) shown.add(target);
+      if (kept.has(target)) shown.add(source);
+    }
+    return {
+      nodes: nodes.filter(node => shown.has(node.id)),
+      links: links.filter(link => shown.has(link.source) && shown.has(link.target)),
+    };
+  }
+
+  _drawD3Graph(d3) {
+    const svg = this.shadowRoot.querySelector('#dep-graph-svg');
+    if (!svg || !this._graphView) return;
+
+    // Without a size yet, the simulation would only give NaN: at the next frame,
+    // unless the tab was left.
+    const W = svg.clientWidth  || svg.parentElement?.clientWidth  || 0;
+    const H = svg.clientHeight || svg.parentElement?.clientHeight || 0;
     if (W < 10 || H < 10) {
-      // SVG pas encore layouté ou dans onglet caché — on retente dans le prochain frame
-      requestAnimationFrame(() => {
-        if (this._graphData) this._drawD3Graph(d3, graphData);
-      });
+      if (this._activeTab === 'carte') requestAnimationFrame(() => this._drawD3Graph(d3));
+      else this._graphDrawn = null;
       return;
     }
 
-    // Clear previous render
+    // What was there stays where it was: an issue ignored from the sheet, or a
+    // filter put and taken off, must not throw the whole graph up in the air.
+    const before = this._graphPlaces ??= new Map();
+    for (const node of this._graphSimulation?.nodes() || []) before.set(node.id, node);
+
+    // A simulation left running keeps asking for frames: a leak that ended in a
+    // blank page after a few hours.
+    this._graphSimulation?.stop();
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
     const svgSel = d3.select(svg);
@@ -7888,80 +8297,57 @@ function _updateTypeCounts(el) {
     mkArrow('arrow-issue', '#ef5350');
     mkArrow('arrow-blueprint', '#e8a838');
 
-    // Apply active filter
-    const typeFilter = this.shadowRoot.querySelector('#graph-type-filter')?.value || 'all';
-    const issuesOnly = this._graphIssuesOnly;
+    // D3 writes in what it is given: copies.
+    const shown = this._graphShown();
+    const simNodes = shown.nodes.map(node => ({ ...node, x: before.get(node.id)?.x, y: before.get(node.id)?.y }));
+    const simLinks = shown.links.map(link => ({ ...link }));
+    const known = simNodes.filter(node => before.has(node.id)).length;
+    const settled = known > 0 && known >= simNodes.length * 0.8;
 
-    let nodes = graphData.nodes.filter(n =>
-      (typeFilter === 'all' || n.type === typeFilter) &&
-      (!issuesOnly || n.has_issues)
-    );
-    const nodeIds = new Set(nodes.map(n => n.id));
-    // Include neighbors of filtered nodes so edges make sense
-    if (typeFilter !== 'all' || issuesOnly) {
-      graphData.edges.forEach(e => {
-        if (nodeIds.has(e.source) || nodeIds.has(e.target)) {
-          if (!nodeIds.has(e.source)) {
-            const nb = graphData.nodes.find(n => n.id === e.source);
-            if (nb) { nodes.push(nb); nodeIds.add(nb.id); }
-          }
-          if (!nodeIds.has(e.target)) {
-            const nb = graphData.nodes.find(n => n.id === e.target);
-            if (nb) { nodes.push(nb); nodeIds.add(nb.id); }
-          }
-        }
-      });
-    }
-    const edges = graphData.edges.filter(e => nodeIds.has(e.source) && nodeIds.has(e.target));
-
-    // Deep-clone for simulation (D3 mutates objects)
-    const simNodes = nodes.map(n => ({ ...n }));
-    const nodeById = Object.fromEntries(simNodes.map(n => [n.id, n]));
-    const simEdges = edges.map(e => ({
-      ...e,
-      source: nodeById[e.source] || e.source,
-      target: nodeById[e.target] || e.target,
-    })).filter(e => e.source && e.target);
-
-    // Zoom behaviour
+    // Zoom behaviour. Once moved by hand, the view is left where it was put.
     const zoomG = svgSel.append('g').attr('class', 'zoom-root');
     const zoom = d3.zoom().scaleExtent([0.05, 4]).on('zoom', ev => {
       zoomG.attr('transform', ev.transform);
+      if (ev.sourceEvent) this._graphMoved = true;
     });
     svgSel.call(zoom);
     this._d3Zoom   = zoom;
     this._d3SvgSel = svgSel;
+    // D3 keeps the place of the view on the element, from one drawing to the next.
+    zoomG.attr('transform', d3.zoomTransform(svg));
 
     // Force simulation
     const simulation = d3.forceSimulation(simNodes)
-      .force('link',   d3.forceLink(simEdges).id(d => d.id).distance(d => {
+      .force('link',   d3.forceLink(simLinks).id(d => d.id).distance(d => {
         const types = d.source.type + '-' + d.target.type;
         if (types.includes('blueprint')) return 50;
         if (types.includes('device'))    return 40;
         if (types.includes('entity'))    return 30;
         return 45;
       }).strength(0.8))
-      .force('charge', d3.forceManyBody().strength(d => -60 - d.degree * 5))
+      // Not from further away: groups without a link to each other would drift
+      // apart until the names are too small to read.
+      .force('charge', d3.forceManyBody().strength(d => -60 - d.degree * 5).distanceMax(150))
       .force('center', d3.forceCenter(W / 2, H / 2).strength(0.08))
       .force('collide', d3.forceCollide(d => this._graphNodeRadius(d) + 3))
+      .alpha(settled ? 0.1 : 1)
       .alphaDecay(0.03);
 
     this._graphSimulation = simulation;
 
     // ── Edges ──────────────────────────────────────────────────────────
-    const edgeColor = e => e.rel === 'uses_blueprint' ? '#e8a838' :
-                            e.rel === 'calls_script'   ? '#20b2aa' :
-                            (e.source.has_issues || e.target.has_issues) ? '#ef535066' :
-                            'var(--divider-color, #aaa)';
-    const arrowId = e => e.rel === 'uses_blueprint' ? 'arrow-blueprint' :
-                          (e.source.has_issues || e.target.has_issues) ? 'arrow-issue' :
-                          'arrow-normal';
+    const hasIssue = e => e.source.issues || e.target.issues;
+    const edgeColor = e => e.kind === 'from_blueprint' ? '#e8a838' :
+                            e.kind === 'calls'          ? '#20b2aa' :
+                            hasIssue(e) ? '#ef535066' : 'var(--divider-color, #aaa)';
+    const arrowId = e => e.kind === 'from_blueprint' ? 'arrow-blueprint' :
+                          hasIssue(e) ? 'arrow-issue' : 'arrow-normal';
 
     const link = zoomG.append('g').attr('class', 'links')
-      .selectAll('line').data(simEdges).join('line')
+      .selectAll('line').data(simLinks).join('line')
       .attr('stroke', edgeColor)
-      .attr('stroke-width', e => e.rel === 'calls_script' ? 2 : 1)
-      .attr('stroke-dasharray', e => e.rel === 'belongs_to_device' ? '4 3' : null)
+      .attr('stroke-width', e => e.kind === 'calls' ? 2 : 1)
+      .attr('stroke-dasharray', e => e.kind === 'member_of' ? '4 3' : null)
       .attr('stroke-opacity', 0.6)
       .attr('marker-end', e => 'url(#' + arrowId(e) + ')');
 
@@ -7971,11 +8357,11 @@ function _updateTypeCounts(el) {
       .attr('class', 'node-g')
       .style('cursor', 'pointer')
       .call(d3.drag()
-        .on('start', (ev, d) => {
-          if (!ev.active) simulation.alphaTarget(0.3).restart();
-          d.fx = d.x; d.fy = d.y;
+        // Not from the start: a click is one too, and would move them all.
+        .on('drag', (ev, d) => {
+          simulation.alphaTarget(0.3).restart();
+          d.fx = ev.x; d.fy = ev.y;
         })
-        .on('drag', (ev, d) => { d.fx = ev.x; d.fy = ev.y; })
         .on('end', (ev, d) => {
           if (!ev.active) simulation.alphaTarget(0);
           d.fx = null; d.fy = null;
@@ -7983,19 +8369,18 @@ function _updateTypeCounts(el) {
       )
       .on('click', (ev, d) => {
         ev.stopPropagation();
-        this._graphShowSidebar(d);
+        this._openXraySheet(d.id);
       });
 
-    // Circle
+    // Circle, its border in _markGraphNode()
     node.append('circle')
+      .attr('class', 'node-dot')
       .attr('r', d => this._graphNodeRadius(d))
       .attr('fill', d => this._graphNodeColor(d))
-      .attr('stroke', d => d.has_issues ? '#b71c1c' : (this._isDarkMode() ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.15)'))
-      .attr('stroke-width', d => d.has_issues ? 2.5 : 1)
-      .attr('filter', d => d.has_issues ? 'drop-shadow(0 0 4px rgba(239,83,80,0.6))' : null);
+      .attr('filter', d => d.issues ? 'drop-shadow(0 0 4px rgba(239,83,80,0.6))' : null);
 
-    // Issue badge ring (pulsing)
-    node.filter(d => d.has_issues && d.max_severity === 'high')
+    // Issue badge ring
+    node.filter(d => d.severity === 'high')
       .append('circle')
       .attr('r', d => this._graphNodeRadius(d) + 4)
       .attr('fill', 'none')
@@ -8004,9 +8389,9 @@ function _updateTypeCounts(el) {
       .attr('stroke-opacity', 0.5);
 
     // Label — only show for non-entity or high-degree nodes
-    node.filter(d => d.type !== 'entity' || d.degree > 3 || d.has_issues)
+    node.filter(d => d.type !== 'entity' || d.degree > 3 || d.issues)
       .append('text')
-      .text(d => d.label.length > 22 ? d.label.slice(0, 20) + '…' : d.label)
+      .text(d => d.name.length > 22 ? d.name.slice(0, 20) + '…' : d.name)
       .attr('dy', d => -this._graphNodeRadius(d) - 4)
       .attr('text-anchor', 'middle')
       .attr('font-size', '10px')
@@ -8014,9 +8399,9 @@ function _updateTypeCounts(el) {
       .attr('pointer-events', 'none');
 
     // Issue count badge
-    node.filter(d => d.issue_count > 0)
+    node.filter(d => d.issues)
       .append('text')
-      .text(d => d.issue_count)
+      .text(d => d.issues)
       .attr('dy', '0.35em')
       .attr('text-anchor', 'middle')
       .attr('font-size', '9px')
@@ -8024,16 +8409,14 @@ function _updateTypeCounts(el) {
       .attr('fill', 'white')
       .attr('pointer-events', 'none');
 
-    // Click on SVG background → close sidebar
-    svgSel.on('click', () => {
-      const sb = this.shadowRoot.querySelector('#graph-sidebar');
-      if (sb) sb.style.display = 'none';
-      node.select('circle').attr('stroke-width', d => d.has_issues ? 2.5 : 1);
-    });
+    // The whole name, for what has no label or a cut one
+    node.append('title').text(d => d.name);
 
-    // Tick — guard NaN : si les positions ne sont pas encore calculées (debut simulation)
-    // ou si le SVG a été masqué entre-temps, on saute ce frame pour éviter le spam
-    // "Expected number, translate(NaN,NaN)" dans la console
+    // Click on the background → close the sheet
+    svgSel.on('click', () => this._closeXraySheet());
+
+    // Tick — a node without a position yet stays in the middle, rather than
+    // filling the console with "Expected number, translate(NaN,NaN)"
     simulation.on('tick', () => {
       link.attr('x1', d => isNaN(d.source.x) ? 0 : d.source.x)
           .attr('y1', d => isNaN(d.source.y) ? 0 : d.source.y)
@@ -8045,417 +8428,163 @@ function _updateTypeCounts(el) {
       });
     });
 
-    // Auto-fit after stabilisation
-    simulation.on('end', () => this._graphResetZoom());
+    simulation.on('end', () => {
+      if (!this._graphMoved && !this._xraySheet) this._graphResetZoom();
+    });
+
+    this._markGraphNode();
+    this._graphSearch(this.shadowRoot.querySelector('#graph-search')?.value || '');
   }
 
-  // ── Nettoyage complet D3 (appelé depuis disconnectedCallback) ───────────────
-  _graphStopAll() {
-    if (this._graphSimulation) {
-      this._graphSimulation.stop();
-      this._graphSimulation = null;
+  // The object whose sheet is open has a thick border. `bring` when it has just
+  // been opened: from the sheet, one can go to an object that is out of view.
+  _markGraphNode(bring = false) {
+    if (!this._d3SvgSel) return;
+    const key = this._xraySheet?.key;
+    const plain = this._isDarkMode() ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.15)';
+    this._d3SvgSel.selectAll('.node-dot')
+      .attr('stroke-width', d => d.id === key ? 4 : (d.issues ? 2.5 : 1))
+      .attr('stroke', d => d.id === key ? 'var(--primary-color, #03a9f4)' : (d.issues ? '#b71c1c' : plain));
+
+    const node = bring && this._graphSimulation?.nodes().find(d => d.id === key);
+    if (!node || isNaN(node.x)) return;
+    const svg = this._d3SvgSel.node();
+    const width = svg.clientWidth;
+    // On a narrow screen the sheet is over the lower half: the graph goes up to
+    // the bar of the tabs, and the object in what is left.
+    let height = svg.clientHeight;
+    if (window.innerWidth < 1000) {
+      svg.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      height = Math.max(120, Math.min(height, window.innerHeight * 0.45 - 84));
     }
+    const [x, y] = window.d3.zoomTransform(svg).apply([node.x, node.y]);
+    if (x > 40 && x < width - 40 && y > 40 && y < height - 40) return;
+    this._d3SvgSel.transition().duration(400)
+      .call(this._d3Zoom.translateTo, node.x, node.y, [width / 2, height / 2]);
+  }
+
+  // ── Stopping it all (disconnectedCallback) ──────────────────────────────
+  _graphStopAll() {
+    this._graphSimulation?.stop();
+    this._graphSimulation = null;
     this._d3Zoom   = null;
     this._d3SvgSel = null;
-    this._graphRawData = null;
+    this._graphDrawn = null;
   }
 
+  // All that is drawn, in view. The margin is for the names.
   _graphResetZoom() {
     const svg = this.shadowRoot.querySelector('#dep-graph-svg');
-    if (!svg || !this._d3Zoom || !this._d3SvgSel || !window.d3) return;
-    const d3 = window.d3;
+    const nodes = this._graphSimulation?.nodes() || [];
+    if (!svg || !this._d3Zoom || !nodes.length || !window.d3) return;
     const W = svg.clientWidth  || 800;
     const H = svg.clientHeight || 600;
+    const { x, y, scale } = this._graphFrame(nodes, W - 120, H - 80);
+    this._graphMoved = false;
     this._d3SvgSel.transition().duration(500)
-      .call(this._d3Zoom.transform, d3.zoomIdentity.translate(W / 2, H / 2).scale(0.9).translate(-W / 2, -H / 2));
+      .call(this._d3Zoom.transform, window.d3.zoomIdentity.translate(W / 2, H / 2).scale(scale).translate(-x, -y));
+  }
+
+  // The middle of the nodes, and the scale at which they fit: never larger than
+  // drawn, nor smaller than one can zoom out.
+  _graphFrame(nodes, width, height) {
+    const span = (axis) => {
+      const all = nodes.map(node => node[axis]);
+      const [from, to] = [Math.min(...all), Math.max(...all)];
+      return { middle: (from + to) / 2, size: Math.max(to - from, 1) };
+    };
+    const [x, y] = [span('x'), span('y')];
+    return { x: x.middle, y: y.middle, scale: Math.max(0.05, Math.min(1, width / x.size, height / y.size)) };
   }
 
   _graphApplyFilters() {
-    if (!this._graphRawData || !window.d3) return;
-    this._drawD3Graph(window.d3, this._graphRawData);
+    if (this._graphDrawn && window.d3) this._drawD3Graph(window.d3);
   }
 
   _graphSearch(query) {
-    if (!this._d3SvgSel || !window.d3) return;
-    const q = query.toLowerCase().trim();
-    this._d3SvgSel.selectAll('.node-g circle').attr('opacity', d => {
-      if (!q) return 1;
-      const match = d.id.toLowerCase().includes(q) || d.label.toLowerCase().includes(q);
-      return match ? 1 : 0.15;
-    });
-    this._d3SvgSel.selectAll('.node-g text').attr('opacity', d => {
-      if (!q) return 1;
-      return (d.id.toLowerCase().includes(q) || d.label.toLowerCase().includes(q)) ? 1 : 0.1;
-    });
+    if (!this._d3SvgSel) return;
+    const q = this._xrayPlain(query);
+    const match = d => !q || this._xrayPlain(d.id).includes(q) || this._xrayPlain(d.name).includes(q);
+    this._d3SvgSel.selectAll('.node-g circle').attr('opacity', d => match(d) ? 1 : 0.15);
+    this._d3SvgSel.selectAll('.node-g text').attr('opacity', d => match(d) ? 1 : 0.1);
   }
 
-  _graphShowSidebar(node) {
-    const sb   = this.shadowRoot.querySelector('#graph-sidebar');
-    const title = this.shadowRoot.querySelector('#sidebar-title');
-    const body  = this.shadowRoot.querySelector('#sidebar-body');
-    if (!sb || !title || !body) return;
+  // ── Exports ───────────────────────────────────────────────────────────
+  // All of the graph, whatever the filters.
 
-    // Highlight selected node
-    if (this._d3SvgSel) {
-      this._d3SvgSel.selectAll('.node-g circle')
-        .attr('stroke-width', d => d.id === node.id ? 4 : (d.has_issues ? 2.5 : 1))
-        .attr('stroke', d => d.id === node.id ? 'var(--primary-color)' : (d.has_issues ? '#b71c1c' : (this._isDarkMode() ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.15)')));
+  _graphExportCSV() {
+    if (!this._graphDrawn) return;
+    const nodes = new Map(this._graphView.nodes.map(node => [node.id, node]));
+    const end = (id) => [id, nodes.get(id).name, nodes.get(id).type];
+    this._downloadText(this._csvText([
+      ['source_id', 'source_label', 'source_type', 'relationship', 'target_id', 'target_label', 'target_type'],
+      ...this._graphView.links.map(({ source, target, kind }) => [...end(source), kind, ...end(target)]),
+    ]), `haca-relations-${this._fileDate()}.csv`, 'text/csv');
+  }
+
+  _graphExportMD() {
+    if (!this._graphDrawn) return;
+    const { nodes, links } = this._graphView;
+    const names = new Map(nodes.map(node => [node.id, node.name]));
+    const usedBy = new Map();
+    const uses = new Map();
+    const add = (map, key, id) => map.set(key, [...(map.get(key) || []), id]);
+    for (const { source, target } of links) {
+      add(uses, source, target);
+      add(usedBy, target, source);
     }
-
-    const typeLabels = { automation:'Automation', script:'Script', scene: this.t('graph.legend_scene'),
-                         entity: this.t('graph.legend_entity'), blueprint:'Blueprint', device: this.t('graph.legend_device') };
-    title.textContent = node.label;
-
-    const editUrl    = this.getHAEditUrl(node.id);
-    const haStateUrl = `/developer-tools/state`;
-
-    // ── Build relationship maps from raw graph data ───────────────────────
-    // IMPORTANT: D3 mute les edges pendant la simulation — source/target
-    // deviennent des objets nœuds, pas des strings. On normalise avec ?.id ?? e.source.
-    const edges     = (this._graphRawData?.edges  || []);
-    const nodeIndex = Object.fromEntries((this._graphRawData?.nodes || []).map(n => [n.id, n]));
-
-    const _edgeSrc = e => (typeof e.source === 'object' ? e.source?.id : e.source) ?? '';
-    const _edgeTgt = e => (typeof e.target === 'object' ? e.target?.id : e.target) ?? '';
-
-    // "Uses" = edges where this node is the source
-    const uses = edges
-      .filter(e => _edgeSrc(e) === node.id)
-      .map(e => ({ node: nodeIndex[_edgeTgt(e)], rel: e.rel, id: _edgeTgt(e) }))
-      .filter(e => e.node);
-
-    // "Used by" = edges where this node is the target
-    const usedBy = edges
-      .filter(e => _edgeTgt(e) === node.id)
-      .map(e => ({ node: nodeIndex[_edgeSrc(e)], rel: e.rel, id: _edgeSrc(e) }))
-      .filter(e => e.node);
-
-    const relColor = { automation:'#7b68ee', script:'#20b2aa', scene:'#ffa500',
-                       entity:'#6dbf6d', blueprint:'#e8a838', device:'#a0a0b0' };
-
-    const _relItem = (entry) => {
-      const n   = entry.node;
-      const col = relColor[n.type] || '#888';
-      const lbl = this.escapeHtml(n.label || n.id);
-      const eid = this.escapeHtml(n.id);
-      return `<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;background:var(--secondary-background-color);margin-bottom:4px;cursor:pointer;"
-                   data-node-id="${eid}" class="graph-rel-item">
-        <span style="width:8px;height:8px;border-radius:50%;background:${col};flex-shrink:0;"></span>
-        <div style="flex:1;min-width:0;">
-          <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${eid}">${lbl}</div>
-          <div style="font-size:10px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${eid}</div>
-        </div>
-        <span style="font-size:10px;background:${col}22;color:${col};border-radius:4px;padding:1px 5px;flex-shrink:0;">${n.type}</span>
-      </div>`;
+    const lines = [
+      `# ${this.t('graph.title')}`,
+      `${this._fileDate()} · ${nodes.length} ${this.t('graph.md_nodes')} · ${links.length} ${this.t('graph.md_edges')}`, '',
+    ];
+    const list = (title, ids) => {
+      if (ids) lines.push(`**${title}**`, ...ids.map(id => `- ${this._mdText(names.get(id))}  \`${id}\``), '');
     };
-
-    const _relSection = (label, items, icon) => {
-      if (!items.length) return '';
-      return `
-        <div style="margin-bottom:14px;">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;color:var(--secondary-text-color);margin-bottom:6px;display:flex;align-items:center;gap:4px;">
-            ${_icon(icon, 12)} ${label} <span style="margin-left:4px;background:var(--secondary-background-color);border-radius:10px;padding:1px 7px;font-size:10px;color:var(--primary-text-color);">${items.length}</span>
-          </div>
-          ${items.map(_relItem).join('')}
-        </div>`;
-    };
-
-    // ── Issues ────────────────────────────────────────────────────────────
-    const issueRows = (node.issue_summary || []).map(iss => {
-      const sCol = iss.severity === 'high' ? '#ef5350' : iss.severity === 'medium' ? '#ffa726' : '#ffd54f';
-      return `<div style="padding:8px;border-radius:8px;background:var(--secondary-background-color);margin-bottom:6px;border-left:3px solid ${sCol};">
-        <div style="font-size:11px;font-weight:700;color:${sCol};text-transform:uppercase;">${iss.severity}</div>
-        <div style="font-size:12px;margin-top:2px;line-height:1.4;">${this.escapeHtml(iss.message)}</div>
-      </div>`;
-    }).join('');
-
-    body.innerHTML = `
-      <!-- Type badge + degree -->
-      <div style="margin-bottom:12px;display:flex;align-items:center;gap:8px;">
-        <span style="background:${this._graphNodeColor(node)};color:white;border-radius:6px;padding:2px 10px;font-size:11px;font-weight:700;">
-          ${typeLabels[node.type] || node.type}
-        </span>
-        <span style="font-size:12px;color:var(--secondary-text-color);">${node.degree} connexion${node.degree !== 1 ? 's' : ''}</span>
-      </div>
-      <div style="font-size:11px;color:var(--secondary-text-color);margin-bottom:14px;word-break:break-all;">${this.escapeHtml(node.id)}</div>
-
-      <!-- Issues -->
-      ${node.issue_count > 0 ? `
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;color:var(--secondary-text-color);margin-bottom:6px;">
-          ${node.issue_count} issue${node.issue_count > 1 ? 's' : ''}
-        </div>
-        ${issueRows}
-      ` : `<div style="font-size:13px;color:#66bb6a;margin-bottom:14px;">${this.t('graph.no_issues')}</div>`}
-
-      <!-- Relationships -->
-      ${_relSection(this.t('graph.used_by'), usedBy, 'arrow-left-circle-outline')}
-      ${_relSection(this.t('graph.uses'), uses, 'arrow-right-circle-outline')}
-
-      ${!usedBy.length && !uses.length ? `
-        <div style="padding:12px;background:var(--secondary-background-color);border-radius:8px;font-size:12px;color:var(--secondary-text-color);text-align:center;margin-bottom:14px;">
-          ${_icon('link-off', 14)} ${this.t('graph.orphan')}
-        </div>` : ''}
-
-      <!-- Actions -->
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
-        ${editUrl ? `<a href="${editUrl}" target="_blank" style="text-decoration:none;">
-          <button style="width:100%;background:var(--primary-color);color:white;border-radius:8px;padding:8px;border:none;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">
-            ${_icon("pencil", 14)} Modifier dans HA
-          </button>
-        </a>` : ''}
-        ${node.type === 'entity' ? `<a href="${haStateUrl}" target="_blank" style="text-decoration:none;">
-          <button style="width:100%;background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">
-            ${_icon("eye", 14)} ${this.t('graph.view_state')}
-          </button>
-        </a>` : ''}
-        <button id="sidebar-export-csv"
-          style="width:100%;background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">
-          ${_icon("file-delimited-outline", 14)} ${this.t('graph.export_node_csv')}
-        </button>
-        <button id="sidebar-export-md"
-          style="width:100%;background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">
-          ${_icon("language-markdown-outline", 14)} ${this.t('graph.export_node_md')}
-        </button>
-      </div>`;
-
-    sb.style.display = 'block';
-
-    // Sauvegarder les données du nœud courant dans le sidebar lui-même.
-    // Si _graphStopAll() est appelé (disconnect, refresh), _graphRawData devient null
-    // mais les données déjà capturées restent disponibles via sb._hacaNodeData.
-    sb._hacaNodeData = { node, usedBy, uses,
-      allNodes: (this._graphRawData?.nodes || []) };
-
-    // Click on a relation item → navigate to that node in the sidebar
-    body.querySelectorAll('.graph-rel-item').forEach(el => {
-      el.addEventListener('click', () => {
-        const targetId = el.dataset.nodeId;
-        // Prefer live data, fallback to saved snapshot
-        const nodeList = this._graphRawData?.nodes || sb._hacaNodeData?.allNodes || [];
-        const targetNode = nodeList.find(n => n.id === targetId);
-        if (targetNode) this._graphShowSidebar(targetNode);
-      });
-    });
-
-    // Export CSV — données capturées en closure, indépendantes de _graphRawData
-    body.querySelector('#sidebar-export-csv')?.addEventListener('click', () => {
-      this._graphExportNodeCSV(node, usedBy, uses);
-    });
-    // Export MD — idem
-    body.querySelector('#sidebar-export-md')?.addEventListener('click', () => {
-      this._graphExportNodeMD(node, usedBy, uses);
-    });
-  }
-
-  // ── Export CSV: relations for one node ───────────────────────────────────
-  _graphExportNodeCSV(node, usedBy, uses) {
-    const rows = [['entity_id', 'label', 'type', 'relationship', 'direction']];
-    usedBy.forEach(e => rows.push([e.id, e.node.label || e.id, e.node.type, e.rel, 'used_by']));
-    uses.forEach(e   => rows.push([e.id, e.node.label || e.id, e.node.type, e.rel, 'uses']));
-    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
-    const slug = (node.label || node.id).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40);
-    this._downloadText(csv, `haca-relations-${slug}.csv`, 'text/csv');
-  }
-
-  // ── Export MD: relations for one node ────────────────────────────────────
-  _graphExportNodeMD(node, usedBy, uses) {
-    const typeLabel = this.t(`graph.legend_${node.type}`) || node.type;
-    const slug = (node.label || node.id).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40);
-    const date = new Date().toISOString().slice(0, 16).replace('T', ' ');
-
-    let md = `# ${node.label || node.id}\n`;
-    md += `\`${node.id}\` · ${typeLabel} · ${node.degree} ${this.t('graph.connections') || 'connections'}\n`;
-    if (node.issue_count > 0) md += `⚠️ ${node.issue_count} issue${node.issue_count > 1 ? 's' : ''}\n`;
-    md += '\n';
-
-    if (usedBy.length) {
-      md += `## ← ${this.t('graph.used_by')} (${usedBy.length})\n\n`;
-      usedBy.forEach(e => {
-        const tl = this.t(`graph.legend_${e.node.type}`) || e.node.type;
-        md += `- ${e.node.label || e.id}  \`${e.id}\`  *(${tl})*\n`;
-      });
-      md += '\n';
-    }
-
-    if (uses.length) {
-      md += `## → ${this.t('graph.uses')} (${uses.length})\n\n`;
-      uses.forEach(e => {
-        const tl = this.t(`graph.legend_${e.node.type}`) || e.node.type;
-        md += `- ${e.node.label || e.id}  \`${e.id}\`  *(${tl})*\n`;
-      });
-      md += '\n';
-    }
-
-    if (!usedBy.length && !uses.length) {
-      md += `> ${this.t('graph.orphan')}\n\n`;
-    }
-
-    md += `---\n*HACA — ${date}*\n`;
-    this._downloadText(md, `haca-${slug}.md`, 'text/markdown');
-  }
-
-  // ── Export CSV: ALL relationships in the graph ────────────────────────────
-  _graphExportRelationshipsCSV() {
-    if (!this._graphRawData) return;
-    const { nodes, edges } = this._graphRawData;
-    const nodeIndex = Object.fromEntries(nodes.map(n => [n.id, n]));
-    const _src = e => (typeof e.source === 'object' ? e.source?.id : e.source) ?? '';
-    const _tgt = e => (typeof e.target === 'object' ? e.target?.id : e.target) ?? '';
-
-    const rows = [['source_id', 'source_label', 'source_type', 'relationship', 'target_id', 'target_label', 'target_type']];
-    edges.forEach(e => {
-      const sid = _src(e); const tid = _tgt(e);
-      const s = nodeIndex[sid] || { label: sid, type: '' };
-      const t = nodeIndex[tid] || { label: tid, type: '' };
-      rows.push([sid, s.label || sid, s.type, e.rel, tid, t.label || tid, t.type]);
-    });
-    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
-    this._downloadText(csv, `haca-relations-${new Date().toISOString().slice(0,10)}.csv`, 'text/csv');
-  }
-
-  // ── Export MD: ALL relationships in the graph ─────────────────────────────
-  _graphExportRelationshipsMD() {
-    if (!this._graphRawData) return;
-    const { nodes, edges } = this._graphRawData;
-    const nodeIndex = Object.fromEntries(nodes.map(n => [n.id, n]));
-    const _src = e => (typeof e.source === 'object' ? e.source?.id : e.source) ?? '';
-    const _tgt = e => (typeof e.target === 'object' ? e.target?.id : e.target) ?? '';
-
-    // Index: node → qui l'utilise / ce qu'il utilise
-    const byTarget = {};
-    const bySource = {};
-    edges.forEach(e => {
-      const sid = _src(e); const tid = _tgt(e);
-      if (!byTarget[tid]) byTarget[tid] = [];
-      byTarget[tid].push(sid);
-      if (!bySource[sid]) bySource[sid] = [];
-      bySource[sid].push(tid);
-    });
-
-    const date = new Date().toISOString().slice(0, 10);
-    const order = { automation:0, script:1, scene:2, blueprint:3, entity:4, device:5 };
-    const sorted = [...nodes].sort((a, b) =>
-      (order[a.type] ?? 9) - (order[b.type] ?? 9) || (a.label || a.id).localeCompare(b.label || b.id)
-    );
-
-    let md = `# ${this.t('graph.title') || 'Dependency Graph'}\n`;
-    md += `${date} · ${nodes.length} ${this.t('graph.md_nodes') || 'nodes'} · ${edges.length} ${this.t('graph.md_edges') || 'connections'}\n\n`;
-
-    // Group by type for readability
-    const typeOrder = ['automation', 'script', 'scene', 'blueprint', 'entity', 'device'];
-    for (const type of typeOrder) {
-      const group = sorted.filter(n => n.type === type);
-      if (!group.length) continue;
-
-      const typeLabel = this.t(`graph.legend_${type}`) || type;
-      md += `---\n\n## ${typeLabel} (${group.length})\n\n`;
-
-      for (const node of group) {
-        const usedByIds = byTarget[node.id] || [];
-        const usesIds   = bySource[node.id] || [];
-
-        md += `### ${node.label || node.id}\n`;
-        md += `\`${node.id}\``;
-        if (node.issue_count > 0) md += ` · ⚠️ ${node.issue_count} issue${node.issue_count > 1 ? 's' : ''}`;
-        md += '\n\n';
-
-        if (usedByIds.length) {
-          md += `**← ${this.t('graph.used_by')}**\n`;
-          usedByIds.forEach(sid => {
-            const s = nodeIndex[sid];
-            md += `- ${s?.label || sid}  \`${sid}\`\n`;
-          });
-          md += '\n';
-        }
-        if (usesIds.length) {
-          md += `**→ ${this.t('graph.uses')}**\n`;
-          usesIds.forEach(tid => {
-            const t = nodeIndex[tid];
-            md += `- ${t?.label || tid}  \`${tid}\`\n`;
-          });
-          md += '\n';
-        }
-        if (!usedByIds.length && !usesIds.length) {
-          md += `*${this.t('graph.orphan')}*\n\n`;
-        }
+    for (const [type, [, label]] of Object.entries(this._xrayTypes())) {
+      const own = nodes.filter(node => node.type === type).sort((a, b) => a.name.localeCompare(b.name));
+      if (!own.length) continue;
+      lines.push('---', '', `## ${label} (${own.length})`, '');
+      for (const node of own) {
+        lines.push(`### ${this._mdText(node.name)}`);
+        lines.push(`\`${node.id}\`${node.issues ? ` · ⚠️ ${this.t('xray.issues')}: ${node.issues}` : ''}`, '');
+        list(`← ${this.t('xray.used_by')}`, usedBy.get(node.id));
+        list(`→ ${this.t('xray.uses')}`, uses.get(node.id));
+        if (!node.degree) lines.push(`*${this.t('graph.orphan')}*`, '');
       }
     }
-
-    md += `---\n*HACA*\n`;
-    this._downloadText(md, `haca-report-${date}.md`, 'text/markdown');
+    lines.push('---', '*HACA*', '');
+    this._downloadText(lines.join('\n'), `haca-report-${this._fileDate()}.md`, 'text/markdown');
   }
 
-  _downloadText(content, filename, mimeType) {
-    const blob = new Blob([content], { type: mimeType });
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement('a');
-    a.href = url; a.download = filename;
-    document.body.appendChild(a); a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  // The graph as it is on screen, with styles of its own: it is read alone.
+  _graphSVGText() {
+    const svg = this.shadowRoot.querySelector('#dep-graph-svg');
+    if (!svg || !this._graphDrawn) return null;
+    const W = svg.clientWidth  || 800;
+    const H = svg.clientHeight || 600;
+    const clone = svg.cloneNode(true);
+    clone.setAttribute('width',  W);
+    clone.setAttribute('height', H);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    style.textContent = [
+      'text { font-family: sans-serif; font-size: 10px; fill: #333; }',
+      'line { stroke-opacity: 0.6; }',
+      'circle { stroke-width: 1; }',
+    ].join(' ');
+    clone.insertBefore(style, clone.firstChild);
+    return { text: new XMLSerializer().serializeToString(clone), W, H };
   }
 
-  // ── Export SVG ────────────────────────────────────────────────────────────
   _graphExportSVG() {
-    const svg = this.shadowRoot.querySelector('#dep-graph-svg');
-    if (!svg) return;
-
-    // Clone so we can embed styles without touching the live DOM
-    const clone = svg.cloneNode(true);
-    const W = svg.clientWidth  || 800;
-    const H = svg.clientHeight || 600;
-    clone.setAttribute('width',  W);
-    clone.setAttribute('height', H);
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-
-    // Embed minimal inline styles so the SVG renders stand-alone
-    const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
-    style.textContent = [
-      'text { font-family: sans-serif; font-size: 10px; fill: #333; }',
-      'line { stroke-opacity: 0.6; }',
-      'circle { stroke-width: 1; }',
-    ].join(' ');
-    clone.insertBefore(style, clone.firstChild);
-
-    const serial  = new XMLSerializer();
-    const svgStr  = serial.serializeToString(clone);
-    const blob    = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-    const url     = URL.createObjectURL(blob);
-    const a       = document.createElement('a');
-    a.href        = url;
-    a.download    = `haca-graph-${new Date().toISOString().slice(0,10)}.svg`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    const svg = this._graphSVGText();
+    if (svg) this._downloadText(svg.text, `haca-graph-${this._fileDate()}.svg`, 'image/svg+xml;charset=utf-8');
   }
 
-  // ── Export PNG ────────────────────────────────────────────────────────────
   _graphExportPNG() {
-    const svg = this.shadowRoot.querySelector('#dep-graph-svg');
+    const svg = this._graphSVGText();
     if (!svg) return;
-
-    const W = svg.clientWidth  || 800;
-    const H = svg.clientHeight || 600;
-
-    // Serialise to SVG data-URI
-    const clone = svg.cloneNode(true);
-    clone.setAttribute('width',  W);
-    clone.setAttribute('height', H);
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
-    style.textContent = [
-      'text { font-family: sans-serif; font-size: 10px; fill: #333; }',
-      'line { stroke-opacity: 0.6; }',
-      'circle { stroke-width: 1; }',
-    ].join(' ');
-    clone.insertBefore(style, clone.firstChild);
-
-    const serial = new XMLSerializer();
-    const svgStr = serial.serializeToString(clone);
-    const svgB64 = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgStr)));
-
-    // Draw on canvas → PNG blob
+    const { text, W, H } = svg;
     const canvas  = document.createElement('canvas');
     canvas.width  = W * 2;   // 2x for retina
     canvas.height = H * 2;
@@ -8467,27 +8596,16 @@ function _updateTypeCounts(el) {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, W, H);
       ctx.drawImage(img, 0, 0, W, H);
-      canvas.toBlob(blob => {
-        const url  = URL.createObjectURL(blob);
-        const a    = document.createElement('a');
-        a.href     = url;
-        a.download = `haca-graph-${new Date().toISOString().slice(0,10)}.png`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }, 'image/png');
+      canvas.toBlob(blob => this._downloadBlob(blob, `haca-graph-${this._fileDate()}.png`), 'image/png');
     };
-    img.onerror = () => {
-      // Fallback: download as SVG if PNG rendering fails
-      this._graphExportSVG();
-    };
-    img.src = svgB64;
+    // Fallback: download as SVG if PNG rendering fails
+    img.onerror = () => this._graphExportSVG();
+    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(text)));
   }
 
 // ── utils.js ──────────────────────────────────────────
   // ═══════════════════════════════════════════════════════════════════
-  //  UTILS — createModal · showToastNotification · escapeHtml
+  //  UTILS — createModal · showToastNotification · escapeHtml · downloads
   // ═══════════════════════════════════════════════════════════════════
 
   createModal(content) {
@@ -8712,6 +8830,42 @@ function _updateTypeCounts(el) {
       .replace(/'/g, "&#039;");
   }
 
+  // ── Files to download ───────────────────────────────────────────────
+
+  _downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a   = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  _downloadText(content, filename, mimeType) {
+    this._downloadBlob(new Blob([content], { type: mimeType }), filename);
+  }
+
+  _fileDate() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  // A name can come from the network (MQTT, Bluetooth, mDNS): one that starts as
+  // a formula is given to the spreadsheet as text. The mark at the start tells
+  // Excel how the accents are written.
+  _csvText(rows) {
+    const cell = (value) => {
+      const text = String(value ?? '');
+      return `"${(/^[=+\-@\t\r]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`;
+    };
+    return '\ufeff' + rows.map(row => row.map(cell).join(',')).join('\n');
+  }
+
+  // On one line, and nothing in it is a link or an image.
+  _mdText(text) {
+    return String(text ?? '').replace(/\s+/g, ' ').replace(/[\\`*_[\]<>|]/g, '\\$&');
+  }
 
 // ── scan.js ──────────────────────────────────────────
   // ═══════════════════════════════════════════════════════════════════
@@ -10098,7 +10252,7 @@ function _updateTypeCounts(el) {
                     ${i.haca_id ? `<span style="display:inline-flex;align-items:center;gap:4px;line-height:16px;"><span style="font-size:10px;font-weight:600;color:var(--secondary-text-color);">ID =</span><code class="haca-id-badge" title="${this.t('issues.click_to_copy_id')}" data-haca-id="${this.escapeHtml(i.haca_id)}" style="font-size:10px;font-family:monospace;background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:4px;padding:2px 8px;color:var(--primary-text-color);cursor:pointer;display:inline-flex;align-items:center;gap:4px;line-height:16px;">${_icon('content-copy',10)} ${this.escapeHtml(i.haca_id)}</code></span>` : ''}
                     ${isFixable
                       ? `<span style="font-size:9px;background:var(--success-color,#4caf50);color:white;border-radius:4px;padding:2px 7px;font-weight:700;display:inline-flex;align-items:center;gap:3px;line-height:16px;">${_icon('wrench',10)} ${this.t('issues.fixable')}</span>`
-                      : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:16px;">${_icon('wrench-off',10)} ${this.t('issues.not_fixable')}</span>`
+                      : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:16px;">${_icon('cancel',10)} ${this.t('issues.not_fixable')}</span>`
                     }
                     ${this._gainPill(i.score_gain)}
                 </div>
@@ -11770,7 +11924,7 @@ function _updateTypeCounts(el) {
             <code class="haca-id-badge-redund" data-haca-id="${this.escapeHtml(_rid)}" title="${this.t('issues.click_to_copy_id')}" style="font-size:9px;font-family:monospace;background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:4px;padding:2px 7px;color:var(--primary-text-color);cursor:pointer;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('content-copy',9)} ${this.escapeHtml(_rid)}</code>` : ''}
             ${_fixable
               ? `<span style="font-size:9px;background:var(--success-color,#4caf50);color:white;border-radius:4px;padding:2px 7px;font-weight:700;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('wrench',9)} ${this.t('issues.fixable')}</span>`
-              : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('wrench-off',9)} ${this.t('issues.not_fixable')}</span>`
+              : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('cancel',9)} ${this.t('issues.not_fixable')}</span>`
             }
           </div>
           <div style="font-size:11px;color:var(--secondary-text-color);margin-top:3px;">${this.t('redundancy.blueprint_hint')}</div>
@@ -11801,7 +11955,7 @@ function _updateTypeCounts(el) {
             <code class="haca-id-badge-redund" data-haca-id="${this.escapeHtml(_rid)}" title="${this.t('issues.click_to_copy_id')}" style="font-size:9px;font-family:monospace;background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:4px;padding:2px 7px;color:var(--primary-text-color);cursor:pointer;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('content-copy',9)} ${this.escapeHtml(_rid)}</code>` : ''}
             ${_fixable
               ? `<span style="font-size:9px;background:var(--success-color,#4caf50);color:white;border-radius:4px;padding:2px 7px;font-weight:700;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('wrench',9)} ${this.t('issues.fixable')}</span>`
-              : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('wrench-off',9)} ${this.t('issues.not_fixable')}</span>`
+              : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('cancel',9)} ${this.t('issues.not_fixable')}</span>`
             }
           </div>
           <div style="font-size:11px;color:var(--secondary-text-color);margin-top:3px;">${this.t('redundancy.native_hint')}</div>
@@ -11839,7 +11993,7 @@ function _updateTypeCounts(el) {
               <code class="haca-id-badge-redund" data-haca-id="${this.escapeHtml(_rid)}" title="${this.t('issues.click_to_copy_id')}" style="font-size:9px;font-family:monospace;background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:4px;padding:2px 7px;color:var(--primary-text-color);cursor:pointer;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('content-copy',9)} ${this.escapeHtml(_rid)}</code>` : ''}
               ${_fixable
                 ? `<span style="font-size:9px;background:var(--success-color,#4caf50);color:white;border-radius:4px;padding:2px 7px;font-weight:700;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('wrench',9)} ${this.t('issues.fixable')}</span>`
-                : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('wrench-off',9)} ${this.t('issues.not_fixable')}</span>`
+                : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:14px;">${_icon('cancel',9)} ${this.t('issues.not_fixable')}</span>`
               }
             </div>
           </div>

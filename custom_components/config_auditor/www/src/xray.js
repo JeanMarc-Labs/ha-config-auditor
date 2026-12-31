@@ -1,6 +1,7 @@
   // ═══════════════════════════════════════════════════════════════════
-  //  X-RAY — the house floor by floor, with what is wrong on it. A click
-  //  opens the sheet of an object (xray_sheet.js)
+  //  X-RAY — the house floor by floor, with what is wrong on it, drawn or
+  //  as a list (xray_list.js). A click opens the sheet of an object
+  //  (xray_sheet.js)
   //  loadXray · _xrayBands · _renderXray · _renderXrayHouse · _xrayKey
   // ═══════════════════════════════════════════════════════════════════
 
@@ -17,6 +18,7 @@
       const view = await this._hass.callWS({ type: 'haca/xray_overview' });
       if (request !== this._xrayRequest) return; // a newer answer is on its way
       this._xrayView = view.ready ? view : null;
+      this._forgetXrayInside();
       if (view.ready) {
         this._renderXray(root);
         await this._loadXraySheet();
@@ -99,6 +101,10 @@
       root.innerHTML = `
         <div class="xray-bar">
           <div class="segment-bar" id="xray-filters" role="group"></div>
+          <div class="segment-bar" id="xray-shapes" role="group">
+            <button class="segment-btn" data-xray-shape="house">${_icon('home-outline', 16)} ${this.t('xray.view_house')}</button>
+            <button class="segment-btn" data-xray-shape="list">${_icon('view-list', 16)} ${this.t('xray.view_list')}</button>
+          </div>
           <input id="xray-search" type="search" autocomplete="off"
             placeholder="${this.escapeHtml(this.t('xray.search'))}" aria-label="${this.escapeHtml(this.t('xray.search'))}">
         </div>
@@ -108,9 +114,9 @@
           ${key('battery-alert', this.t('xray.battery'))}
           ${key('pause-circle-outline', this.t('xray.disabled'))}
         </div>
-        <div id="xray-split">
+        <div class="xray-split">
           <div id="xray-house"></div>
-          <aside id="xray-sheet" class="xray-sheet" hidden></aside>
+          <aside class="xray-sheet" hidden></aside>
         </div>`;
       root.querySelector('#xray-search').addEventListener('input', () => this._renderXrayHouse(root));
       root.querySelector('#xray-filters').addEventListener('click', (e) => {
@@ -119,14 +125,25 @@
         this._xrayFilter = chip.dataset.xrayFilter;
         this._renderXrayHouse(root);
       });
+      root.querySelector('#xray-shapes').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-xray-shape]');
+        if (chip) this._setXrayShape(root, chip.dataset.xrayShape);
+      });
+      root.querySelector('#xray-house').addEventListener('keydown', (e) => {
+        if (this._xrayIsList()) this._onXrayTreeKey(root, e);
+      });
       // The click only: a filter opens the block too, and is not a choice.
       root.querySelector('#xray-house').addEventListener('click', (e) => {
+        if (this._xrayIsList()) {
+          this._onXrayTreeClick(root, e);
+          return;
+        }
         const summary = e.target.closest('summary');
         if (summary) this._xrayServicesOpen = !summary.parentElement.open;
         const object = e.target.closest('[data-xray]');
         if (object) this._openXraySheet(object.dataset.xray);
       });
-      root.querySelector('#xray-sheet').addEventListener('click', (e) => this._onXraySheetClick(e));
+      root.querySelector('.xray-sheet').addEventListener('click', (e) => this._onXraySheetClick(e));
     }
     root.querySelector('#xray-filters').innerHTML = this._xrayFilters().map(([filter, label, count]) =>
       `<button class="segment-btn" data-xray-filter="${filter}">${label} <span class="xray-number">${count}</span></button>`
@@ -140,6 +157,13 @@
     const search = this._xrayPlain(root.querySelector('#xray-search').value);
     root.querySelectorAll('[data-xray-filter]').forEach(chip => {
       const active = chip.dataset.xrayFilter === filter;
+      chip.classList.toggle('active', active);
+      chip.setAttribute('aria-pressed', String(active));
+    });
+
+    const list = this._xrayIsList();
+    root.querySelectorAll('[data-xray-shape]').forEach(chip => {
+      const active = (chip.dataset.xrayShape === 'list') === list;
       chip.classList.toggle('active', active);
       chip.setAttribute('aria-pressed', String(active));
     });
@@ -166,19 +190,25 @@
         ${this._xrayPillList(pills)}
       </div>`;
 
+    // The line the keyboard is on, if it is in the list.
+    const at = list && this.shadowRoot.activeElement?.closest?.('#xray-house [role="treeitem"]');
     root.querySelector('#xray-house').innerHTML = [
       view.sources_failed.length
         ? `<div class="xray-partial" role="status">${_icon('alert', 16)}<span>${this.escapeHtml(this.t('xray.partial', { sources: view.sources_failed.join(', ') }))}</span></div>` : '',
-      ...bands.map(band => this._xrayBand(band)),
-      devices.length ? block(this.t('xray.no_area'), devices) : '',
-      services.length ? `
-        <details class="xray-room xray-tray" ${narrowed || this._xrayServicesOpen ? 'open' : ''}>
-          <summary><h4>${this.t('xray.services')} <span class="xray-number">${services.length}</span></h4> ${this._xrayTotals(services)}</summary>
-          ${this._xrayPillList(services)}
-        </details>` : '',
+      ...(list ? [this._xrayTree(root, this._xrayTreeItems(bands, devices, services), narrowed)] : [
+        ...bands.map(band => this._xrayBand(band)),
+        devices.length ? block(this.t('xray.no_area'), devices) : '',
+        services.length ? `
+          <details class="xray-room xray-tray" ${narrowed || this._xrayServicesOpen ? 'open' : ''}>
+            <summary><h4>${this.t('xray.services')} <span class="xray-number">${services.length}</span></h4> ${this._xrayTotals(services)}</summary>
+            ${this._xrayPillList(services)}
+          </details>` : '',
+      ]),
       !bands.length && !devices.length && !services.length
         ? `<div class="empty-state">${this.t('xray.nothing')}</div>` : '',
     ].join('');
+    if (at) this._focusXrayItem(root, at.dataset.path);
+    else if (list) this._placeXrayTab(root);
     this._markXrayLinks(root);
   }
 
@@ -270,18 +300,19 @@
 
   // ── Keyboard ────────────────────────────────────────────────────────
 
-  // "/" goes to the search and Escape closes the sheet, unless something is
-  // being typed or a window is open.
+  // "/" goes to the search and Escape closes the sheet, here and on the map,
+  // unless something is being typed or a window is open.
   _xrayKey(event) {
     if (!['/', 'Escape'].includes(event.key) || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (this._activeTab !== 'xray' || document.querySelector('.haca-modal')) return;
+    const field = { xray: '#xray-search', carte: '#graph-search' }[this._activeTab];
+    if (!field || document.querySelector('.haca-modal')) return;
     const from = event.composedPath()[0];
     if (from?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(from?.tagName || '')) return;
     if (event.key === 'Escape') {
       if (this._xraySheet) this._closeXraySheet();
       return;
     }
-    const search = this.shadowRoot.querySelector('#xray-search');
+    const search = this.shadowRoot.querySelector(field);
     if (!search) return;
     event.preventDefault();
     search.focus();

@@ -11,9 +11,19 @@ Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 
 - **Un onglet *Radiographie*** — il montre la maison étage par étage et pièce par pièce, une pastille par appareil, avec ses problèmes, ce qui y est indisponible et le niveau de sa batterie. Quatre filtres et une recherche (touche `/`) réduisent la vue ; les appareils sans pièce sont réunis en bas, à part des services (météo, comptes en ligne…), qui n'en ont pas besoin.
 - **La fiche d'un objet : ce qui l'utilise, et ce qui casse sans lui** — dans la Radiographie, un clic sur un appareil ou une pièce, ou le nouveau bouton *Radiographie* d'une anomalie, montre ce qui utilise l'objet, ce qu'il utilise, ses anomalies avec leurs boutons habituels, et ce qui casserait sans lui ; les appareils qui lui sont liés sont entourés dans la maison. Les liens sont relevés à chaque scan dans les automatisations, scripts, scènes, groupes, blueprints et tableaux de bord, jusque dans les templates et les champs d'un blueprint.
+- **La Radiographie en liste** — la nouvelle bascule *Maison / Liste* montre la même maison sous forme d'arbre : étage, pièce, appareil, entités. Elle est faite pour le clavier et les lecteurs d'écran : les flèches la parcourent et la déplient, Entrée ouvre la fiche.
+- **Export CSV et Markdown des relations** — pour tout le graphe, dans la barre de l'onglet *Graphe*, et pour un seul objet, en bas de sa fiche.
+
+### Modifié
+
+- **L'onglet *Graphe* fonctionne sans Internet, et un clic ouvre la fiche de l'objet** — il téléchargeait depuis un site public la bibliothèque qui le dessine, et restait vide sans rien dire quand il n'y arrivait pas ; elle est désormais livrée avec H.A.C.A. La fiche, la même que dans la Radiographie, remplace l'ancien panneau latéral.
 
 ### Corrigé
 
+- **Le graphe bougeait de plus en plus lentement, et une partie finissait hors de l'écran** — sur une configuration de 47 objets, il passait de 32 à 9 images par seconde en six secondes ; il reste désormais à 60. *Ajuster la vue* le montre maintenant en entier, et un clic ne remet plus les objets en mouvement.
+- **Ce qu'une automatisation atteint par un étage, ou par un label posé sur une pièce, passait pour inutilisé** — des helpers pouvaient être signalés comme tels, et des entités indisponibles recevaient une gravité trop basse. À l'inverse, les entités masquées, de configuration ou de diagnostic ne comptent plus comme utilisées quand seuls leur pièce, leur appareil ou leur label sont visés, puisque Home Assistant les laisse de côté. Le score peut bouger un peu.
+- **Les intégrations fournies avec Home Assistant n'avaient pas de version dans l'onglet *Intégrations*** — elles affichent désormais celle de Home Assistant.
+- **24 icônes du panel étaient vides** — entre autres dans les onglets Batteries et Configuration, et sur le badge *Non corrigible*.
 - **Le téléchargement du diagnostic échouait toujours** — H.A.C.A cherchait la version de Home Assistant là où elle n'est pas. Pour la même raison, l'outil MCP `ha_get_system_health` la donnait comme *unknown*.
 - **H.A.C.A comptait parmi les appareils sans pièce** — il est désormais déclaré à Home Assistant comme un service. Ses entités ne changent pas.
 - **La recherche de l'onglet Intégrations n'avait pas son icône de loupe**.

@@ -1,5 +1,5 @@
   // ═══════════════════════════════════════════════════════════════════
-  //  UTILS — createModal · showToastNotification · escapeHtml
+  //  UTILS — createModal · showToastNotification · escapeHtml · downloads
   // ═══════════════════════════════════════════════════════════════════
 
   createModal(content) {
@@ -224,3 +224,39 @@
       .replace(/'/g, "&#039;");
   }
 
+  // ── Files to download ───────────────────────────────────────────────
+
+  _downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a   = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  _downloadText(content, filename, mimeType) {
+    this._downloadBlob(new Blob([content], { type: mimeType }), filename);
+  }
+
+  _fileDate() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  // A name can come from the network (MQTT, Bluetooth, mDNS): one that starts as
+  // a formula is given to the spreadsheet as text. The mark at the start tells
+  // Excel how the accents are written.
+  _csvText(rows) {
+    const cell = (value) => {
+      const text = String(value ?? '');
+      return `"${(/^[=+\-@\t\r]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`;
+    };
+    return '\ufeff' + rows.map(row => row.map(cell).join(',')).join('\n');
+  }
+
+  // On one line, and nothing in it is a link or an image.
+  _mdText(text) {
+    return String(text ?? '').replace(/\s+/g, ' ').replace(/[\\`*_[\]<>|]/g, '\\$&');
+  }

@@ -139,7 +139,7 @@ ha-config-auditor/
         ├── dashboard_analyzer.py
         ├── recorder_analyzer.py
         ├── battery_monitor.py
-        ├── dependency_mapper.py
+        ├── reference_index.py
         ├── refactoring_assistant.py
         ├── automation_optimizer.py
         ├── report_generator.py
@@ -152,10 +152,11 @@ ha-config-auditor/
         ├── translations/        # What Home Assistant shows (13 languages)
         ├── locale/              # What H.A.C.A shows (13 languages)
         ├── www/
-        │   ├── src/                     # Frontend sources (22 modules)
+        │   ├── src/                     # Frontend sources
         │   ├── build.sh                 # Concatenates them into the bundle
         │   ├── haca-panel.<hash>.js     # The bundle the panel loads
-        │   └── haca-panel.hash          # That hash
+        │   ├── haca-panel.hash          # That hash
+        │   └── haca-d3.<hash>.js        # The parts of D3 the graph needs
         └── tests/
             ├── conftest.py
             └── test_*.py
@@ -170,6 +171,10 @@ bash custom_components/config_auditor/www/build.sh
 The build writes a single `haca-panel.<hash>.js` — the hash is the cache-bust,
 so the URL changes on every rebuild and no browser or service worker can serve a
 stale copy. Commit the new bundle and the new `haca-panel.hash` together.
+
+`haca-d3.<hash>.js` is not built: its header lists the npm packages it holds. To
+update it, put the new packages one after the other, name the file after its new
+hash, and change that name in `dep_graph.js`; a test checks both.
 
 ---
 
