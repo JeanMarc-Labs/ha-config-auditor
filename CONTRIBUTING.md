@@ -172,6 +172,12 @@ The build writes a single `haca-panel.<hash>.js` — the hash is the cache-bust,
 so the URL changes on every rebuild and no browser or service worker can serve a
 stale copy. Commit the new bundle and the new `haca-panel.hash` together.
 
+It also copies the texts of the two Lovelace cards from `locale/*.json` into
+their files: run it after changing the `card` section too. No text a user reads
+is written in the code; `scripts/check_hardcoded_text.py`,
+`check_untranslated.py` and `check_translation_keys.py` check it, and the test
+suite runs them.
+
 `haca-d3.<hash>.js` is not built: its header lists the npm packages it holds. To
 update it, put the new packages one after the other, name the file after its new
 hash, and change that name in `dep_graph.js`; a test checks both.

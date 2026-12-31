@@ -15,6 +15,7 @@ Reference: https://community.home-assistant.io/t/974909
 """
 from __future__ import annotations
 
+import hashlib
 import logging
 import re
 from pathlib import Path
@@ -64,17 +65,13 @@ async def async_register_cards(hass: HomeAssistant) -> None:
     if hass.data.get(_CARDS_REGISTERED_KEY):
         return
 
-    # Read build hash for cache-busting (changes with every JS rebuild)
+    www_dir = Path(__file__).parent / "www"
     try:
-        _hash_path = Path(__file__).parent / "www" / "haca-panel.hash"
-        card_version = await hass.async_add_executor_job(
-            lambda: _hash_path.read_text(encoding="utf-8").strip()
-        )
-    except Exception:
+        card_version = await hass.async_add_executor_job(_cards_hash, www_dir)
+    except OSError:
         card_version = VERSION.replace(".", "_")
 
     # 1. Register static HTTP path for the card JS files
-    www_dir = Path(__file__).parent / "www"
     if not hass.data.get(_CARDS_PATH_KEY):
         try:
             await hass.http.async_register_static_paths(
@@ -108,6 +105,18 @@ async def async_register_cards(hass: HomeAssistant) -> None:
 
     # 3. Make sure the resource collection is loaded, then register
     await _async_load_resources_and_register(hass, lovelace, card_version)
+
+
+def _cards_hash(www_dir: Path) -> str:
+    """A name for the contents of the cards: it changes when one of them does.
+
+    The hash of the panel is not enough. The cards are not part of its bundle,
+    so a card changed alone would keep its address, and browsers their copy.
+    """
+    digest = hashlib.sha256()
+    for card in HACA_CARDS:
+        digest.update((www_dir / card["filename"]).read_bytes())
+    return digest.hexdigest()[:8]
 
 
 async def _async_load_resources_and_register(

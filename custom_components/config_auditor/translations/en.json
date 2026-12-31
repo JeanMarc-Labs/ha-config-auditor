@@ -35,75 +35,495 @@
   "entity": {
     "sensor": {
       "health_score": {
-        "name": "Health Score"
+        "name": "Health Score",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "health_score": "Health Score"
+            }
+          },
+          "status": {
+            "name": "Status",
+            "state": {
+              "excellent": "Excellent",
+              "good": "Good",
+              "fair": "Fair",
+              "poor": "Poor",
+              "critical": "Critical"
+            }
+          },
+          "color": {
+            "name": "Color",
+            "state": {
+              "green": "Green",
+              "blue": "Blue",
+              "yellow": "Yellow",
+              "orange": "Orange",
+              "red": "Red"
+            }
+          },
+          "score_model": {
+            "name": "Version of the calculation"
+          },
+          "last_scan": {
+            "name": "Last audit"
+          },
+          "total_issues": {
+            "name": "Issues"
+          }
+        }
       },
       "automation_issues": {
-        "name": "Automation Issues"
+        "name": "Automation Issues",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "automation_issues": "Automation Issues"
+            }
+          }
+        }
       },
       "script_issues": {
-        "name": "Script Issues"
+        "name": "Script Issues",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "script_issues": "Script Issues"
+            }
+          }
+        }
       },
       "scene_issues": {
-        "name": "Scene Issues"
+        "name": "Scene Issues",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "scene_issues": "Scene Issues"
+            }
+          }
+        }
       },
       "blueprint_issues": {
-        "name": "Blueprint Issues"
+        "name": "Blueprint Issues",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "blueprint_issues": "Blueprint Issues"
+            }
+          }
+        }
       },
       "entity_issues": {
-        "name": "Entity Issues"
+        "name": "Entity Issues",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "entity_issues": "Entity Issues"
+            }
+          }
+        }
       },
       "performance_issues": {
-        "name": "Performance Issues"
+        "name": "Performance Issues",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "performance_issues": "Performance Issues"
+            }
+          }
+        }
       },
       "security_issues": {
-        "name": "Security Issues"
+        "name": "Security Issues",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "security_issues": "Security Issues"
+            }
+          }
+        }
       },
       "total_issues": {
-        "name": "Total Issues"
+        "name": "Total Issues",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "total_issues": "Total Issues"
+            }
+          }
+        }
       },
       "dashboard_issues": {
-        "name": "Dashboard Issues"
+        "name": "Dashboard Issues",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "dashboard_issues": "Dashboard Issues"
+            }
+          }
+        }
       },
       "helper_issues": {
-        "name": "Helper Issues"
+        "name": "Helper Issues",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "helper_issues": "Helper Issues"
+            }
+          }
+        }
       },
       "compliance_issues": {
-        "name": "Compliance Issues"
+        "name": "Compliance Issues",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "compliance_issues": "Compliance Issues"
+            }
+          }
+        }
       },
       "battery_alerts": {
-        "name": "Battery Alerts"
+        "name": "Battery Alerts",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "battery_alerts": "Battery Alerts"
+            }
+          },
+          "alert_7d": {
+            "name": "Alerts within 7 days"
+          },
+          "battery_count": {
+            "name": "Batteries"
+          },
+          "alert_entities": {
+            "name": "Batteries on alert"
+          }
+        }
       },
       "recorder_orphans": {
-        "name": "Recorder Orphans"
+        "name": "Recorder Orphans",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "recorder_orphans": "Recorder Orphans"
+            }
+          },
+          "wasted_mb": {
+            "name": "Wasted space (MB)"
+          },
+          "db_available": {
+            "name": "Database available",
+            "state": {
+              "true": "Yes",
+              "false": "No"
+            }
+          }
+        }
       }
     }
   },
   "services": {
     "scan_all": {
-      "name": "Scan All",
-      "description": "Run a complete configuration audit"
+      "name": "Run a full audit",
+      "description": "Checks the whole configuration: automations, scripts, scenes, entities, performance, security, dashboards and compliance."
     },
     "scan_automations": {
-      "name": "Scan Automations",
-      "description": "Scan automations for issues"
+      "name": "Audit the automations",
+      "description": "Checks the automations, scripts, scenes and blueprints only."
     },
     "scan_entities": {
-      "name": "Scan Entities",
-      "description": "Scan entities for issues"
+      "name": "Audit the entities",
+      "description": "Checks the entities and the helpers only."
     },
     "generate_report": {
-      "name": "Generate Report",
-      "description": "Generate a comprehensive audit report"
+      "name": "Generate a report",
+      "description": "Writes the report of the last audit as Markdown, JSON and PDF files."
+    },
+    "list_reports": {
+      "name": "List the reports",
+      "description": "Returns the audit reports already written."
+    },
+    "get_report_content": {
+      "name": "Read a report",
+      "description": "Returns the content of a report.",
+      "fields": {
+        "filename": {
+          "name": "File name",
+          "description": "The name of the report file."
+        }
+      }
+    },
+    "delete_report": {
+      "name": "Delete a report",
+      "description": "Deletes the files of a report, in every format.",
+      "fields": {
+        "session_id": {
+          "name": "Report date",
+          "description": "The date and time in the name of the report files."
+        }
+      }
+    },
+    "preview_device_id": {
+      "name": "Preview the replacement of device references",
+      "description": "Shows an automation with its device references replaced by entities, without changing it.",
+      "fields": {
+        "automation_id": {
+          "name": "Automation ID",
+          "description": "The unique ID of the automation, as written in its configuration."
+        },
+        "location": {
+          "name": "Location",
+          "description": "The only place to change, for example trigger[0] or action[2]. Empty: the whole automation."
+        }
+      }
     },
     "fix_device_id": {
-      "name": "Fix Device ID",
-      "description": "Convert device_id to entity_id in an automation"
+      "name": "Replace device references",
+      "description": "Replaces the device references of an automation with entities, after a backup.",
+      "fields": {
+        "automation_id": {
+          "name": "Automation ID",
+          "description": "The unique ID of the automation, as written in its configuration."
+        },
+        "location": {
+          "name": "Location",
+          "description": "The only place to change, for example trigger[0] or action[2]. Empty: the whole automation."
+        },
+        "dry_run": {
+          "name": "Simulation",
+          "description": "Shows the result without changing anything."
+        }
+      }
+    },
+    "preview_mode": {
+      "name": "Preview a change of run mode",
+      "description": "Shows an automation with another run mode, without changing it.",
+      "fields": {
+        "automation_id": {
+          "name": "Automation ID",
+          "description": "The unique ID of the automation, as written in its configuration."
+        },
+        "mode": {
+          "name": "Run mode",
+          "description": "What the automation does when it is triggered while it is already running."
+        }
+      }
+    },
+    "fix_mode": {
+      "name": "Change the run mode",
+      "description": "Changes the run mode of an automation, after a backup.",
+      "fields": {
+        "automation_id": {
+          "name": "Automation ID",
+          "description": "The unique ID of the automation, as written in its configuration."
+        },
+        "mode": {
+          "name": "Run mode",
+          "description": "What the automation does when it is triggered while it is already running."
+        },
+        "dry_run": {
+          "name": "Simulation",
+          "description": "Shows the result without changing anything."
+        }
+      }
+    },
+    "preview_template": {
+      "name": "Preview the replacement of templates",
+      "description": "Shows an automation with its simple template conditions replaced by state conditions, without changing it.",
+      "fields": {
+        "automation_id": {
+          "name": "Automation ID",
+          "description": "The unique ID of the automation, as written in its configuration."
+        }
+      }
+    },
+    "fix_template": {
+      "name": "Replace simple templates",
+      "description": "Replaces the simple template conditions of an automation with state conditions, after a backup.",
+      "fields": {
+        "automation_id": {
+          "name": "Automation ID",
+          "description": "The unique ID of the automation, as written in its configuration."
+        },
+        "dry_run": {
+          "name": "Simulation",
+          "description": "Shows the result without changing anything."
+        }
+      }
+    },
+    "suggest_description_ai": {
+      "name": "Suggest a description",
+      "description": "Asks the AI for a description of an automation or a script.",
+      "fields": {
+        "entity_id": {
+          "name": "Automation or script",
+          "description": "The automation or the script concerned."
+        }
+      }
+    },
+    "fix_description": {
+      "name": "Write a description",
+      "description": "Writes the description of an automation or a script, after a backup.",
+      "fields": {
+        "entity_id": {
+          "name": "Automation or script",
+          "description": "The automation or the script concerned."
+        },
+        "description": {
+          "name": "Description",
+          "description": "The text to write."
+        }
+      }
+    },
+    "list_backups": {
+      "name": "List the backups",
+      "description": "Returns the backups H.A.C.A made of the files it changed, newest first."
+    },
+    "create_backup": {
+      "name": "Create a backup",
+      "description": "Makes a backup of the automations file."
+    },
+    "restore_backup": {
+      "name": "Restore a backup",
+      "description": "Puts a backup back in place of its file, after a backup of the current one.",
+      "fields": {
+        "backup_path": {
+          "name": "Backup",
+          "description": "The full path of the backup file."
+        }
+      }
+    },
+    "delete_backup": {
+      "name": "Delete a backup",
+      "description": "Deletes a backup made by H.A.C.A.",
+      "fields": {
+        "backup_path": {
+          "name": "Backup",
+          "description": "The full path of the backup file."
+        }
+      }
+    },
+    "purge_ghosts": {
+      "name": "Remove orphaned entities",
+      "description": "Removes from Home Assistant the entities whose integration no longer exists.",
+      "fields": {
+        "dry_run": {
+          "name": "Simulation",
+          "description": "Shows the result without changing anything."
+        }
+      }
+    },
+    "apply_zombie_fix": {
+      "name": "Replace a missing entity",
+      "description": "Replaces an entity that no longer exists in an automation, or removes it, after a backup.",
+      "fields": {
+        "automation_id": {
+          "name": "Automation ID",
+          "description": "The unique ID of the automation, as written in its configuration."
+        },
+        "old_entity_id": {
+          "name": "Missing entity",
+          "description": "The entity that no longer exists."
+        },
+        "new_entity_id": {
+          "name": "New entity",
+          "description": "The entity to use instead. Empty: the reference is removed."
+        }
+      }
+    },
+    "get_fuzzy_suggestions": {
+      "name": "Find similar entities",
+      "description": "Returns the existing entities whose name is close to that of a missing entity.",
+      "fields": {
+        "entity_id": {
+          "name": "Missing entity",
+          "description": "The entity that no longer exists."
+        }
+      }
+    },
+    "explain_issue_ai": {
+      "name": "Explain an issue",
+      "description": "Asks the AI to explain an issue found by the audit.",
+      "fields": {
+        "issue": {
+          "name": "Issue",
+          "description": "The issue, as the audit reports it."
+        }
+      }
+    },
+    "analyze_complexity_ai": {
+      "name": "Simplify a complex automation",
+      "description": "Asks the AI how to simplify an automation or a script.",
+      "fields": {
+        "row": {
+          "name": "Automation or script",
+          "description": "Its row in the complexity table."
+        }
+      }
+    },
+    "optimize_automation": {
+      "name": "Suggest an optimization",
+      "description": "Asks the AI for a better version of an automation, without changing it.",
+      "fields": {
+        "entity_id": {
+          "name": "Automation",
+          "description": "The automation concerned."
+        },
+        "issues": {
+          "name": "Issues",
+          "description": "The issues of the automation, to take into account."
+        },
+        "complexity_scores": {
+          "name": "Complexity",
+          "description": "The rows of the automation in the complexity table."
+        }
+      }
+    },
+    "apply_optimization": {
+      "name": "Apply an optimization",
+      "description": "Writes the new version of an automation, after a backup.",
+      "fields": {
+        "entity_id": {
+          "name": "Automation",
+          "description": "The automation concerned."
+        },
+        "new_yaml": {
+          "name": "New version",
+          "description": "The whole configuration of the automation, in YAML."
+        }
+      }
     }
   },
   "issues": {
     "generic_high_issue": {
       "title": "HACA: {type} — {entity}",
       "description": "{message}\n\nOpen the HACA panel for details and available fixes."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "single": "Single",
+        "restart": "Restart",
+        "queued": "Queued",
+        "parallel": "Parallel"
+      }
     }
   }
 }

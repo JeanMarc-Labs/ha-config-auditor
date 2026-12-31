@@ -15,22 +15,25 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 
+from .translation_utils import notification_ts
+
 _LOGGER = logging.getLogger(__name__)
 
 # ── Native HA feature patterns ────────────────────────────────────────────────
-# Each entry: (pattern_id, description, detection_fn(cfg) -> bool)
+# Each entry: (pattern_id, detection_fn(cfg) -> bool). ``redundancy.native_<pattern_id>``
+# is the text that says what the automation does and what to use instead.
 
-_NATIVE_PATTERNS: list[tuple[str, str, Any]] = []
+_NATIVE_PATTERNS: list[tuple[str, Any]] = []
 
 
-def _register(pid: str, desc: str):
+def _register(pid: str):
     def deco(fn):
-        _NATIVE_PATTERNS.append((pid, desc, fn))
+        _NATIVE_PATTERNS.append((pid, fn))
         return fn
     return deco
 
 
-@_register("manual_toggle", "input_boolean manual toggle (use helper.toggle)")
+@_register("manual_toggle")
 def _check_manual_toggle(cfg: dict) -> bool:
     """Automation that only toggles an input_boolean on a trigger."""
     actions = _get_list(cfg, "action", "actions")
@@ -51,7 +54,7 @@ def _check_manual_toggle(cfg: dict) -> bool:
     return False
 
 
-@_register("counter_increment", "counter increment (use counter.increment service directly)")
+@_register("counter_increment")
 def _check_counter(cfg: dict) -> bool:
     actions = _get_list(cfg, "action", "actions")
     for a in actions:
@@ -63,7 +66,7 @@ def _check_counter(cfg: dict) -> bool:
     return False
 
 
-@_register("time_based_scene", "time-based scene activation (use Schedule helper)")
+@_register("time_based_scene")
 def _check_time_scene(cfg: dict) -> bool:
     triggers = _get_list(cfg, "trigger", "triggers")
     actions  = _get_list(cfg, "action", "actions")
@@ -84,7 +87,7 @@ def _check_time_scene(cfg: dict) -> bool:
     return all_time and single_scene
 
 
-@_register("notify_only_automation", "notification-only automation (use notify directly or blueprint)")
+@_register("notify_only_automation")
 def _check_notify_only(cfg: dict) -> bool:
     actions = _get_list(cfg, "action", "actions")
     if not actions:
@@ -142,14 +145,16 @@ class RedundancyAnalyzer:
         # 1 — Native feature matches
         self.native_feature_matches = []
         for eid, cfg in automation_configs.items():
-            for pid, desc, check_fn in _NATIVE_PATTERNS:
+            for pid, check_fn in _NATIVE_PATTERNS:
                 try:
                     if check_fn(cfg):
                         self.native_feature_matches.append({
                             "entity_id": eid,
                             "alias":     alias_map.get(eid, eid),
                             "pattern":   pid,
-                            "description": desc,
+                            "description": notification_ts(
+                                self.hass, "redundancy", f"native_{pid}"
+                            ),
                             "severity":  "low",
                         })
                         break   # one match per automation

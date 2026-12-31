@@ -51,6 +51,10 @@ MODULES=(
   mcp_panel.js
 )
 
+# The cards carry their own texts, taken from locale/*.json.
+PYTHON=$(command -v python || command -v python3)
+"$PYTHON" "$SCRIPT_DIR/../../../scripts/write_card_texts.py"
+
 TMP=$(mktemp)
 for mod in "${MODULES[@]}"; do
   echo "// ── $mod ──────────────────────────────────────────" >> "$TMP"

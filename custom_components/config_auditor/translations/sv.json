@@ -26,7 +26,7 @@
           "auto_fix_enabled": "Aktivera automatiska korrigeringar",
           "startup_delay_seconds": "Uppstartsskanning: maximal väntetid (sekunder)",
           "event_monitoring_enabled": "Kontinuerlig övervakning (automatisk skanning vid händelser)",
-          "event_debounce_seconds": "Debounce-fördröjning för händelseövervakning (sekunder)"
+          "event_debounce_seconds": "Väntetid efter en händelse före skanningen (sekunder)"
         }
       }
     }
@@ -35,75 +35,495 @@
   "entity": {
     "sensor": {
       "health_score": {
-        "name": "Hälsopoäng"
+        "name": "Hälsopoäng",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "health_score": "Hälsopoäng"
+            }
+          },
+          "status": {
+            "name": "Tillstånd",
+            "state": {
+              "excellent": "Utmärkt",
+              "good": "Bra",
+              "fair": "Medel",
+              "poor": "Svag",
+              "critical": "Kritisk"
+            }
+          },
+          "color": {
+            "name": "Färg",
+            "state": {
+              "green": "Grön",
+              "blue": "Blå",
+              "yellow": "Gul",
+              "orange": "Orange",
+              "red": "Röd"
+            }
+          },
+          "score_model": {
+            "name": "Beräkningens version"
+          },
+          "last_scan": {
+            "name": "Senaste granskning"
+          },
+          "total_issues": {
+            "name": "Problem"
+          }
+        }
       },
       "automation_issues": {
-        "name": "Automationsproblem"
+        "name": "Automationsproblem",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "automation_issues": "Automationsproblem"
+            }
+          }
+        }
       },
       "script_issues": {
-        "name": "Skriptproblem"
+        "name": "Skriptproblem",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "script_issues": "Skriptproblem"
+            }
+          }
+        }
       },
       "scene_issues": {
-        "name": "Scensproblem"
+        "name": "Scenproblem",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "scene_issues": "Scenproblem"
+            }
+          }
+        }
       },
       "blueprint_issues": {
-        "name": "Blueprint-problem"
+        "name": "Blueprint-problem",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "blueprint_issues": "Blueprint-problem"
+            }
+          }
+        }
       },
       "entity_issues": {
-        "name": "Entitetsproblem"
+        "name": "Entitetsproblem",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "entity_issues": "Entitetsproblem"
+            }
+          }
+        }
       },
       "performance_issues": {
-        "name": "Prestandaproblem"
+        "name": "Prestandaproblem",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "performance_issues": "Prestandaproblem"
+            }
+          }
+        }
       },
       "security_issues": {
-        "name": "Säkerhetsproblem"
+        "name": "Säkerhetsproblem",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "security_issues": "Säkerhetsproblem"
+            }
+          }
+        }
       },
       "total_issues": {
-        "name": "Totalt antal problem"
+        "name": "Totalt antal problem",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "total_issues": "Totalt antal problem"
+            }
+          }
+        }
       },
       "dashboard_issues": {
-        "name": "Instrumentpanelsproblem"
+        "name": "Instrumentpanelsproblem",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "dashboard_issues": "Instrumentpanelsproblem"
+            }
+          }
+        }
       },
       "helper_issues": {
-        "name": "Hjälpproblem"
+        "name": "Hjälparproblem",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "helper_issues": "Hjälparproblem"
+            }
+          }
+        }
       },
       "compliance_issues": {
-        "name": "Efterlevnadsproblem"
+        "name": "Efterlevnadsproblem",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "compliance_issues": "Efterlevnadsproblem"
+            }
+          }
+        }
       },
       "battery_alerts": {
-        "name": "Batterivarningar"
+        "name": "Batterivarningar",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "battery_alerts": "Batterivarningar"
+            }
+          },
+          "alert_7d": {
+            "name": "Varningar inom 7 dagar"
+          },
+          "battery_count": {
+            "name": "Batterier"
+          },
+          "alert_entities": {
+            "name": "Batterier med varning"
+          }
+        }
       },
       "recorder_orphans": {
-        "name": "Recorder-föräldralösa"
+        "name": "Föräldralösa databasposter",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "recorder_orphans": "Föräldralösa databasposter"
+            }
+          },
+          "wasted_mb": {
+            "name": "Bortkastat utrymme (MB)"
+          },
+          "db_available": {
+            "name": "Databas tillgänglig",
+            "state": {
+              "true": "Ja",
+              "false": "Nej"
+            }
+          }
+        }
       }
     }
   },
   "services": {
     "scan_all": {
-      "name": "Skanna allt",
-      "description": "Kör en fullständig konfigurationsgranskning"
+      "name": "Kör en fullständig granskning",
+      "description": "Granskar hela konfigurationen: automationer, skript, scener, entiteter, prestanda, säkerhet, instrumentpaneler och efterlevnad."
     },
     "scan_automations": {
-      "name": "Skanna automationer",
-      "description": "Skanna automationer efter problem"
+      "name": "Granska automationerna",
+      "description": "Granskar bara automationer, skript, scener och blueprints."
     },
     "scan_entities": {
-      "name": "Skanna entiteter",
-      "description": "Skanna entiteter efter problem"
+      "name": "Granska entiteterna",
+      "description": "Granskar bara entiteterna och hjälparna."
     },
     "generate_report": {
-      "name": "Generera rapport",
-      "description": "Generera en omfattande granskningsrapport"
+      "name": "Skapa en rapport",
+      "description": "Skriver rapporten från den senaste granskningen som Markdown-, JSON- och PDF-filer."
+    },
+    "list_reports": {
+      "name": "Lista rapporterna",
+      "description": "Returnerar de rapporter som redan har skrivits."
+    },
+    "get_report_content": {
+      "name": "Läs en rapport",
+      "description": "Returnerar innehållet i en rapport.",
+      "fields": {
+        "filename": {
+          "name": "Filnamn",
+          "description": "Rapportfilens namn."
+        }
+      }
+    },
+    "delete_report": {
+      "name": "Ta bort en rapport",
+      "description": "Tar bort filerna för en rapport, i alla format.",
+      "fields": {
+        "session_id": {
+          "name": "Rapportens datum",
+          "description": "Datumet och klockslaget i rapportfilernas namn."
+        }
+      }
+    },
+    "preview_device_id": {
+      "name": "Förhandsgranska byte av enhetsreferenser",
+      "description": "Visar en automation där enhetsreferenserna är utbytta mot entiteter, utan att ändra den.",
+      "fields": {
+        "automation_id": {
+          "name": "Automationens ID",
+          "description": "Automationens unika ID, som det står i dess konfiguration."
+        },
+        "location": {
+          "name": "Plats",
+          "description": "Den enda plats som ändras, till exempel trigger[0] eller action[2]. Tom: hela automationen."
+        }
+      }
     },
     "fix_device_id": {
-      "name": "Åtgärda enhets-ID",
-      "description": "Konvertera device_id till entity_id i en automation"
+      "name": "Byt ut enhetsreferenser",
+      "description": "Byter ut enhetsreferenserna i en automation mot entiteter, efter en säkerhetskopia.",
+      "fields": {
+        "automation_id": {
+          "name": "Automationens ID",
+          "description": "Automationens unika ID, som det står i dess konfiguration."
+        },
+        "location": {
+          "name": "Plats",
+          "description": "Den enda plats som ändras, till exempel trigger[0] eller action[2]. Tom: hela automationen."
+        },
+        "dry_run": {
+          "name": "Simulering",
+          "description": "Visar resultatet utan att ändra något."
+        }
+      }
+    },
+    "preview_mode": {
+      "name": "Förhandsgranska byte av körläge",
+      "description": "Visar en automation med ett annat körläge, utan att ändra den.",
+      "fields": {
+        "automation_id": {
+          "name": "Automationens ID",
+          "description": "Automationens unika ID, som det står i dess konfiguration."
+        },
+        "mode": {
+          "name": "Körläge",
+          "description": "Vad automationen gör när den utlöses medan den redan körs."
+        }
+      }
+    },
+    "fix_mode": {
+      "name": "Byt körläge",
+      "description": "Ändrar körläget för en automation, efter en säkerhetskopia.",
+      "fields": {
+        "automation_id": {
+          "name": "Automationens ID",
+          "description": "Automationens unika ID, som det står i dess konfiguration."
+        },
+        "mode": {
+          "name": "Körläge",
+          "description": "Vad automationen gör när den utlöses medan den redan körs."
+        },
+        "dry_run": {
+          "name": "Simulering",
+          "description": "Visar resultatet utan att ändra något."
+        }
+      }
+    },
+    "preview_template": {
+      "name": "Förhandsgranska byte av mallar",
+      "description": "Visar en automation där enkla mallvillkor är utbytta mot tillståndsvillkor, utan att ändra den.",
+      "fields": {
+        "automation_id": {
+          "name": "Automationens ID",
+          "description": "Automationens unika ID, som det står i dess konfiguration."
+        }
+      }
+    },
+    "fix_template": {
+      "name": "Byt ut enkla mallar",
+      "description": "Byter ut de enkla mallvillkoren i en automation mot tillståndsvillkor, efter en säkerhetskopia.",
+      "fields": {
+        "automation_id": {
+          "name": "Automationens ID",
+          "description": "Automationens unika ID, som det står i dess konfiguration."
+        },
+        "dry_run": {
+          "name": "Simulering",
+          "description": "Visar resultatet utan att ändra något."
+        }
+      }
+    },
+    "suggest_description_ai": {
+      "name": "Föreslå en beskrivning",
+      "description": "Ber AI:n om en beskrivning av en automation eller ett skript.",
+      "fields": {
+        "entity_id": {
+          "name": "Automation eller skript",
+          "description": "Den automation eller det skript som avses."
+        }
+      }
+    },
+    "fix_description": {
+      "name": "Skriv en beskrivning",
+      "description": "Skriver beskrivningen av en automation eller ett skript, efter en säkerhetskopia.",
+      "fields": {
+        "entity_id": {
+          "name": "Automation eller skript",
+          "description": "Den automation eller det skript som avses."
+        },
+        "description": {
+          "name": "Beskrivning",
+          "description": "Texten som ska skrivas."
+        }
+      }
+    },
+    "list_backups": {
+      "name": "Lista säkerhetskopiorna",
+      "description": "Returnerar de säkerhetskopior som H.A.C.A har tagit av de ändrade filerna, de nyaste först."
+    },
+    "create_backup": {
+      "name": "Skapa en säkerhetskopia",
+      "description": "Tar en säkerhetskopia av filen med automationer."
+    },
+    "restore_backup": {
+      "name": "Återställ en säkerhetskopia",
+      "description": "Lägger tillbaka en säkerhetskopia i stället för dess fil, efter en kopia av den nuvarande.",
+      "fields": {
+        "backup_path": {
+          "name": "Säkerhetskopia",
+          "description": "Den fullständiga sökvägen till säkerhetskopians fil."
+        }
+      }
+    },
+    "delete_backup": {
+      "name": "Ta bort en säkerhetskopia",
+      "description": "Tar bort en säkerhetskopia som H.A.C.A har tagit.",
+      "fields": {
+        "backup_path": {
+          "name": "Säkerhetskopia",
+          "description": "Den fullständiga sökvägen till säkerhetskopians fil."
+        }
+      }
+    },
+    "purge_ghosts": {
+      "name": "Ta bort föräldralösa entiteter",
+      "description": "Tar bort de entiteter från Home Assistant vars integration inte längre finns.",
+      "fields": {
+        "dry_run": {
+          "name": "Simulering",
+          "description": "Visar resultatet utan att ändra något."
+        }
+      }
+    },
+    "apply_zombie_fix": {
+      "name": "Byt ut en entitet som saknas",
+      "description": "Byter ut en entitet som inte längre finns i en automation, eller tar bort den, efter en säkerhetskopia.",
+      "fields": {
+        "automation_id": {
+          "name": "Automationens ID",
+          "description": "Automationens unika ID, som det står i dess konfiguration."
+        },
+        "old_entity_id": {
+          "name": "Entitet som saknas",
+          "description": "Entiteten som inte längre finns."
+        },
+        "new_entity_id": {
+          "name": "Ny entitet",
+          "description": "Entiteten som ska användas i stället. Tom: referensen tas bort."
+        }
+      }
+    },
+    "get_fuzzy_suggestions": {
+      "name": "Hitta liknande entiteter",
+      "description": "Returnerar de befintliga entiteter vars namn liknar namnet på en entitet som saknas.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitet som saknas",
+          "description": "Entiteten som inte längre finns."
+        }
+      }
+    },
+    "explain_issue_ai": {
+      "name": "Förklara ett problem",
+      "description": "Ber AI:n förklara ett problem som granskningen har hittat.",
+      "fields": {
+        "issue": {
+          "name": "Problem",
+          "description": "Problemet, så som granskningen rapporterar det."
+        }
+      }
+    },
+    "analyze_complexity_ai": {
+      "name": "Förenkla en komplex automation",
+      "description": "Frågar AI:n hur en automation eller ett skript kan förenklas.",
+      "fields": {
+        "row": {
+          "name": "Automation eller skript",
+          "description": "Dess rad i komplexitetstabellen."
+        }
+      }
+    },
+    "optimize_automation": {
+      "name": "Föreslå en optimering",
+      "description": "Ber AI:n om en bättre version av en automation, utan att ändra den.",
+      "fields": {
+        "entity_id": {
+          "name": "Automation",
+          "description": "Den automation som avses."
+        },
+        "issues": {
+          "name": "Problem",
+          "description": "Automationens problem att ta hänsyn till."
+        },
+        "complexity_scores": {
+          "name": "Komplexitet",
+          "description": "Automationens rader i komplexitetstabellen."
+        }
+      }
+    },
+    "apply_optimization": {
+      "name": "Tillämpa en optimering",
+      "description": "Skriver den nya versionen av en automation, efter en säkerhetskopia.",
+      "fields": {
+        "entity_id": {
+          "name": "Automation",
+          "description": "Den automation som avses."
+        },
+        "new_yaml": {
+          "name": "Ny version",
+          "description": "Automationens hela konfiguration, i YAML."
+        }
+      }
     }
   },
   "issues": {
     "generic_high_issue": {
       "title": "HACA: {type} — {entity}",
       "description": "{message}\n\nÖppna HACA-panelen för detaljer och tillgängliga korrigeringar."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "single": "Enkel",
+        "restart": "Starta om",
+        "queued": "Köad",
+        "parallel": "Parallell"
+      }
     }
   }
 }

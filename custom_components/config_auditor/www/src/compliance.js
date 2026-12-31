@@ -99,7 +99,7 @@ function renderComplianceTab(items, t, sortBy, filterBy, pagHtml, counts, scanni
   function statCard(count, label, filterVal, color) {
     var active = filterBy === filterVal;
     return '<div class="compliance-filter-card" data-filter="' + filterVal + '" ' +
-      'style="background:var(--secondary-background-color);border-radius:12px;padding:12px 18px;flex:1;min-width:90px;text-align:center;cursor:pointer;' +
+      'style="background:var(--secondary-background-color);border-radius:12px;padding:12px 18px;flex:1 0 auto;min-width:90px;text-align:center;cursor:pointer;' +
       'border:2px solid ' + (active ? (color||'var(--primary-color)') : 'transparent') + ';transition:border-color 0.15s;">' +
       '<div style="font-size:26px;font-weight:800;color:' + (color||'var(--primary-text-color)') + ';">' + count + '</div>' +
       '<div style="font-size:11px;color:var(--secondary-text-color);margin-top:2px;">' + esc(label) + '</div></div>';
@@ -171,7 +171,7 @@ function renderComplianceTab(items, t, sortBy, filterBy, pagHtml, counts, scanni
           typeLabel +
         '</span>' +
       '</td>' +
-      '<td style="padding:10px 8px;font-size:13px;color:var(--secondary-text-color);word-break:break-word;">' + msg + '</td>' +
+      '<td style="padding:10px 8px;min-width:140px;font-size:13px;color:var(--secondary-text-color);word-break:break-word;">' + msg + '</td>' +
       '<td style="padding:10px 12px;vertical-align:top;white-space:nowrap;">' +
         '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
           (canMoreInfo ?

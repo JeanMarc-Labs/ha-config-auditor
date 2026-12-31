@@ -107,7 +107,17 @@ def resolve_notification_language(hass) -> str:
     return hass.config.language or "en"
 
 
-def notification_ts(hass, section: str, key: str, **kwargs) -> str:
+def _notification_texts(hass) -> dict:
+    """Every text in the language of the notifications, from the memory cache."""
+    lang = resolve_notification_language(hass)
+    try:
+        from . import _TS_CACHE  # noqa: PLC0415
+        return _TS_CACHE.get(lang) or _TS_CACHE.get("en") or {}
+    except Exception:
+        return {}
+
+
+def notification_ts(hass, section: str, key: str, /, **kwargs) -> str:
     """Get one server-side string from the in-memory translation cache.
 
     Same contract as the ``_ts`` helpers in ``services.py`` and
@@ -115,17 +125,33 @@ def notification_ts(hass, section: str, key: str, **kwargs) -> str:
     never touches the filesystem, and a missing key returns the key itself
     rather than raising. ``kwargs`` are applied with ``str.format``.
     """
-    lang = resolve_notification_language(hass)
-    try:
-        from . import _TS_CACHE  # noqa: PLC0415
-        data = _TS_CACHE.get(lang) or _TS_CACHE.get("en") or {}
-    except Exception:
-        data = {}
-    val = data.get(section, {}).get(key, key)
+    val = _notification_texts(hass).get(section, {}).get(key, key)
     try:
         return val.format(**kwargs) if kwargs else val
     except Exception:
         return val
+
+
+def issue_type_name(hass, issue_type: str) -> str:
+    """The name of an issue type, the one the panel shows."""
+    names = _notification_texts(hass).get("issue_types", {}).get("types", {})
+    return names.get(issue_type) or issue_type.replace("_", " ").capitalize()
+
+
+def with_text(exc: Exception, key: str, /, **params) -> Exception:
+    """*exc*, carrying ``fixes.<key>``: what the user reads instead of its message.
+
+    The message stays in English, for the log and for the AI agents. The code
+    that raises often has no ``hass``, hence no language to write in.
+    """
+    exc.haca_text = (key, params)
+    return exc
+
+
+def error_text(hass, exc: Exception) -> str:
+    """What the user reads about *exc*: its :func:`with_text`, or its message."""
+    key, params = getattr(exc, "haca_text", (None, {}))
+    return notification_ts(hass, "fixes", key, **params) if key else str(exc)
 
 
 class TranslationHelper:

@@ -118,7 +118,7 @@
    */
   showToastNotification(options = {}) {
     const {
-      title = 'Notification',
+      title = 'H.A.C.A',
       message = '',
       icon = 'mdi:information',
       iconColor = 'var(--primary-color, #03a9f4)',

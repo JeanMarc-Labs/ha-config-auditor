@@ -17,6 +17,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
+from .translation_utils import issue_type_name, notification_ts
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -45,14 +46,6 @@ def _issue_key(issue: dict[str, Any]) -> str:
     entity_id = issue.get("entity_id", "unknown")
     issue_type = issue.get("type", "unknown")
     return f"{entity_id}_{issue_type}"
-
-
-def _readable_type(issue_type: str) -> str:
-    """Convert a snake_case issue type to a human-readable string.
-
-    e.g. 'device_id_in_trigger' → 'Device ID in trigger'
-    """
-    return issue_type.replace("_", " ").capitalize()
 
 
 async def async_update_repairs(
@@ -131,7 +124,10 @@ async def async_update_repairs(
             if message_text:
                 description_parts.append(message_text)
             if recommendation:
-                description_parts.append(f"Recommendation: {recommendation}")
+                description_parts.append(notification_ts(
+                    hass, "conversation", "fallback_recommendation",
+                    recommendation=recommendation,
+                ))
 
             ir.async_create_issue(
                 hass,
@@ -143,7 +139,7 @@ async def async_update_repairs(
                 translation_key="generic_high_issue",
                 translation_placeholders={
                     "entity": entity_name,
-                    "type": _readable_type(issue_type),
+                    "type": issue_type_name(hass, issue_type),
                     "message": "\n\n".join(description_parts),
                 },
             )

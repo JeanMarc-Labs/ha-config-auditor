@@ -1,86 +1,64 @@
+# Names and descriptions are in translations/<lang>.json, one text per language.
+# Every service refuses callers that are not administrators.
+
 scan_all:
-  name: Scan All
-  description: Run a complete configuration audit including automations, entities, and performance checks.
 
 scan_automations:
-  name: Scan Automations
-  description: Scan all automations for best practice violations and potential issues.
 
 scan_entities:
-  name: Scan Entities
-  description: Scan all entities for issues like zombies, unavailable, or stale entities.
 
 generate_report:
-  name: Generate Report
-  description: Generate a comprehensive audit report (Markdown and JSON) with health score and recommendations.
 
 list_reports:
-  name: List Reports
-  description: List all generated reports.
 
-preview_device_id:
-  name: Preview device_id Fix
-  description: Preview conversion of device_id references to entity_id in an automation without modifying the file.
+get_report_content:
   fields:
-    automation_id:
-      name: Automation ID
-      description: The unique ID of the automation to analyse.
+    filename:
       required: true
-      example: "1234567890abc"
+      example: "report_20260209_120000.md"
       selector:
         text:
-    location:
-      name: Location
-      description: 'Optional. Scope the preview to a single section/index (e.g. "action[0]" or "trigger[2]"). When omitted, every device_id reference in the automation is previewed.'
+
+delete_report:
+  fields:
+    session_id:
+      required: true
+      example: "20260209_120000"
+      selector:
+        text:
+
+preview_device_id:
+  fields:
+    automation_id: &automation_id
+      required: true
+      example: "1234567890123"
+      selector:
+        text:
+    location: &location
       required: false
       example: "action[0]"
       selector:
         text:
 
 fix_device_id:
-  name: Fix device_id
-  description: Apply conversion of device_id references to entity_id in an automation. A backup is created automatically before modification.
   fields:
-    automation_id:
-      name: Automation ID
-      description: The unique ID of the automation to fix.
-      required: true
-      example: "1234567890abc"
-      selector:
-        text:
-    location:
-      name: Location
-      description: 'Optional. Scope the fix to a single section/index (e.g. "action[0]" or "trigger[2]"). When omitted, every device_id reference in the automation is fixed.'
-      required: false
-      example: "action[0]"
-      selector:
-        text:
-    dry_run:
-      name: Dry Run
-      description: Simulate the fix without applying changes.
+    automation_id: *automation_id
+    location: *location
+    dry_run: &dry_run
       required: false
       default: false
       selector:
         boolean:
 
 preview_mode:
-  name: Preview Mode Change
-  description: Preview automation mode change without applying.
   fields:
-    automation_id:
-      name: Automation ID
-      description: The ID of the automation.
-      required: true
-      example: "1234567890abc"
-      selector:
-        text:
-    mode:
-      name: Mode
-      description: The new mode to apply.
+    automation_id: *automation_id
+    mode: &mode
       required: true
       example: "restart"
       selector:
         select:
+          translation_key: mode
           options:
             - "single"
             - "restart"
@@ -88,146 +66,118 @@ preview_mode:
             - "parallel"
 
 fix_mode:
-  name: Fix Mode
-  description: Change automation mode (creates backup).
   fields:
-    automation_id:
-      name: Automation ID
-      description: The ID of the automation.
-      required: true
-      example: "1234567890abc"
-      selector:
-        text:
-    mode:
-      name: Mode
-      description: The new mode to apply.
-      required: true
-      example: "restart"
-      selector:
-        select:
-          options:
-            - "single"
-            - "restart"
-            - "queued"
-            - "parallel"
+    automation_id: *automation_id
+    mode: *mode
+    dry_run: *dry_run
 
 preview_template:
-  name: Preview Template Fix
-  description: Preview conversion of simple template conditions into native state conditions.
   fields:
-    automation_id:
-      name: Automation ID
-      description: The ID of the automation.
-      required: true
-      example: "1234567890abc"
+    automation_id: *automation_id
 
 fix_template:
-  name: Fix Template
-  description: Convert simple template conditions into native state conditions (creates backup).
   fields:
-    automation_id:
-      name: Automation ID
-      description: The ID of the automation.
-      required: true
-      example: "1234567890abc"
-    dry_run:
-      name: Dry Run
-      description: Simulate the fix without applying changes.
-      required: false
-      default: false
-      selector:
-        boolean:
+    automation_id: *automation_id
+    dry_run: *dry_run
 
 suggest_description_ai:
-  name: Suggest Description AI
-  description: Use AI to suggest a description for an automation or script based on its logic.
   fields:
-    entity_id:
-      name: Entity ID
-      description: The entity ID of the automation or script.
+    entity_id: &automation_or_script
       required: true
-      example: "automation.my_cool_automation"
+      example: "automation.hallway_light"
+      selector:
+        entity:
+          domain:
+            - automation
+            - script
 
 fix_description:
-  name: Fix Description
-  description: Apply a description to an automation or script.
   fields:
-    entity_id:
-      name: Entity ID
-      description: The entity ID of the automation or script.
-      required: true
-      example: "automation.my_cool_automation"
+    entity_id: *automation_or_script
     description:
-      name: Description
-      description: The description text to apply.
       required: true
-      example: "This automation turns on the light when movement is detected."
+      selector:
+        text:
+          multiline: true
 
 list_backups:
-  name: List Backups
-  description: List the snapshots HACA took of the files it changed, newest first.
-
 
 create_backup:
-  name: Create Backup
-  description: Manually create a backup of automations.yaml.
 
 restore_backup:
-  name: Restore Backup
-  description: Put a snapshot back over the file it was taken from (snapshots the current state first).
   fields:
-    backup_path:
-      name: Backup Path
-      description: Full path to the backup file.
+    backup_path: &backup_path
       required: true
       example: "/config/.haca_backups/files/automations.yaml/20260209_120000.yaml"
       selector:
         text:
 
-get_report_content:
-  name: Get Report Content
-  description: Retrieve the content of a generated report file.
+delete_backup:
   fields:
-    filename:
-      name: Filename
-      description: The name of the report file (e.g., report_20231027_123456.md).
-      required: true
-      example: "report_20231027_123456.md"
+    backup_path: *backup_path
+
+purge_ghosts:
+  fields:
+    dry_run:
+      required: false
+      default: true
+      selector:
+        boolean:
 
 apply_zombie_fix:
-  name: Apply Zombie Entity Fix
-  description: Replace or remove a reference to a non-existent entity in an automation. A backup is created automatically.
   fields:
-    automation_id:
-      name: Automation ID
-      description: The unique ID or entity_id of the automation to fix.
+    automation_id: *automation_id
+    old_entity_id: &missing_entity
       required: true
-      example: "automation.lumiere_salon"
-      selector:
-        text:
-    old_entity_id:
-      name: Missing entity
-      description: "The entity_id that no longer exists (e.g. light.evier)."
-      required: true
-      example: "light.evier"
+      example: "light.old_lamp"
       selector:
         text:
     new_entity_id:
-      name: Replacement entity
-      description: The replacement entity_id. Leave empty to remove the reference.
       required: false
-      example: "light.evier_new"
+      example: "light.new_lamp"
       selector:
-        text:
+        entity:
 
 get_fuzzy_suggestions:
-  name: Get Fuzzy Suggestions
-  description: Suggest existing entities similar to a not-found entity.
   fields:
-    entity_id:
-      name: Entity ID
-      description: The entity_id that was not found, for which to search alternatives.
+    entity_id: *missing_entity
+
+explain_issue_ai:
+  fields:
+    issue:
       required: true
-      example: "light.evier"
+      selector:
+        object:
+
+analyze_complexity_ai:
+  fields:
+    row:
+      required: true
+      selector:
+        object:
+
+optimize_automation:
+  fields:
+    entity_id: &automation
+      required: true
+      example: "automation.hallway_light"
+      selector:
+        entity:
+          domain: automation
+    issues:
+      required: false
+      selector:
+        object:
+    complexity_scores:
+      required: false
+      selector:
+        object:
+
+apply_optimization:
+  fields:
+    entity_id: *automation
+    new_yaml:
+      required: true
       selector:
         text:
+          multiline: true

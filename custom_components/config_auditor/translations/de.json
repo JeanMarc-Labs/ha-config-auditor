@@ -26,7 +26,7 @@
           "auto_fix_enabled": "Automatische Korrekturen aktivieren",
           "startup_delay_seconds": "Start-Scan: maximale Wartezeit (Sekunden)",
           "event_monitoring_enabled": "Kontinuierliche Überwachung (Autoscan bei Ereignissen)",
-          "event_debounce_seconds": "Entprellverzögerung für Ereignisüberwachung (Sekunden)"
+          "event_debounce_seconds": "Wartezeit nach einem Ereignis vor dem Scan (Sekunden)"
         }
       }
     }
@@ -35,75 +35,495 @@
   "entity": {
     "sensor": {
       "health_score": {
-        "name": "Health Score"
+        "name": "Gesundheitsscore",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "health_score": "Gesundheitsscore"
+            }
+          },
+          "status": {
+            "name": "Zustand",
+            "state": {
+              "excellent": "Sehr gut",
+              "good": "Gut",
+              "fair": "Mittel",
+              "poor": "Schwach",
+              "critical": "Kritisch"
+            }
+          },
+          "color": {
+            "name": "Farbe",
+            "state": {
+              "green": "Grün",
+              "blue": "Blau",
+              "yellow": "Gelb",
+              "orange": "Orange",
+              "red": "Rot"
+            }
+          },
+          "score_model": {
+            "name": "Version der Berechnung"
+          },
+          "last_scan": {
+            "name": "Letzte Prüfung"
+          },
+          "total_issues": {
+            "name": "Probleme"
+          }
+        }
       },
       "automation_issues": {
-        "name": "Automatisierungsprobleme"
+        "name": "Automatisierungsprobleme",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "automation_issues": "Automatisierungsprobleme"
+            }
+          }
+        }
       },
       "script_issues": {
-        "name": "Skriptprobleme"
+        "name": "Skriptprobleme",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "script_issues": "Skriptprobleme"
+            }
+          }
+        }
       },
       "scene_issues": {
-        "name": "Szenenprobleme"
+        "name": "Szenenprobleme",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "scene_issues": "Szenenprobleme"
+            }
+          }
+        }
       },
       "blueprint_issues": {
-        "name": "Blueprint-Probleme"
+        "name": "Blueprint-Probleme",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "blueprint_issues": "Blueprint-Probleme"
+            }
+          }
+        }
       },
       "entity_issues": {
-        "name": "Entitätsprobleme"
+        "name": "Entitätsprobleme",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "entity_issues": "Entitätsprobleme"
+            }
+          }
+        }
       },
       "performance_issues": {
-        "name": "Performanceprobleme"
+        "name": "Leistungsprobleme",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "performance_issues": "Leistungsprobleme"
+            }
+          }
+        }
       },
       "security_issues": {
-        "name": "Sicherheitsprobleme"
+        "name": "Sicherheitsprobleme",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "security_issues": "Sicherheitsprobleme"
+            }
+          }
+        }
       },
       "total_issues": {
-        "name": "Gesamtprobleme"
+        "name": "Gesamtprobleme",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "total_issues": "Gesamtprobleme"
+            }
+          }
+        }
       },
       "dashboard_issues": {
-        "name": "Dashboard-Probleme"
+        "name": "Dashboard-Probleme",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "dashboard_issues": "Dashboard-Probleme"
+            }
+          }
+        }
       },
       "helper_issues": {
-        "name": "Helfer-Probleme"
+        "name": "Helferprobleme",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "helper_issues": "Helferprobleme"
+            }
+          }
+        }
       },
       "compliance_issues": {
-        "name": "Konformitätsprobleme"
+        "name": "Konformitätsprobleme",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "compliance_issues": "Konformitätsprobleme"
+            }
+          }
+        }
       },
       "battery_alerts": {
-        "name": "Batterie-Warnungen"
+        "name": "Batterie-Warnungen",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "battery_alerts": "Batterie-Warnungen"
+            }
+          },
+          "alert_7d": {
+            "name": "Warnungen innerhalb von 7 Tagen"
+          },
+          "battery_count": {
+            "name": "Batterien"
+          },
+          "alert_entities": {
+            "name": "Batterien mit Warnung"
+          }
+        }
       },
       "recorder_orphans": {
-        "name": "Recorder-Waisen"
+        "name": "Verwaiste Datenbankeinträge",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Typ",
+            "state": {
+              "recorder_orphans": "Verwaiste Datenbankeinträge"
+            }
+          },
+          "wasted_mb": {
+            "name": "Verschwendeter Speicherplatz (MB)"
+          },
+          "db_available": {
+            "name": "Datenbank verfügbar",
+            "state": {
+              "true": "Ja",
+              "false": "Nein"
+            }
+          }
+        }
       }
     }
   },
   "services": {
     "scan_all": {
-      "name": "Alles scannen",
-      "description": "Eine vollständige Konfigurationsprüfung ausführen"
+      "name": "Vollständige Prüfung starten",
+      "description": "Prüft die gesamte Konfiguration: Automatisierungen, Skripte, Szenen, Entitäten, Leistung, Sicherheit, Dashboards und Konformität."
     },
     "scan_automations": {
-      "name": "Automatisierungen scannen",
-      "description": "Automatisierungen auf Probleme prüfen"
+      "name": "Automatisierungen prüfen",
+      "description": "Prüft nur die Automatisierungen, Skripte, Szenen und Blueprints."
     },
     "scan_entities": {
-      "name": "Entitäten scannen",
-      "description": "Entitäten auf Probleme prüfen"
+      "name": "Entitäten prüfen",
+      "description": "Prüft nur die Entitäten und die Helfer."
     },
     "generate_report": {
       "name": "Bericht erstellen",
-      "description": "Einen umfassenden Prüfbericht erstellen"
+      "description": "Schreibt den Bericht der letzten Prüfung als Markdown-, JSON- und PDF-Datei."
+    },
+    "list_reports": {
+      "name": "Berichte auflisten",
+      "description": "Gibt die bereits geschriebenen Prüfberichte zurück."
+    },
+    "get_report_content": {
+      "name": "Bericht lesen",
+      "description": "Gibt den Inhalt eines Berichts zurück.",
+      "fields": {
+        "filename": {
+          "name": "Dateiname",
+          "description": "Der Name der Berichtsdatei."
+        }
+      }
+    },
+    "delete_report": {
+      "name": "Bericht löschen",
+      "description": "Löscht die Dateien eines Berichts in allen Formaten.",
+      "fields": {
+        "session_id": {
+          "name": "Datum des Berichts",
+          "description": "Datum und Uhrzeit im Namen der Berichtsdateien."
+        }
+      }
+    },
+    "preview_device_id": {
+      "name": "Ersetzen von Gerätebezügen in der Vorschau",
+      "description": "Zeigt eine Automatisierung, in der die Gerätebezüge durch Entitäten ersetzt sind, ohne sie zu ändern.",
+      "fields": {
+        "automation_id": {
+          "name": "ID der Automatisierung",
+          "description": "Die eindeutige ID der Automatisierung, wie sie in ihrer Konfiguration steht."
+        },
+        "location": {
+          "name": "Stelle",
+          "description": "Die einzige zu ändernde Stelle, zum Beispiel trigger[0] oder action[2]. Leer: die ganze Automatisierung."
+        }
+      }
     },
     "fix_device_id": {
-      "name": "Device ID korrigieren",
-      "description": "device_id in einer Automatisierung in entity_id umwandeln"
+      "name": "Gerätebezüge ersetzen",
+      "description": "Ersetzt die Gerätebezüge einer Automatisierung durch Entitäten, nach einem Backup.",
+      "fields": {
+        "automation_id": {
+          "name": "ID der Automatisierung",
+          "description": "Die eindeutige ID der Automatisierung, wie sie in ihrer Konfiguration steht."
+        },
+        "location": {
+          "name": "Stelle",
+          "description": "Die einzige zu ändernde Stelle, zum Beispiel trigger[0] oder action[2]. Leer: die ganze Automatisierung."
+        },
+        "dry_run": {
+          "name": "Simulation",
+          "description": "Zeigt das Ergebnis, ohne etwas zu ändern."
+        }
+      }
+    },
+    "preview_mode": {
+      "name": "Änderung des Ausführungsmodus in der Vorschau",
+      "description": "Zeigt eine Automatisierung mit einem anderen Ausführungsmodus, ohne sie zu ändern.",
+      "fields": {
+        "automation_id": {
+          "name": "ID der Automatisierung",
+          "description": "Die eindeutige ID der Automatisierung, wie sie in ihrer Konfiguration steht."
+        },
+        "mode": {
+          "name": "Ausführungsmodus",
+          "description": "Was die Automatisierung tut, wenn sie ausgelöst wird, während sie bereits läuft."
+        }
+      }
+    },
+    "fix_mode": {
+      "name": "Ausführungsmodus ändern",
+      "description": "Ändert den Ausführungsmodus einer Automatisierung, nach einem Backup.",
+      "fields": {
+        "automation_id": {
+          "name": "ID der Automatisierung",
+          "description": "Die eindeutige ID der Automatisierung, wie sie in ihrer Konfiguration steht."
+        },
+        "mode": {
+          "name": "Ausführungsmodus",
+          "description": "Was die Automatisierung tut, wenn sie ausgelöst wird, während sie bereits läuft."
+        },
+        "dry_run": {
+          "name": "Simulation",
+          "description": "Zeigt das Ergebnis, ohne etwas zu ändern."
+        }
+      }
+    },
+    "preview_template": {
+      "name": "Ersetzen von Templates in der Vorschau",
+      "description": "Zeigt eine Automatisierung, in der einfache Template-Bedingungen durch Zustandsbedingungen ersetzt sind, ohne sie zu ändern.",
+      "fields": {
+        "automation_id": {
+          "name": "ID der Automatisierung",
+          "description": "Die eindeutige ID der Automatisierung, wie sie in ihrer Konfiguration steht."
+        }
+      }
+    },
+    "fix_template": {
+      "name": "Einfache Templates ersetzen",
+      "description": "Ersetzt die einfachen Template-Bedingungen einer Automatisierung durch Zustandsbedingungen, nach einem Backup.",
+      "fields": {
+        "automation_id": {
+          "name": "ID der Automatisierung",
+          "description": "Die eindeutige ID der Automatisierung, wie sie in ihrer Konfiguration steht."
+        },
+        "dry_run": {
+          "name": "Simulation",
+          "description": "Zeigt das Ergebnis, ohne etwas zu ändern."
+        }
+      }
+    },
+    "suggest_description_ai": {
+      "name": "Beschreibung vorschlagen",
+      "description": "Bittet die KI um eine Beschreibung für eine Automatisierung oder ein Skript.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatisierung oder Skript",
+          "description": "Die betroffene Automatisierung oder das betroffene Skript."
+        }
+      }
+    },
+    "fix_description": {
+      "name": "Beschreibung schreiben",
+      "description": "Schreibt die Beschreibung einer Automatisierung oder eines Skripts, nach einem Backup.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatisierung oder Skript",
+          "description": "Die betroffene Automatisierung oder das betroffene Skript."
+        },
+        "description": {
+          "name": "Beschreibung",
+          "description": "Der zu schreibende Text."
+        }
+      }
+    },
+    "list_backups": {
+      "name": "Backups auflisten",
+      "description": "Gibt die Backups zurück, die H.A.C.A von den geänderten Dateien gemacht hat, die neuesten zuerst."
+    },
+    "create_backup": {
+      "name": "Backup erstellen",
+      "description": "Erstellt ein Backup der Datei mit den Automatisierungen."
+    },
+    "restore_backup": {
+      "name": "Backup wiederherstellen",
+      "description": "Setzt ein Backup an die Stelle seiner Datei, nach einem Backup des aktuellen Stands.",
+      "fields": {
+        "backup_path": {
+          "name": "Backup",
+          "description": "Der vollständige Pfad der Backup-Datei."
+        }
+      }
+    },
+    "delete_backup": {
+      "name": "Backup löschen",
+      "description": "Löscht ein von H.A.C.A erstelltes Backup.",
+      "fields": {
+        "backup_path": {
+          "name": "Backup",
+          "description": "Der vollständige Pfad der Backup-Datei."
+        }
+      }
+    },
+    "purge_ghosts": {
+      "name": "Verwaiste Entitäten entfernen",
+      "description": "Entfernt die Entitäten aus Home Assistant, deren Integration nicht mehr existiert.",
+      "fields": {
+        "dry_run": {
+          "name": "Simulation",
+          "description": "Zeigt das Ergebnis, ohne etwas zu ändern."
+        }
+      }
+    },
+    "apply_zombie_fix": {
+      "name": "Fehlende Entität ersetzen",
+      "description": "Ersetzt in einer Automatisierung eine Entität, die nicht mehr existiert, oder entfernt sie, nach einem Backup.",
+      "fields": {
+        "automation_id": {
+          "name": "ID der Automatisierung",
+          "description": "Die eindeutige ID der Automatisierung, wie sie in ihrer Konfiguration steht."
+        },
+        "old_entity_id": {
+          "name": "Fehlende Entität",
+          "description": "Die Entität, die nicht mehr existiert."
+        },
+        "new_entity_id": {
+          "name": "Neue Entität",
+          "description": "Die Entität, die stattdessen verwendet wird. Leer: der Bezug wird entfernt."
+        }
+      }
+    },
+    "get_fuzzy_suggestions": {
+      "name": "Ähnliche Entitäten finden",
+      "description": "Gibt die vorhandenen Entitäten zurück, deren Name dem einer fehlenden Entität ähnelt.",
+      "fields": {
+        "entity_id": {
+          "name": "Fehlende Entität",
+          "description": "Die Entität, die nicht mehr existiert."
+        }
+      }
+    },
+    "explain_issue_ai": {
+      "name": "Problem erklären",
+      "description": "Bittet die KI, ein von der Prüfung gefundenes Problem zu erklären.",
+      "fields": {
+        "issue": {
+          "name": "Problem",
+          "description": "Das Problem, wie die Prüfung es meldet."
+        }
+      }
+    },
+    "analyze_complexity_ai": {
+      "name": "Komplexe Automatisierung vereinfachen",
+      "description": "Fragt die KI, wie sich eine Automatisierung oder ein Skript vereinfachen lässt.",
+      "fields": {
+        "row": {
+          "name": "Automatisierung oder Skript",
+          "description": "Die zugehörige Zeile in der Komplexitätstabelle."
+        }
+      }
+    },
+    "optimize_automation": {
+      "name": "Optimierung vorschlagen",
+      "description": "Bittet die KI um eine bessere Version einer Automatisierung, ohne sie zu ändern.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatisierung",
+          "description": "Die betroffene Automatisierung."
+        },
+        "issues": {
+          "name": "Probleme",
+          "description": "Die zu berücksichtigenden Probleme der Automatisierung."
+        },
+        "complexity_scores": {
+          "name": "Komplexität",
+          "description": "Die Zeilen der Automatisierung in der Komplexitätstabelle."
+        }
+      }
+    },
+    "apply_optimization": {
+      "name": "Optimierung anwenden",
+      "description": "Schreibt die neue Version einer Automatisierung, nach einem Backup.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatisierung",
+          "description": "Die betroffene Automatisierung."
+        },
+        "new_yaml": {
+          "name": "Neue Version",
+          "description": "Die vollständige Konfiguration der Automatisierung in YAML."
+        }
+      }
     }
   },
   "issues": {
     "generic_high_issue": {
       "title": "HACA: {type} — {entity}",
       "description": "{message}\n\nÖffnen Sie das HACA-Panel für Details und verfügbare Korrekturen."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "single": "Einzeln",
+        "restart": "Neu starten",
+        "queued": "Warteschlange",
+        "parallel": "Parallel"
+      }
     }
   }
 }

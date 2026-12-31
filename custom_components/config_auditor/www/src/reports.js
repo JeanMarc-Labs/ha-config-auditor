@@ -145,7 +145,7 @@
                               ${_icon("download-outline", 16)}
                             </button>
                           </div>
-                          <span style="font-size:10px;color:var(--secondary-text-color);">${Math.round(info.size / 1024)} KB</span>
+                          <span style="font-size:10px;color:var(--secondary-text-color);">${this.t('misc.size_kb', { n: Math.round(info.size / 1024) })}</span>
                         </div>
                       `).join('')}
                     </div>
@@ -172,7 +172,7 @@
               <div class="fmt-pills">
                 ${Object.entries(s.formats).map(([ext, info]) => `
                   <div class="fmt-pill">
-                    <span class="fmt-pill-label">${esc(ext.toUpperCase())} · ${Math.round(info.size / 1024)} KB</span>
+                    <span class="fmt-pill-label">${esc(ext.toUpperCase())} · ${this.t('misc.size_kb', { n: Math.round(info.size / 1024) })}</span>
                     <div class="fmt-pill-btns">
                       <button class="view-report-btn" data-name="${esc(info.name)}" style="color:var(--primary-color);">
                         ${_icon("eye-outline", 16)}

@@ -484,11 +484,11 @@ class TestHardcodedText:
     ])
     def test_what_is_not_translated_is_seen(self, find, tmp_path, code, seen):
         (tmp_path / "one.js").write_text(code, encoding="utf-8")
-        found = find(tmp_path)
+        found = find([tmp_path / "one.js"])
         assert len(found) == 1 and seen in found[0], found
 
     @pytest.mark.parametrize("code", [
-        "a = `<b title=\"${this.t('a.b')}\">${this.t('a.c')} ${n} KB &amp; CSV</b>`;",
+        "a = `<b title=\"${this.t('a.b')}\">${this.t('a.c')} ${n} YAML &amp; CSV</b>`;",
         "a = `<code>haca_ignore: anything</code><pre>pip install x</pre><style>.one { color: red; }</style>`;",
         "a = _t('agent.title', 'Agent IA Proactif, activé');",
         "// <b>Un commentaire</b>\n/* <b>Un autre</b> */",
@@ -496,7 +496,41 @@ class TestHardcodedText:
     ])
     def test_the_rest_is_left_alone(self, find, tmp_path, code):
         (tmp_path / "one.js").write_text(code, encoding="utf-8")
-        assert find(tmp_path) == []
+        assert find([tmp_path / "one.js"]) == []
+
+    def test_the_cards_are_read_too(self, find, monkeypatch):
+        import check_hardcoded_text
+
+        read = {path.name for path in check_hardcoded_text.panel_sources()}
+        assert {"haca-dashboard-card.js", "haca-score-card.js", "core.js"} <= read
+        assert not any(name.startswith("haca-panel") for name in read)
+
+    def test_every_sentence_of_the_server_is_translated(self, find):
+        """The error messages of the server were English in the panel until 1.9.1."""
+        from check_hardcoded_text import find_python_sentences
+        assert not find_python_sentences()
+
+    @pytest.mark.parametrize("code, seen", [
+        ('return {"success": False, "error": f"Not found: {name}"}', "Not found"),
+        ('connection.send_error(msg["id"], "gone", "No such entry")', "No such entry"),
+        ('add(message="Unused label")', "Unused label"),
+        ('issue["recommendation"] = (tip or "Delete it") + "."', "Delete it"),
+    ])
+    def test_a_sentence_of_the_server_is_seen(self, find, tmp_path, code, seen):
+        from check_hardcoded_text import find_python_sentences
+
+        (tmp_path / "one.py").write_text(f"def one(name, tip, issue, msg, connection, add):\n    {code}\n", encoding="utf-8")
+        found = find_python_sentences([tmp_path / "one.py"])
+        assert len(found) == 1 and seen in found[0], found
+
+    def test_a_key_or_a_log_line_is_not_a_sentence(self, find, tmp_path):
+        from check_hardcoded_text import find_python_sentences
+
+        (tmp_path / "one.py").write_text(
+            '_LOGGER.error("It went wrong: %s", 1)\n'
+            'one = {"error": "not_found", "message": _ts(hass, "websocket", "gone"), "name": "Two words"}\n',
+            encoding="utf-8")
+        assert find_python_sentences([tmp_path / "one.py"]) == []
 
 
 class TestComplianceMessages:

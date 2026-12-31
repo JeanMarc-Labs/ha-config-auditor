@@ -770,7 +770,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         # ── Post-parallel filtering ───────────────────────────────────────
         # The issue types switched off in the Configuration tab, and the
         # haca_ignore_<type> labels — before the score, the counts and Repairs.
-        from .translation_utils import async_issue_filter
+        from .translation_utils import async_issue_filter, notification_ts
         with timer.stage("ignore labels"):
             _filter = await async_issue_filter(hass, entry.options)
             await issue_ignores.async_prepare_scan()
@@ -861,22 +861,27 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         for item in redundancy_data.get("blueprint_matches", []):
             item["type"] = "redundancy_blueprint_candidate"
             item["fix_available"] = True
-            item["message"] = f"Could be replaced by blueprint: {item.get('blueprint_id', '?')}"
-            item["recommendation"] = "Use AI to create a blueprint and convert this automation"
+            item["message"] = notification_ts(
+                hass, "redundancy", "blueprint_message", name=item.get("blueprint_id", "?")
+            )
+            item["recommendation"] = notification_ts(hass, "redundancy", "blueprint_advice")
             redundancy_issue_list.append(item)
         for item in redundancy_data.get("native_feature_matches", []):
             item["type"] = "redundancy_native_replacement"
             item["fix_available"] = True
-            item["message"] = f"Can be replaced by native HA feature: {item.get('description') or item.get('pattern', '?')}"
-            item["recommendation"] = "Use AI to refactor this automation using the native HA feature"
+            item["message"] = item.get("description") or item.get("pattern", "?")
+            item["recommendation"] = notification_ts(hass, "redundancy", "native_advice")
             redundancy_issue_list.append(item)
         for item in redundancy_data.get("trigger_overlaps", []):
             item["type"] = "redundancy_trigger_overlap"
             item["entity_id"] = item.get("entity_id_a", "")
             item["alias"] = f"{item.get('alias_a', '')} ↔ {item.get('alias_b', '')}"
             item["fix_available"] = False
-            item["message"] = f"Trigger overlap with {item.get('alias_b', '?')}: {item.get('trigger_sig', '?')}"
-            item["recommendation"] = "Review both automations to determine if they conflict or should be merged"
+            item["message"] = notification_ts(
+                hass, "redundancy", "overlap_message",
+                alias=item.get("alias_b", "?"), trigger=item.get("trigger_sig", "?"),
+            )
+            item["recommendation"] = notification_ts(hass, "redundancy", "overlap_advice")
             redundancy_issue_list.append(item)
         tag_haca_ids(redundancy_issue_list, "REDUND")
 
@@ -1066,7 +1071,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         config_entry_id=entry.entry_id,
         identifiers={(DOMAIN, entry.entry_id)},
         name=NAME,
-        manufacturer="Community",
+        manufacturer=NAME,
         model="Config Auditor",
         sw_version=VERSION,
         # Not something one puts in a room.

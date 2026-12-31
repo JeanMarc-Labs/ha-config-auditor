@@ -110,7 +110,7 @@
           this._showToast(this.t('battery.mark_replaced_done'));
         } catch (err) {
           btn.disabled = false;
-          const msg = (err && (err.message || err.code || JSON.stringify(err))) || 'unknown';
+          const msg = (err && (err.message || err.code || JSON.stringify(err))) || this.t('misc.error_unknown');
           this._showToast(this.t('notifications.error') + ': ' + msg, 'error');
         }
       });

@@ -313,15 +313,19 @@ class TestFieldFixOnSplitConfig:
         assert match.entry is not None
         assert Path(match.path).name == "general.yaml"
 
-    def test_miss_says_how_many_files_were_searched(self, tmp_path):
+    def test_miss_names_the_files_that_could_not_be_searched(self, tmp_path, mock_hass_fr, server_texts):
         ws = _ws()
         _write(tmp_path, SPLIT_CONFIG)
         match = ws._find_entry_sync(str(tmp_path), "automation.nope", "Nope")
 
         assert match.entry is None
-        message = ws._entry_not_found_message("automation.nope", "Nope", match)
-        assert f"{len(match.files)} scanned" in message
         assert match.files, "the resolver must report the files it looked at"
+        message = ws._entry_not_found_message(mock_hass_fr, None, "automation.nope", match)
+        assert message.startswith("« automation.nope » est introuvable")
+
+        match.skipped.append(str(tmp_path / "broken.yaml"))
+        message = ws._entry_not_found_message(mock_hass_fr, None, "automation.nope", match)
+        assert "broken.yaml" in message
 
     def test_entry_can_be_dumped_as_a_yaml_snippet(self, tmp_path):
         """ai_suggest_fix feeds the entry to the LLM as YAML text."""

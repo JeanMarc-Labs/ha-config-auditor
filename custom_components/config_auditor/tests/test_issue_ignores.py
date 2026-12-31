@@ -106,7 +106,8 @@ class TestTheKey:
         for alias in ("Kitchen", "Cuisine"):
             analyzer._add_issue(
                 issue_id="x", issue_type="compliance_automation_no_description", severity="low",
-                entity_id=f"automation.{alias}", message="", alias=alias, object_id="17",
+                entity_id=f"automation.{alias}", message_key="automation_no_description",
+                message_params={"alias": alias}, alias=alias, object_id="17",
             )
         first, second = analyzer._issues
         assert _key_of(first, None) == _key_of(second, None)

@@ -226,7 +226,7 @@ class TestGetUnavailableTriggerEntities:
 
 class TestDetectDeprecated:
     @pytest.fixture(autouse=True)
-    def setup(self, tmp_path):
+    def setup(self, tmp_path, server_texts):
         (tmp_path / "automations.yaml").write_text("[]", encoding="utf-8")
         (tmp_path / "scripts.yaml").write_text("{}", encoding="utf-8")
         hass = MockHass(config_dir=str(tmp_path))
