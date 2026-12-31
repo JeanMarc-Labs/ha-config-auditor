@@ -764,8 +764,10 @@ async def _scanned_house(tmp_path, options: dict | None = None):
             ("binary_sensor.door", None, None, "off", {}),
         ):
             domain, name = entity_id.split(".")
+            # Not the name of its device: Home Assistant 2026.12 refuses an area
+            # to an entity that has no name of its own.
             entities.async_get_or_create(
-                domain, "test", entity_id, suggested_object_id=name, original_name=name,
+                domain, "test", entity_id, suggested_object_id=name, original_name=f"{name} entity",
                 device_id=ids[device].partition(":")[2] if device else None)
             entities.async_update_entity(entity_id, area_id=area)
             hass.states.async_set(entity_id, state, attributes)
