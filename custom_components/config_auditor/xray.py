@@ -1,0 +1,241 @@
+"""What the X-ray views show: the reference index, with the house as it is now.
+
+The index gives the structure (``reference_index``). What changes between two
+scans is read when a view is asked for: the issues, which leave the lists as
+soon as they are ignored, the batteries, and what is unavailable. What the
+user excluded from the audit is in the structure, since it can break like the
+rest, and raises no mark.
+
+``XRay`` copies what it needs of Home Assistant when it is made, on the event
+loop. Its two answers walk the whole house: ask for them in the executor.
+
+Plain data only: it goes to the panel as JSON.
+"""
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+from typing import Any
+
+from homeassistant.core import HomeAssistant
+
+from .issue_lists import ISSUE_LISTS
+from .reference_index import (
+    AREA,
+    DEVICE,
+    ENTITY,
+    FLOOR,
+    GROUP,
+    LABEL,
+    TEMPLATE,
+    ReferenceIndex,
+    Use,
+    node_id,
+)
+
+_SEVERITIES = ("low", "medium", "high")
+
+# The issues of a room or of a label are filed under `area.<id>`, `label.<id>`.
+_ISSUE_PREFIXES = {"area": AREA, "label": LABEL}
+
+# What one looks for in a room. An automation, a script or a scene can be put in
+# one, but is not missing one.
+_PLACED = frozenset({ENTITY, GROUP})
+
+
+def _worst(severities: Iterable[str | None]) -> str | None:
+    known = [_SEVERITIES.index(severity) for severity in severities if severity in _SEVERITIES]
+    return _SEVERITIES[max(known)] if known else None
+
+
+def _node_of(issue: Mapping[str, Any]) -> str:
+    """The node an issue is about."""
+    entity_id = issue.get("entity_id") or ""
+    domain, _, key = entity_id.partition(".")
+    return node_id(_ISSUE_PREFIXES[domain], key) if domain in _ISSUE_PREFIXES else entity_id
+
+
+class XRay:
+    """The answers to one request, on the results of the last scan."""
+
+    def __init__(
+        self, hass: HomeAssistant, index: ReferenceIndex, data: Mapping[str, Any], ignored: Any
+    ) -> None:
+        self._index = index
+        self._last_scan = data.get("last_scan")
+        self._lists = {
+            list_key: list(data.get(list_key) or ()) for list_key, _count_key, _code in ISSUE_LISTS
+        }
+        self._unavailable = {
+            state.entity_id for state in hass.states.async_all()
+            if state.state == "unavailable" and state.entity_id not in ignored
+        }
+        self._batteries = {
+            battery["entity_id"]: battery.get("severity")
+            for battery in data.get("battery_list") or ()
+        }
+        # Without the Compliance tab, as the score and the history: a missing
+        # icon would put a mark on most of the house.
+        self._issues: dict[str, list[str | None]] = {}
+        for list_key, issues in self._lists.items():
+            if list_key != "compliance_issue_list":
+                for issue in issues:
+                    self._issues.setdefault(_node_of(issue), []).append(issue.get("severity"))
+
+    # ── The house ────────────────────────────────────────────────────────
+
+    def overview(self) -> dict[str, Any]:
+        """Floors, rooms and devices, each with its state.
+
+        The highest floor first, those without a level last; the rooms in the
+        order Home Assistant keeps, the one the user can choose.
+        """
+        index = self._index
+        floors = sorted(
+            index.of_type(FLOOR),
+            key=lambda floor: (floor.level is None, -(floor.level or 0)),
+        )
+        areas = [area for area in index.of_type(AREA) if not area.missing]
+        return {
+            "ready": True,
+            "last_scan": self._last_scan,
+            "sources_failed": index.sources_failed,
+            "sources_excluded": index.sources_excluded,
+            "floors": [
+                {
+                    **self._describe(floor.id), "level": floor.level, "icon": floor.icon,
+                    "areas": index.contents(floor.id)["areas"],
+                    "state": self._state_inside(floor.id),
+                }
+                for floor in floors if not floor.missing
+            ],
+            "areas": [
+                {
+                    **self._describe(area.id), "icon": area.icon,
+                    "floor": index.floor_of(area.id),
+                    **self._pills(area.id),
+                    "state": self._state_inside(area.id),
+                }
+                for area in areas
+            ],
+            "unassigned": self._unassigned(),
+        }
+
+    def _pills(self, area_id: str) -> dict[str, Any]:
+        inside = self._index.contents(area_id)
+        shown = {
+            entity for device in inside["devices"] for entity in self._index.contents(device)["entities"]
+        }
+        return self._devices_and_others(
+            inside["devices"], [entity for entity in inside["entities"] if entity not in shown]
+        )
+
+    def _unassigned(self) -> dict[str, Any]:
+        index = self._index
+        devices = [
+            node.id for node in index.of_type(DEVICE)
+            if not node.missing and index.area_of(node.id) is None
+        ]
+        others = [
+            node.id for node in index.nodes.values()
+            if node.type in _PLACED and not node.missing
+            and index.device_of(node.id) is None and index.area_of(node.id) is None
+        ]
+        return self._devices_and_others(devices, others)
+
+    def _devices_and_others(self, devices: list[str], others: list[str]) -> dict[str, Any]:
+        """The devices by name, and the entities without one taken together."""
+        pills = [
+            {
+                **self._describe(device),
+                "state": self._state([device, *self._index.contents(device)["entities"]]),
+            }
+            for device in devices
+        ]
+        return {
+            "devices": sorted(pills, key=lambda pill: (pill["name"].casefold(), pill["id"])),
+            "others": {"state": self._state(others)} if others else None,
+        }
+
+    # ── One object ───────────────────────────────────────────────────────
+
+    def node(self, key: str) -> dict[str, Any] | None:
+        """Everything about one object, or None if the index does not have it."""
+        index = self._index
+        if index.get(key) is None:
+            return None
+        inside = index.contents(key)
+        impact = index.impact_if_removed(key)
+        own = {key, *(inside["entities"] if index.nodes[key].type == DEVICE else ())}
+        device, area, floor = index.device_of(key), index.area_of(key), index.floor_of(key)
+        return {
+            "node": {
+                **self._describe(key),
+                "device": self._describe(device) if device else None,
+                "area": self._describe(area) if area else None,
+                "floor": self._describe(floor) if floor else None,
+                "labels": [self._describe(label) for label in index.labels_of(key)],
+            },
+            "state": self._state_inside(key),
+            "contents": {
+                kind: [self._describe(one) for one in found] for kind, found in inside.items()
+            },
+            "who_uses": self._uses(index.who_uses(key)),
+            "reaches": self._uses(index.what_it_reaches(key)),
+            "issues": [
+                {**issue, "issue_list": list_key}
+                for list_key, issues in self._lists.items()
+                for issue in issues
+                if _node_of(issue) in own
+            ],
+            "impact": {
+                "removed": [self._describe(one) for one in impact.removed],
+                "breaks": self._uses(impact.breaks, certainty=True),
+                "goes_on": self._uses(impact.goes_on),
+            },
+            "sources_failed": index.sources_failed,
+            "sources_excluded": index.sources_excluded,
+        }
+
+    def _uses(self, uses: list[Use], *, certainty: bool = False) -> list[dict[str, Any]]:
+        lines = []
+        for use in uses:
+            line = {**self._describe(use.node_id), "kind": use.kind, "strength": use.strength}
+            if certainty:
+                line["certainty"] = "probable" if use.strength == TEMPLATE else "sure"
+            if use.via:
+                line["via"] = self._describe(use.via)
+            if use.through:
+                line["through"] = self._describe(use.through)
+            lines.append(line)
+        return lines
+
+    # ── Pieces ───────────────────────────────────────────────────────────
+
+    def _describe(self, key: str) -> dict[str, Any]:
+        node = self._index.nodes[key]
+        described: dict[str, Any] = {"id": node.id, "type": node.type, "name": node.name}
+        for flag in ("missing", "disabled", "service"):
+            if getattr(node, flag):
+                described[flag] = True
+        return described
+
+    def _state_inside(self, key: str) -> dict[str, Any]:
+        """The state of an object and of all it holds, each counted once."""
+        inside = self._index.contents(key)
+        return self._state([key, *inside["areas"], *inside["devices"], *inside["entities"]])
+
+    def _state(self, keys: Iterable[str]) -> dict[str, Any]:
+        keys = dict.fromkeys(keys)
+        nodes = self._index.nodes
+        # An entity id has no colon, unlike the id of any other node.
+        entities = [
+            key for key in keys if ":" not in key and not nodes[key].disabled and not nodes[key].missing
+        ]
+        severities = [severity for key in keys for severity in self._issues.get(key, ())]
+        return {
+            "entities": len(entities),
+            "issues": len(severities),
+            "severity": _worst(severities),
+            "unavailable": sum(entity in self._unavailable for entity in entities),
+            "battery": _worst(self._batteries.get(entity) for entity in entities),
+        }

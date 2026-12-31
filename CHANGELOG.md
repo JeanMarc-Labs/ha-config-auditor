@@ -5,6 +5,17 @@ All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 Versioning: [Semantic Versioning](https://semver.org/)
 ---
+## [1.9.1] — 2026-12-31 — H.A.C.A knows what uses what
+
+### Added
+
+- **H.A.C.A now knows what uses each object, and what breaks if it goes** — every scan links the automations, scripts, scenes, groups, blueprints and dashboards to the entities, devices, areas, floors and labels they refer to, down to the templates and the inputs of a blueprint. Nothing shows on screen yet: the X-ray tab will read it.
+
+### Fixed
+
+- **Downloading the diagnostics always failed** — H.A.C.A looked for the version of Home Assistant where it is not. For the same reason, the MCP tool `ha_get_system_health` gave it as *unknown*.
+
+---
 ## [1.9.0] — 2026-12-30 — One precise issue can be ignored, with a reason and an end date, one page shows everything H.A.C.A ignores, and the panel says where to start
 
 ### Added

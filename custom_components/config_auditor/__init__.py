@@ -43,6 +43,7 @@ from .automation_analyzer import AutomationAnalyzer
 from .entity_analyzer import EntityAnalyzer
 from .battery_monitor import BatteryMonitor
 from .dependency_mapper import DependencyMapper
+from .reference_index import CONFIG_SOURCES, async_refresh_index
 from .performance_analyzer import PerformanceAnalyzer
 from .security_analyzer import SecurityAnalyzer
 from .dashboard_analyzer import DashboardAnalyzer
@@ -658,11 +659,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
         # analyze_all() fills the analyzer's own issue lists, read back below;
         # its return value is not needed here.
+        configs_incomplete: tuple[str, ...] = ()
         try:
             if "automations" not in excluded:
                 with timer.stage("automations"):
                     await automation_analyzer.analyze_all()
         except Exception as _auto_err:
+            configs_incomplete = CONFIG_SOURCES
             _LOGGER.error(
                 "HACA: automation_analyzer.analyze_all() CRASHED — %s",
                 _auto_err, exc_info=True,
@@ -953,6 +956,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         except Exception as dep_err:
             _LOGGER.error("Dependency mapper error: %s", dep_err)
 
+        # What uses what, for the X-ray views. From what was read above.
+        with timer.stage("reference index"):
+            reference_index = await async_refresh_index(
+                hass,
+                (coordinator.data or {}).get("reference_index"),
+                automation_analyzer=automation_analyzer,
+                entity_analyzer=entity_analyzer,
+                dashboard_analyzer=dashboard_analyzer,
+                excluded=excluded,
+                incomplete=configs_incomplete,
+            )
+
         await timer.stop_loop_probe()
         timer.log()
 
@@ -985,6 +1000,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 for b in battery_list if b["severity"] is not None
             ],
             "dependency_graph": dependency_graph,
+            "reference_index": reference_index,
             # ── v1.5.0 ────────────────────────────────────────────────────
             "battery_predictions": battery_predictions,
             "battery_predictions_count": len(battery_predictions),
@@ -1128,6 +1144,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         "battery_count": 0,
         "battery_alerts": 0,
         "dependency_graph": {"nodes": [], "edges": []},
+        # None until the first scan.
+        "reference_index": None,
         "battery_predictions": [],
         "battery_predictions_count": 0,
         "battery_alert_7d": 0,

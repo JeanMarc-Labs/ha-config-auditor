@@ -230,6 +230,7 @@ class CoordinatorData(TypedDict, total=False):
     battery_count:         int
     battery_alerts:        int
     dependency_graph:      dict[str, Any]
+    reference_index:       Any  # reference_index.ReferenceIndex, None until the first scan
     recorder_orphans:      list[dict[str, Any]]
     recorder_orphan_count: int
     recorder_wasted_mb:    float
