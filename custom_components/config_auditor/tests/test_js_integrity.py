@@ -557,3 +557,17 @@ class TestComplianceMessages:
             capture_output=True, text=True, encoding="utf-8", timeout=30, check=False)
         assert done.returncode == 0, done.stderr
         assert json.loads(done.stdout) == ["'Pump' has no area", "From the server"]
+
+
+class TestNothingIsCutInSilence:
+    """The tab bar slid sideways with its scroll bar hidden: with one tab more, *Configuration* was cut on every screen."""
+
+    def test_no_scroll_bar_is_hidden(self):
+        hidden = re.compile(r"scrollbar-width:\s*none|::-webkit-scrollbar\s*\{\s*display:\s*none")
+        assert [path.name for path in SRC.glob("*.js") if hidden.search(path.read_text(encoding="utf-8"))] == []
+
+    @pytest.mark.parametrize(("rule", "wraps"), [
+        (".tabs", "flex-wrap: wrap"), (".subtabs", "flex-wrap: wrap"), (".stat-label", "overflow-wrap: anywhere")])
+    def test_what_does_not_fit_goes_to_the_next_line(self, rule, wraps):
+        styles = (SRC / "core.js").read_text(encoding="utf-8")
+        assert wraps in re.search(rf"^ +{re.escape(rule)} \{{([^}}]*)\}}", styles, re.M).group(1)

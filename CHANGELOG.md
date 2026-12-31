@@ -22,6 +22,9 @@ Versioning: [Semantic Versioning](https://semver.org/)
 
 ### Fixed
 
+- **The *Configuration* tab was cut, even on a large screen** — the tab bar slid sideways with nothing to show it, and the new *X-ray* tab made it too long in almost every language. It now goes on to a second line when there is no room, as do the sub-tabs of *Issues*, whose names are no longer shortened.
+- **The title of some counters touched their icon, or pushed it out of the frame** — *Automatisations* in French, *Производительность* in Russian.
+- **Nine icons of the panel showed another drawing than their own** — *Redundancy* had an exclamation mark, for instance.
 - **The graph moved more and more slowly, and part of it ended up off the screen** — on a configuration of 47 objects it fell from 32 to 9 frames per second within six seconds; it now stays at 60. *Fit view* now really shows all of it, and a click no longer sets the objects moving.
 - **What an automation reaches through a floor, or through a label put on an area, was taken for unused** — helpers could be reported as such, and unavailable entities got a lower severity. Conversely, hidden, configuration and diagnostic entities no longer count as used when only their area, device or label is targeted, since Home Assistant leaves them out. The score may move a little.
 - **The integrations that come with Home Assistant had no version in the *Integrations* tab** — they now show that of Home Assistant.

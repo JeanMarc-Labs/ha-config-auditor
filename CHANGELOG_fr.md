@@ -22,6 +22,9 @@ Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 
 ### Corrigé
 
+- **L'onglet *Configuration* était coupé, même sur grand écran** — la barre d'onglets glissait sans que rien ne le montre, et le nouvel onglet *Radiographie* l'a rendue trop longue dans presque toutes les langues. Elle passe désormais à la ligne quand la place manque, tout comme les sous-onglets de *Problèmes*, dont les noms ne sont plus abrégés.
+- **Le titre de certains compteurs touchait leur icône, ou la poussait hors du cadre** — *Automatisations* en français, *Производительность* en russe.
+- **Neuf icônes du panel montraient un autre dessin que le leur** — *Redondances* avait un point d'exclamation, par exemple.
 - **Le graphe bougeait de plus en plus lentement, et une partie finissait hors de l'écran** — sur une configuration de 47 objets, il passait de 32 à 9 images par seconde en six secondes ; il reste désormais à 60. *Ajuster la vue* le montre maintenant en entier, et un clic ne remet plus les objets en mouvement.
 - **Ce qu'une automatisation atteint par un étage, ou par un label posé sur une pièce, passait pour inutilisé** — des helpers pouvaient être signalés comme tels, et des entités indisponibles recevaient une gravité trop basse. À l'inverse, les entités masquées, de configuration ou de diagnostic ne comptent plus comme utilisées quand seuls leur pièce, leur appareil ou leur label sont visés, puisque Home Assistant les laisse de côté. Le score peut bouger un peu.
 - **Les intégrations fournies avec Home Assistant n'avaient pas de version dans l'onglet *Intégrations*** — elles affichent désormais celle de Home Assistant.
