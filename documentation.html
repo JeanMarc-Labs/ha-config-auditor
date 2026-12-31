@@ -471,6 +471,12 @@ hr { border: none; border-top: 1px solid var(--line); margin: 2rem 0; }
     <button class="nav-item" onclick="nav('script-graph')">
       <span data-fr="📜 Graphe de scripts" data-en="📜 Script Graph">📜 Graphe de scripts</span>
     </button>
+    <button class="nav-item" onclick="nav('xray')">
+      <span data-fr="🩺 Radiographie" data-en="🩺 X-ray">🩺 Radiographie</span>
+    </button>
+    <button class="nav-sub" onclick="nav('replace-device')">
+      <span data-fr="🔁 Remplacer un appareil" data-en="🔁 Replacing a device">🔁 Remplacer un appareil</span>
+    </button>
     <button class="nav-item" onclick="nav('dep-graph')">
       <span data-fr="🗂️ Graphe de dépendances" data-en="🗂️ Dependency Graph">🗂️ Graphe de dépendances</span>
     </button>
@@ -558,7 +564,9 @@ hr { border: none; border-top: 1px solid var(--line); margin: 2rem 0; }
       <div class="feat-card"><div class="feat-icon">🧩</div><h3>Helpers</h3><p>Onglet dédié avec sous-onglets par type et détection des helpers jamais utilisés.</p></div>
       <div class="feat-card"><div class="feat-icon">💬</div><h3>Chat IA</h3><p>Assistant conversationnel avec accès aux 61 outils MCP. Exécute les tâches complexes en plusieurs étapes.</p></div>
       <div class="feat-card"><div class="feat-icon">🔗</div><h3>Serveur MCP (61 outils)</h3><p>Protocole MCP intégré pour 12 agents IA : Claude Desktop, Cursor, VS Code, n8n et plus.</p></div>
-      <div class="feat-card new"><div class="feat-icon">🗂️</div><h3>Graphe — sidebar relations <small style="font-size:.6rem;background:rgba(167,139,250,.15);color:var(--purple);padding:1px 6px;border-radius:99px;">v1.5.2</small></h3><p>Clic sur un nœud → sidebar "Utilisé par / Utilise" avec navigation cliquable. Exports CSV et Markdown par nœud ou graphe complet.</p></div>
+      <div class="feat-card new"><div class="feat-icon">🩺</div><h3>Radiographie <small style="font-size:.6rem;background:rgba(167,139,250,.15);color:var(--purple);padding:1px 6px;border-radius:99px;">v1.9.1</small></h3><p>La maison pièce par pièce, avec ses problèmes dessus. Pour chaque objet : ce qui l'utilise, et ce qui casse sans lui.</p></div>
+      <div class="feat-card new"><div class="feat-icon">🔁</div><h3>Remplacer un appareil <small style="font-size:.6rem;background:rgba(167,139,250,.15);color:var(--purple);padding:1px 6px;border-radius:99px;">v1.9.1</small></h3><p>Un nouvel appareil prend la place d'un ancien : noms, automatisations, tableaux de bord et historique. Aperçu avant, annulation après.</p></div>
+      <div class="feat-card new"><div class="feat-icon">🗂️</div><h3>Graphe de dépendances <small style="font-size:.6rem;background:rgba(167,139,250,.15);color:var(--purple);padding:1px 6px;border-radius:99px;">v1.9.1</small></h3><p>Fonctionne sans Internet. Un clic ouvre la fiche de l'objet. Exports CSV et Markdown.</p></div>
       <div class="feat-card"><div class="feat-icon">🗺️</div><h3>Complexité des zones</h3><p>Heatmap interactive par zone. Score composite. Suggestions automatiques de fusion et découpage.</p></div>
       <div class="feat-card"><div class="feat-icon">🔄</div><h3>Redondances</h3><p>Chevauchements logiques, candidates blueprint (≥3 identiques), remplaçables par des fonctionnalités HA natives.</p></div>
       <div class="feat-card"><div class="feat-icon">🛡️</div><h3>Sécurité renforcée <small style="font-size:.6rem;background:rgba(167,139,250,.15);color:var(--purple);padding:1px 6px;border-radius:99px;">v1.5.2</small></h3><p>@require_admin sur 18 handlers destructifs. Écritures YAML atomiques. Protection path traversal.</p></div>
@@ -601,7 +609,9 @@ hr { border: none; border-top: 1px solid var(--line); margin: 2rem 0; }
       <div class="feat-card"><div class="feat-icon">🧩</div><h3>Helpers</h3><p>Dedicated tab with per-type sub-tabs and unused helper detection.</p></div>
       <div class="feat-card"><div class="feat-icon">💬</div><h3>AI Chat</h3><p>Conversational assistant with access to 61 MCP tools. Executes complex tasks in multiple steps.</p></div>
       <div class="feat-card"><div class="feat-icon">🔗</div><h3>MCP Server (61 tools)</h3><p>Built-in MCP for 12 AI agents: Claude Desktop, Cursor, VS Code, n8n and more.</p></div>
-      <div class="feat-card new"><div class="feat-icon">🗂️</div><h3>Graph — relationship sidebar <small style="font-size:.6rem;background:rgba(167,139,250,.15);color:var(--purple);padding:1px 6px;border-radius:99px;">v1.5.2</small></h3><p>Click a node → "Used by / Uses" sidebar with clickable navigation. CSV and Markdown exports per node or full graph.</p></div>
+      <div class="feat-card new"><div class="feat-icon">🩺</div><h3>X-ray <small style="font-size:.6rem;background:rgba(167,139,250,.15);color:var(--purple);padding:1px 6px;border-radius:99px;">v1.9.1</small></h3><p>The house area by area, with its issues on it. For any object: what uses it, and what breaks without it.</p></div>
+      <div class="feat-card new"><div class="feat-icon">🔁</div><h3>Replacing a device <small style="font-size:.6rem;background:rgba(167,139,250,.15);color:var(--purple);padding:1px 6px;border-radius:99px;">v1.9.1</small></h3><p>A new device takes the place of an old one: names, automations, dashboards and history. Preview first, undo afterwards.</p></div>
+      <div class="feat-card new"><div class="feat-icon">🗂️</div><h3>Dependency graph <small style="font-size:.6rem;background:rgba(167,139,250,.15);color:var(--purple);padding:1px 6px;border-radius:99px;">v1.9.1</small></h3><p>Works without the Internet. A click opens the sheet of the object. CSV and Markdown exports.</p></div>
       <div class="feat-card"><div class="feat-icon">🗺️</div><h3>Area Complexity</h3><p>Interactive per-area heatmap. Composite score. Auto merge/split suggestions.</p></div>
       <div class="feat-card"><div class="feat-icon">🔄</div><h3>Redundancies</h3><p>Logical overlaps, blueprint candidates (≥3 identical), replaceable by native HA features.</p></div>
       <div class="feat-card"><div class="feat-icon">🛡️</div><h3>Security hardening <small style="font-size:.6rem;background:rgba(167,139,250,.15);color:var(--purple);padding:1px 6px;border-radius:99px;">v1.5.2</small></h3><p>@require_admin on 18 destructive handlers. Atomic YAML writes. Path traversal protection.</p></div>
@@ -1342,57 +1352,203 @@ Penalties:  HIGH → −5  |  MEDIUM → −2  |  LOW → −1</pre></div>
 </div>
 
 <!-- ════════════════════════════════════════
+     PAGE: X-RAY
+════════════════════════════════════════ -->
+<div id="page-xray" class="page">
+<div class="doc-section">
+  <div class="fr-content">
+    <span class="page-tag">Utilisation · v1.9.1</span>
+    <h1>Radiographie</h1>
+    <p class="lead">La maison étage par étage et pièce par pièce, avec ses problèmes dessus. Pour chaque objet : ce qui l'utilise, et ce qui casse sans lui.</p>
+    <h2>La maison</h2>
+    <p>Une pastille par appareil, avec ses problèmes, ce qui y est indisponible et une pile faible. Les appareils sans pièce sont réunis en bas, à part des services (météo, comptes en ligne…), qui n'en ont pas besoin.</p>
+    <ul>
+      <li><strong>Filtres</strong> — tous, ceux qui ont des problèmes, ceux qui ont une batterie (avec son niveau), ceux qui n'ont pas de pièce</li>
+      <li><strong>Recherche</strong> — la touche <code>/</code> y mène</li>
+      <li><strong>Maison / Liste</strong> — la même maison dessinée, ou sous forme d'arbre : étage, pièce, appareil, entités</li>
+      <li><strong>Clavier</strong> — dans la liste, les flèches parcourent et déplient, Entrée ouvre la fiche</li>
+    </ul>
+    <h2>La fiche d'un objet</h2>
+    <p>Un clic sur un appareil ou une pièce l'ouvre, de même que le bouton <strong>Radiographie</strong> d'une anomalie. Elle montre aussi les anomalies de l'objet, avec leurs boutons habituels, et s'exporte en CSV ou en Markdown.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Rubrique</th><th>Ce qu'elle dit</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Utilisé par</strong> / <strong>Utilise</strong></td><td>Les automatisations, scripts, scènes, groupes, blueprints et tableaux de bord liés à l'objet, et ce dont il dépend lui-même. <em>Probable</em> signale un lien lu dans un template</td></tr>
+        <tr><td><strong>Ce qui casse sans cet objet</strong></td><td>Ce qui nomme l'objet, ou une de ses entités : la référence ne mènerait plus à rien</td></tr>
+        <tr><td><strong>Ce qui continue sans cet objet</strong></td><td>Ce qui l'atteint par une pièce, un étage, un label ou un groupe, et continue avec le reste</td></tr>
+      </tbody>
+    </table></div>
+    <div class="adm adm-warning"><span class="adm-icon">⚠️</span><div class="adm-body"><div class="adm-title">Avant de supprimer</div>Les liens sont ceux du dernier scan, lus dans Home Assistant seulement. H.A.C.A ne voit pas ce qu'utilisent Node-RED ou AppDaemon : vérifiez-y aussi.</div></div>
+  </div>
+  <div class="en-content" style="display:none">
+    <span class="page-tag">Usage · v1.9.1</span>
+    <h1>X-ray</h1>
+    <p class="lead">The house floor by floor and area by area, with its issues on it. For any object: what uses it, and what breaks without it.</p>
+    <h2>The house</h2>
+    <p>One pill per device, with its issues, what is unavailable in it and a low battery. The devices without an area are gathered at the bottom, apart from the services (weather, online accounts…), which need none.</p>
+    <ul>
+      <li><strong>Filters</strong> — all, those with issues, those with a battery (with its level), those without an area</li>
+      <li><strong>Search</strong> — press <code>/</code></li>
+      <li><strong>House / List</strong> — the same house drawn, or as a tree: floor, area, device, entities</li>
+      <li><strong>Keyboard</strong> — in the list, the arrows go through it and open it, Enter opens the sheet</li>
+    </ul>
+    <h2>The sheet of an object</h2>
+    <p>A click on a device or an area opens it, as does the <strong>X-ray</strong> button of an issue. It also shows the issues of the object, with their usual buttons, and can be exported as CSV or Markdown.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Section</th><th>What it says</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Used by</strong> / <strong>Uses</strong></td><td>The automations, scripts, scenes, groups, blueprints and dashboards linked to the object, and what it relies on itself. <em>Probable</em> marks a link read in a template</td></tr>
+        <tr><td><strong>What breaks without it</strong></td><td>What names the object, or one of its entities: the reference would point to nothing</td></tr>
+        <tr><td><strong>What works on without it</strong></td><td>What reaches it through an area, a floor, a label or a group, and goes on with the rest</td></tr>
+      </tbody>
+    </table></div>
+    <div class="adm adm-warning"><span class="adm-icon">⚠️</span><div class="adm-body"><div class="adm-title">Before you delete something</div>The links are those of the last scan, read in Home Assistant only. H.A.C.A does not see what Node-RED or AppDaemon uses: check there too.</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE: REPLACE A DEVICE
+════════════════════════════════════════ -->
+<div id="page-replace-device" class="page">
+<div class="doc-section">
+  <div class="fr-content">
+    <span class="page-tag">Utilisation · v1.9.1</span>
+    <h1>Remplacer un appareil</h1>
+    <p class="lead">Un appareil en panne, ou qui laisse la place à un autre modèle : H.A.C.A donne sa place au nouveau, et les automatisations, les tableaux de bord, les helpers et l'historique continuent.</p>
+    <div class="adm adm-warning"><span class="adm-icon">⚠️</span><div class="adm-body"><div class="adm-title">Avant de commencer</div>Ajoutez d'abord le nouvel appareil à Home Assistant, et <strong>ne supprimez pas l'ancien</strong> : sans lui, le remplacement ne peut plus être annulé.</div></div>
+    <h2>Les quatre étapes</h2>
+    <p>Onglet <strong>Radiographie</strong> → fiche de l'ancien appareil → <strong>Remplacer cet appareil</strong>.</p>
+    <ol>
+      <li><strong>Choisissez le nouvel appareil.</strong> Seuls ceux qui font la même chose sont proposés, les plus récents et ceux que rien n'utilise en premier.</li>
+      <li><strong>Vérifiez les paires</strong> : quelle nouvelle entité prend la place de quelle ancienne.</li>
+      <li><strong>Lisez l'aperçu</strong> : chaque modification, fichier par fichier et tableau de bord par tableau de bord, et ce qui reste à faire à la main. Rien n'est encore écrit.</li>
+      <li><strong>Appliquez.</strong></li>
+    </ol>
+    <h2>Ce qui se passe</h2>
+    <ul>
+      <li>Chaque nouvelle entité prend l'<code>entity_id</code> de l'ancienne et continue son historique. L'ancienne reçoit un <code>entity_id</code> terminé par <code>_old</code>.</li>
+      <li>Le nouvel appareil prend le nom, la pièce et les labels de l'ancien, sauf ce que vous lui avez déjà donné.</li>
+      <li>Dans les automatisations, les blocs qui nomment l'appareil lui-même sont réécrits pour nommer l'entité quand il y en a une.</li>
+      <li>Les automatisations que ces entités déclenchent sont éteintes le temps de l'échange, puis rallumées.</li>
+      <li>C'est tout ou rien : si Home Assistant devait refuser une seule modification, rien n'est écrit.</li>
+    </ul>
+    <h2>Annuler</h2>
+    <p>Onglet <strong>Sauvegardes</strong> → <em>Appareils remplacés</em>. Les dix derniers remplacements y sont. L'annulation est refusée si l'ancien appareil a été supprimé, ou si un fichier ou un tableau de bord modifié par le remplacement a changé depuis.</p>
+    <h2>Sous forme d'actions</h2>
+    <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-lang">yaml</span></div>
+    <pre><span class="c-cm"># Simulé, sauf si dry_run vaut false</span>
+<span class="c-key">action</span>: <span class="c-str">config_auditor.replace_device</span>
+<span class="c-key">data</span>:
+  <span class="c-key">old_device</span>: <span class="c-str">"&lt;id de l'appareil&gt;"</span>
+  <span class="c-key">new_device</span>: <span class="c-str">"&lt;id de l'appareil&gt;"</span>
+  <span class="c-key">dry_run</span>: <span class="c-kw">false</span>
+<span class="c-key">response_variable</span>: <span class="c-str">remplacement</span>
+
+<span class="c-cm"># Annuler, avec le replacement_id renvoyé par l'action ci-dessus</span>
+<span class="c-key">action</span>: <span class="c-str">config_auditor.undo_replace_device</span>
+<span class="c-key">data</span>:
+  <span class="c-key">replacement_id</span>: <span class="c-str">"20261231_101500"</span>
+<span class="c-key">response_variable</span>: <span class="c-str">annulation</span></pre></div>
+    <p>L'outil MCP <code>haca_replace_device</code> donne aux agents IA l'aperçu seulement.</p>
+  </div>
+  <div class="en-content" style="display:none">
+    <span class="page-tag">Usage · v1.9.1</span>
+    <h1>Replacing a Device</h1>
+    <p class="lead">When a device breaks down, or gives way to another model, H.A.C.A gives its place to the new one: automations, dashboards, helpers and history carry on.</p>
+    <div class="adm adm-warning"><span class="adm-icon">⚠️</span><div class="adm-body"><div class="adm-title">Before you start</div>Add the new device to Home Assistant first, and <strong>do not delete the old one</strong>: without it, the replacement can no longer be undone.</div></div>
+    <h2>The four steps</h2>
+    <p><strong>X-ray</strong> tab → sheet of the old device → <strong>Replace this device</strong>.</p>
+    <ol>
+      <li><strong>Choose the new device.</strong> Only those that do the same thing are offered, the newest and the unused ones first.</li>
+      <li><strong>Check the pairs</strong>: which new entity takes the place of which old one.</li>
+      <li><strong>Read the preview</strong>: every change, file by file and dashboard by dashboard, and what is left for you to do by hand. Nothing is written yet.</li>
+      <li><strong>Apply.</strong></li>
+    </ol>
+    <h2>What it does</h2>
+    <ul>
+      <li>Each new entity takes the <code>entity_id</code> of the old one and continues its history. The old one gets an <code>entity_id</code> ending in <code>_old</code>.</li>
+      <li>The new device takes the name, the area and the labels of the old one, except for what you have already given it.</li>
+      <li>In automations, the blocks that name the device itself are rewritten to name the entity when there is one.</li>
+      <li>The automations started by these entities are turned off for the moment of the exchange, then on again.</li>
+      <li>It is all or nothing: if Home Assistant would reject a single change, nothing is written.</li>
+    </ul>
+    <h2>Undo</h2>
+    <p><strong>Backups</strong> tab → <em>Replaced devices</em>. The last ten replacements are there. Undoing one is refused once the old device has been deleted, or once a file or a dashboard it changed has been edited since.</p>
+    <h2>As actions</h2>
+    <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-lang">yaml</span></div>
+    <pre><span class="c-cm"># Simulated unless dry_run is false</span>
+<span class="c-key">action</span>: <span class="c-str">config_auditor.replace_device</span>
+<span class="c-key">data</span>:
+  <span class="c-key">old_device</span>: <span class="c-str">"&lt;device id&gt;"</span>
+  <span class="c-key">new_device</span>: <span class="c-str">"&lt;device id&gt;"</span>
+  <span class="c-key">dry_run</span>: <span class="c-kw">false</span>
+<span class="c-key">response_variable</span>: <span class="c-str">replacement</span>
+
+<span class="c-cm"># Undo, with the replacement_id the action above returned</span>
+<span class="c-key">action</span>: <span class="c-str">config_auditor.undo_replace_device</span>
+<span class="c-key">data</span>:
+  <span class="c-key">replacement_id</span>: <span class="c-str">"20261231_101500"</span>
+<span class="c-key">response_variable</span>: <span class="c-str">undone</span></pre></div>
+    <p>The <code>haca_replace_device</code> MCP tool gives AI agents the preview only.</p>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
      PAGE: DEPENDENCY GRAPH
 ════════════════════════════════════════ -->
 <div id="page-dep-graph" class="page">
 <div class="doc-section">
   <div class="fr-content">
-    <span class="page-tag">Utilisation · v1.5.2</span>
+    <span class="page-tag">Utilisation · v1.9.1</span>
     <h1>Graphe de dépendances</h1>
-    <p class="lead">Visualisation D3.js force-directed de toutes les dépendances entre entités, automations, scripts et scènes.</p>
-
-    <div class="adm adm-new">
-      <span class="adm-icon">✨</span>
-      <div class="adm-body">
-        <div class="adm-title">Nouveau v1.5.2 — Sidebar de relations</div>
-        Cliquer sur un nœud ouvre maintenant une sidebar avec les sections <strong>Utilisé par</strong> et <strong>Utilise</strong> — chaque item est cliquable pour naviguer directement vers ce nœud dans le graphe. Les données sont sauvegardées localement pour rester disponibles même après un refresh du graphe.
-      </div>
-    </div>
-
+    <p class="lead">Un graphe animé de ce qui est relié à quoi : automatisations, scripts, scènes, blueprints, entités et appareils. Il fonctionne sans Internet.</p>
+    <div class="adm adm-new"><span class="adm-icon">✨</span><div class="adm-body"><div class="adm-title">Nouveau v1.9.1 — La fiche au clic</div>Un clic sur un nœud ouvre la même fiche que dans la <strong>Radiographie</strong> : ce qui l'utilise, ce qu'il utilise, ses anomalies et ce qui casse sans lui. Elle remplace l'ancienne sidebar.</div></div>
+    <h2>Quels liens sont dessinés</h2>
+    <p>Ceux qui sont écrits par leur nom. Ceux qui passent par une pièce, un étage, un label, un template ou un tableau de bord sont dans la fiche.</p>
     <h2>Exports disponibles</h2>
     <div class="table-wrap"><table>
       <thead><tr><th>Export</th><th>Contenu</th><th>Disponible dans</th></tr></thead>
       <tbody>
-        <tr><td>CSV par nœud</td><td>Relations d'un nœud sélectionné (colonnes : entity_id, label, type, relationship, direction)</td><td>Sidebar (clic sur un nœud)</td></tr>
-        <tr><td>Markdown par nœud</td><td>Rapport structuré du nœud avec ses relations "← Utilisé par" / "→ Utilise"</td><td>Sidebar (clic sur un nœud)</td></tr>
-        <tr><td>CSV graphe complet</td><td>Toutes les relations du graphe</td><td>Toolbar</td></tr>
-        <tr><td>Markdown graphe complet</td><td>Nœuds groupés par type avec détection des orphelins</td><td>Toolbar</td></tr>
+        <tr><td>CSV, Markdown</td><td>Les relations de tout le graphe</td><td>La barre du graphe</td></tr>
+        <tr><td>CSV, Markdown</td><td>Les relations d'un seul objet</td><td>En bas de sa fiche</td></tr>
+        <tr><td>SVG, PNG</td><td>L'image du graphe</td><td>La barre du graphe</td></tr>
       </tbody>
     </table></div>
-
     <h2>Navigation dans le graphe</h2>
     <ul>
       <li><strong>Zoom</strong> — molette de la souris ou pinch sur mobile</li>
       <li><strong>Déplacer</strong> — clic + drag sur le fond</li>
-      <li><strong>Nœud</strong> — clic pour ouvrir la sidebar de relations</li>
+      <li><strong>Nœud</strong> — clic pour ouvrir sa fiche</li>
+      <li><strong>Ajuster la vue</strong> — montre le graphe en entier</li>
       <li><strong>Filtres</strong> — barre de filtres en haut pour afficher uniquement certains types de nœuds</li>
     </ul>
   </div>
   <div class="en-content" style="display:none">
-    <span class="page-tag">Usage · v1.5.2</span>
+    <span class="page-tag">Usage · v1.9.1</span>
     <h1>Dependency Graph</h1>
-    <p class="lead">D3.js force-directed visualization of all dependencies between entities, automations, scripts and scenes.</p>
-    <div class="adm adm-new"><span class="adm-icon">✨</span><div class="adm-body"><div class="adm-title">New v1.5.2 — Relationship sidebar</div>Clicking a node now opens a sidebar with <strong>Used by</strong> and <strong>Uses</strong> sections — each item is clickable to navigate to that node. Data is saved locally and survives graph refreshes.</div></div>
+    <p class="lead">An animated graph of what is linked to what: automations, scripts, scenes, blueprints, entities and devices. It works without the Internet.</p>
+    <div class="adm adm-new"><span class="adm-icon">✨</span><div class="adm-body"><div class="adm-title">New v1.9.1 — A click opens the sheet</div>Clicking a node opens the same sheet as in the <strong>X-ray</strong>: what uses it, what it uses, its issues and what breaks without it. It replaces the former sidebar.</div></div>
+    <h2>Which links are drawn</h2>
+    <p>Those written by name. Those that go through an area, a floor, a label, a template or a dashboard are in the sheet.</p>
     <h2>Available exports</h2>
     <div class="table-wrap"><table>
       <thead><tr><th>Export</th><th>Content</th><th>Available in</th></tr></thead>
       <tbody>
-        <tr><td>CSV per node</td><td>Relations of the selected node</td><td>Sidebar (click a node)</td></tr>
-        <tr><td>Markdown per node</td><td>Structured node report with "← Used by" / "→ Uses"</td><td>Sidebar (click a node)</td></tr>
-        <tr><td>Full graph CSV</td><td>All graph relationships</td><td>Toolbar</td></tr>
-        <tr><td>Full graph Markdown</td><td>Nodes grouped by type with orphan detection</td><td>Toolbar</td></tr>
+        <tr><td>CSV, Markdown</td><td>The relations of the whole graph</td><td>The bar of the graph</td></tr>
+        <tr><td>CSV, Markdown</td><td>The relations of one object</td><td>At the bottom of its sheet</td></tr>
+        <tr><td>SVG, PNG</td><td>The picture of the graph</td><td>The bar of the graph</td></tr>
       </tbody>
     </table></div>
+    <h2>Moving around</h2>
+    <ul>
+      <li><strong>Zoom</strong> — mouse wheel, or pinch on a phone</li>
+      <li><strong>Move</strong> — click and drag the background</li>
+      <li><strong>Node</strong> — click to open its sheet</li>
+      <li><strong>Fit view</strong> — shows the whole graph</li>
+      <li><strong>Filters</strong> — in the bar at the top, to show only some types of nodes</li>
+    </ul>
   </div>
 </div>
 </div>
@@ -1818,7 +1974,6 @@ Authorization: Bearer &lt;your-haca-token&gt;</pre></div>
 <span class="c-key">service</span>: <span class="c-str">config_auditor.scan_all</span>
 <span class="c-key">service</span>: <span class="c-str">config_auditor.scan_automations</span>
 <span class="c-key">service</span>: <span class="c-str">config_auditor.scan_entities</span>
-<span class="c-key">service</span>: <span class="c-str">config_auditor.scan_compliance</span>
 
 <span class="c-cm"># Preview + Fix (backup auto + rollback si reload échoue)</span>
 <span class="c-key">service</span>: <span class="c-str">config_auditor.preview_device_id</span>
@@ -1830,12 +1985,9 @@ Authorization: Bearer &lt;your-haca-token&gt;</pre></div>
 <span class="c-key">service</span>: <span class="c-str">config_auditor.restore_backup</span>
 <span class="c-key">data</span>: { <span class="c-key">backup_path</span>: <span class="c-str">".haca_backups/files/automations.yaml/20260314_143022.yaml"</span> }
 
-<span class="c-cm"># Rapport</span>
-<span class="c-key">service</span>: <span class="c-str">config_auditor.generate_report</span>
-<span class="c-key">data</span>: { <span class="c-key">format</span>: <span class="c-str">pdf</span> }   <span class="c-cm"># pdf | markdown | json | all</span>
-
-<span class="c-cm"># Purge Recorder</span>
-<span class="c-key">service</span>: <span class="c-str">config_auditor.purge_recorder_orphans</span></pre></div>
+<span class="c-cm"># Rapport, en PDF, Markdown et JSON</span>
+<span class="c-key">service</span>: <span class="c-str">config_auditor.generate_report</span></pre></div>
+    <p>Pour <code>config_auditor.replace_device</code> et <code>config_auditor.undo_replace_device</code>, voir <button onclick="nav('replace-device')" style="background:none;border:none;cursor:pointer;color:var(--orange2);font-size:inherit;padding:0;text-decoration:underline;">Remplacer un appareil</button>.</p>
   </div>
   <div class="en-content" style="display:none">
     <span class="page-tag">Reference</span>
@@ -1844,8 +1996,9 @@ Authorization: Bearer &lt;your-haca-token&gt;</pre></div>
     <pre><span class="c-key">service</span>: <span class="c-str">config_auditor.scan_all</span>
 <span class="c-key">service</span>: <span class="c-str">config_auditor.fix_device_id</span>
 <span class="c-key">data</span>: { <span class="c-key">automation_id</span>: <span class="c-str">"abc123"</span>, <span class="c-key">dry_run</span>: <span class="c-kw">false</span> }
-<span class="c-key">service</span>: <span class="c-str">config_auditor.generate_report</span>
-<span class="c-key">data</span>: { <span class="c-key">format</span>: <span class="c-str">pdf</span> }</pre></div>
+<span class="c-cm"># Report, in PDF, Markdown and JSON</span>
+<span class="c-key">service</span>: <span class="c-str">config_auditor.generate_report</span></pre></div>
+    <p>For <code>config_auditor.replace_device</code> and <code>config_auditor.undo_replace_device</code>, see <button onclick="nav('replace-device')" style="background:none;border:none;cursor:pointer;color:var(--orange2);font-size:inherit;padding:0;text-decoration:underline;">Replacing a device</button>.</p>
   </div>
 </div>
 </div>
@@ -1921,7 +2074,10 @@ Authorization: Bearer &lt;your-haca-token&gt;</pre></div>
       <div class="arch-card"><div class="arch-file">conversation.py</div><div class="arch-desc">Bridge IA multi-provider. Fallback via entity_registry (config_entry_id). 526 lignes (v1.5.2)</div></div>
       <div class="arch-card"><div class="arch-file">proactive_agent.py</div><div class="arch-desc">Agent background. Rapport auto fréquence configurable. Vérification 1×/jour (v1.5.2)</div></div>
       <div class="arch-card"><div class="arch-file">automation_analyzer.py</div><div class="arch-desc">23+ types d'issues dans automations, scripts et scènes</div></div>
-      <div class="arch-card"><div class="arch-file">dep_graph.js</div><div class="arch-desc">Sidebar relations "Utilisé par / Utilise". Exports CSV+MD par nœud et graphe complet (v1.5.2)</div></div>
+      <div class="arch-card"><div class="arch-file">dep_graph.js</div><div class="arch-desc">Le graphe animé. D3 est livré avec H.A.C.A, le clic ouvre la fiche de xray_sheet.js</div></div>
+      <div class="arch-card"><div class="arch-file">reference_index.py</div><div class="arch-desc">Qui utilise quoi, et ce qui casse sans lui. Reconstruit à chaque scan (v1.9.1)</div></div>
+      <div class="arch-card"><div class="arch-file">xray.py · xray*.js</div><div class="arch-desc">La Radiographie : la maison, la liste et la fiche d'un objet (v1.9.1)</div></div>
+      <div class="arch-card"><div class="arch-file">device_replacement.py</div><div class="arch-desc">Remplacement d'un appareil : aperçu, application en tout ou rien, annulation (v1.9.1)</div></div>
       <div class="arch-card"><div class="arch-file">health_score.py</div><div class="arch-desc">Score 0-100 avec pénalités HIGH(−5)/MEDIUM(−2)/LOW(−1)</div></div>
       <div class="arch-card"><div class="arch-file">battery_predictor.py</div><div class="arch-desc">Régression linéaire. Dates prédites. Alertes 7j. Confidence R²</div></div>
       <div class="arch-card"><div class="arch-file">area_complexity_analyzer.py</div><div class="arch-desc">Score composite 5D. Heatmap interactive. Suggestions fusion/découpage</div></div>
@@ -1937,7 +2093,10 @@ Authorization: Bearer &lt;your-haca-token&gt;</pre></div>
       <div class="arch-card"><div class="arch-file">mcp_server.py</div><div class="arch-desc">61 MCP tools. Atomic writes, auto-backup, rollback on reload failure, path traversal protection</div></div>
       <div class="arch-card"><div class="arch-file">websocket.py</div><div class="arch-desc">WebSocket handlers. @require_admin on 18 destructive handlers. Simple fix modal (v1.5.2)</div></div>
       <div class="arch-card"><div class="arch-file">conversation.py</div><div class="arch-desc">Multi-provider AI bridge. Fallback via entity_registry. 526 lines (v1.5.2)</div></div>
-      <div class="arch-card"><div class="arch-file">dep_graph.js</div><div class="arch-desc">Relationship sidebar "Used by / Uses". CSV+MD exports per node and full graph (v1.5.2)</div></div>
+      <div class="arch-card"><div class="arch-file">dep_graph.js</div><div class="arch-desc">The animated graph. D3 ships with H.A.C.A, a click opens the sheet of xray_sheet.js</div></div>
+      <div class="arch-card"><div class="arch-file">reference_index.py</div><div class="arch-desc">What uses what, and what breaks without it. Built again at each scan (v1.9.1)</div></div>
+      <div class="arch-card"><div class="arch-file">xray.py · xray*.js</div><div class="arch-desc">The X-ray: the house, the list and the sheet of an object (v1.9.1)</div></div>
+      <div class="arch-card"><div class="arch-file">device_replacement.py</div><div class="arch-desc">Replacement of a device: preview, all-or-nothing apply, undo (v1.9.1)</div></div>
     </div>
   </div>
 </div>
@@ -2034,17 +2193,6 @@ cd www && bash build.sh
 python -m pytest custom_components/config_auditor/tests/ -v
 python -m pytest custom_components/config_auditor/tests/test_llm_api.py -v</pre></div>
     <div class="adm adm-note"><span class="adm-icon">⚙️</span><div class="adm-body"><code>pytest.ini</code> à la racine du repo configure <code>asyncio_mode = auto</code>. Ce fichier ne doit pas être inclus dans le zip de distribution.</div></div>
-  </div>
-  <div class="en-content" style="display:none">
-    <span class="page-tag">Contributing</span>
-    <h1>Tests</h1>
-    <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-lang">bash</span></div>
-    <pre>pip install pytest pytest-asyncio homeassistant --break-system-packages
-python -m pytest custom_components/config_auditor/tests/ -v</pre></div>
-  </div>
-</div>
-</div>
--title">pytest-asyncio</div>Le fichier <code>pytest.ini</code> à la racine du repo configure <code>asyncio_mode = auto</code>. Il ne doit pas être inclus dans le zip de distribution.</div></div>
   </div>
   <div class="en-content" style="display:none">
     <span class="page-tag">Contributing</span>
