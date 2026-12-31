@@ -1360,6 +1360,7 @@
       "filter_all": "Всё",
       "issues": "Проблемы",
       "battery": "Батарея разряжена",
+      "battery_level": "Батарея: {level}",
       "disabled": "Отключено",
       "no_area": "Без области",
       "no_floor": "Без этажа",

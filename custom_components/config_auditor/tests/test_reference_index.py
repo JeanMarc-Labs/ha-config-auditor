@@ -800,7 +800,8 @@ class TestTheCommands:
             salon = rooms["area:salon"]
             assert [pill["name"] for pill in salon["devices"]] == ["Lamp", "Relay"]
             lamp = salon["devices"][0]["state"]
-            assert (lamp["entities"], lamp["unavailable"], lamp["battery"]) == (2, 1, "high")
+            assert (lamp["entities"], lamp["unavailable"], lamp["battery"], lamp["battery_level"]) == (2, 1, "high", 3)
+            assert salon["devices"][1]["state"]["battery_level"] is None
             assert lamp["issues"] >= 1 and lamp["severity"]
             # An entity without a device, and one set in another room than its device's.
             assert salon["others"]["state"]["entities"] == 1

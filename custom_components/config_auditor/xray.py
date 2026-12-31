@@ -70,8 +70,7 @@ class XRay:
             if state.state == "unavailable" and state.entity_id not in ignored
         }
         self._batteries = {
-            battery["entity_id"]: battery.get("severity")
-            for battery in data.get("battery_list") or ()
+            battery["entity_id"]: battery for battery in data.get("battery_list") or ()
         }
         # Without the Compliance tab, as the score and the history: a missing
         # icon would put a mark on most of the house.
@@ -232,10 +231,13 @@ class XRay:
             key for key in keys if ":" not in key and not nodes[key].disabled and not nodes[key].missing
         ]
         severities = [severity for key in keys for severity in self._issues.get(key, ())]
+        batteries = [self._batteries[entity] for entity in entities if entity in self._batteries]
         return {
             "entities": len(entities),
             "issues": len(severities),
             "severity": _worst(severities),
             "unavailable": sum(entity in self._unavailable for entity in entities),
-            "battery": _worst(self._batteries.get(entity) for entity in entities),
+            # How low the weakest is, None if none is low; then its level, in percent.
+            "battery": _worst(battery.get("severity") for battery in batteries),
+            "battery_level": min((battery["level"] for battery in batteries), default=None),
         }

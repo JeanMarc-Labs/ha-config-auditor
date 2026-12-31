@@ -1360,6 +1360,7 @@
       "filter_all": "Alles",
       "issues": "Probleme",
       "battery": "Batterie schwach",
+      "battery_level": "Batterie: {level}",
       "disabled": "Deaktiviert",
       "no_area": "Ohne Bereich",
       "no_floor": "Ohne Etage",

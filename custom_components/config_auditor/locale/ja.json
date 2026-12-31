@@ -1360,6 +1360,7 @@
       "filter_all": "すべて",
       "issues": "問題",
       "battery": "電池残量低下",
+      "battery_level": "バッテリー: {level}",
       "disabled": "無効",
       "no_area": "エリアなし",
       "no_floor": "フロアなし",

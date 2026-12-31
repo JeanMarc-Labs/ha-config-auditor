@@ -1360,6 +1360,7 @@
       "filter_all": "Alles",
       "issues": "Problemen",
       "battery": "Batterij bijna leeg",
+      "battery_level": "Batterij: {level}",
       "disabled": "Uitgeschakeld",
       "no_area": "Zonder gebied",
       "no_floor": "Zonder verdieping",
