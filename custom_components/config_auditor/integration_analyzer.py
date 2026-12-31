@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from homeassistant.const import __version__ as HA_VERSION
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_integrations, Integration
@@ -423,7 +424,8 @@ class IntegrationAnalyzer:
                 "domain": domain,
                 "name": name,
                 "type": TYPE_CORE,
-                "version": hass.config.version if hasattr(hass.config, "version") else "",
+                # It comes with Home Assistant, and has no version of its own.
+                "version": HA_VERSION,
                 "available_version": "",
                 "update_available": False,
                 "in_use": True,

@@ -177,26 +177,6 @@ class BatteryEntry:
 
 # ── Dependency graph node / edge ───────────────────────────────────────────────
 
-NodeType = Literal["automation", "script", "scene", "entity", "blueprint", "device"]
-
-class GraphNodeDict(TypedDict, total=False):
-    id:           str
-    type:         NodeType
-    label:        str
-    degree:       int
-    has_issues:   bool
-    issue_count:  int
-    max_severity: Optional[Severity]
-    issue_summary: list[dict[str, str]]
-    domain:       str   # for entity nodes
-    path:         str   # for blueprint nodes
-
-class GraphEdgeDict(TypedDict):
-    source: str
-    target: str
-    rel:    str   # "uses", "controls", "calls_script", "uses_blueprint", …
-
-
 # ── Coordinator data snapshot ─────────────────────────────────────────────────
 
 class CoordinatorData(TypedDict, total=False):
@@ -229,7 +209,6 @@ class CoordinatorData(TypedDict, total=False):
     battery_list:          list[dict[str, Any]]
     battery_count:         int
     battery_alerts:        int
-    dependency_graph:      dict[str, Any]
     reference_index:       Any  # reference_index.ReferenceIndex, None until the first scan
     recorder_orphans:      list[dict[str, Any]]
     recorder_orphan_count: int

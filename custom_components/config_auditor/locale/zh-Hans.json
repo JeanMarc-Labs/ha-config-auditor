@@ -461,8 +461,6 @@
       "legend_scene": "场景",
       "legend_entity": "实体",
       "legend_device": "设备",
-      "no_issues": "✅ 未检测到问题",
-      "view_state": "查看状态",
       "legend_automation": "自动化",
       "legend_script": "脚本",
       "legend_blueprint": "蓝图",
@@ -470,14 +468,11 @@
       "reset_view": "适应视图",
       "export_svg": "导出 SVG",
       "export_png": "导出 PNG",
-      "used_by": "被使用于",
-      "uses": "使用",
       "orphan": "无连接",
-      "export_node_csv": "导出 (CSV)",
-      "export_node_md": "导出 (Markdown)",
+      "export_csv": "导出 (CSV)",
+      "export_md": "导出 (Markdown)",
       "md_nodes": "节点",
-      "md_edges": "连接",
-      "connections": "连接"
+      "md_edges": "连接"
     },
     "chat": {
       "title": "与 AI 助手聊天",
@@ -1383,7 +1378,9 @@
       "excluded": "已在配置中排除扫描 ({sources})：不显示它们与其他对象的关联。",
       "areas": "区域",
       "floors": "楼层",
-      "labels": "标签"
+      "labels": "标签",
+      "view_house": "房屋",
+      "view_list": "列表"
     }
   },
   "analyzer": {

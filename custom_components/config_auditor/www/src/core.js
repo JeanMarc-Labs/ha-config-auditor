@@ -132,6 +132,29 @@
     'pause-circle-outline': 'M13,16V8H15V16H13M9,16V8H11V16H9M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4Z',
     'cog-outline': 'M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10M10,22C9.75,22 9.54,21.82 9.5,21.58L9.13,18.93C8.5,18.68 7.96,18.34 7.44,17.94L4.95,18.95C4.73,19.03 4.46,18.95 4.34,18.73L2.34,15.27C2.21,15.05 2.27,14.78 2.46,14.63L4.57,12.97L4.5,12L4.57,11L2.46,9.37C2.27,9.22 2.21,8.95 2.34,8.73L4.34,5.27C4.46,5.05 4.73,4.96 4.95,5.05L7.44,6.05C7.96,5.66 8.5,5.32 9.13,5.07L9.5,2.42C9.54,2.18 9.75,2 10,2H14C14.25,2 14.46,2.18 14.5,2.42L14.87,5.07C15.5,5.32 16.04,5.66 16.56,6.05L19.05,5.05C19.27,4.96 19.54,5.05 19.66,5.27L21.66,8.73C21.79,8.95 21.73,9.22 21.54,9.37L19.43,11L19.5,12L19.43,13L21.54,14.63C21.73,14.78 21.79,15.05 21.66,15.27L19.66,18.73C19.54,18.95 19.27,19.04 19.05,18.95L16.56,17.95C16.04,18.34 15.5,18.68 14.87,18.93L14.5,21.58C14.46,21.82 14.25,22 14,22H10M11.25,4L10.88,6.61C9.68,6.86 8.62,7.5 7.85,8.39L5.44,7.35L4.69,8.65L6.8,10.2C6.4,11.37 6.4,12.64 6.8,13.8L4.68,15.36L5.43,16.66L7.86,15.62C8.63,16.5 9.68,17.14 10.87,17.38L11.24,20H12.76L13.13,17.39C14.32,17.14 15.37,16.5 16.14,15.62L18.57,16.66L19.32,15.36L17.2,13.81C17.6,12.64 17.6,11.37 17.2,10.2L19.31,8.65L18.56,7.35L16.15,8.39C15.38,7.5 14.32,6.86 13.12,6.62L12.75,4H11.25Z',
     'menu': 'M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z',
+    'battery-20': 'M16,17H8V6H16M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.67C6,21.4 6.6,22 7.33,22H16.67A1.33,1.33 0 0,0 18,20.67V5.33C18,4.6 17.4,4 16.67,4Z',
+    'battery-50': 'M16,13H8V6H16M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.67C6,21.4 6.6,22 7.33,22H16.67A1.33,1.33 0 0,0 18,20.67V5.33C18,4.6 17.4,4 16.67,4Z',
+    'battery-check': 'M16.75 21.16L14 18.16L15.16 17L16.75 18.59L20.34 15L21.5 16.41L16.75 21.16M12 18C12 14.69 14.69 12 18 12V5.33C18 4.6 17.4 4 16.67 4H15V2H9V4H7.33C6.6 4 6 4.6 6 5.33V20.67C6 21.4 6.6 22 7.33 22H13.54C12.58 20.94 12 19.54 12 18Z',
+    'battery-unknown': 'M15.07,12.25L14.17,13.17C13.63,13.71 13.25,14.18 13.09,15H11.05C11.16,14.1 11.56,13.28 12.17,12.67L13.41,11.41C13.78,11.05 14,10.55 14,10C14,8.89 13.1,8 12,8A2,2 0 0,0 10,10H8A4,4 0 0,1 12,6A4,4 0 0,1 16,10C16,10.88 15.64,11.68 15.07,12.25M13,19H11V17H13M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.66C6,21.4 6.6,22 7.33,22H16.67C17.4,22 18,21.4 18,20.66V5.33C18,4.59 17.4,4 16.67,4Z',
+    'book-open-variant': 'M12 21.5C10.65 20.65 8.2 20 6.5 20C4.85 20 3.15 20.3 1.75 21.05C1.65 21.1 1.6 21.1 1.5 21.1C1.25 21.1 1 20.85 1 20.6V6C1.6 5.55 2.25 5.25 3 5C4.11 4.65 5.33 4.5 6.5 4.5C8.45 4.5 10.55 4.9 12 6C13.45 4.9 15.55 4.5 17.5 4.5C18.67 4.5 19.89 4.65 21 5C21.75 5.25 22.4 5.55 23 6V20.6C23 20.85 22.75 21.1 22.5 21.1C22.4 21.1 22.35 21.1 22.25 21.05C20.85 20.3 19.15 20 17.5 20C15.8 20 13.35 20.65 12 21.5M12 8V19.5C13.35 18.65 15.8 18 17.5 18C18.7 18 19.9 18.15 21 18.5V7C19.9 6.65 18.7 6.5 17.5 6.5C15.8 6.5 13.35 7.15 12 8M13 11.5C14.11 10.82 15.6 10.5 17.5 10.5C18.41 10.5 19.26 10.59 20 10.78V9.23C19.13 9.08 18.29 9 17.5 9C15.73 9 14.23 9.28 13 9.84V11.5M17.5 11.67C15.79 11.67 14.29 11.93 13 12.46V14.15C14.11 13.5 15.6 13.16 17.5 13.16C18.54 13.16 19.38 13.24 20 13.4V11.9C19.13 11.74 18.29 11.67 17.5 11.67M20 14.57C19.13 14.41 18.29 14.33 17.5 14.33C15.67 14.33 14.17 14.6 13 15.13V16.82C14.11 16.16 15.6 15.83 17.5 15.83C18.54 15.83 19.38 15.91 20 16.07V14.57Z',
+    'cancel': 'M12 2C17.5 2 22 6.5 22 12S17.5 22 12 22 2 17.5 2 12 6.5 2 12 2M12 4C10.1 4 8.4 4.6 7.1 5.7L18.3 16.9C19.3 15.5 20 13.8 20 12C20 7.6 16.4 4 12 4M16.9 18.3L5.7 7.1C4.6 8.4 4 10.1 4 12C4 16.4 7.6 20 12 20C13.9 20 15.6 19.4 16.9 18.3Z',
+    'chevron-down': 'M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z',
+    'code-braces': 'M8,3A2,2 0 0,0 6,5V9A2,2 0 0,1 4,11H3V13H4A2,2 0 0,1 6,15V19A2,2 0 0,0 8,21H10V19H8V14A2,2 0 0,0 6,12A2,2 0 0,0 8,10V5H10V3M16,3A2,2 0 0,1 18,5V9A2,2 0 0,0 20,11H21V13H20A2,2 0 0,0 18,15V19A2,2 0 0,1 16,21H14V19H16V14A2,2 0 0,1 18,12A2,2 0 0,1 16,10V5H14V3H16Z',
+    'file-edit-outline': 'M10 20H6V4H13V9H18V12.1L20 10.1V8L14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H10V20M20.2 13C20.3 13 20.5 13.1 20.6 13.2L21.9 14.5C22.1 14.7 22.1 15.1 21.9 15.3L20.9 16.3L18.8 14.2L19.8 13.2C19.9 13.1 20 13 20.2 13M20.2 16.9L14.1 23H12V20.9L18.1 14.8L20.2 16.9Z',
+    'filter-variant': 'M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z',
+    'flask-outline': 'M5,19A1,1 0 0,0 6,20H18A1,1 0 0,0 19,19C19,18.79 18.93,18.59 18.82,18.43L13,8.35V4H11V8.35L5.18,18.43C5.07,18.59 5,18.79 5,19M6,22A3,3 0 0,1 3,19C3,18.4 3.18,17.84 3.5,17.37L9,7.81V6A1,1 0 0,1 8,5V4A2,2 0 0,1 10,2H14A2,2 0 0,1 16,4V5A1,1 0 0,1 15,6V7.81L20.5,17.37C20.82,17.84 21,18.4 21,19A3,3 0 0,1 18,22H6M13,16L14.34,14.66L16.27,18H7.73L10.39,13.39L13,16M12.5,12A0.5,0.5 0 0,1 13,12.5A0.5,0.5 0 0,1 12.5,13A0.5,0.5 0 0,1 12,12.5A0.5,0.5 0 0,1 12.5,12Z',
+    'format-list-bulleted': 'M7,5H21V7H7V5M7,13V11H21V13H7M4,4.5A1.5,1.5 0 0,1 5.5,6A1.5,1.5 0 0,1 4,7.5A1.5,1.5 0 0,1 2.5,6A1.5,1.5 0 0,1 4,4.5M4,10.5A1.5,1.5 0 0,1 5.5,12A1.5,1.5 0 0,1 4,13.5A1.5,1.5 0 0,1 2.5,12A1.5,1.5 0 0,1 4,10.5M7,19V17H21V19H7M4,16.5A1.5,1.5 0 0,1 5.5,18A1.5,1.5 0 0,1 4,19.5A1.5,1.5 0 0,1 2.5,18A1.5,1.5 0 0,1 4,16.5Z',
+    'group': 'M1,1V5H2V19H1V23H5V22H19V23H23V19H22V5H23V1H19V2H5V1M5,4H19V5H20V19H19V20H5V19H4V5H5M6,6V14H9V18H18V9H14V6M8,8H12V12H8M14,11H16V16H11V14H14',
+    'information': 'M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z',
+    'information-outline': 'M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z',
+    'language-markdown-outline': 'M20.56 18H3.44C2.65 18 2 17.37 2 16.59V7.41C2 6.63 2.65 6 3.44 6H20.56C21.35 6 22 6.63 22 7.41V16.59C22 17.37 21.35 18 20.56 18M3.44 6.94C3.18 6.94 2.96 7.15 2.96 7.41V16.6C2.96 16.85 3.18 17.06 3.44 17.06H20.56C20.82 17.06 21.04 16.85 21.04 16.6V7.41C21.04 7.15 20.82 6.94 20.56 6.94H3.44M4.89 15.19V8.81H6.81L8.73 11.16L10.65 8.81H12.58V15.19H10.65V11.53L8.73 13.88L6.81 11.53V15.19H4.89M16.9 15.19L14 12.09H15.94V8.81H17.86V12.09H19.79L16.9 15.19',
+    'scissors-cutting': 'M11,21H7V19H11V21M15.5,19H17V21H13V19H13.2L11.8,12.9L9.3,13.5C9.2,14 9,14.4 8.8,14.8C7.9,16.3 6,16.7 4.5,15.8C3,14.9 2.6,13 3.5,11.5C4.4,10 6.3,9.6 7.8,10.5C8.2,10.7 8.5,11.1 8.7,11.4L11.2,10.8L10.6,8.3C10.2,8.2 9.8,8 9.4,7.8C8,6.9 7.5,5 8.4,3.5C9.3,2 11.2,1.6 12.7,2.5C14.2,3.4 14.6,5.3 13.7,6.8C13.5,7.2 13.1,7.5 12.8,7.7L15.5,19M7,11.8C6.3,11.3 5.3,11.6 4.8,12.3C4.3,13 4.6,14 5.3,14.4C6,14.9 7,14.7 7.5,13.9C7.9,13.2 7.7,12.2 7,11.8M12.4,6C12.9,5.3 12.6,4.3 11.9,3.8C11.2,3.3 10.2,3.6 9.7,4.3C9.3,5 9.5,6 10.3,6.5C11,6.9 12,6.7 12.4,6M12.8,11.3C12.6,11.2 12.4,11.2 12.3,11.4C12.2,11.6 12.2,11.8 12.4,11.9C12.6,12 12.8,12 12.9,11.8C13.1,11.6 13,11.4 12.8,11.3M21,8.5L14.5,10L15,12.2L22.5,10.4L23,9.7L21,8.5M23,19H19V21H23V19M5,19H1V21H5V19Z',
+    'shield-lock-outline': 'M21,11C21,16.55 17.16,21.74 12,23C6.84,21.74 3,16.55 3,11V5L12,1L21,5V11M12,21C15.75,20 19,15.54 19,11.22V6.3L12,3.18L5,6.3V11.22C5,15.54 8.25,20 12,21M14.8,11V9.5C14.8,8.1 13.4,7 12,7C10.6,7 9.2,8.1 9.2,9.5V11C8.6,11 8,11.6 8,12.2V15.7C8,16.4 8.6,17 9.2,17H14.7C15.4,17 16,16.4 16,15.8V12.3C16,11.6 15.4,11 14.8,11M13.5,11H10.5V9.5C10.5,8.7 11.2,8.2 12,8.2C12.8,8.2 13.5,8.7 13.5,9.5V11Z',
+    'speedometer': 'M12,16A3,3 0 0,1 9,13C9,11.88 9.61,10.9 10.5,10.39L20.21,4.77L14.68,14.35C14.18,15.33 13.17,16 12,16M12,3C13.81,3 15.5,3.5 16.97,4.32L14.87,5.53C14,5.19 13,5 12,5A8,8 0 0,0 4,13C4,15.21 4.89,17.21 6.34,18.65H6.35C6.74,19.04 6.74,19.67 6.35,20.06C5.96,20.45 5.32,20.45 4.93,20.07V20.07C3.12,18.26 2,15.76 2,13A10,10 0 0,1 12,3M22,13C22,15.76 20.88,18.26 19.07,20.07V20.07C18.68,20.45 18.05,20.45 17.66,20.06C17.27,19.67 17.27,19.04 17.66,18.65V18.65C19.11,17.2 20,15.21 20,13C20,12 19.81,11 19.46,10.1L20.67,8C21.5,9.5 22,11.18 22,13Z',
+    'tag-multiple': 'M5.5,9A1.5,1.5 0 0,0 7,7.5A1.5,1.5 0 0,0 5.5,6A1.5,1.5 0 0,0 4,7.5A1.5,1.5 0 0,0 5.5,9M17.41,11.58C17.77,11.94 18,12.44 18,13C18,13.55 17.78,14.05 17.41,14.41L12.41,19.41C12.05,19.77 11.55,20 11,20C10.45,20 9.95,19.78 9.58,19.41L2.59,12.42C2.22,12.05 2,11.55 2,11V6C2,4.89 2.89,4 4,4H9C9.55,4 10.05,4.22 10.41,4.58L17.41,11.58M13.54,5.71L14.54,4.71L21.41,11.58C21.78,11.94 22,12.45 22,13C22,13.55 21.78,14.05 21.42,14.41L16.04,19.79L15.04,18.79L20.75,13L13.54,5.71Z',
+    'view-dashboard': 'M13,3V9H21V3M13,21H21V11H13M3,21H11V15H3M3,13H11V3H3V13Z',
+    'volume-mute': 'M3,9H7L12,4V20L7,15H3V9M16.59,12L14,9.41L15.41,8L18,10.59L20.59,8L22,9.41L19.41,12L22,14.59L20.59,16L18,13.41L15.41,16L14,14.59L16.59,12Z',
+    'wrench': 'M22.7,19L13.6,9.9C14.5,7.6 14,4.9 12.1,3C10.1,1 7.1,0.6 4.7,1.7L9,6L6,9L1.6,4.7C0.4,7.1 0.9,10.1 2.9,12.1C4.8,14 7.5,14.5 9.8,13.6L18.9,22.7C19.3,23.1 19.9,23.1 20.3,22.7L22.6,20.4C23.1,20 23.1,19.3 22.7,19Z',
   };
   function _icon(name, size) {
     const s = size || 24;
@@ -867,8 +890,8 @@
     // l'événement, et le chronomètre n'est plus qu'un filet de sécurité (5 min)
     // pour un événement manqué pendant une reconnexion WebSocket. Il appelait
     // get_data toutes les 60 s pour une donnée qui change toutes les 60 min :
-    // 59 réponses sur 60 étaient identiques à la précédente — graphe de
-    // dépendances, liste des batteries et scores de complexité compris.
+    // 59 réponses sur 60 étaient identiques à la précédente — liste des
+    // batteries et scores de complexité compris.
     _SAFETY_REFRESH_MS = 5 * 60 * 1000;
 
     _subscribeToScanComplete() {
@@ -1362,7 +1385,7 @@
         .xray-pill.gone { color: var(--secondary-text-color); border-style: dashed; }
         .xray-pill:hover, .xray-link:hover, .xray-line:hover { transform: none; box-shadow: none; }
         .xray-pill:hover { color: var(--primary-text-color); background: var(--secondary-background-color); border-color: var(--primary-color); }
-        .xray-pill:hover, #xray-root button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+        .xray-pill:hover, #xray-root button:focus-visible, .xray-sheet button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
         .xray-pill.gone:hover { color: var(--secondary-text-color); }
         #xray-house .linked { box-shadow: 0 0 0 2px var(--primary-color); }
         #xray-house .current { box-shadow: 0 0 0 3px var(--primary-color); background: color-mix(in srgb, var(--primary-color) 25%, var(--card-background-color)); font-weight: 700; }
@@ -1370,10 +1393,10 @@
         .xray-link:hover { color: inherit; background: none; text-decoration: underline; }
 
         /* The sheet of an object: beside the house, or over its lower half */
-        #xray-split.open { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; align-items: start; }
+        .xray-split.open { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; align-items: start; }
         /* Below the bar of the tabs, which stays at the top. An overflow set to hidden would stop it from following the scroll. */
         .section-card:has(#tab-xray.active) { overflow: clip; }
-        #xray-root, #xray-house [data-xray] { scroll-margin-top: 84px; }
+        #xray-root, #xray-house [data-xray], #dep-graph-svg { scroll-margin-top: 84px; }
         .xray-sheet { position: sticky; top: 76px; max-height: calc(100vh - 88px); overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 18px; border: 1px solid var(--divider-color); border-radius: 14px; background: var(--card-background-color); font-size: 13px; }
         .xray-sheet[hidden] { display: none; }
         .xray-sheet-head { position: sticky; top: -14px; z-index: 1; display: flex; align-items: flex-start; gap: 8px; margin: -14px -16px 0; padding: 14px 16px 4px; background: var(--card-background-color); }
@@ -1407,9 +1430,38 @@
         .xray-sheet .issue-btns button { padding: 7px 12px; font-size: 12px; }
         .xray-sheet .ignored-row { flex-direction: column; align-items: stretch; }
         @media (max-width: 999px) {
-          #xray-split.open { display: block; padding-bottom: 60vh; }
+          .xray-split.open { display: block; padding-bottom: 60vh; }
           .xray-sheet { position: fixed; z-index: 50; top: auto; bottom: 0; left: 0; right: 0; max-height: 55vh; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 24px rgba(0,0,0,0.3); }
         }
+        /* On the map, both take the height that is left. */
+        #graph-root .xray-split, #graph-root .xray-split.open { flex: 1; min-height: 0; padding-bottom: 0; align-items: stretch; gap: 0; }
+        #graph-container { position: relative; height: 100%; min-width: 0; overflow: hidden; }
+        /* With the "inherit" of all the others, each frame takes up to 0.2 s of styles. */
+        #dep-graph-svg *, #dep-graph-svg *::before, #dep-graph-svg *::after { box-sizing: border-box; }
+        #graph-partial { margin: 10px 16px; }
+        #graph-partial[hidden] { display: none; }
+        @media (max-width: 999px) {
+          #graph-root:has(.xray-split.open) { margin-bottom: 60vh; }
+        }
+        @media (min-width: 1000px) {
+          #graph-root .xray-split.open { grid-template-rows: minmax(0, 1fr); }
+          #graph-root .xray-sheet { position: static; max-height: none; border-width: 0 0 0 1px; border-radius: 0; }
+        }
+
+        /* The house as a list */
+        .xray-tree, .xray-tree ul { margin: 0; padding: 0; list-style: none; }
+        .xray-tree ul { margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--divider-color); }
+        .xray-tree li:focus { outline: none; }
+        .xray-tree li:focus-visible > .xray-row { outline: 2px solid var(--primary-color); outline-offset: -2px; }
+        .xray-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 6px 8px; font-size: 13px; border-radius: 8px; cursor: pointer; color: var(--primary-text-color); }
+        .xray-row:hover { background: var(--secondary-background-color); }
+        .xray-row .xray-marks { margin-left: auto; }
+        .xray-row-name { overflow-wrap: anywhere; }
+        .xray-tree > li > .xray-row > .xray-row-name { font-weight: 700; }
+        .xray-fold { display: inline-flex; flex-shrink: 0; width: 16px; }
+        .xray-fold > svg { transition: transform 0.15s ease; }
+        li[aria-expanded="true"] > .xray-row > .xray-fold > svg { transform: rotate(90deg); }
+        .xray-tree-note { padding: 6px 8px; font-size: 12px; color: var(--secondary-text-color); }
         .xray-name { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .xray-count { display: inline-block; min-width: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
         .xray-count.high   { background: var(--error-color, #ef5350); color: #fff; }
@@ -1738,9 +1790,6 @@
           color: var(--primary-text-color);
         }
 
-        /* dep_graph node stroke (set via D3 .attr); the dark default
-           'rgba(0,0,0,0.15)' is invisible on dark — bump it via a CSS
-           variable consumed by dep_graph.js (see DARK_GRAPH_STROKE). */
 
         @keyframes hacarot {
           to { stroke-dashoffset: -120; }
@@ -2451,7 +2500,7 @@
                TAB CARTE — Dependency graph
                ══════════════════════════════════════════════════════════ -->
           <div id="tab-carte" class="tab-content" style="padding:0;">
-            <div class="carte-inner" style="display:flex;flex-direction:column;height:calc(100vh - 180px);">
+            <div id="graph-root" class="carte-inner" style="display:flex;flex-direction:column;height:calc(100vh - 180px);">
 
             <!-- Toolbar -->
             <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--divider-color);flex-shrink:0;flex-wrap:wrap;background:var(--secondary-background-color);">
@@ -2470,7 +2519,7 @@
                 <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#ef5350;display:inline-block;border:2px solid #b71c1c;"></span>${this.t('graph.legend_issue')}</span>
               </div>
 
-              <div style="display:flex;gap:6px;margin-left:8px;">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-left:8px;">
                 <!-- Type filter -->
                 <select id="graph-type-filter" style="padding:5px 8px;border-radius:8px;border:1px solid var(--divider-color);background:var(--card-background-color);color:var(--primary-text-color);font-size:12px;">
                   <option value="all">${this.t('filter_type.all')}</option>
@@ -2489,6 +2538,13 @@
                 <button id="graph-reset-btn" style="padding:5px 10px;border-radius:8px;border:1px solid var(--divider-color);background:var(--card-background-color);color:var(--primary-text-color);font-size:12px;cursor:pointer;" title="${this.t('graph.reset_view')}">
                   ${_icon("fit-to-screen", 14)}
                 </button>
+                <!-- Export CSV, Markdown -->
+                <button id="graph-export-csv-btn" style="padding:5px 10px;border-radius:8px;border:1px solid var(--divider-color);background:var(--card-background-color);color:var(--primary-text-color);font-size:12px;cursor:pointer;" title="${this.t('graph.export_csv')}">
+                  ${_icon("file-delimited-outline", 14)} CSV
+                </button>
+                <button id="graph-export-md-btn" style="padding:5px 10px;border-radius:8px;border:1px solid var(--divider-color);background:var(--card-background-color);color:var(--primary-text-color);font-size:12px;cursor:pointer;" title="${this.t('graph.export_md')}">
+                  ${_icon("language-markdown-outline", 14)} MD
+                </button>
                 <!-- Export SVG -->
                 <button id="graph-export-svg-btn" style="padding:5px 10px;border-radius:8px;border:1px solid var(--divider-color);background:var(--card-background-color);color:var(--primary-text-color);font-size:12px;cursor:pointer;" title="${this.t('graph.export_svg')}">
                   ${_icon("image-outline", 14)} SVG
@@ -2504,21 +2560,18 @@
                 style="padding:5px 10px;border-radius:8px;border:1px solid var(--divider-color);background:var(--card-background-color);color:var(--primary-text-color);font-size:12px;width:180px;">
             </div>
 
-            <!-- Graph canvas -->
-            <div id="graph-container" style="flex:1;position:relative;overflow:hidden;">
-              <div id="graph-empty" style="display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:12px;color:var(--secondary-text-color);">
-                ${_icon("graph", 48)}
-                <span>${this.t('misc.run_scan_graph')}</span>
-              </div>
-              <svg id="dep-graph-svg" style="width:100%;height:100%;display:none;"></svg>
-              <!-- Sidebar lives inside graph-container so it's clipped with the graph -->
-              <div id="graph-sidebar" style="display:none;position:absolute;top:0;right:0;width:300px;height:100%;background:var(--card-background-color);border-left:1px solid var(--divider-color);padding:16px;overflow-y:auto;box-shadow:-4px 0 12px rgba(0,0,0,0.1);z-index:10;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                  <strong id="sidebar-title" style="font-size:15px;"></strong>
-                  <button id="sidebar-close" style="background:none;border:none;cursor:pointer;color:var(--secondary-text-color);">✕</button>
+            <div id="graph-partial" class="xray-partial" role="status" hidden>${_icon('alert', 16)}<span id="graph-partial-text"></span></div>
+
+            <!-- Graph canvas, and the sheet of the object clicked (xray_sheet.js) -->
+            <div class="xray-split">
+              <div id="graph-container">
+                <div id="graph-empty" style="display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:12px;padding:0 24px;text-align:center;color:var(--secondary-text-color);">
+                  ${_icon("graph", 48)}
+                  <span id="graph-empty-text">${this.t('misc.run_scan_graph')}</span>
                 </div>
-                <div id="sidebar-body"></div>
+                <svg id="dep-graph-svg" role="img" aria-label="${this.t('graph.title')}" style="width:100%;height:100%;display:none;"></svg>
               </div>
+              <aside class="xray-sheet" hidden></aside>
             </div>
 
             </div><!-- /carte-inner -->
@@ -2809,6 +2862,8 @@
 
       // Graph toolbar
       this.shadowRoot.querySelector('#graph-reset-btn')?.addEventListener('click', () => this._graphResetZoom());
+      this.shadowRoot.querySelector('#graph-export-csv-btn')?.addEventListener('click', () => this._graphExportCSV());
+      this.shadowRoot.querySelector('#graph-export-md-btn')?.addEventListener('click', () => this._graphExportMD());
       this.shadowRoot.querySelector('#graph-export-svg-btn')?.addEventListener('click', () => this._graphExportSVG());
       this.shadowRoot.querySelector('#graph-export-png-btn')?.addEventListener('click', () => this._graphExportPNG());
       this.shadowRoot.querySelector('#graph-type-filter')?.addEventListener('change', e => this._graphApplyFilters());
@@ -2820,10 +2875,7 @@
         this._graphApplyFilters();
       });
       this.shadowRoot.querySelector('#graph-search')?.addEventListener('input', e => this._graphSearch(e.target.value));
-      this.shadowRoot.querySelector('#sidebar-close')?.addEventListener('click', () => {
-        const sb = this.shadowRoot.querySelector('#graph-sidebar');
-        if (sb) sb.style.display = 'none';
-      });
+      this.shadowRoot.querySelector('#graph-root .xray-sheet')?.addEventListener('click', e => this._onXraySheetClick(e));
 
       // Battery filter select
       this.shadowRoot.querySelector('#bat-filter-select')?.addEventListener('change', (e) => {
@@ -2851,8 +2903,6 @@
             // Recorder data is already loaded via updateUI — nothing extra needed
           } else if (tabName === 'batteries') {
             // Battery data is already loaded via updateUI — nothing extra needed
-          } else if (tabName === 'carte') {
-            if (this._graphData) this._renderDepGraph(this._graphData);
           }
         });
       });
@@ -3293,6 +3343,7 @@
       if (tabName === 'compliance') this.loadComplianceTab();
       if (tabName === 'integrations') this.loadIntegrations();
       if (tabName === 'xray') this.loadXray();
+      if (tabName === 'carte') this.loadGraph();
       // Scroll tab content into view on small screens where it may be hidden below the fold
       if (tabEl) {
         requestAnimationFrame(() => tabEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
@@ -3984,17 +4035,12 @@
       // ── Complexity / stats tables ─────────────────────────────────────
       this._renderComplexityTable(data.complexity_scores || []);
 
-      // ── Dependency graph ─────────────────────────────────────────────
-      this._graphData = data.dependency_graph || { nodes: [], edges: [] };
-      if (this._activeTab === 'carte') {
-        this._renderDepGraph(this._graphData);
-      }
-
       // ── What HACA ignores (the rest of the tab is a form: left as is) ──
       if (this._activeTab === 'config') this._loadIgnoredPage();
 
-      // ── X-ray: read again, the house is not in this answer ────────────
+      // ── X-ray and map: read again, they are not in this answer ────────
       if (this._activeTab === 'xray') this.loadXray();
+      if (this._activeTab === 'carte') this.loadGraph();
 
       // ── Battery monitor ───────────────────────────────────────────────
       this._renderBatteryTables(data.battery_list || []);

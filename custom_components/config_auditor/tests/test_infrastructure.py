@@ -191,18 +191,18 @@ class TestModelsImportIntegration:
     def test_all_models_importable(self):
         from custom_components.config_auditor.models import (
             AuditIssue, ComplexityScore, BatteryEntry,
-            IssueDict, GraphNodeDict, GraphEdgeDict, CoordinatorData,
+            IssueDict, CoordinatorData,
         )
         assert all(m is not None for m in (
             AuditIssue, ComplexityScore, BatteryEntry,
-            IssueDict, GraphNodeDict, GraphEdgeDict, CoordinatorData,
+            IssueDict, CoordinatorData,
         ))
 
     def test_coordinator_data_has_required_keys(self):
         from custom_components.config_auditor.models import CoordinatorData
         required = [
             "health_score", "total_issues", "automation_issue_list",
-            "battery_list", "dependency_graph", "complexity_scores",
+            "battery_list", "reference_index", "complexity_scores",
         ]
         ann = CoordinatorData.__annotations__
         for key in required:

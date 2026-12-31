@@ -176,6 +176,7 @@ def async_register_websocket_handlers(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, handle_list_ignore_sources)
     # v1.9.1 — X-ray
     websocket_api.async_register_command(hass, handle_xray_overview)
+    websocket_api.async_register_command(hass, handle_xray_graph)
     websocket_api.async_register_command(hass, handle_xray_node)
     _LOGGER.info("[HACA] WebSocket handlers registered")
 
@@ -258,8 +259,6 @@ async def handle_get_data(
             "compliance_issues":    cdata.get("compliance_issues", 0),
             "total_issues":         cdata.get("total_issues", 0),
             "last_scan":            cdata.get("last_scan"),
-            # Dependency graph
-            "dependency_graph": cdata.get("dependency_graph", {"nodes": [], "edges": []}),
             # Battery monitor
             "battery_list":   cdata.get("battery_list", []),
             "battery_count":  cdata.get("battery_count", 0),
@@ -2499,6 +2498,29 @@ async def handle_xray_overview(
         )
     except Exception as exc:
         _LOGGER.error("HACA xray_overview error: %s", exc, exc_info=True)
+        connection.send_error(msg["id"], "xray_error", str(exc))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "haca/xray_graph"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def handle_xray_graph(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """The map: the automations, scripts and scenes, and what each one names.
+
+    ``{"ready": False}`` until the first scan has run.
+    """
+    try:
+        xray = await _async_xray(hass)
+        connection.send_result(
+            msg["id"],
+            await hass.async_add_executor_job(xray.graph) if xray else {"ready": False},
+        )
+    except Exception as exc:
+        _LOGGER.error("HACA xray_graph error: %s", exc, exc_info=True)
         connection.send_error(msg["id"], "xray_error", str(exc))
 
 

@@ -1,14 +1,18 @@
-"""The X-ray tab: the house room by room, with what is wrong on it, and the
-sheet of one object.
+"""The X-ray tab: the house room by room, drawn or as a list, with what is wrong
+on it, and the sheet of one object. And the map, which opens the same sheet.
 
 What the server answers is tested in `test_reference_index.py`. Here the
-panel's own code (`www/src/xray.js`, `xray_sheet.js`) runs in Node on such
-answers, some of them from a real scan, and the tests read the HTML it draws.
+panel's own code (`www/src/xray.js`, `xray_list.js`, `xray_sheet.js`,
+`dep_graph.js`) runs in Node on such answers, some of them from a real scan, and
+the tests read the HTML it draws.
 
     pytest custom_components/config_auditor/tests/test_xray_panel.py -v
 """
 from __future__ import annotations
 
+import csv
+import hashlib
+import io
 import json
 import re
 import shutil
@@ -45,15 +49,36 @@ const heading = { focused: 0, focus() { this.focused++; } };
 const sheet = { innerHTML: '', hidden: true, scrollTop: 0, label: '', addEventListener() {},
   setAttribute(_name, value) { this.label = value; }, querySelector: name => name === 'h3' ? heading : null };
 const parts = { '#xray-search': search, '#xray-house': house, '#xray-filters': filters,
-  '#xray-sheet': sheet, '#xray-split': split };
-const root = { innerHTML: '', querySelector: name => parts[name], querySelectorAll: () => [] };
+  '.xray-sheet': sheet, '.xray-split': split };
+// The lines of the list, read from the HTML: a line is in the last one before it of a lower level.
+// The same ones until it is drawn again.
+const lines = () => {
+  if (lines.html === house.innerHTML) return lines.found;
+  const found = lines.found = [];
+  lines.html = house.innerHTML;
+  for (const [, level, open, path, key] of house.innerHTML.matchAll(
+    /aria-level="(\\d)" (?:aria-expanded="(\\w+)")?\\s*data-path="([^"]*)"[^>]*>\\s*<div class="xray-row" (?:data-xray="([^"]*)")?/g)) {
+    const row = { dataset: { xray: key }, scrollIntoView() {} };
+    const parent = found.findLast(one => one.level < level);
+    const line = { level, dataset: { path }, tabIndex: -1, parentElement: { closest: () => parent },
+      getAttribute: () => open ?? null, hasAttribute: () => open !== undefined, focus() { panel.at = path; },
+      closest: () => line, querySelector: name => name === '.xray-row' ? row : found.find(one => one.parent === line) };
+    found.push(Object.assign(line, { parent }));
+  }
+  return found;
+};
+const root = { innerHTML: '', querySelector: name => parts[name],
+  querySelectorAll: name => name.includes('treeitem') ? lines() : [] };
 panel.shadowRoot = { querySelector: name => name === '#xray-root' ? root : parts[name] };
+const stored = {};
+Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+  getItem: name => stored[name] ?? null, setItem: (name, value) => { stored[name] = value; } } });
 panel._xrayView = view;
 const draw = (filter = 'all', text = '') => {
   panel._xrayFilter = filter; search.value = text; panel._renderXrayHouse(root); return house.innerHTML;
 };
-(async () => new Function('panel', 'draw', 'root', 'search', 'house', 'filters', 'sheet', 'heading', 'split',
-  `return (async () => { ${run} })()`)(panel, draw, root, search, house, filters, sheet, heading, split))()
+const scope = { panel, draw, root, search, house, filters, sheet, heading, split, lines, parts, stored };
+(async () => new Function(...Object.keys(scope), `return (async () => { ${run} })()`)(...Object.values(scope)))()
   .then(found => process.stdout.write(JSON.stringify(found)));
 """
 
@@ -63,7 +88,7 @@ def _panel(view: dict | None, run: str):
     if node is None:
         pytest.skip("Node is not installed")
     files = [str(SRC / name) for name in (
-        "utils.js", "xray.js", "xray_sheet.js", "issues.js", "ignores.js", "score.js")]
+        "utils.js", "xray.js", "xray_list.js", "xray_sheet.js", "dep_graph.js", "issues.js", "ignores.js", "score.js")]
     done = subprocess.run(
         [node, "-e", PANEL], input=json.dumps({"files": files, "view": view, "run": run}),
         capture_output=True, text=True, encoding="utf-8", timeout=30, check=False)
@@ -106,18 +131,21 @@ def _source(name: str) -> str:
 class TestTheTab:
     def test_the_bundle_has_the_module(self):
         build = (BASE / "www" / "build.sh").read_text(encoding="utf-8")
-        assert re.search(r"^\s+xray\.js$", build, re.M) and re.search(r"^\s+xray_sheet\.js$", build, re.M)
+        for name in ("xray", "xray_list", "xray_sheet", "dep_graph"):
+            assert re.search(rf"^\s+{name}\.js$", build, re.M), name
         bundle = panel_bundle_path().read_text(encoding="utf-8")
-        for name in ("async loadXray()", "_renderXrayHouse(root)", "async _loadXraySheet()", 'data-tab="xray"',
-                     'id="xray-root"', 'class="xray-btn"'):
+        for name in ("async loadXray()", "_renderXrayHouse(root)", "_onXrayTreeKey(root, event)", "async _loadXraySheet()",
+                     "async loadGraph()", 'data-tab="xray"', 'id="xray-root"', 'id="graph-root"', 'class="xray-btn"'):
             assert name in bundle, f"{name} is not in the bundle — run www/build.sh"
 
     def test_it_is_read_at_each_opening_and_after_each_scan(self):
         core = _source("core.js")
         switch = core.split("    switchTab(tabName) {")[1].split("\n    }\n")[0]
         assert "if (tabName === 'xray') this.loadXray();" in switch
+        assert "if (tabName === 'carte') this.loadGraph();" in switch
         update = core.split("    updateUI(data) {")[1].split("\n    }\n")[0]
         assert "if (this._activeTab === 'xray') this.loadXray();" in update
+        assert "if (this._activeTab === 'carte') this.loadGraph();" in update
 
     def test_the_keyboard_is_let_go_with_the_panel(self):
         core = _source("core.js")
@@ -125,13 +153,31 @@ class TestTheTab:
         assert "document.removeEventListener('keydown', this._xrayKeyHandler);" in gone
         assert "this._xrayKeyHandler = null;" in gone
 
-    def test_every_icon_it_uses_is_in_the_table(self):
-        table = _source("core.js").split("const _MDI = {")[1].split("\n  };")[0]
-        used = set(re.findall(r"(?:_icon|key)\('([a-z-]+)'", _source("xray.js") + _source("xray_sheet.js")))
-        used |= set(re.findall(r"\b[a-z]+: \['([a-z-]+)',", _source("xray_sheet.js")))
-        used |= set(re.findall(r"button\('[a-z]+', '([a-z-]+)'", _source("xray_sheet.js")))
-        assert {"radiology-box-outline", "power-plug-off-outline", "devices", "chevron-left"} <= used
-        assert not [icon for icon in used if f"'{icon}':" not in table]
+    def test_every_icon_of_the_panel_is_in_the_table(self):
+        """A name that is not in it is drawn as an empty square, without a word."""
+        core = _source("core.js")
+        head, rest = core.split("const _MDI = {")
+        table, rest = rest.split("\n  };", 1)
+        known = set(re.findall(r"^\s+'([a-z0-9-]+)':", table, re.M))
+        used = {}
+        for path in SRC.glob("*.js"):
+            source = head + rest if path.name == "core.js" else path.read_text(encoding="utf-8")
+            # `_icon(open ? 'a' : 'b', 16)`, and the names given to it by a variable.
+            names = [name for first in re.findall(r"\b_icon\(([^,)]*)", source) for name in re.findall(r"['\"]([a-z0-9-]+)['\"]", first)]
+            names += re.findall(r"['\"]mdi:([a-z0-9-]+)['\"]", source)
+            names += re.findall(r"\bicon: '([a-z0-9-]+)'", source)
+            if path.name == "xray.js":
+                names += re.findall(r"\bkey\('([a-z-]+)'", source)
+            if path.name == "xray_sheet.js":
+                names += re.findall(r"\b[a-z]+: \['([a-z-]+)',", source)
+                names += re.findall(r"button\('[a-z]+', '([a-z-]+)'", source)
+            for name in names:
+                used.setdefault(name, set()).add(path.name)
+        assert {"radiology-box-outline", "battery-alert", "battery", "devices", "chevron-left", "home-outline",
+                "tag-multiple", "scissors-cutting", "chevron-down", "cancel"} <= set(used)
+        # The cards of the dashboard H.A.C.A can create are drawn by Home Assistant, which has them all.
+        cards = {"battery-alert-variant-outline", "form-textbox", "palette-outline", "script-text-outline", "shield-check"}
+        assert {name: files for name, files in used.items() if name not in known} == {name: {"core.js"} for name in cards}
 
 
 class TestTheHouse:
@@ -494,3 +540,441 @@ class TestOpeningAndClosing:
             panel._xraySheet = { key: 'a', trail: [] };
             click({ xray: 'b' }); click({ xray: 'c' }); click({ xrayDo: 'back' }); click({ xrayDo: 'back' });
             return went;""") == [["b", ["a"]], ["c", ["a", "b"]], ["b", ["a"]], ["a", []]]
+
+    def test_the_house_and_the_map_have_the_same_object_open(self):
+        """Each tab has a sheet of its own; closed in one, it is not left open in the other."""
+        assert self._run("""
+            const other = { innerHTML: '', hidden: true, setAttribute() {}, querySelector: name => name === 'h3' ? heading : null };
+            const map = { querySelector: name => name === '.xray-sheet' ? other : split };
+            const plain = panel.shadowRoot.querySelector;
+            panel.shadowRoot.querySelector = name => name === '#graph-root' ? map : plain(name);
+            panel._markGraphNode = () => {};
+            panel._activeTab = 'carte';
+            const opening = panel._openXraySheet('light.a'); asked[0].resolve(FOUND); await opening;
+            const found = [[other.hidden, sheet.hidden]];
+            panel._activeTab = 'xray';
+            const there = panel._loadXraySheet(); asked[1].resolve(FOUND); await there;
+            found.push([other.hidden, sheet.hidden]);
+            panel._closeXraySheet();
+            panel._activeTab = 'carte';
+            await panel._loadXraySheet();
+            return [...found, [other.hidden, sheet.hidden], asked.length];""") == [
+                [False, True], [False, False], [True, True], 2]
+
+
+class TestTheList:
+    HOUSE = _view(
+        _area("Salon", _device("Lamp", issues=2, severity="high"), _device("Relay"), floor="floor:Ground"),
+        _area("Shed", _device("Mower", battery="low", battery_level=9)),
+        floors=["Ground"],
+        unassigned=[_device("Lost"), _device("Weather", service=True)],
+    )
+    START = """
+        panel._xrayShape = 'list';
+        const asked = [];
+        panel._hass = { callWS: m => new Promise((resolve, reject) => asked.push({ node: m.node, resolve, reject })) };
+        const bulb = { id: 'light.bulb', name: 'Bulb', state: { entities: 1, issues: 1, severity: 'high', unavailable: 0,
+          battery: null, battery_level: null } };
+        const holds = (...entities) => ({ contents: { entities } });
+        const later = () => new Promise(done => setTimeout(done));
+        const names = () => [...house.innerHTML.matchAll(/xray-row-name">([^<]*)</g)].map(one => one[1]);
+        const went = []; panel._openXraySheet = key => went.push(key);
+        const line = path => lines().find(one => one.dataset.path === path);
+        const press = key => panel._onXrayTreeKey(root, { key, target: line(panel.at), preventDefault() {} });
+        const click = (path, fold = false) => panel._onXrayTreeClick(root, { target: {
+          closest: name => name === '.xray-fold' ? fold : line(path) } });
+    """
+
+    def _run(self, run: str, view: dict | None = None):
+        return _panel(view or self.HOUSE, self.START + run)
+
+    def test_the_floors_are_open_and_the_rooms_are_not(self):
+        html = self._run("return draw();")
+        assert re.findall(r'aria-level="(\d)" (?:aria-expanded="(\w+)")?\s*data-path="([^"]*)" aria-label="([^"]*)"', html) == [
+            ("1", "true", "floor:Ground", "Ground — xray.issues: 2 (severity.high)"),
+            ("2", "false", "area:Salon", "Salon — xray.issues: 2 (severity.high)"),
+            ("1", "true", "no_floor", "xray.no_floor — xray.battery (9%)"),
+            ("2", "false", "area:Shed", "Shed — xray.battery (9%)"),
+            ("1", "false", "no_area", "xray.no_area"),
+            ("1", "false", "services", "xray.services"),
+        ]
+        assert "xray-pill" not in html and 'role="tree"' in html
+
+    def test_without_floors_the_rooms_come_first(self):
+        assert re.findall(r'aria-level="(\d)"', self._run("return draw();", _view(_area("A"), _area("B")))) == ["1", "1"]
+
+    def test_the_filters_and_the_search_open_the_rooms(self):
+        assert self._run("""
+            const found = []; for (const args of [['issues'], ['battery'], ['no_area'], ['all', 'mow'], ['all', 'zzz']]) {
+              draw(...args); found.push(names());
+            }
+            return [...found, house.innerHTML.includes('xray.nothing'), house.innerHTML.includes('role="tree"')];""") == [
+            ["Ground", "Salon", "Lamp"], ["xray.no_floor", "Shed", "Mower"],
+            ["xray.no_area", "Lost", "xray.services", "Weather"],
+            ["xray.no_floor", "Shed", "Mower"], [], True, False]
+
+    def test_the_entities_of_a_device_are_asked_for_when_it_opens(self):
+        assert self._run("""
+            draw('issues');
+            const path = 'area:Salon/device:Lamp';
+            click(path, true);
+            const found = [asked.map(one => one.node), house.innerHTML.includes('misc.loading')];
+            asked[0].resolve(holds(bulb)); await later();
+            found.push(names(), house.innerHTML.includes('<code class="xray-id">light.bulb</code>'));
+            // The house read again: what is on screen stays until the new answer.
+            panel._forgetXrayInside(); draw('issues');
+            found.push(names().length, asked.length);
+            asked[1].resolve(holds()); await later();
+            return [...found, names(), line(path).hasAttribute()];""") == [
+            ["device:Lamp"], True, ["Ground", "Salon", "Lamp", "Bulb"], True, 4, 2, ["Ground", "Salon", "Lamp"], False]
+
+    def test_an_answer_from_before_the_scan_is_left_out(self):
+        assert self._run("""
+            draw('issues'); click('area:Salon/device:Lamp', true);
+            panel._forgetXrayInside(); draw('issues');
+            asked[1].resolve(holds({ ...bulb, name: 'New' })); await later();
+            asked[0].resolve(holds({ ...bulb, name: 'Old' })); await later();
+            return names();""") == ["Ground", "Salon", "Lamp", "New"]
+
+    def test_an_error_is_said_and_a_device_that_is_gone_holds_nothing(self):
+        html, gone = self._run("""
+            draw('issues'); click('area:Salon/device:Lamp', true);
+            asked[0].reject({ message: '<b>no</b>' }); await later();
+            const html = house.innerHTML;
+            panel._forgetXrayInside(); draw('issues'); asked[1].reject({ code: 'not_found' }); await later();
+            return [html, house.innerHTML];""")
+        assert "misc.error_loading" in html and "<b>" not in html
+        assert "misc.error_loading" not in gone and "misc.loading" not in gone
+
+    def test_the_arrows_go_through_it(self):
+        assert self._run("""
+            draw(); panel.at = 'floor:Ground';
+            const found = [];
+            const go = keys => { for (const key of keys) press(key); found.push(panel.at); };
+            go(['ArrowUp']);                             // already at the top
+            go(['ArrowRight']);                          // open: goes in
+            go(['ArrowRight', 'ArrowRight']);            // opens the room, then goes in
+            go(['ArrowDown']);
+            go(['ArrowLeft']);                           // back to the room
+            go(['ArrowLeft', 'ArrowDown']);              // closed: the next line is no longer in it
+            go(['End']); go(['Home']);
+            return found;""") == [
+            "floor:Ground", "area:Salon", "area:Salon/device:Lamp", "area:Salon/device:Relay", "area:Salon", "no_floor",
+            "services", "floor:Ground"]
+
+    def test_the_place_is_kept_when_the_list_is_drawn_again(self):
+        assert self._run("""
+            draw(); panel.at = 'area:Shed'; press('ArrowRight'); press('ArrowRight');
+            const place = lines().filter(one => one.tabIndex === 0);
+            panel.at = null; draw(); panel._placeXrayTab(root);
+            return [panel._xrayAt, panel.at];""") == ["area:Shed/device:Mower", None]
+
+    def test_only_one_line_is_reached_with_tab(self):
+        assert self._run("""
+            draw(); const at = [];
+            const reached = () => lines().filter(one => one.tabIndex === 0).map(one => one.dataset.path);
+            panel._placeXrayTab(root); at.push(reached());
+            panel._focusXrayItem(root, 'area:Shed'); at.push(reached());
+            return at;""") == [["floor:Ground"], ["area:Shed"]]
+
+    def test_enter_opens_the_sheet_or_what_has_none(self):
+        assert self._run("""
+            draw(); panel.at = 'area:Salon'; press('Enter');
+            panel.at = 'no_area'; press('Enter');
+            panel.at = 'no_area/device:Lost'; press(' ');
+            panel.at = 'no_floor'; press('Enter');
+            const other = [];
+            panel._onXrayTreeKey(root, { key: 'ArrowDown', ctrlKey: true, target: line('area:Salon'), preventDefault: () => other.push(1) });
+            panel._onXrayTreeKey(root, { key: 'a', target: line('area:Salon'), preventDefault: () => other.push(1) });
+            return [went, names(), other];""") == [
+            ["area:Salon", "device:Lost"], ["Ground", "Salon", "xray.no_floor", "xray.no_area", "Lost", "xray.services"], []]
+
+    def test_a_click_opens_the_sheet_and_the_arrow_folds(self):
+        assert self._run("""
+            draw(); click('area:Salon'); click('area:Salon', true); click('services');
+            return [went, names()];""") == [
+            ["area:Salon"], ["Ground", "Salon", "Lamp", "Relay", "xray.no_floor", "Shed", "xray.no_area", "xray.services", "Weather"]]
+
+    def test_an_issue_opens_the_lines_that_lead_to_its_object(self):
+        assert self._run("""
+            draw(); click('floor:Ground', true); const closed = names();
+            panel._revealInXrayTree(root, 'area:Salon'); const room = names();
+            panel._revealInXrayTree(root, 'device:Lamp'); const device = names();
+            panel._revealInXrayTree(root, 'device:Weather'); panel._revealInXrayTree(root, 'device:nowhere');
+            return [closed.length, room.includes('Salon'), device.includes('Lamp'), names().includes('Weather')];""") == [
+            5, True, True, True]
+
+    def test_the_object_opened_is_marked_or_where_it_is(self):
+        """An entity has a line in the list; in the house, only its device is there."""
+        assert self._run("""
+            const marked = (...ids) => {
+              const all = ids.map(id => ({ dataset: { xray: id }, on: [], classList: { toggle(name, on) { if (on) this.of.on.push(name); } },
+                setAttribute() {}, removeAttribute() {} }));
+              all.forEach(one => { one.classList.of = one; });
+              root.querySelectorAll = () => all;
+              panel._markXrayLinks(root);
+              return all.map(one => one.on.join());
+            };
+            panel._xraySheet = { key: 'light.bulb', found: { place: 'device:Lamp', linked: ['device:Relay'] } };
+            return [marked('device:Lamp', 'light.bulb', 'device:Relay'), marked('device:Lamp', 'device:Relay')];""") == [
+            ["", "current", "linked"], ["current", "linked"]]
+
+    def test_the_view_chosen_is_remembered(self):
+        assert _panel(self.HOUSE, """
+            const found = [panel._xrayIsList()];
+            panel._setXrayShape(root, 'list'); found.push(panel._xrayIsList(), stored.haca_xray_view, lines().length > 0);
+            panel._xrayShape = undefined; found.push(panel._xrayIsList());
+            // A browser that keeps nothing (private window) shows the house.
+            panel._xrayShape = undefined;
+            Object.defineProperty(globalThis, 'localStorage', { get() { throw new Error('refused'); } });
+            return [...found, panel._xrayIsList()];""") == [False, True, "list", True, True, False]
+
+    def test_a_name_is_text(self):
+        bad = '"><img src=x onerror=alert(1)>'
+        view = _view(_area(bad, _device(bad), floor=f"floor:{bad}"), floors=[bad], unassigned=[_device(bad)])
+        html = self._run("""
+            panel._xrayInside = () => [{ ...bulb, id: panel._xrayView.areas[0].name, name: panel._xrayView.areas[0].name }];
+            return draw('all', 'img');""", view)
+        assert "<img" not in html and html.count("&lt;img") >= 8
+
+    @pytest.mark.asyncio
+    async def test_what_a_scan_gives_is_drawn(self, tmp_path):
+        async with _scanned_house(tmp_path) as house:
+            await house.haca.scan()
+            view = await _call(house.hass, ws.handle_xray_overview)
+            inside = {one["id"]: await _call(house.hass, ws.handle_xray_node, node=one["id"])
+                      for place in [*view["areas"], view["unassigned"]]
+                      for one in [*place["devices"], {"id": f"others:{place.get('id', '')}"}]}
+        first, html = self._run(f"""
+            const inside = {json.dumps(inside)};
+            panel._hass = {{ callWS: async m => inside[m.node] }};
+            const everything = () => {{ for (const one of lines()) if (one.getAttribute() === 'false') click(one.dataset.path, true); }};
+            draw(); const first = names(); everything(); everything(); everything(); await later(); return [first, house.innerHTML];""", view)
+        assert first[0] == "Attic" and "xray.services" in first
+        for wrong in ("undefined", "null", "NaN", "[object", "misc.error"):
+            assert wrong not in html
+        assert set(re.findall(r'<code class="xray-id">([^<]+)<', html)) >= {"light.lamp"} or "xray-id" in html
+
+
+def _map(*nodes: dict, links=(), **more) -> dict:
+    return {"ready": True, "last_scan": "now", "sources_failed": [], "sources_excluded": [],
+            "nodes": [{"issues": 0, "severity": None, **node} for node in nodes],
+            "links": [dict(zip(("source", "target", "kind"), link, strict=True)) for link in links], **more}
+
+
+class TestTheMap:
+    MAP = _map(
+        _one("automation.night", "Night", issues=2, severity="high"), _one("script.b", "Bell"),
+        _one("light.l", "Lamp"), _one("light.all", "All", type="group"), _one("device:d", "Wall"), _one("scene.alone", "Alone"),
+        links=[("automation.night", "light.l", "uses"), ("automation.night", "script.b", "calls"),
+               ("light.l", "device:d", "member_of"), ("script.b", "light.all", "uses")])
+
+    def _run(self, run: str, answer: dict | None = None):
+        return _panel(None, f"""
+            const MAP = {json.dumps(answer or self.MAP)}, drawn = [], said = [];
+            const part = () => ({{ style: {{}}, hidden: true, textContent: '', value: 'all' }});
+            for (const name of ['#graph-partial', '#graph-partial-text', '#graph-empty', '#graph-empty-text',
+              '#dep-graph-svg', '#graph-type-filter']) parts[name] = part();
+            const plain = panel.shadowRoot.querySelector;
+            panel.shadowRoot.querySelector = name => name === '#graph-root' ? root : plain(name);
+            panel._activeTab = 'carte';
+            panel._loadD3 = async () => ({{}});
+            panel._drawD3Graph = () => drawn.push(panel._graphShown().nodes.map(node => node.id));
+            panel._loadXraySheet = async () => {{}};
+            panel._hass = {{ callWS: async () => MAP }};
+            const text = () => [parts['#graph-empty-text'].textContent, parts['#dep-graph-svg'].style.display];
+            const files = []; panel._downloadText = (...file) => files.push(file);
+            panel._fileDate = () => '2026-12-31';
+            {run}""")
+
+    def test_its_frames_do_not_go_through_all_the_styles(self):
+        """`box-sizing: inherit` on what D3 moves took the graph from 60 frames a second to 5."""
+        assert "#dep-graph-svg *, #dep-graph-svg *::before, #dep-graph-svg *::after { box-sizing: border-box; }" in _source("core.js")
+
+    def test_it_is_drawn_once_as_long_as_nothing_changes(self):
+        assert self._run("""
+            await panel.loadGraph(); await panel.loadGraph(); MAP.last_scan = 'later'; await panel.loadGraph();
+            const same = drawn.length; MAP.nodes[2].issues = 1; await panel.loadGraph();
+            return [same, drawn.length, ...text()];""") == [1, 2, "", "block"]
+
+    def test_a_group_is_an_entity_and_each_knows_its_links(self):
+        assert self._run("""
+            return panel._graphPrepare(MAP).nodes.map(node => [node.id, node.type, node.degree]);""") == [
+            ["automation.night", "automation", 2], ["script.b", "script", 2], ["light.l", "entity", 2],
+            ["light.all", "entity", 1], ["device:d", "device", 1], ["scene.alone", "scene", 0]]
+
+    @pytest.mark.parametrize(("kind", "issues", "nodes", "links"), [
+        ("all", False, ["automation.night", "script.b", "light.l", "light.all", "device:d", "scene.alone"], 4),
+        ("automation", False, ["automation.night", "script.b", "light.l"], 2),
+        ("entity", False, ["automation.night", "script.b", "light.l", "light.all", "device:d"], 4),
+        ("scene", False, ["scene.alone"], 0),
+        ("blueprint", False, [], 0),
+        ("all", True, ["automation.night", "script.b", "light.l"], 2),
+        ("device", True, [], 0),
+    ])
+    def test_a_filter_keeps_what_the_object_is_linked_to(self, kind, issues, nodes, links):
+        assert self._run(f"""
+            panel._graphView = panel._graphPrepare(MAP); parts['#graph-type-filter'].value = {json.dumps(kind)};
+            panel._graphIssuesOnly = {json.dumps(issues)};
+            const shown = panel._graphShown(); return [shown.nodes.map(node => node.id), shown.links.length];""") == [nodes, links]
+
+    def test_all_of_it_fits_in_the_view(self):
+        assert self._run("""
+            const at = (...places) => panel._graphFrame(places.map(([x, y]) => ({ x, y })), 800, 400);
+            return [at([0, 0], [1600, 100]), at([-100, -400], [100, 400]), at([5, 7]), at([0, 0], [1e6, 0])];""") == [
+            {"x": 800, "y": 50, "scale": 0.5}, {"x": 0, "y": 0, "scale": 0.5}, {"x": 5, "y": 7, "scale": 1},
+            {"x": 500000, "y": 0, "scale": 0.05}]
+
+    @pytest.mark.parametrize(("answer", "text"), [
+        ({"ready": False}, "misc.run_scan_graph"),
+        (_map(), "xray.nothing"),
+        (_map(sources_excluded=["automations", "scripts"]), 'xray.excluded["tabs.automations, tabs.scripts"]'),
+    ])
+    def test_without_anything_to_draw_it_says_why(self, answer, text):
+        # And D3 is not even asked for.
+        assert self._run("""
+            panel._loadD3 = async () => { throw new Error('asked for'); };
+            await panel.loadGraph(); return [...text(), drawn];""", answer) == [text, "none", []]
+
+    def test_an_error_is_said_and_the_next_opening_draws(self):
+        assert self._run("""
+            panel._loadD3 = async () => { throw new Error('no file'); };
+            await panel.loadGraph(); const failed = text();
+            panel._loadD3 = async () => ({}); await panel.loadGraph();
+            return [...failed, ...text(), drawn.length];""") == ['misc.error_loading["no file"]', "none", "", "block", 1]
+
+    def test_a_source_that_failed_is_said(self):
+        assert self._run("""
+            await panel.loadGraph(); const partial = parts['#graph-partial'];
+            const found = [partial.hidden, parts['#graph-partial-text'].textContent];
+            MAP.sources_failed = []; await panel.loadGraph(); return [...found, partial.hidden];""",
+            {**self.MAP, "sources_failed": ["scenes", "devices"]}) == [False, 'xray.partial["scenes, devices"]', True]
+
+    def test_a_late_answer_does_not_replace_a_newer_one(self):
+        assert self._run("""
+            const answers = []; panel._hass = { callWS: () => new Promise(resolve => answers.push(resolve)) };
+            const both = [panel.loadGraph(), panel.loadGraph()];
+            answers[1](MAP); answers[0]({ ...MAP, nodes: MAP.nodes.slice(0, 1), links: [] });
+            await Promise.all(both);
+            panel._activeTab = 'xray'; // left before the answer: nothing to draw on
+            const last = panel.loadGraph(); answers[2]({ ...MAP, nodes: [] }); await last;
+            return [drawn.length, drawn[0].length, ...text()];""") == [1, 6, "", "block"]
+
+    def test_the_whole_graph_as_a_table(self):
+        """All of it, whatever the filters. A formula stays a text."""
+        [content, name, kind] = self._run("""
+            panel._graphIssuesOnly = true; MAP.nodes[2].name = '=HYPERLINK("http://x","é")';
+            await panel.loadGraph(); panel._graphExportCSV(); return files[0];""")
+        assert (name, kind) == ("haca-relations-2026-12-31.csv", "text/csv")
+        assert content.startswith("\ufeff")
+        rows = list(csv.reader(io.StringIO(content[1:])))
+        assert rows[0] == ["source_id", "source_label", "source_type", "relationship", "target_id", "target_label", "target_type"]
+        assert rows[1] == ["automation.night", "Night", "automation", "uses", "light.l", "'=HYPERLINK(\"http://x\",\"é\")", "entity"]
+        assert len(rows) == 5
+
+    def test_the_whole_graph_as_a_report(self):
+        [content, name, _kind] = self._run("""
+            MAP.nodes[2].name = 'Lamp [x](http://x)\\nnext';
+            await panel.loadGraph(); panel._graphExportMD(); return files[0];""")
+        assert name == "haca-report-2026-12-31.md"
+        assert re.findall(r"^## (.*)$", content, re.M) == [
+            "tabs.automations (1)", "tabs.scripts (1)", "tabs.scenes (1)", "filter_type.device (1)", "tabs.entities (2)"]
+        assert "### Night\n`automation.night` · ⚠️ xray.issues: 2\n\n**→ xray.uses**\n" in content
+        assert "- Lamp \\[x\\](http://x) next  `light.l`" in content
+        assert "### Alone\n`scene.alone`\n\n*graph.orphan*" in content
+        assert "undefined" not in content and "null" not in content
+
+    def test_nothing_is_exported_before_the_graph(self):
+        assert self._run("panel._graphExportCSV(); panel._graphExportMD(); panel._graphExportSVG(); return files;") == []
+
+    def test_the_links_of_one_object(self):
+        found = _sheet(_one("light.l", "Lampe d'été"), who_uses=[
+            _use("automation.a", name="+1", via=_one("area:s", "Salon"), through=_one("light.b", "Bulb")),
+            _use("script.b", "template")], reaches=[_use("light.c")])
+        (table, table_name, _), (report, report_name, _) = self._run(f"""
+            panel._xraySheet = {{ key: 'light.l', trail: [], found: {json.dumps(found)} }};
+            panel._exportXraySheet('csv'); panel._exportXraySheet('md'); return files;""")
+        assert (table_name, report_name) == ("haca-relations-Lampe_d_été.csv", "haca-Lampe_d_été.md")
+        assert list(csv.reader(io.StringIO(table[1:]))) == [
+            ["entity_id", "label", "type", "relationship", "direction", "strength", "via", "through"],
+            ["automation.a", "'+1", "automation", "uses", "used_by", "strong", "Salon", "Bulb"],
+            ["script.b", "script.b", "script", "uses", "used_by", "template", "", ""],
+            ["light.c", "light.c", "entity", "uses", "uses", "strong", "", ""]]
+        assert "- +1  `automation.a` — Salon · Bulb" in report and "`script.b` — xray.probable" in report
+        assert "## ← xray.used_by (2)" in report and "## → xray.uses (1)" in report
+
+    def test_the_sheet_offers_them_only_when_there_are_links(self):
+        assert "data-xray-do=\"csv\"" not in _html(_sheet(_one("light.l")))
+        html = _html(_sheet(_one("light.l"), who_uses=[_use("automation.a")]))
+        assert "data-xray-do=\"csv\"" in html and "data-xray-do=\"md\"" in html
+
+    @pytest.mark.asyncio
+    async def test_what_a_scan_gives_is_drawn(self, tmp_path):
+        async with _scanned_house(tmp_path) as house:
+            await house.haca.scan()
+            view = await _call(house.hass, ws.handle_xray_graph)
+        ids, files = self._run("""
+            await panel.loadGraph(); panel._graphExportCSV(); panel._graphExportMD(); return [drawn[0], files];""", view)
+        assert ids == [node["id"] for node in view["nodes"]] and "automation.good_night" in ids
+        for content, *_ in files:
+            assert "undefined" not in content and "null" not in content
+
+
+class TestD3:
+    """The map works without the Internet: the parts of D3 it needs come with H.A.C.A."""
+
+    FILE = next((BASE / "www").glob("haca-d3.*.js"))
+
+    def test_there_is_one_file_named_after_its_content(self):
+        """The browser keeps it for ever: another content needs another name."""
+        [file] = (BASE / "www").glob("haca-d3.*.js")
+        assert file.name == f"haca-d3.{hashlib.sha256(file.read_bytes()).hexdigest()[:8]}.js"
+        assert f"'/config_auditor_static/{file.name}'" in _source("dep_graph.js")
+
+    def test_the_licences_come_with_it(self):
+        text = self.FILE.read_text(encoding="utf-8")
+        assert "Copyright 2010-2026 Mike Bostock" in text and "Copyright 2001 Robert Penner" in text
+
+    def test_it_has_all_that_the_map_calls(self):
+        node = shutil.which("node")
+        if node is None:
+            pytest.skip("Node is not installed")
+        used = sorted(set(re.findall(r"(?<![\w-])d3\.([a-z]\w+)", _source("dep_graph.js"))))
+        assert {"forceSimulation", "zoom", "drag", "select"} <= set(used)
+        run = """
+            const fs = require('fs');
+            const { file, used } = JSON.parse(fs.readFileSync(0, 'utf8'));
+            const page = { setTimeout, clearTimeout, setInterval, clearInterval }; // as a page: no require()
+            require('vm').runInNewContext(fs.readFileSync(file, 'utf8'), page);
+            const { d3 } = page;
+            const nodes = [{ id: 'a' }, { id: 'b' }];
+            const simulation = d3.forceSimulation(nodes).force('link', d3.forceLink([{ source: 'a', target: 'b' }]).id(d => d.id))
+              .force('charge', d3.forceManyBody()).force('center', d3.forceCenter(100, 100)).force('collide', d3.forceCollide(5)).stop();
+            simulation.tick(50);
+            process.stdout.write(JSON.stringify({
+              absent: used.filter(name => typeof d3[name] !== 'function' && name !== 'zoomIdentity'),
+              placed: nodes.every(one => Number.isFinite(one.x) && Number.isFinite(one.y)),
+              moves: typeof d3.select.prototype === 'object' && typeof d3.selection.prototype.transition === 'function',
+            }));"""
+        done = subprocess.run([node, "-e", run], input=json.dumps({"file": str(self.FILE), "used": used}),
+                              capture_output=True, text=True, encoding="utf-8", timeout=30, check=False)
+        assert done.returncode == 0, done.stderr
+        assert json.loads(done.stdout) == {"absent": [], "placed": True, "moves": True}
+
+    def test_the_panel_reads_nothing_on_the_internet(self):
+        """An address may be shown, or be the name of a format; none is loaded."""
+        for path in [*SRC.glob("*.js"), *(BASE / "www").glob("haca-*card.js")]:
+            source = path.read_text(encoding="utf-8")
+            assert not re.search(r"(?:\bsrc|\bhref)\s*=\s*['\"`]https?://(?!www\.w3\.org)[^'\"`]*\.(?:js|css|woff2?)", source), path.name
+            assert not re.search(r"(?:import|fetch)\s*\(\s*['\"`]https?://|@import|cdn\.|unpkg|jsdelivr|googleapis", source), path.name
+
+    def test_a_file_that_did_not_come_is_asked_for_again(self):
+        assert _panel(None, """
+            const added = []; globalThis.window = {};
+            globalThis.document = { createElement: () => ({}), head: { appendChild: one => added.push(one) } };
+            const first = panel._loadD3().catch(() => 'failed'); added[0].onerror();
+            const found = [await first];
+            const both = [panel._loadD3(), panel._loadD3()];
+            window.d3 = { forceSimulation: 1 }; added[1].onload(); await Promise.all(both);
+            await panel._loadD3();
+            return [...found, added.length, added[1].src.startsWith('/config_auditor_static/haca-d3.')];""") == ["failed", 2, True]

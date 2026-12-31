@@ -461,8 +461,6 @@
       "legend_scene": "Szene",
       "legend_entity": "Entität",
       "legend_device": "Gerät",
-      "no_issues": "✅ Keine Probleme erkannt",
-      "view_state": "Zustand anzeigen",
       "legend_automation": "Automatisierung",
       "legend_script": "Skript",
       "legend_blueprint": "Blueprint",
@@ -470,14 +468,11 @@
       "reset_view": "Ansicht anpassen",
       "export_svg": "SVG exportieren",
       "export_png": "PNG exportieren",
-      "used_by": "Verwendet von",
-      "uses": "Verwendet",
       "orphan": "Keine Verbindungen",
-      "export_node_csv": "Exportieren (CSV)",
-      "export_node_md": "Exportieren (Markdown)",
+      "export_csv": "Exportieren (CSV)",
+      "export_md": "Exportieren (Markdown)",
       "md_nodes": "Knoten",
-      "md_edges": "Verbindungen",
-      "connections": "Verbindungen"
+      "md_edges": "Verbindungen"
     },
     "chat": {
       "title": "Mit KI-Assistent chatten",
@@ -1383,7 +1378,9 @@
       "excluded": "In der Konfiguration vom Scan ausgeschlossen ({sources}): Ihre Verbindungen zu anderen Objekten werden nicht angezeigt.",
       "areas": "Bereiche",
       "floors": "Etagen",
-      "labels": "Labels"
+      "labels": "Labels",
+      "view_house": "Haus",
+      "view_list": "Liste"
     }
   },
   "analyzer": {

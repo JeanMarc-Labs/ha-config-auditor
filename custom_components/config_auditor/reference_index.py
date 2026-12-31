@@ -38,7 +38,7 @@ from typing import Any, NamedTuple
 
 from homeassistant.core import HomeAssistant
 
-from .registry_utils import iter_devices
+from .targets import AREA_ID, DEVICE_ID, FLOOR_ID, LABEL_ID, Targets, registry_readers
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -80,7 +80,7 @@ _STRENGTH_ORDER = {STRONG: 0, TEMPLATE: 1, EXPANDED: 2}
 _LOGIC_DOMAINS = frozenset({AUTOMATION, SCRIPT, SCENE})
 
 # Which node each target field names.
-_TARGET_NODES = {"device_id": DEVICE, "area_id": AREA, "floor_id": FLOOR, "label_id": LABEL}
+_TARGET_NODES = {DEVICE_ID: DEVICE, AREA_ID: AREA, FLOOR_ID: FLOOR, LABEL_ID: LABEL}
 
 # The services of the script domain that are not a script.
 _SCRIPT_SERVICES = frozenset({"script.turn_on", "script.turn_off", "script.toggle", "script.reload"})
@@ -128,6 +128,9 @@ class Node:
     disabled: bool = False
     # A device that stands for a service, which is in no room by nature.
     service: bool = False
+    # An automation, a script or a scene whose configuration was read. The others
+    # are only known to Home Assistant: the scenes of a Hue bridge, for instance.
+    written: bool = False
     icon: str | None = None
     level: int | None = None
 
@@ -439,7 +442,7 @@ async def async_build_index(
             _source_failed(failed, source, err)
 
     _read("states", lambda: list(hass.states.async_all()))
-    for source, reader in _registry_readers(hass).items():
+    for source, reader in registry_readers(hass).items():
         _read(source, reader)
     _read("panels", lambda: _panel_titles(hass))
 
@@ -488,43 +491,6 @@ def _source_failed(failed: list[str], source: str, err: Exception) -> None:
         failed.append(source)
 
 
-def _registry_readers(hass: HomeAssistant) -> dict[str, Callable[[], list]]:
-    from homeassistant.helpers import (
-        area_registry as ar,
-        device_registry as dr,
-        entity_registry as er,
-    )
-
-    def _devices() -> list:
-        registry = dr.async_get(hass)
-        # Home Assistant keeps the child devices apart, on recent versions.
-        return [*iter_devices(registry), *(getattr(registry, "child_devices", None) or ())]
-
-    # Home Assistant has floors and labels since 2024.4 only. Before, there is
-    # none to read, which is no failure.
-    def _floors() -> list:
-        try:
-            from homeassistant.helpers import floor_registry as fr
-        except ImportError:
-            return []
-        return list(fr.async_get(hass).async_list_floors())
-
-    def _labels() -> list:
-        try:
-            from homeassistant.helpers import label_registry as lr
-        except ImportError:
-            return []
-        return list(lr.async_get(hass).async_list_labels())
-
-    return {
-        "floors": _floors,
-        "areas": lambda: list(ar.async_get(hass).async_list_areas()),
-        "labels": _labels,
-        "devices": _devices,
-        "entities": lambda: list(er.async_get(hass).entities.values()),
-    }
-
-
 def _panel_titles(hass: HomeAssistant) -> dict[str, str]:
     """The name of each dashboard in the sidebar, which its file rarely holds."""
     return {
@@ -554,19 +520,9 @@ class _Builder:
         # Filled by the registry steps, read by the steps after them.
         self._entity_by_registry_id: dict[str, str] = {}
         self._script_by_key: dict[str, str] = {}
-        self._device_ids: set[str] = set()
-        self._children: dict[str, list[str]] = defaultdict(list)
-        # A device that belonged to several integrations is one device for each
-        # since 2026.9, and an automation may still name the old id.
-        self._split_devices: dict[str, list[str]] = defaultdict(list)
-        self._entries_by_device: dict[str, list[Any]] = defaultdict(list)
-        self._entries_by_area: dict[str, list[Any]] = defaultdict(list)
-        self._devices_by_area: dict[str, list[str]] = defaultdict(list)
-        self._areas_by_floor: dict[str, list[str]] = defaultdict(list)
-        self._by_label: dict[str, dict[str, list]] = defaultdict(lambda: defaultdict(list))
+        self._targets = Targets()
         self._entity_ids: set[str] = set()
         self._entity_domains: set[str] = set()
-        self._expansions: dict[tuple[str, str], frozenset[str]] = {}
 
     def build(self) -> ReferenceIndex:
         for source, step in (
@@ -618,10 +574,9 @@ class _Builder:
         self._index._out[source].append(edge)
         self._index._in[target].append(edge)
 
-    def _label(self, key: str, entry: Any, holder: str, member: Any) -> None:
-        """Link a thing to its labels, and remember it for the label targets."""
+    def _label(self, key: str, entry: Any) -> None:
+        """Link a thing to its labels."""
         for label in sorted(getattr(entry, "labels", None) or ()):
-            self._by_label[label][holder].append(member)
             self._edge(key, self._named(node_id(LABEL, label), LABEL), MEMBER_OF)
 
     # ── Registries ───────────────────────────────────────────────────────
@@ -641,20 +596,19 @@ class _Builder:
             )
 
     def _add_areas(self) -> None:
+        self._targets.add_areas(self._data.get("areas", ()))
         for area in self._data.get("areas", ()):
             key = self._node(
                 node_id(AREA, area.id), AREA, area.name, icon=getattr(area, "icon", None)
             )
             if floor_id := getattr(area, "floor_id", None):
-                self._areas_by_floor[floor_id].append(area.id)
                 self._edge(key, self._named(node_id(FLOOR, floor_id), FLOOR), ON_FLOOR)
-            self._label(key, area, "areas", area.id)
+            self._label(key, area)
 
     def _add_devices(self) -> None:
         devices = self._data.get("devices", ())
-        own_area = {device.id: getattr(device, "area_id", None) for device in devices}
+        rooms = self._targets.add_devices(devices)
         for device in devices:
-            self._device_ids.add(device.id)
             # A child device answers `entry_type` too, but reports the caller.
             is_child = getattr(device, "parent_device_id", None) is not None
             self._node(
@@ -666,18 +620,14 @@ class _Builder:
         for device in devices:
             key = node_id(DEVICE, device.id)
             parent = getattr(device, "parent_device_id", None)
-            # A child device without a room is in its parent's.
-            if area_id := own_area[device.id] or own_area.get(parent):
-                self._devices_by_area[area_id].append(device.id)
+            if area_id := rooms[device.id]:
                 self._edge(key, self._named(node_id(AREA, area_id), AREA), IN_AREA)
             if parent:
-                self._children[parent].append(device.id)
                 self._edge(key, self._named(node_id(DEVICE, parent), DEVICE), MEMBER_OF)
-            if former := getattr(device, "composite_device_id", None):
-                self._split_devices[former].append(device.id)
-            self._label(key, device, "devices", device.id)
+            self._label(key, device)
 
     def _add_entities(self) -> None:
+        self._targets.add_entities(self._data.get("entities", ()))
         for entry in self._data.get("entities", ()):
             entity_id = entry.entity_id
             domain = entity_id.partition(".")[0]
@@ -692,12 +642,10 @@ class _Builder:
             if domain == SCRIPT and (key := getattr(entry, "unique_id", None)):
                 self._script_by_key[str(key)] = entity_id
             if device_id := getattr(entry, "device_id", None):
-                self._entries_by_device[device_id].append(entry)
                 self._edge(entity_id, self._named(node_id(DEVICE, device_id), DEVICE), MEMBER_OF)
             if area_id := getattr(entry, "area_id", None):
-                self._entries_by_area[area_id].append(entry)
                 self._edge(entity_id, self._named(node_id(AREA, area_id), AREA), IN_AREA)
-            self._label(entity_id, entry, "entities", entry)
+            self._label(entity_id, entry)
 
     # ── States ───────────────────────────────────────────────────────────
 
@@ -739,6 +687,7 @@ class _Builder:
             if node is None:
                 # Home Assistant does not know it, but it is in the files.
                 node = self._index.nodes[self._node(entity_id, node_type)]
+            node.written = True
             if alias := config.get("alias"):
                 node.name = str(alias)
             blueprint = config.get("use_blueprint")
@@ -755,6 +704,7 @@ class _Builder:
                 continue
             if entity_id not in self._index.nodes:
                 self._node(entity_id, SCENE, config.get("name"))
+            self._index.nodes[entity_id].written = True
             entities = config.get("entities")
             for member in entities if isinstance(entities, dict) else ():
                 if isinstance(member, str) and "." in member:
@@ -765,7 +715,7 @@ class _Builder:
             if source not in self._index.nodes:
                 continue
             self._add_named_entities(source, references)
-            for device_id in references.values & self._device_ids:
+            for device_id in references.values & self._targets.device_ids:
                 self._edge(source, node_id(DEVICE, device_id), TARGETS)
             for target_field, value, scope in references.targets:
                 self._add_target(source, target_field, value, scope)
@@ -803,74 +753,32 @@ class _Builder:
         if not value or value in ("all", "none") or "{{" in value or "{%" in value:
             return
         node_type = _TARGET_NODES[target_field]
-        keys = [value]
-        if node_type == DEVICE and value not in self._device_ids:
-            keys = self._split_devices.get(value, keys)
-
         reached: set[str] = set()
-        for key in keys:
+        for key in self._targets.named(target_field, value):
             via = self._named(node_id(node_type, key), node_type)
             self._edge(source, via, TARGETS)
-            entities = self._expand(node_type, key, scope)
+            entities = self._expand(target_field, key, scope)
             for entity_id in entities:
                 self._edge(source, entity_id, TARGETS, EXPANDED, via)
             reached.update(entities)
         if reached:
             self._index._reach[source].append(frozenset(reached))
 
-    # ── Targets, resolved as Home Assistant does ─────────────────────────
-
-    def _expand(self, node_type: str, key: str, scope: str | None) -> Iterable[str]:
+    def _expand(self, target_field: str, key: str, scope: str | None) -> Iterable[str]:
         """The entities a target stands for, those of the service's domain.
 
         A service of a domain without entities reaches all of them for a room
         (`homeassistant.turn_off`). For a device it says nothing of its
         entities: the device is what a ZHA trigger or a Z-Wave command is about.
         """
-        if scope not in self._entity_domains and scope != "homeassistant" and node_type == DEVICE:
-            return ()
-        if (node_type, key) not in self._expansions:
-            self._expansions[node_type, key] = frozenset(self._entities_behind(node_type, key))
-        entities = self._expansions[node_type, key]
         if scope in self._entity_domains:
-            return [entity_id for entity_id in entities if entity_id.startswith(f"{scope}.")]
-        return entities
-
-    def _entities_behind(self, node_type: str, key: str) -> Iterator[str]:
-        if node_type == DEVICE:
-            for device_id in (key, *self._children.get(key, ())):
-                yield from self._targetable(self._entries_by_device.get(device_id, ()))
-        elif node_type == AREA:
-            yield from self._targetable(self._entries_by_area.get(key, ()))
-            for device_id in self._devices_by_area.get(key, ()):
-                yield from self._targetable(
-                    entry for entry in self._entries_by_device.get(device_id, ())
-                    if not getattr(entry, "area_id", None)
-                )
-        elif node_type == FLOOR:
-            for area_id in self._areas_by_floor.get(key, ()):
-                yield from self._entities_behind(AREA, area_id)
-        elif key in self._by_label:
-            carriers = self._by_label[key]
-            # A label on the entity itself reaches a diagnostic sensor too.
-            yield from self._targetable(carriers["entities"], primary_only=False)
-            for device_id in carriers["devices"]:
-                # The children do not inherit the label.
-                yield from self._targetable(self._entries_by_device.get(device_id, ()))
-            for area_id in carriers["areas"]:
-                yield from self._entities_behind(AREA, area_id)
-
-    @staticmethod
-    def _targetable(entries: Iterable[Any], *, primary_only: bool = True) -> Iterator[str]:
-        """Without what Home Assistant leaves out: hidden and disabled entities,
-        configuration and diagnostic ones."""
-        for entry in entries:
-            if (
-                getattr(entry, "disabled_by", None) is None
-                and getattr(entry, "hidden_by", None) is None
-                and not (primary_only and getattr(entry, "entity_category", None) is not None)
-            ):
-                yield entry.entity_id
+            return [
+                entity_id for entity_id in self._targets.entities(target_field, key)
+                if entity_id.startswith(f"{scope}.")
+            ]
+        if target_field == DEVICE_ID and scope != "homeassistant":
+            return ()
+        return self._targets.entities(target_field, key)
 
     # ── Dashboards ───────────────────────────────────────────────────────
 

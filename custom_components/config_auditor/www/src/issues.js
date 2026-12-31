@@ -223,7 +223,7 @@
                     ${i.haca_id ? `<span style="display:inline-flex;align-items:center;gap:4px;line-height:16px;"><span style="font-size:10px;font-weight:600;color:var(--secondary-text-color);">ID =</span><code class="haca-id-badge" title="${this.t('issues.click_to_copy_id')}" data-haca-id="${this.escapeHtml(i.haca_id)}" style="font-size:10px;font-family:monospace;background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:4px;padding:2px 8px;color:var(--primary-text-color);cursor:pointer;display:inline-flex;align-items:center;gap:4px;line-height:16px;">${_icon('content-copy',10)} ${this.escapeHtml(i.haca_id)}</code></span>` : ''}
                     ${isFixable
                       ? `<span style="font-size:9px;background:var(--success-color,#4caf50);color:white;border-radius:4px;padding:2px 7px;font-weight:700;display:inline-flex;align-items:center;gap:3px;line-height:16px;">${_icon('wrench',10)} ${this.t('issues.fixable')}</span>`
-                      : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:16px;">${_icon('wrench-off',10)} ${this.t('issues.not_fixable')}</span>`
+                      : `<span style="font-size:9px;background:var(--disabled-color,#9e9e9e);color:white;border-radius:4px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;line-height:16px;">${_icon('cancel',10)} ${this.t('issues.not_fixable')}</span>`
                     }
                     ${this._gainPill(i.score_gain)}
                 </div>

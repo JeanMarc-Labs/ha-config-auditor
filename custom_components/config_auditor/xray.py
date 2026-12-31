@@ -7,7 +7,7 @@ user excluded from the audit is in the structure, since it can break like the
 rest, and raises no mark.
 
 ``XRay`` copies what it needs of Home Assistant when it is made, on the event
-loop. Its two answers walk the whole house: ask for them in the executor.
+loop. Its answers walk the whole house: ask for them in the executor.
 
 Plain data only: it goes to the panel as JSON.
 """
@@ -21,12 +21,17 @@ from homeassistant.core import HomeAssistant
 from .issue_lists import ISSUE_LISTS
 from .reference_index import (
     AREA,
+    CALLS,
     DEVICE,
     ENTITY,
     FLOOR,
+    FROM_BLUEPRINT,
     GROUP,
     LABEL,
+    MEMBER_OF,
+    STRONG,
     TEMPLATE,
+    USES,
     ReferenceIndex,
     Use,
     node_id,
@@ -44,6 +49,10 @@ _PLACED = frozenset({ENTITY, GROUP})
 # When an automation targets one, the house outlines the devices it stands for,
 # not the place itself.
 _PLACES = frozenset({AREA, FLOOR, LABEL})
+
+# The links the map draws. Not the targets: a room would bring a link for each of
+# its entities, and the map would grow with the house, not with what is written.
+_MAP_LINKS = frozenset({USES, CALLS, FROM_BLUEPRINT})
 
 # The pill of the entities without a device: followed by the id of their room, or
 # by nothing for those in no room.
@@ -168,6 +177,49 @@ class XRay:
         return {
             "devices": sorted(pills, key=lambda pill: (pill["name"].casefold(), pill["id"])),
             "others": {"state": self._state(others)} if others else None,
+        }
+
+    # ── The map ──────────────────────────────────────────────────────────
+
+    def graph(self) -> dict[str, Any]:
+        """What names what: the automations, scripts and scenes that are written
+        somewhere, what each one names, and the device of each entity.
+
+        A node has the marks of its pill or of its sheet, and links go from what
+        uses to what is used.
+        """
+        index = self._index
+        shown = dict.fromkeys(node.id for node in index.nodes.values() if node.written)
+        links: dict[tuple[str, str], str] = {}
+        for edge in index.edges():
+            if (
+                edge.strength == STRONG and edge.kind in _MAP_LINKS
+                and index.nodes[edge.source].written
+                # A script can be both named and called: one line, the call.
+                and links.get((edge.source, edge.target)) != CALLS
+            ):
+                links[edge.source, edge.target] = edge.kind
+                shown[edge.target] = None
+        for key in list(shown):
+            if device := index.device_of(key):
+                links[key, device] = MEMBER_OF
+                shown[device] = None
+        nodes = []
+        for key in shown:
+            state = self._state_inside(key)
+            nodes.append({
+                **self._describe(key), "issues": state["issues"], "severity": state["severity"],
+            })
+        return {
+            "ready": True,
+            "last_scan": self._last_scan,
+            "sources_failed": index.sources_failed,
+            "sources_excluded": index.sources_excluded,
+            "nodes": nodes,
+            "links": [
+                {"source": source, "target": target, "kind": kind}
+                for (source, target), kind in links.items()
+            ],
         }
 
     # ── One object ───────────────────────────────────────────────────────

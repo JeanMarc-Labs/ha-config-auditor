@@ -42,7 +42,6 @@ from .const import (
 from .automation_analyzer import AutomationAnalyzer
 from .entity_analyzer import EntityAnalyzer
 from .battery_monitor import BatteryMonitor
-from .dependency_mapper import DependencyMapper
 from .reference_index import CONFIG_SOURCES, async_refresh_index
 from .performance_analyzer import PerformanceAnalyzer
 from .security_analyzer import SecurityAnalyzer
@@ -615,7 +614,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         low=entry.options.get("battery_low", 15),
         warning=entry.options.get("battery_warning", 25),
     )
-    dependency_mapper = DependencyMapper(hass)
     automation_optimizer = AutomationOptimizer(hass)
     performance_analyzer = PerformanceAnalyzer(hass)
     security_analyzer = SecurityAnalyzer(hass)
@@ -904,7 +902,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             len(scan_lists["ignored_issues"]), scan_lists["health_score"],
         )
 
-        # The Compliance tab apart: neither the history nor the graph counts it.
+        # The Compliance tab apart: neither the history nor the X-ray counts it.
         all_flat_issues = [
             issue
             for list_key, _count_key, _code in ISSUE_LISTS
@@ -935,28 +933,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             except Exception as hist_err:
                 _LOGGER.warning("HACA History save error: %s", hist_err)
 
-        # Build dependency graph
-        dependency_graph = {"nodes": [], "edges": []}
-        try:
-            with timer.stage("dependency graph"):
-                dependency_graph = await dependency_mapper.build(
-                    automation_configs=automation_analyzer.automation_configs,
-                    script_configs=automation_analyzer.script_configs,
-                    scene_configs=automation_analyzer.scene_configs,
-                    # Explicit `entity_id:` references only. The full map also
-                    # holds the entities reached through an `area_id` /
-                    # `label_id` target, which is right for "is this entity
-                    # used?" but would add one graph edge per entity of the
-                    # area — a rendered graph that grows with the size of the
-                    # house rather than with the config.
-                    entity_references=dict(entity_analyzer.strong_entity_references),
-                    alias_map=entity_analyzer.automation_alias_map,
-                    all_issues=all_flat_issues,
-                )
-        except Exception as dep_err:
-            _LOGGER.error("Dependency mapper error: %s", dep_err)
-
-        # What uses what, for the X-ray views. From what was read above.
+        # What uses what, for the X-ray and the map. From what was read above.
         with timer.stage("reference index"):
             reference_index = await async_refresh_index(
                 hass,
@@ -999,7 +976,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                  "device_class": b.get("device_class", ""), "severity": b["severity"]}
                 for b in battery_list if b["severity"] is not None
             ],
-            "dependency_graph": dependency_graph,
             "reference_index": reference_index,
             # ── v1.5.0 ────────────────────────────────────────────────────
             "battery_predictions": battery_predictions,
@@ -1145,7 +1121,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         "battery_list": [],
         "battery_count": 0,
         "battery_alerts": 0,
-        "dependency_graph": {"nodes": [], "edges": []},
         # None until the first scan.
         "reference_index": None,
         "battery_predictions": [],

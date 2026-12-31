@@ -250,22 +250,22 @@
     const trend7 = scores.length >= 7
       ? latest.score - history[history.length - 7].score : null;
 
-    const card = (icon, label, value, color='var(--primary-text-color)') =>
+    const card = (label, value, color='var(--primary-text-color)') =>
       `<div style="background:var(--secondary-background-color);border-radius:10px;padding:12px 14px;">
         <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--secondary-text-color);letter-spacing:0.5px;margin-bottom:4px;">${label}</div>
         <div style="font-size:22px;font-weight:700;color:${color};">${value}</div>
       </div>`;
 
     el.innerHTML = [
-      card('mdi:star', this.t('history.best'), best + '%', '#4caf50'),
-      card('mdi:alert', this.t('history.worst'), worst + '%', worst < 50 ? '#ef5350' : 'var(--primary-text-color)'),
-      card('mdi:approximately-equal', this.t('history.avg'), avg + '%'),
+      card(this.t('history.best'), best + '%', '#4caf50'),
+      card(this.t('history.worst'), worst + '%', worst < 50 ? '#ef5350' : 'var(--primary-text-color)'),
+      card(this.t('history.avg'), avg + '%'),
       trend7 !== null
-        ? card('mdi:trending-up', this.t('history.trend_7d'),
+        ? card(this.t('history.trend_7d'),
             (trend7 >= 0 ? '+' : '') + trend7 + ' pts',
             trend7 > 0 ? '#4caf50' : trend7 < 0 ? '#ef5350' : 'var(--secondary-text-color)')
         : '',
-      card('mdi:counter', this.t('history.scans'), history.length),
+      card(this.t('history.scans'), history.length),
     ].join('');
   }
 

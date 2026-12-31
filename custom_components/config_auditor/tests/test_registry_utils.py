@@ -4,7 +4,7 @@
 it is deprecated, and each call runs `report_usage`, which walks the whole
 Python stack to name the calling integration. The warning it produces is
 printed once, so the log stays quiet while the stack walk keeps happening —
-`_build_target_indexes` looked one device up per registry entry and spent
+the entity checks looked one device up per registry entry and spent
 **10.1 s of CPU on the event loop** doing it, on a Raspberry Pi 3 with 539
 entities and twelve automations.
 
@@ -138,9 +138,9 @@ class TestTheTargetIndexes:
         )
         analyzer = _entity_analyzer(hass)
 
-        by_device, by_area, by_label = analyzer._build_target_indexes()
+        targets = analyzer._targets_of(analyzer._read_registries())
 
-        assert by_device["dev1"] == {f"light.l{i}" for i in range(50)}
+        assert targets.entities("device_id", "dev1") == {f"light.l{i}" for i in range(50)}
 
     def test_an_entity_still_inherits_its_device_area_and_labels(self, tmp_path):
         hass = self._hass(
@@ -150,10 +150,10 @@ class TestTheTargetIndexes:
         )
         analyzer = _entity_analyzer(hass)
 
-        _by_device, by_area, by_label = analyzer._build_target_indexes()
+        targets = analyzer._targets_of(analyzer._read_registries())
 
-        assert by_area["kitchen"] == {"light.one"}
-        assert by_label["upstairs"] == {"light.one"}
+        assert targets.entities("area_id", "kitchen") == {"light.one"}
+        assert targets.entities("label_id", "upstairs") == {"light.one"}
 
     def test_the_entity_own_area_and_labels_still_win_and_add_up(self, tmp_path):
         hass = self._hass(
@@ -167,12 +167,12 @@ class TestTheTargetIndexes:
         )
         analyzer = _entity_analyzer(hass)
 
-        _by_device, by_area, by_label = analyzer._build_target_indexes()
+        targets = analyzer._targets_of(analyzer._read_registries())
 
-        assert by_area["hall"] == {"light.one"}
-        assert "kitchen" not in by_area
-        assert by_label["night"] == {"light.one"}
-        assert by_label["upstairs"] == {"light.one"}
+        assert targets.entities("area_id", "hall") == {"light.one"}
+        assert targets.entities("area_id", "kitchen") == frozenset()
+        assert targets.entities("label_id", "night") == {"light.one"}
+        assert targets.entities("label_id", "upstairs") == {"light.one"}
 
     def test_an_entity_without_a_device_is_untouched(self, tmp_path):
         hass = self._hass(
@@ -180,10 +180,10 @@ class TestTheTargetIndexes:
         )
         analyzer = _entity_analyzer(hass)
 
-        by_device, by_area, _by_label = analyzer._build_target_indexes()
+        targets = analyzer._targets_of(analyzer._read_registries())
 
-        assert by_device == {}
-        assert by_area["hall"] == {"light.orphan"}
+        assert targets.device_ids == set()
+        assert targets.entities("area_id", "hall") == {"light.orphan"}
 
 
 # ── The other per-scan reader ────────────────────────────────────────────────

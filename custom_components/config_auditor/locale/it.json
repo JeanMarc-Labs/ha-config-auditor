@@ -461,8 +461,6 @@
       "legend_scene": "Scena",
       "legend_entity": "Entità",
       "legend_device": "Dispositivo",
-      "no_issues": "✅ Nessun problema rilevato",
-      "view_state": "Visualizza stato",
       "legend_automation": "Automazione",
       "legend_script": "Script",
       "legend_blueprint": "Blueprint",
@@ -470,14 +468,11 @@
       "reset_view": "Adatta vista",
       "export_svg": "Esporta SVG",
       "export_png": "Esporta PNG",
-      "used_by": "Usato da",
-      "uses": "Usa",
       "orphan": "Nessuna connessione",
-      "export_node_csv": "Esporta (CSV)",
-      "export_node_md": "Esporta (Markdown)",
+      "export_csv": "Esporta (CSV)",
+      "export_md": "Esporta (Markdown)",
       "md_nodes": "nodi",
-      "md_edges": "connessioni",
-      "connections": "connessioni"
+      "md_edges": "connessioni"
     },
     "chat": {
       "title": "Chat con assistente IA",
@@ -1383,7 +1378,9 @@
       "excluded": "Esclusi dalla scansione nella Configurazione ({sources}): i loro collegamenti con gli altri oggetti non sono mostrati.",
       "areas": "Aree",
       "floors": "Piani",
-      "labels": "Etichette"
+      "labels": "Etichette",
+      "view_house": "Casa",
+      "view_list": "Elenco"
     }
   },
   "analyzer": {

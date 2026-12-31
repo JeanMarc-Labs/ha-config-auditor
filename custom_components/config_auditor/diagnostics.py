@@ -103,10 +103,6 @@ async def async_get_config_entry_diagnostics(
         "modules_active": modules,
         "recorder": recorder_info,
         "battery": battery_info,
-        "dependency_graph_stats": {
-            "nodes": len(cdata.get("dependency_graph", {}).get("nodes", [])),
-            "edges": len(cdata.get("dependency_graph", {}).get("edges", [])),
-        },
         # Counts and source names only, no entity names.
         "reference_index": {
             **index.stats(),
