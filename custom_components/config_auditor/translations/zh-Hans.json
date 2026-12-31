@@ -508,6 +508,38 @@
           "description": "自动化的完整配置（YAML）。"
         }
       }
+    },
+    "replace_device": {
+      "name": "替换设备",
+      "description": "让新设备接替旧设备：实体名称、自动化、仪表盘和历史记录。除非关闭模拟，否则只进行模拟。",
+      "fields": {
+        "old_device": {
+          "name": "旧设备",
+          "description": "要替换的设备。其实体名称之后将以 _old 结尾。"
+        },
+        "new_device": {
+          "name": "新设备",
+          "description": "接替它的设备，需已添加到 Home Assistant。"
+        },
+        "pairs": {
+          "name": "实体配对",
+          "description": "在建议不合适时，指定哪个新实体代替哪个旧实体。留空则旧实体没有替代项。"
+        },
+        "dry_run": {
+          "name": "模拟",
+          "description": "显示结果，但不做任何修改。"
+        }
+      }
+    },
+    "undo_replace_device": {
+      "name": "撤销设备替换",
+      "description": "将所有内容恢复到替换之前的状态。",
+      "fields": {
+        "replacement_id": {
+          "name": "替换 ID",
+          "description": "替换设备时返回的 replacement_id。"
+        }
+      }
     }
   },
   "issues": {

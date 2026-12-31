@@ -508,6 +508,38 @@
           "description": "Toute la configuration de l'automatisation, en YAML."
         }
       }
+    },
+    "replace_device": {
+      "name": "Remplacer un appareil",
+      "description": "Donne à un nouvel appareil la place d'un ancien : noms des entités, automatisations, tableaux de bord et historique. Simule seulement, sauf si la simulation est désactivée.",
+      "fields": {
+        "old_device": {
+          "name": "Ancien appareil",
+          "description": "L'appareil à remplacer. Le nom de ses entités se termine ensuite par _old."
+        },
+        "new_device": {
+          "name": "Nouvel appareil",
+          "description": "L'appareil qui prend sa place, déjà ajouté à Home Assistant."
+        },
+        "pairs": {
+          "name": "Paires d'entités",
+          "description": "Quelle nouvelle entité remplace quelle ancienne, là où la proposition ne convient pas. Une valeur vide laisse l'ancienne entité sans remplaçante."
+        },
+        "dry_run": {
+          "name": "Simulation",
+          "description": "Montre le résultat sans rien modifier."
+        }
+      }
+    },
+    "undo_replace_device": {
+      "name": "Annuler un remplacement d'appareil",
+      "description": "Remet tout comme avant un remplacement.",
+      "fields": {
+        "replacement_id": {
+          "name": "ID du remplacement",
+          "description": "Le replacement_id renvoyé lors du remplacement de l'appareil."
+        }
+      }
     }
   },
   "issues": {

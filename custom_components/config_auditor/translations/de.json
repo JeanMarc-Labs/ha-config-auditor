@@ -508,6 +508,38 @@
           "description": "Die vollständige Konfiguration der Automatisierung in YAML."
         }
       }
+    },
+    "replace_device": {
+      "name": "Gerät ersetzen",
+      "description": "Gibt einem neuen Gerät den Platz eines alten: Entitätsnamen, Automatisierungen, Dashboards und Verlauf. Simuliert nur, solange die Simulation nicht ausgeschaltet wird.",
+      "fields": {
+        "old_device": {
+          "name": "Altes Gerät",
+          "description": "Das zu ersetzende Gerät. Die Namen seiner Entitäten enden danach auf _old."
+        },
+        "new_device": {
+          "name": "Neues Gerät",
+          "description": "Das Gerät, das seinen Platz einnimmt und schon in Home Assistant hinzugefügt ist."
+        },
+        "pairs": {
+          "name": "Entitätspaare",
+          "description": "Welche neue Entität welche alte ersetzt, wo der Vorschlag nicht passt. Ein leerer Wert lässt die alte Entität ohne Ersatz."
+        },
+        "dry_run": {
+          "name": "Simulation",
+          "description": "Zeigt das Ergebnis, ohne etwas zu ändern."
+        }
+      }
+    },
+    "undo_replace_device": {
+      "name": "Geräteaustausch rückgängig machen",
+      "description": "Stellt alles wieder so her, wie es vor einem Austausch war.",
+      "fields": {
+        "replacement_id": {
+          "name": "ID des Austauschs",
+          "description": "Die replacement_id, die beim Ersetzen des Geräts zurückgegeben wurde."
+        }
+      }
     }
   },
   "issues": {

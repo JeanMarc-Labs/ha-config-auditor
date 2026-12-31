@@ -181,3 +181,32 @@ apply_optimization:
       selector:
         text:
           multiline: true
+
+replace_device:
+  fields:
+    old_device:
+      required: true
+      selector:
+        device:
+    new_device:
+      required: true
+      selector:
+        device:
+    pairs:
+      required: false
+      example: '{"light.kitchen": "light.new_lamp"}'
+      selector:
+        object:
+    dry_run:
+      required: false
+      default: true
+      selector:
+        boolean:
+
+undo_replace_device:
+  fields:
+    replacement_id:
+      required: true
+      example: "20261231_101500"
+      selector:
+        text:

@@ -46,7 +46,7 @@ class TestServices:
         from homeassistant.helpers.selector import validate_selector
 
         described = yaml.safe_load((BASE / "services.yaml").read_text(encoding="utf-8"))
-        assert len(schemas) == 26
+        assert len(schemas) == 28
         assert {
             name: set((service or {}).get("fields", {})) for name, service in described.items()
         } == schemas

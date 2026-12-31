@@ -508,6 +508,38 @@
           "description": "Automationens hela konfiguration, i YAML."
         }
       }
+    },
+    "replace_device": {
+      "name": "Byt ut en enhet",
+      "description": "Ger en ny enhet platsen efter en gammal: entitetsnamn, automationer, kontrollpaneler och historik. Simulerar bara, om inte simuleringen stängs av.",
+      "fields": {
+        "old_device": {
+          "name": "Gammal enhet",
+          "description": "Enheten som ska bytas ut. Namnen på dess entiteter slutar därefter på _old."
+        },
+        "new_device": {
+          "name": "Ny enhet",
+          "description": "Enheten som tar över platsen och som redan har lagts till i Home Assistant."
+        },
+        "pairs": {
+          "name": "Entitetspar",
+          "description": "Vilken ny entitet som ersätter vilken gammal, där förslaget inte passar. Ett tomt värde lämnar den gamla entiteten utan ersättare."
+        },
+        "dry_run": {
+          "name": "Simulering",
+          "description": "Visar resultatet utan att ändra något."
+        }
+      }
+    },
+    "undo_replace_device": {
+      "name": "Ångra byte av en enhet",
+      "description": "Återställer allt som det var före ett byte.",
+      "fields": {
+        "replacement_id": {
+          "name": "Bytets ID",
+          "description": "Det replacement_id som returnerades när enheten byttes ut."
+        }
+      }
     }
   },
   "issues": {

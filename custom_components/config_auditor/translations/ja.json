@@ -508,6 +508,38 @@
           "description": "オートメーションの設定全体（YAML）。"
         }
       }
+    },
+    "replace_device": {
+      "name": "デバイスを交換",
+      "description": "新しいデバイスを古いデバイスの代わりにします。対象はエンティティ名、オートメーション、ダッシュボード、履歴です。シミュレーションをオフにしない限り、結果を表示するだけです。",
+      "fields": {
+        "old_device": {
+          "name": "古いデバイス",
+          "description": "交換するデバイス。そのエンティティ名は末尾が _old になります。"
+        },
+        "new_device": {
+          "name": "新しいデバイス",
+          "description": "代わりになるデバイス。あらかじめ Home Assistant に追加しておきます。"
+        },
+        "pairs": {
+          "name": "エンティティの組み合わせ",
+          "description": "提案が合わない場合に、どの新しいエンティティがどの古いエンティティに代わるかを指定します。空の値にすると、古いエンティティは置き換えられません。"
+        },
+        "dry_run": {
+          "name": "シミュレーション",
+          "description": "何も変更せずに結果を表示します。"
+        }
+      }
+    },
+    "undo_replace_device": {
+      "name": "デバイスの交換を取り消す",
+      "description": "すべてを交換前の状態に戻します。",
+      "fields": {
+        "replacement_id": {
+          "name": "交換 ID",
+          "description": "デバイスの交換時に返された replacement_id。"
+        }
+      }
     }
   },
   "issues": {

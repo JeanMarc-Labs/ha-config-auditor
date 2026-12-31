@@ -40,8 +40,11 @@ from .const import (
     SERVICE_RESTORE_BACKUP,
     SERVICE_PURGE_GHOSTS,
     SERVICE_FUZZY_SUGGESTIONS,
+    SERVICE_REPLACE_DEVICE,
+    SERVICE_UNDO_REPLACE_DEVICE,
 )
 from .issue_lists import finish_lists, install_size, is_scene_issue, scene_issues_of
+from .device_replacement import async_replace, async_undo
 from .reference_index import async_refresh_index
 from .conversation import explain_issue_ai, analyze_complexity_ai
 
@@ -790,6 +793,36 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
             vol.Required("entity_id"): cv.string,
             vol.Required("new_yaml"):  cv.string,
         }),
+        supports_response=SupportsResponse.ONLY
+    )
+
+    async def handle_replace_device(call: ServiceCall) -> dict:
+        """A new device takes the place of an old one; previews unless told otherwise."""
+        coordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
+        return await async_replace(
+            hass, call.data["old_device"], call.data["new_device"],
+            pairs=call.data.get("pairs"), dry_run=call.data["dry_run"],
+            index=(coordinator.data or {}).get("reference_index"), context=call.context,
+        )
+
+    _register_admin(
+        SERVICE_REPLACE_DEVICE, handle_replace_device,
+        schema=vol.Schema({
+            vol.Required("old_device"): cv.string,
+            vol.Required("new_device"): cv.string,
+            vol.Optional("pairs"): vol.Schema({cv.entity_id: vol.Any(None, cv.entity_id)}),
+            vol.Optional("dry_run", default=True): cv.boolean,
+        }),
+        supports_response=SupportsResponse.ONLY
+    )
+
+    async def handle_undo_replace_device(call: ServiceCall) -> dict:
+        """Put everything back as it was before a replacement."""
+        return await async_undo(hass, call.data["replacement_id"], context=call.context)
+
+    _register_admin(
+        SERVICE_UNDO_REPLACE_DEVICE, handle_undo_replace_device,
+        schema=vol.Schema({vol.Required("replacement_id"): cv.string}),
         supports_response=SupportsResponse.ONLY
     )
 

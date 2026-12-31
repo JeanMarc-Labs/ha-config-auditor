@@ -508,6 +508,38 @@
           "description": "Automatiseringens fulde konfiguration i YAML."
         }
       }
+    },
+    "replace_device": {
+      "name": "Udskift en enhed",
+      "description": "Giver en ny enhed pladsen fra en gammel: entitetsnavne, automatiseringer, betjeningspaneler og historik. Simulerer kun, medmindre simuleringen slås fra.",
+      "fields": {
+        "old_device": {
+          "name": "Gammel enhed",
+          "description": "Enheden, der skal udskiftes. Navnene på dens entiteter ender derefter på _old."
+        },
+        "new_device": {
+          "name": "Ny enhed",
+          "description": "Enheden, der overtager pladsen, og som allerede er tilføjet i Home Assistant."
+        },
+        "pairs": {
+          "name": "Entitetspar",
+          "description": "Hvilken ny entitet der erstatter hvilken gammel, hvor forslaget ikke passer. En tom værdi efterlader den gamle entitet uden erstatning."
+        },
+        "dry_run": {
+          "name": "Simulering",
+          "description": "Viser resultatet uden at ændre noget."
+        }
+      }
+    },
+    "undo_replace_device": {
+      "name": "Fortryd udskiftning af en enhed",
+      "description": "Sætter alt tilbage, som det var før en udskiftning.",
+      "fields": {
+        "replacement_id": {
+          "name": "Udskiftningens ID",
+          "description": "Det replacement_id, der blev returneret, da enheden blev udskiftet."
+        }
+      }
     }
   },
   "issues": {

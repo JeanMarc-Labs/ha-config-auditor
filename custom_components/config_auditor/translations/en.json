@@ -508,6 +508,38 @@
           "description": "The whole configuration of the automation, in YAML."
         }
       }
+    },
+    "replace_device": {
+      "name": "Replace a device",
+      "description": "Gives a new device the place of an old one: entity names, automations, dashboards and history. Only simulates it unless the simulation is turned off.",
+      "fields": {
+        "old_device": {
+          "name": "Old device",
+          "description": "The device to replace. Its entities get a name ending in _old."
+        },
+        "new_device": {
+          "name": "New device",
+          "description": "The device that takes its place, already added to Home Assistant."
+        },
+        "pairs": {
+          "name": "Entity pairs",
+          "description": "Which new entity replaces which old one, where the proposal does not suit. An empty value leaves the old entity without a replacement."
+        },
+        "dry_run": {
+          "name": "Simulation",
+          "description": "Shows the result without changing anything."
+        }
+      }
+    },
+    "undo_replace_device": {
+      "name": "Undo a device replacement",
+      "description": "Puts everything back as it was before a replacement.",
+      "fields": {
+        "replacement_id": {
+          "name": "Replacement ID",
+          "description": "The replacement_id returned when the device was replaced."
+        }
+      }
     }
   },
   "issues": {
