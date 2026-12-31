@@ -13,6 +13,10 @@ settings, works on without being touched. What is left to write is the rest:
 - the history. Home Assistant moves it along with the entity as well, so the two
   are swapped back, through the same recorder functions as a rename.
 
+For the time of the exchange the names lose their state and find it again, which
+Home Assistant takes for a lamp just lit or a door just opened. The automations
+these would start are turned off meanwhile, and only those.
+
 The new device also gets the room, the labels, the name and the voice
 assistants of the old one, except where the user already chose something.
 
@@ -40,9 +44,12 @@ import os
 import re
 from typing import Any, NamedTuple
 
+from homeassistant.components.automation import DATA_COMPONENT as AUTOMATIONS
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers.entity_platform import async_get_platforms
+from homeassistant.helpers.template import Template
 from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integration
 
 from . import device_conversion
@@ -86,6 +93,8 @@ _USER_UNITS = ("unit_of_measurement", "display_precision")
 
 # How long Home Assistant is given to free an entity id after a rename.
 _RENAME_TIMEOUT = 15.0
+# How long the states are given to come back before the automations are on again.
+_SETTLE_TIMEOUT = 5.0
 
 
 class ReplacementError(Exception):
@@ -325,6 +334,24 @@ def _as_json(value: Any, *, sort: bool = False) -> str:
         return dict(item) if isinstance(item, Mapping) else str(item)
 
     return json.dumps(value, default=_plain, sort_keys=sort, ensure_ascii=False)
+
+
+def _text_of(value: Any) -> str:
+    """Every text of a tree, keys included, one per line. Not its JSON, where a
+    line break is a letter stuck to the word that follows."""
+    texts: list[str] = []
+    left = [value]
+    while left:
+        item = left.pop()
+        if isinstance(item, str):
+            texts.append(item)
+        elif isinstance(item, Mapping):
+            left += [*item.keys(), *item.values()]
+        elif isinstance(item, (list, tuple, set, frozenset)):
+            left += item
+        elif isinstance(item, Template):
+            texts.append(item.template)
+    return "\n".join(texts)
 
 
 def _json_copy(value: Any) -> Any:
@@ -701,7 +728,7 @@ class _Planner:
                 continue
             before = _json_copy({
                 key: value for key, value in entry.options.items()
-                if (text := _as_json(value)) and (named.found(text) or self._words.found(text))
+                if (text := _text_of(value)) and (named.found(text) or self._words.found(text))
             })
             if before:
                 plan.helpers.append(EntryEdit(
@@ -709,7 +736,7 @@ class _Planner:
                     substitute(copy.deepcopy(before), self._words), self._is_helper(entry.domain),
                 ))
             parts = getattr(entry, "subentries", None) or {}
-            for word in self._words.found(_as_json([entry.data, *(part.data for part in parts.values())])):
+            for word in self._words.found(_text_of([entry.data, *(part.data for part in parts.values())])):
                 plan.left.append(self._left(entry.title, "replace_by_hand", what=word, where=entry.title))
 
     def _plan_people(self, plan: Plan) -> None:
@@ -926,6 +953,84 @@ def _swap_history(hass: HomeAssistant, names: list[tuple[str, str]], states: set
                 instance.async_update_states_metadata(source, new_entity_id=target)
 
 
+# ── The automations an exchange would start ─────────────────────────────────
+
+def _triggers(config: Any) -> str:
+    """What starts an automation, as text. Naming a lamp in an action is not listening to it."""
+    config = config if isinstance(config, Mapping) else {}
+    return _text_of([config.get(key) for key in ("trigger", "triggers", "trigger_variables")])
+
+
+def _followed(hass: HomeAssistant, own_entries: set[str]) -> dict[str, str]:
+    """Each entity that may follow another one → the text that says which."""
+    entities = er.async_get(hass)
+    followed: dict[str, list[str]] = {}
+    for state in hass.states.async_all():
+        entry = entities.async_get(state.entity_id)
+        if state.domain != "automation" and not (entry and entry.platform == DOMAIN):
+            followed[state.entity_id] = [_text_of(state.attributes)]
+    for config in hass.config_entries.async_entries():
+        if config.domain == DOMAIN or config.entry_id in own_entries:
+            continue
+        parts = getattr(config, "subentries", None) or {}
+        text = _text_of([config.data, config.options, *(part.data for part in parts.values())])
+        for entry in er.async_entries_for_config_entry(entities, config.entry_id):
+            followed.setdefault(entry.entity_id, []).append(text)
+    # Those of a file have no entry: only the running entity knows its templates.
+    for platform in async_get_platforms(hass, "template"):
+        for entity_id, entity in platform.entities.items():
+            coordinator = getattr(entity, "coordinator", None)
+            followed.setdefault(entity_id, []).append(
+                _text_of([getattr(entity, "_config", None), getattr(coordinator, "config", None)]))
+    return {entity_id: "\n".join(texts) for entity_id, texts in followed.items()}
+
+
+def _listening(
+    hass: HomeAssistant, renames: Iterable[Mapping[str, str]], own_entries: set[str],
+) -> tuple[list[str], list[str]]:
+    """The automations that are on and listen to what is renamed, and the
+    entities whose state will come and go.
+
+    Directly, or through what follows it: a group, a person, a template, a
+    helper. Or through one of these automations, since turning it off is seen
+    too. Each comes after those it listens to: turned on in this order and off
+    in the other, none sees another change.
+    """
+    entities = er.async_get(hass)
+    automations = {
+        entity.entity_id: _triggers(getattr(entity, "raw_config", None))
+        for entity in getattr(hass.data.get(AUTOMATIONS), "entities", ()) if entity.is_on
+    }
+    texts = {**_followed(hass, own_entries), **automations}
+    names = {
+        rename[key] for rename in renames
+        for key in ("old", "new", "kept", "old_registry_id", "new_registry_id")
+    }
+    reached = {name for name in names if hass.states.get(name)}
+    latest = names
+    while latest:
+        words = Words(dict.fromkeys(latest))
+        found = {
+            name for name, text in texts.items()
+            # The plain search first: it is much faster, and nearly always says no.
+            if name not in reached and any(word in text for word in latest) and words.found(text)
+        }
+        reached |= found
+        # A device trigger names an entity by its registry id.
+        latest = found | {entry.id for name in found if (entry := entities.async_get(name))}
+
+    left = [name for name in automations if name in reached]
+    words = Words(dict.fromkeys(left))
+    listens_to = {name: set(words.found(automations[name])) - {name} for name in left}
+    ordered: list[str] = []
+    while left:
+        # None is ready when they go round in circles.
+        ready = [name for name in left if listens_to[name].isdisjoint(left)] or left
+        ordered += ready
+        left = [name for name in left if name not in ready]
+    return ordered, sorted(reached - automations.keys())
+
+
 # ── Applying, and putting back ───────────────────────────────────────────────
 
 class _Runner:
@@ -944,16 +1049,32 @@ class _Runner:
         self._entities = er.async_get(hass)
         self._devices = dr.async_get(hass)
         self.last_error: Exception | None = None
+        # On top of those a power cut left off.
+        own_entries = {
+            entry_id for side in ("old", "new")
+            if (device := self._devices.async_get(journal[side]["id"]))
+            for entry_id in _config_entries(device)
+        }
+        listening, moving = _listening(hass, journal["renames"], own_entries)
+        journal["paused"] = list(dict.fromkeys([*journal.get("paused", ()), *listening]))
+        self._live = [
+            entry.id if (entry := self._entities.async_get(name)) else name
+            for name in moving if self._is_live(name)
+        ]
 
     async def apply(self, files: list[FileEdit]) -> None:
         for edit in files:
             await self._hass.async_add_executor_job(atomic_write, edit.path, edit.after)
+        await self._pause()
         await self._rename_all()
         await self._set_helpers("after")
         for store in self._journal["stores"]:
             await _async_save_store(self._hass, store["kind"], store["key"], copy.deepcopy(store["after"]))
         self._set_identity("after")
         await self._reload()
+        await self._settle()
+        for automation in list(self._journal["paused"]):
+            await self._resume(automation)
         # Last: from here on nothing can fail any more.
         self._swap()
 
@@ -971,6 +1092,7 @@ class _Runner:
                 problems.append(what)
                 self.last_error = err
 
+        await _try("automations", self._pause)
         if self._journal.get("swapped"):
             await _try("history", self._swap)
         await _try("names", lambda: self._set_identity("before"))
@@ -983,9 +1105,43 @@ class _Runner:
             await _try(record["name"], lambda record=record: self._hass.async_add_executor_job(
                 self._restore_file, record))
         await _try("reload", self._reload)
+        await self._settle()
+        for automation in list(self._journal["paused"]):
+            await _try(automation, lambda automation=automation: self._resume(automation))
         return problems
 
     # ── Each step ────────────────────────────────────────────────────────
+
+    async def _switch(self, automation: str, service: str, **data: Any) -> None:
+        await self._hass.services.async_call(
+            "automation", service, {"entity_id": automation, **data}, blocking=True, context=self._context)
+
+    async def _pause(self) -> None:
+        for automation in reversed(self._journal["paused"]):
+            # What it is doing goes on, only its triggers stop.
+            await self._switch(automation, "turn_off", stop_actions=False)
+
+    async def _resume(self, automation: str) -> None:
+        if self._hass.states.get(automation) is not None:  # deleted since a power cut
+            await self._switch(automation, "turn_on")
+            if self._hass.states.get(automation).state != "on":
+                raise ReplacementError(f"{automation} did not turn on again")
+        self._journal["paused"].remove(automation)
+
+    def _is_live(self, entity_id: str | None) -> bool:
+        state = self._hass.states.get(entity_id) if entity_id else None
+        return state is not None and state.state not in ("unavailable", "unknown")
+
+    async def _settle(self) -> None:
+        """Wait for what had a value to have one again: an automation turned on
+        before would take its return for a change."""
+        deadline = self._hass.loop.time() + _SETTLE_TIMEOUT
+        while not all(self._is_live(self._entity_id(key)) for key in self._live):
+            if self._hass.loop.time() > deadline:
+                _LOGGER.warning("Some entities have no value yet after the replacement: %s", [
+                    name for key in self._live if not self._is_live(name := self._entity_id(key) or key)])
+                return
+            await asyncio.sleep(0.05)
 
     def _restore_file(self, record: dict) -> None:
         path = os.path.join(self._config_dir, *record["name"].split("/"))
@@ -1250,6 +1406,7 @@ async def async_replace(
 async def _async_apply(hass: HomeAssistant, plan: Plan, context: Any) -> str:
     folder = _journal_folder(hass)
     journal = _journal_of(hass, plan)
+    runner = _Runner(hass, journal, context)
 
     def _prepare() -> None:
         for edit, record in zip(plan.files, journal["files"], strict=True):
@@ -1258,11 +1415,10 @@ async def _async_apply(hass: HomeAssistant, plan: Plan, context: Any) -> str:
 
     # On disk before the first change: a power cut in the middle can be undone.
     await hass.async_add_executor_job(_prepare)
-    runner = _Runner(hass, journal, context)
     try:
         await runner.apply(plan.files)
         await hass.async_add_executor_job(_save_journal, folder, journal)
-    except Exception as err:
+    except (Exception, asyncio.CancelledError) as err:  # cancelled: the script that asked was stopped
         problems = await runner.undo()
         if problems:
             # Kept, so that the undo can be tried again.
@@ -1270,6 +1426,8 @@ async def _async_apply(hass: HomeAssistant, plan: Plan, context: Any) -> str:
             raise with_text(RuntimeError(f"{err}; not put back: {problems}"), "replace_failed_left",
                             error=err, what=", ".join(problems)) from err
         await hass.async_add_executor_job(_drop_journal, folder, journal["id"])
+        if isinstance(err, asyncio.CancelledError):
+            raise
         raise with_text(RuntimeError(str(err)), "replace_failed", error=err) from err
     return journal["id"]
 
@@ -1291,6 +1449,8 @@ async def async_undo(hass: HomeAssistant, replacement_id: str, *, context: Any =
             return {"success": False, "error": notification_ts(
                 hass, "fixes", "replace_changed", where=", ".join(changed))}
         runner = _Runner(hass, journal, context)
+        # With the automations it turns off, for a power cut here too.
+        await hass.async_add_executor_job(_save_journal, folder, journal)
         if problems := await runner.undo():
             await hass.async_add_executor_job(_save_journal, folder, journal)
             return {"success": False, "error": notification_ts(
@@ -1348,6 +1508,9 @@ async def _async_describe(hass: HomeAssistant, plan: Plan, index: Any) -> dict[s
 
     files, stores, token = await hass.async_add_executor_job(_diffs)
     kept = {rename.old: rename.kept for rename in plan.renames}
+    paused, _ = _listening(
+        hass, [rename._asdict() for rename in plan.renames],
+        _config_entries(plan.old) | _config_entries(plan.new))
     free = {entry.entity_id for entry in plan.unpaired_new}
     return {
         "token": token,
@@ -1379,6 +1542,7 @@ async def _async_describe(hass: HomeAssistant, plan: Plan, index: Any) -> dict[s
         ],
         "device": {key: _to_json(key, value) for key, value in plan.device.items()},
         "history": sorted(plan.history[0] | plan.history[1]),
+        "paused": [_entity(automation) for automation in paused],
         "left": plan.left,
         "refused": plan.refused,
     }

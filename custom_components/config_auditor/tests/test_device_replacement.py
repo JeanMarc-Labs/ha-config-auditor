@@ -497,13 +497,16 @@ class TestReplace:
             before = _photo(house)
             real, renamed = dp._Runner._rename, []
 
+            class PowerCut(BaseException):
+                pass
+
             async def _rename(self, entity_id, name):
                 renamed.append(name)
                 if len(renamed) == 3:
-                    raise asyncio.CancelledError
+                    raise PowerCut
                 await real(self, entity_id, name)
 
-            with patch.object(dp._Runner, "_rename", _rename), pytest.raises(asyncio.CancelledError):
+            with patch.object(dp._Runner, "_rename", _rename), pytest.raises(PowerCut):
                 await dp.async_replace(house.hass, house.old.id, house.new.id, dry_run=False)
             assert _photo(house) != before
             [journal] = (tmp_path / ".haca_backups" / "replacements").iterdir()
@@ -864,6 +867,127 @@ class TestAroundTheDevice:
             assert manager.data["device_consumption"] == [{"stat_consumption": "sensor.kitchen_temperature"}]
             assert (await dp.async_undo(house.hass, done["replacement_id"]))["success"]
             assert manager.data["device_consumption"] == wanted["device_consumption"]
+
+
+async def _automations(house, *configs, **more):
+    """Real automations, which say when they start. The others of the file are left out."""
+    from homeassistant.setup import async_setup_component
+
+    hass, started = house.hass, []
+    hass.services.async_remove("automation", "reload")
+    hass.bus.async_listen("started", lambda event: started.append(event.data["name"]))
+    for domain, config in more.items():
+        assert await async_setup_component(hass, domain, {domain: config})
+    assert await async_setup_component(hass, "automation", {"automation": [
+        {"id": name, "alias": name, "triggers": triggers,
+         "actions": [{"event": "started", "event_data": {"name": name}}, *actions]}
+        for name, triggers, *actions in configs
+    ]})
+    await hass.async_block_till_done()
+    return started
+
+
+def _on(entity_id):
+    return {"trigger": "state", "entity_id": entity_id, "to": "on"}
+
+
+class TestAutomationsMeanwhile:
+    """A name that loses its state and finds it again looks like a lamp just lit."""
+
+    @pytest.mark.asyncio
+    async def test_nothing_starts_and_everything_is_on_again(self, tmp_path):
+        async with _house(tmp_path) as house:
+            hass = house.hass
+            started = await _automations(
+                house,
+                ("direct", [_on("light.kitchen")]),
+                ("new_name", [_on("light.bulb_7")]),
+                ("number", [{"trigger": "numeric_state", "entity_id": "sensor.kitchen_temperature", "above": 5}]),
+                ("text", [{"trigger": "template", "value_template": "{{ is_state(\n'light.kitchen', 'on') }}"}]),
+                ("group", [_on("group.lamps")]),
+                ("group_of_groups", [_on("group.house")]),
+                ("template_entity", [_on("binary_sensor.lit")]),
+                ("watcher", [{"trigger": "state", "entity_id": "automation.direct", "to": "off"}]),
+                ("switched_off", [_on("light.kitchen")]),
+                ("elsewhere", [_on("light.other")], {"action": "homeassistant.turn_on",
+                                                     "target": {"entity_id": "light.kitchen"}}),
+                group={"lamps": {"entities": ["light.kitchen"]}, "house": {"entities": ["group.lamps"]}},
+                template=[{"binary_sensor": [{"name": "Lit", "state": "{{ states.light.kitchen.state == 'on' }}"}]}],
+            )
+            assert hass.states.get("binary_sensor.lit").state == hass.states.get("group.house").state == "on"
+            await hass.services.async_call(
+                "automation", "turn_off", {"entity_id": "automation.switched_off"}, blocking=True)
+            await hass.async_block_till_done()
+            started.clear()
+            before = {state.entity_id: state.state for state in hass.states.async_all("automation")}
+            changes = []
+            hass.bus.async_listen("state_changed", lambda event: changes.append(event.data["entity_id"]))
+
+            preview = await dp.async_replace(hass, house.old.id, house.new.id)
+            paused = [item["entity_id"] for item in preview["paused"]]
+            assert set(paused) == before.keys() - {"automation.switched_off", "automation.elsewhere"}
+            assert paused.index("automation.watcher") > paused.index("automation.direct")
+
+            done = await dp.async_replace(hass, house.old.id, house.new.id, dry_run=False)
+            await hass.async_block_till_done()
+            assert done["success"], done
+            assert started == []
+            assert {state.entity_id: state.state for state in hass.states.async_all("automation")} == before
+            assert not {"automation.elsewhere", "automation.switched_off"} & set(changes)
+
+            undone = await dp.async_undo(hass, done["replacement_id"])
+            await hass.async_block_till_done()
+            assert undone["success"], undone
+            assert started == []
+            assert {state.entity_id: state.state for state in hass.states.async_all("automation")} == before
+
+            hass.states.async_set("light.kitchen", "off")
+            hass.states.async_set("light.kitchen", "on")
+            await hass.async_block_till_done()
+            assert {"direct", "text", "group", "group_of_groups", "template_entity"} <= set(started)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("error", [OSError("disk full"), asyncio.CancelledError()])
+    async def test_a_failure_or_a_stopped_script_leaves_them_on(self, tmp_path, error):
+        async with _house(tmp_path) as house:
+            started = await _automations(house, ("direct", [_on("light.kitchen")]))
+            before = _photo(house)
+            with patch.object(dp._Runner, "_reload", AsyncMock(side_effect=[error, None])):
+                asked = dp.async_replace(house.hass, house.old.id, house.new.id, dry_run=False)
+                if isinstance(error, asyncio.CancelledError):
+                    with pytest.raises(asyncio.CancelledError):
+                        await asked
+                else:
+                    assert not (await asked)["success"]
+            await house.hass.async_block_till_done()
+            assert _photo(house) == before
+            assert house.hass.states.get("automation.direct").state == "on" and started == []
+            assert list((tmp_path / ".haca_backups" / "replacements").iterdir()) == []
+
+    @pytest.mark.asyncio
+    async def test_after_a_power_cut_the_undo_turns_them_on(self, tmp_path):
+        class PowerCut(BaseException):
+            pass
+
+        async with _house(tmp_path) as house:
+            started = await _automations(house, ("direct", [_on("light.kitchen")]))
+            with patch.object(dp._Runner, "_reload", AsyncMock(side_effect=PowerCut)), pytest.raises(PowerCut):
+                await dp.async_replace(house.hass, house.old.id, house.new.id, dry_run=False)
+            assert house.hass.states.get("automation.direct").state == "off"
+            [journal] = (tmp_path / ".haca_backups" / "replacements").iterdir()
+            assert (await dp.async_undo(house.hass, journal.stem))["success"]
+            await house.hass.async_block_till_done()
+            assert house.hass.states.get("automation.direct").state == "on" and started == []
+
+    @pytest.mark.asyncio
+    async def test_one_turned_off_since_stays_off_after_an_undo(self, tmp_path):
+        async with _house(tmp_path) as house:
+            await _automations(house, ("direct", [_on("light.kitchen")]))
+            done = await dp.async_replace(house.hass, house.old.id, house.new.id, dry_run=False)
+            await house.hass.services.async_call(
+                "automation", "turn_off", {"entity_id": "automation.direct"}, blocking=True)
+            assert (await dp.async_undo(house.hass, done["replacement_id"]))["success"]
+            assert house.hass.states.get("automation.direct").state == "off"
 
 
 class TestHistory:
