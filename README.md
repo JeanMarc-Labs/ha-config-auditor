@@ -37,7 +37,7 @@ Over time, a Home Assistant setup accumulates stale automations, ghost entities,
 | 🗺️ **Area Complexity** | Interactive complexity heatmap per area. Merge and split suggestions. |
 | 🔄 **Redundancies** | Detect logically overlapping automations, blueprint candidates, and automations replaceable by native HA features. |
 | 🧩 **Helpers** | Dedicated tab for all `input_*` and timers with unused-helper detection. |
-| 🔗 **MCP Server (60 tools)** | Built-in Model Context Protocol server for 12 AI agents: Claude Desktop, Cursor, VS Code, Windsurf, Cline, n8n and more. |
+| 🔗 **MCP Server (61 tools)** | Built-in Model Context Protocol server for 12 AI agents: Claude Desktop, Cursor, VS Code, Windsurf, Cline, n8n and more. |
 | 🗂️ **Dependency graph** | D3.js force-directed graph with relationship sidebar (Used by / Uses), CSV and Markdown export per node or full graph. |
 
 ---
@@ -93,7 +93,7 @@ The H.A.C.A panel is organized into **10 main tabs**:
 | **Reports** | PDF/Markdown/JSON reports |
 | **Carte** | D3.js dependency graph with relationship exports |
 | **Batteries** | Monitor · **Predictions** (linear regression) |
-| **Chat** | AI conversational assistant (native LLM API, 60 MCP tools) |
+| **Chat** | AI conversational assistant (native LLM API, 61 MCP tools) |
 | **Compliance** | Metadata quality audit |
 | **Config** | What H.A.C.A ignores, options, thresholds, MCP token, report frequency, enabled issue types |
 
@@ -189,7 +189,7 @@ A voice satellite with no authenticated user is never an administrator. When wri
 
 ### AI Chat
 
-The **Chat** tab is a conversational AI assistant with access to **60 MCP tools** enabling reading, creating, modifying and reloading any HA configuration.
+The **Chat** tab is a conversational AI assistant with access to **61 MCP tools** enabling reading, creating, modifying and reloading any HA configuration.
 
 Example requests:
 ```
@@ -206,7 +206,7 @@ Each issue has an **AI** button that opens Chat with a pre-filled prompt tailore
 
 Simple field issues (`no_description`, `no_alias`) show an editable suggestion modal — no full Chat needed.
 
-### MCP Server (60 tools)
+### MCP Server (61 tools)
 
 The built-in MCP server exposes all H.A.C.A and HA tools to external AI agents:
 
@@ -238,9 +238,9 @@ H.A.C.A reads your entire configuration, can rewrite it, and can hand parts of i
 | 32 `haca/*` WebSocket commands (everything the panel calls) | Administrators only | on |
 | 16 `config_auditor.*` HA services | Administrators only | on |
 | `/api/config_auditor/report/<file>` — generated reports | Authenticated administrators | on |
-| `/api/haca_mcp` — MCP server, 60 tools over HTTP | Administrator token; anything else gets `403` | **off** |
+| `/api/haca_mcp` — MCP server, 61 tools over HTTP | Administrator token; anything else gets `403` | **off** |
 | `/api/haca_mcp/info` — MCP discovery document | Administrator token | **off** |
-| H.A.C.A LLM API — the same 60 tools offered to HA conversation agents | Read tools: anyone who talks to that agent. Write tools: administrators, and only with `llm_write_enabled` on | **off** |
+| H.A.C.A LLM API — the same 61 tools offered to HA conversation agents | Read tools: anyone who talks to that agent. Write tools: administrators, and only with `llm_write_enabled` on | **off** |
 | Proactive agent — periodic report, AI-enriched | Runs on its own; calls the AI provider configured in HA | **off** |
 
 Two things are worth knowing about that table:

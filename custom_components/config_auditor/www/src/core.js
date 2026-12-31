@@ -1430,6 +1430,8 @@
         .xray-line-name { overflow-wrap: anywhere; }
         .xray-by { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--secondary-text-color); overflow-wrap: anywhere; }
         .xray-tag { padding: 0 7px; font-size: 11px; line-height: 17px; color: var(--secondary-text-color); border: 1px solid var(--divider-color); border-radius: 9px; }
+        #replacements-list:not(:empty) { padding: 14px 20px 6px; border-bottom: 1px solid var(--divider-color); }
+        #replacements-list h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; }
         .xray-tag.missing { color: var(--primary-text-color); border-color: var(--error-color, #ef5350); }
         .xray-line .xray-marks { margin-left: auto; }
         .xray-sheet .issue-item { padding: 12px; margin: 10px 0; }
@@ -2430,6 +2432,7 @@ ${CONFIG_TAB_CSS}
                 </button>
               </div>
             </div>
+            <div id="replacements-list"></div>
             <div id="backups-list" style="padding:0;">${this.t('messages.loading')}</div>
           </div><!-- /tab-backups -->
 
@@ -3022,6 +3025,7 @@ ${CONFIG_TAB_CSS}
     }
 
     async loadBackups() {
+      this._loadReplacements();
       const container = this.shadowRoot.querySelector('#backups-list');
       container.innerHTML = this.t('backup.loading');
       try {

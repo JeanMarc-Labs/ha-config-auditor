@@ -32,6 +32,7 @@ MODULES=(
   xray.js
   xray_list.js
   xray_sheet.js
+  replace.js
   dep_graph.js
   utils.js
   scan.js

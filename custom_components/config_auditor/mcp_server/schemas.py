@@ -188,6 +188,37 @@ HACA_TOOLS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "haca_replace_device",
+        "description": (
+            "Preview what replacing a device with another would do: which new entity takes the entity_id of "
+            "which old one, the automations, scripts, scenes, dashboards and helpers to rewrite, and what "
+            "is left to do by hand. Never changes anything: the user applies it in the X-ray tab of the panel. "
+            "Without new_device, lists the devices that could take its place, the likeliest first."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "required": ["old_device"],
+            "properties": {
+                "old_device": {
+                    "type": "string",
+                    "description": "The device to replace: its device_id, one of its entity_ids, or its exact name",
+                },
+                "new_device": {
+                    "type": "string",
+                    "description": "The device that takes its place, given in the same way",
+                },
+                "pairs": {
+                    "type": "object",
+                    "additionalProperties": {"type": ["string", "null"]},
+                    "description": (
+                        "Over the proposed pairs: old entity_id → new entity_id of the same domain, "
+                        "or null to leave the old one without a replacement"
+                    ),
+                },
+            },
+        },
+    },
 ]
 
 
@@ -1037,7 +1068,7 @@ NEW_TOOLS_V151: list[dict[str, Any]] = [
 # Google integration — a read-only tool set unless the owner explicitly
 # opted in AND the person speaking is an administrator.
 #
-# The names live here rather than in each of the 60 tool literals so the
+# The names live here rather than in each of the 61 tool literals so the
 # classification can be read, reviewed and tested in one place; the `access`
 # field is then stamped onto every entry below.
 

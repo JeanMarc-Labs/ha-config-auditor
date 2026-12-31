@@ -33,7 +33,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Mapping
 import copy
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 import difflib
 import hashlib
 import inspect
@@ -47,14 +47,25 @@ from typing import Any, NamedTuple
 from homeassistant.components.automation import DATA_COMPONENT as AUTOMATIONS
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
 from homeassistant.helpers.entity_platform import async_get_platforms
 from homeassistant.helpers.template import Template
 from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integration
+from homeassistant.util import dt as dt_util
 
 from . import device_conversion
 from .const import BACKUP_DIR, DOMAIN
-from .device_pairing import CHOSEN, Pair, domain_of, pair_entities, same_class
+from .device_pairing import (
+    CHOSEN,
+    Pair,
+    domain_of,
+    how_many_fit,
+    pair_entities,
+    same_class,
+    what_it_is,
+)
+from .reference_index import AREA, DEVICE, FLOOR, LABEL, node_id
+from .registry_utils import iter_devices
 from .translation_utils import error_text, notification_ts, with_text
 from .yaml_sources import iter_domain_files, walk_yaml_dir
 from .yaml_writer import (
@@ -87,6 +98,9 @@ _DOMAINS = (
 # browser. The dot folders are left out by `walk_yaml_dir`.
 _NOT_CONFIG = frozenset({"custom_components", "deps", "node_modules", "tts", "www"})
 _BIGGEST_FILE = 2_000_000
+
+# A device added since then is probably the one that was bought to replace another.
+_RECENT = timedelta(days=30)
 
 _ASSISTANTS = ("conversation", "cloud.alexa", "cloud.google_assistant")
 _USER_UNITS = ("unit_of_measurement", "display_precision")
@@ -376,15 +390,8 @@ class _Planner:
             raise _error("replace_same", "the two devices are the same")
 
         old_family, new_family = self._family(old), self._family(new)
-        # A device switched off because it is dead takes its entities with it.
-        # One the user or the integration switched off is not in use.
         owned = self._entries(old_family)
-        olds = [
-            entry for entry in owned
-            if entry.disabled_by in (None, er.RegistryEntryDisabler.DEVICE,
-                                     er.RegistryEntryDisabler.CONFIG_ENTRY)
-        ]
-        news = [entry for entry in self._entries(new_family) if entry.disabled_by is None]
+        olds, news = _to_replace(owned), self._running(new_family)
         plan = self._pair(old, new, olds, news, chosen)
         by_id = {entry.entity_id: entry for entry in (*olds, *news)}
 
@@ -414,7 +421,26 @@ class _Planner:
         self._plan_identity(plan, by_id)
         return plan
 
+    def others(self, old_id: str) -> tuple[Any, list[Any], list[tuple[Any, list[Any]]]]:
+        """A device, what it is there for, and every other device that is in
+        use, with its entities."""
+        if (old := self._devices.async_get(old_id)) is None:
+            raise _error("device_not_found", f"no device {old_id}")
+        family = self._family(old)
+        own = {device.id for device in family}
+        devices = {
+            device.id: device
+            for device in (*iter_devices(self._devices), *(getattr(self._devices, "child_devices", None) or ()))
+        }
+        return old, what_it_is(_to_replace(self._entries(family))), [
+            (device, self._running(self._family(device))) for device in devices.values()
+            if device.id not in own and device.disabled_by is None and _is_service(device) == _is_service(old)
+        ]
+
     # ── Devices and entities ─────────────────────────────────────────────
+
+    def _running(self, family: list[Any]) -> list[Any]:
+        return [entry for entry in self._entries(family) if entry.disabled_by is None]
 
     def _family(self, device: Any) -> list[Any]:
         """A device and its child devices, the sockets of a power strip."""
@@ -796,8 +822,23 @@ def _identity(old: Any, new: Any) -> dict[str, Any]:
     return fields
 
 
+def _to_replace(entries: list[Any]) -> list[Any]:
+    """Those in use. A device switched off because it is dead takes its entities
+    with it; one the user or the integration switched off is left where it is."""
+    return [
+        entry for entry in entries
+        if entry.disabled_by in (None, er.RegistryEntryDisabler.DEVICE,
+                                 er.RegistryEntryDisabler.CONFIG_ENTRY)
+    ]
+
+
 def _is_child(device: Any) -> bool:
     return getattr(device, "parent_device_id", None) is not None
+
+
+def _is_service(device: Any) -> bool:
+    # A child device answers `entry_type` too, but Home Assistant reports who asks it.
+    return not _is_child(device) and device.entry_type is not None
 
 
 def _config_entries(device: Any) -> set[str]:
@@ -1355,6 +1396,80 @@ def _name(device: Any) -> str:
     return device.name_by_user or device.name or device.id
 
 
+async def async_candidates(hass: HomeAssistant, old_device: str, *, index: Any = None) -> dict[str, Any]:
+    """The devices that could take the place of one, the likeliest first.
+
+    That is one just added, or that nothing uses yet. A device that already
+    works elsewhere can be chosen too: it comes after, and one that answers no
+    more comes last.
+    """
+    try:
+        old, wanted, others = _Planner(hass).others(old_device)
+    except ReplacementError as err:
+        return {"success": False, "error": error_text(hass, err)}
+
+    areas, now = ar.async_get(hass), dt_util.utcnow()
+
+    def _answers(entries: list[Any]) -> bool:
+        return not entries or any(
+            (state := hass.states.get(entry.entity_id)) and state.state != "unavailable" for entry in entries)
+
+    found: list[tuple[tuple, dict[str, Any]]] = []
+    for device, entries in others:
+        fits = how_many_fit(wanted, entries)
+        if wanted and not fits:
+            continue
+        # Before Home Assistant kept the date, it is that of 1970.
+        added = device.created_at if device.created_at.year > 1970 else None
+        area = areas.async_get_area(device.area_id) if device.area_id else None
+        used, answers = _is_used(index, device.id), _answers(entries)
+        likely = used is False or (added is not None and now - added < _RECENT)
+        found.append((
+            (not answers, not likely, -fits, -(added.timestamp() if added else 0), _name(device).casefold()),
+            {
+                "id": device.id, "name": _name(device), "area": area.name if area else None,
+                "model": " ".join(filter(None, (
+                    getattr(device, "manufacturer", None), getattr(device, "model", None)))),
+                "added": added.isoformat() if added else None,
+                "used": used, "unavailable": not answers,
+            },
+        ))
+    found.sort(key=lambda one: one[0])
+    return {"success": True, "old": {"id": old.id, "name": _name(old)}, "devices": [device for _, device in found]}
+
+
+def _is_used(index: Any, device_id: str) -> bool | None:
+    """Whether something names a device or its entities. None when the last scan
+    does not know it. An automation that targets its room does not name it."""
+    if index is None or index.get(key := node_id(DEVICE, device_id)) is None:
+        return None
+    return any(
+        use.via is None or index.get(use.via).type not in (AREA, FLOOR, LABEL)
+        for use in index.who_uses(key)
+    )
+
+
+async def async_replacements(hass: HomeAssistant) -> list[dict[str, str]]:
+    """The replacements that can still be undone, the latest first."""
+    folder, devices = _journal_folder(hass), dr.async_get(hass)
+
+    def _read_journals() -> list[dict[str, Any]]:
+        try:
+            names = sorted(os.listdir(folder), reverse=True)
+        except OSError:  # none was ever made
+            return []
+        return [journal for name in names if (journal := _load_journal(folder, name.removesuffix(".json")))]
+
+    return [
+        {
+            "id": journal["id"], "old": journal["old"]["name"], "new": journal["new"]["name"],
+            "date": datetime.strptime(journal["id"][:15], "%Y%m%d_%H%M%S").astimezone().isoformat(),
+        }
+        for journal in await hass.async_add_executor_job(_read_journals)
+        if devices.async_get(journal["old"]["id"])
+    ]
+
+
 async def async_replace(
     hass: HomeAssistant,
     old_device: str,
@@ -1436,13 +1551,16 @@ async def async_undo(hass: HomeAssistant, replacement_id: str, *, context: Any =
     """Put everything back as it was before a replacement.
 
     Refused as a whole when a file or a dashboard it wrote was edited since:
-    putting the former one back would lose that edit.
+    putting the former one back would lose that edit. Refused too once the old
+    device is deleted: everything would name what is gone.
     """
     folder = _journal_folder(hass)
     async with hass.data.setdefault(_LOCK, asyncio.Lock()):
         journal = await hass.async_add_executor_job(_load_journal, folder, replacement_id)
         if journal is None:
             return {"success": False, "error": notification_ts(hass, "fixes", "replace_unknown")}
+        if dr.async_get(hass).async_get(journal["old"]["id"]) is None:
+            return {"success": False, "error": notification_ts(hass, "fixes", "device_not_found")}
         if not await hass.async_add_executor_job(_backups_there, journal):
             return {"success": False, "error": notification_ts(hass, "fixes", "backup_missing")}
         if changed := await _async_changed_since(hass, journal):

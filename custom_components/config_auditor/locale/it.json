@@ -1405,6 +1405,24 @@
       "labels": "Etichette",
       "view_house": "Casa",
       "view_list": "Elenco"
+    },
+    "replace": {
+      "button": "Sostituisci questo dispositivo",
+      "find": "Cerca un dispositivo",
+      "choose": "Scegli il dispositivo che prende il suo posto. Vengono proposti solo quelli che fanno la stessa cosa; i più recenti, e quelli che nulla utilizza ancora, sono i primi.",
+      "unused": "Non ancora utilizzato",
+      "added": "aggiunto il {date}",
+      "pairs": "Ogni nuova entità prende il nome di quella vecchia e ne continua lo storico; la vecchia riceve un nome che termina con «_old». Controlla quale sostituisce quale.",
+      "no_match": "Nessuna",
+      "check": "Da verificare",
+      "new_only": "Senza equivalente sul vecchio dispositivo, mantengono il loro nome",
+      "preview": "Non è ancora stato modificato nulla. Il nuovo dispositivo prenderà anche il nome, l'area e le etichette di quello vecchio, tranne ciò che gli hai già assegnato.",
+      "refused": "Da risolvere prima: Home Assistant rifiuterebbe queste modifiche",
+      "paused": "Automazioni spente durante lo scambio, poi riaccese",
+      "old_stays": "Il vecchio dispositivo è ancora in Home Assistant. Conservalo finché non hai verificato che tutto funziona: una volta eliminato, la sostituzione non può più essere annullata.",
+      "undo": "Annulla la sostituzione",
+      "undo_confirm": "Rimettere {old} al suo posto, come prima della sostituzione con {new}?",
+      "list": "Dispositivi sostituiti"
     }
   },
   "analyzer": {

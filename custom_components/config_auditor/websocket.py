@@ -22,7 +22,7 @@ from .const import (
     OPT_PROACTIVE_AGENT_ENABLED,
     OPT_LLM_API_ENABLED,
 )
-from .device_replacement import async_replace, async_undo
+from .device_replacement import async_candidates, async_replace, async_replacements, async_undo
 from .health_score import SCORE_MODEL
 from .yaml_sources import skipped_note
 from .yaml_writer import (
@@ -188,7 +188,9 @@ def async_register_websocket_handlers(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, handle_xray_overview)
     websocket_api.async_register_command(hass, handle_xray_graph)
     websocket_api.async_register_command(hass, handle_xray_node)
+    websocket_api.async_register_command(hass, handle_replace_candidates)
     websocket_api.async_register_command(hass, handle_replace_device)
+    websocket_api.async_register_command(hass, handle_replacements)
     websocket_api.async_register_command(hass, handle_undo_replace_device)
     _LOGGER.info("[HACA] WebSocket handlers registered")
 
@@ -1447,7 +1449,7 @@ async def handle_chat(
     Si il échoue (quota épuisé, timeout, erreur), HACA tente les autres agents
     disponibles dans l'ordre : Gemini, Llama, etc.
 
-    Chaque agent doit avoir le LLM API HACA activé pour utiliser les 60 outils :
+    Chaque agent doit avoir le LLM API HACA activé pour utiliser les 61 outils :
       HA Settings → Voice Assistants → [agent] → LLM API → HACA
     """
     from homeassistant.core import Context
@@ -2568,6 +2570,24 @@ async def handle_xray_node(
 
 
 @websocket_api.websocket_command({
+    vol.Required("type"): "haca/replace_candidates",
+    vol.Required("old_device"): str,
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def handle_replace_candidates(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """The devices that could take the place of one, the likeliest first."""
+    _entry, coordinator = _get_coordinator(hass)
+    connection.send_result(msg["id"], await async_candidates(
+        hass, msg["old_device"],
+        index=(getattr(coordinator, "data", None) or {}).get("reference_index")))
+
+
+@websocket_api.websocket_command({
     vol.Required("type"): "haca/replace_device",
     vol.Required("old_device"): str,
     vol.Required("new_device"): str,
@@ -2595,6 +2615,18 @@ async def handle_replace_device(
         index=(getattr(coordinator, "data", None) or {}).get("reference_index"),
         context=connection.context(msg),
     ))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "haca/replacements"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def handle_replacements(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """The replacements that can still be undone, the latest first."""
+    connection.send_result(msg["id"], {"replacements": await async_replacements(hass)})
 
 
 @websocket_api.websocket_command({

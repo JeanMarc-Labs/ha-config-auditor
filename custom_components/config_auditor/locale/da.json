@@ -1405,6 +1405,24 @@
       "labels": "Etiketter",
       "view_house": "Hus",
       "view_list": "Liste"
+    },
+    "replace": {
+      "button": "Udskift denne enhed",
+      "find": "Søg efter en enhed",
+      "choose": "Vælg den enhed, der overtager pladsen. Kun dem, der gør det samme, foreslås; de nyeste, og dem som intet bruger endnu, står først.",
+      "unused": "Endnu ikke i brug",
+      "added": "tilføjet {date}",
+      "pairs": "Hver ny entitet overtager navnet fra den gamle og fortsætter dens historik; den gamle får et navn, der ender på »_old«. Kontrollér, hvilken der erstatter hvilken.",
+      "no_match": "Ingen",
+      "check": "Bør kontrolleres",
+      "new_only": "Uden modstykke på den gamle enhed, de beholder deres navn",
+      "preview": "Intet er ændret endnu. Den nye enhed overtager også navn, område og etiketter fra den gamle, undtagen det du allerede har givet den.",
+      "refused": "Skal løses først: Home Assistant ville afvise disse ændringer",
+      "paused": "Automatiseringer, der slås fra under udskiftningen og derefter til igen",
+      "old_stays": "Den gamle enhed er stadig i Home Assistant. Behold den, mens du kontrollerer, at alt virker: når den er slettet, kan udskiftningen ikke længere fortrydes.",
+      "undo": "Fortryd udskiftningen",
+      "undo_confirm": "Sætte {old} tilbage på sin plads som før udskiftningen med {new}?",
+      "list": "Udskiftede enheder"
     }
   },
   "analyzer": {

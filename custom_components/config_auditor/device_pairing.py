@@ -96,6 +96,20 @@ def pair_entities(old: Iterable[Any], new: Iterable[Any]) -> Pairing:
     return Pairing(pairs, candidates)
 
 
+def what_it_is(entities: Iterable[Any]) -> list[Any]:
+    """The entities a device is there for: the switch of a plug, not the quality
+    of its signal, which any device of the network has too."""
+    entities = list(entities)
+    own = [entity for entity in entities if not entity.entity_category]
+    return [entity for entity in own if domain_of(entity.entity_id) in _MAIN_DOMAINS] or own or entities
+
+
+def how_many_fit(old: Iterable[Any], new: Iterable[Any]) -> int:
+    """How many entities of a device have at least one that could replace them."""
+    new = list(new)
+    return sum(any(_likeness(one, other) is not None for other in new) for one in old)
+
+
 def same_class(one: Any, other: Any) -> bool:
     """Whether both have a device class, and the same one."""
     return bool(_class(one)) and _class(one) == _class(other)

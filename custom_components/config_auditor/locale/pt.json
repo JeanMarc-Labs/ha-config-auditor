@@ -1405,6 +1405,24 @@
       "labels": "Rótulos",
       "view_house": "Casa",
       "view_list": "Lista"
+    },
+    "replace": {
+      "button": "Substituir este dispositivo",
+      "find": "Procurar um dispositivo",
+      "choose": "Escolha o dispositivo que ocupa o seu lugar. Só são propostos os que fazem a mesma coisa; os mais recentes, e os que nada utiliza ainda, aparecem primeiro.",
+      "unused": "Ainda não utilizado",
+      "added": "adicionado em {date}",
+      "pairs": "Cada nova entidade fica com o nome da antiga e continua o seu histórico; a antiga recebe um nome terminado em «_old». Verifique qual substitui qual.",
+      "no_match": "Nenhuma",
+      "check": "A verificar",
+      "new_only": "Sem equivalente no dispositivo antigo, mantêm o seu nome",
+      "preview": "Ainda nada foi alterado. O novo dispositivo ficará também com o nome, a área e os rótulos do antigo, exceto o que já lhe tenha dado.",
+      "refused": "A resolver primeiro: o Home Assistant recusaria estas alterações",
+      "paused": "Automações desligadas durante a troca e ligadas de novo a seguir",
+      "old_stays": "O dispositivo antigo ainda está no Home Assistant. Guarde-o enquanto verifica se tudo funciona: depois de eliminado, a substituição já não pode ser anulada.",
+      "undo": "Anular a substituição",
+      "undo_confirm": "Repor {old} no seu lugar, como antes de ser substituído por {new}?",
+      "list": "Dispositivos substituídos"
     }
   },
   "analyzer": {
