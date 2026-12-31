@@ -76,7 +76,7 @@ Ouvrir une issue avec le label `enhancement` en décrivant :
 ### Workflow
 
 1. **Forker** le dépôt sur GitHub
-2. **Créer une branche** depuis `main` :
+2. **Créer une branche** depuis `master` :
    ```bash
    git checkout -b feat/nom-de-la-fonctionnalite
    # ou
@@ -85,7 +85,7 @@ Ouvrir une issue avec le label `enhancement` en décrivant :
 3. **Développer** en suivant les conventions ci-dessous
 4. **Tester** : tous les tests existants doivent passer
 5. **Commiter** avec des messages clairs (voir convention ci-dessous)
-6. **Pousser** et ouvrir une Pull Request vers `main`
+6. **Pousser** et ouvrir une Pull Request vers `master`
 
 ### Convention des commits
 

@@ -4,7 +4,7 @@
 
 ![Version](https://img.shields.io/badge/version-1.9.1-orange)
 ![HA](https://img.shields.io/badge/Home%20Assistant-2024.1+-blue)
-![Tests](https://img.shields.io/badge/tests-70%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-2172%20passed-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![HACS](https://img.shields.io/badge/HACS-Custom-blue)
 
@@ -31,11 +31,11 @@ Over time, a Home Assistant setup accumulates stale automations, ghost entities,
 | 🤖 **Built-in AI** | Explanations, description suggestions, complex automation optimization and conversational assistant via your HA-configured LLM. Native LLM API — no prompt hacks. |
 | 📊 **History & Trends** | Health score tracking over time. Diff comparison between scans. PDF, Markdown and JSON reports. Configurable frequency (daily / weekly / monthly). |
 | 🔋 **Batteries + Predictions** | Monitor all devices. Linear regression lifetime predictions. 7-day advance alerts. CSV export. |
-| 🗄️ **Recorder DB + Impact** | Detect and purge orphan entities. Per-entity impact analysis (writes/day, MB/year). Copy-paste YAML exclude block. |
+| 🗄️ **Recorder DB + Impact** | Detect and purge orphan entities. Estimated impact of each automation (writes/day, MB/year). Copy-paste YAML exclude block. |
 | 🔒 **Security** | Detection of hardcoded secrets, sensitive data and vulnerable configurations. Admin-only destructive operations. |
 | ✅ **Compliance** | Audit naming conventions, missing icons, missing areas, unused labels — configurable per check type. |
 | 🗺️ **Area Complexity** | Interactive complexity heatmap per area. Merge and split suggestions. |
-| 🔄 **Redundancies** | Detect logically overlapping automations, blueprint candidates, and automations replaceable by native HA features. |
+| 🔄 **Redundancies** | Detect automations with identical triggers, blueprint candidates, and automations replaceable by native HA features. |
 | 🧩 **Helpers** | Dedicated tab for all `input_*` and timers with unused-helper detection. |
 | 🔗 **MCP Server (61 tools)** | Built-in Model Context Protocol server for 12 AI agents: Claude Desktop, Cursor, VS Code, Windsurf, Cline, n8n and more. |
 | 🩺 **X-ray** | The house area by area, with its issues on it. For any object: what uses it, and what breaks without it. |
@@ -96,10 +96,10 @@ The H.A.C.A panel is organized into **12 main tabs**:
 | **X-ray** | The house floor by floor and area by area — see [X-ray](#x-ray) |
 | **Dep. Graph** | Dependency graph, with the sheet of each object and exports of the relations |
 | **Batteries** | Monitor · **Predictions** (linear regression) |
-| **Chat** | AI conversational assistant (native LLM API, 61 MCP tools) |
+| **Chat** | AI conversational assistant, with the read tools of H.A.C.A |
 | **Compliance** | Metadata quality audit |
 | **Integrations** | Integrations, cards and themes, with their version, their updates and those nothing uses |
-| **Config** | What H.A.C.A ignores, options, thresholds, MCP token, report frequency, enabled issue types |
+| **Config** | What H.A.C.A ignores, options, thresholds, MCP server, report frequency, enabled issue types |
 
 ---
 
@@ -120,7 +120,7 @@ To raise it:
 - **Issues → All → By object** gathers the issues of each object on one line, the most rewarding first.
 - **History** names the issues that appeared or were solved between two scans, with the points each took or gave back.
 
-`sensor.haca_health_score` is *unknown* after a start, until the first scan. Its `score_model` attribute tells which calculation gave the score (`4` since 1.9.0): do not compare scores from two different models.
+`sensor.h_a_c_a_health_score` is *unknown* after a start, until the first scan. Its `score_model` attribute tells which calculation gave the score (`4` since 1.9.0): do not compare scores from two different models.
 
 ---
 
@@ -178,8 +178,13 @@ The same thing exists as [actions](#ha-actions), and the `haca_replace_device` M
 | Option | Default | Description |
 |---|---|---|
 | `scan_interval` | 60 min | Auto-scan interval (5–1440 min) |
-| `battery_alert_threshold` | 20% | Battery alert threshold (applied without HA restart) |
-| `notifications_enabled` | true | HA notifications for new HIGH issues |
+| `startup_scan_enabled` | true | Full scan when Home Assistant starts |
+| `event_monitoring_enabled` | true | New scan after an automation, a script or a scene changes |
+| `battery_critical` / `battery_low` / `battery_warning` | 5 / 15 / 25 % | Battery thresholds: high, medium and low severity |
+| `battery_notifications_enabled` | true | Notification when a battery is low |
+| `notify_high_severity` | true | Notification for new HIGH issues (`notify_medium_severity` and `notify_low_severity`: off) |
+| `repairs_enabled` | true | Sends the HIGH issues to Settings → Repairs |
+| `history_retention_days` | 365 | How long the scan history is kept |
 | `report_frequency` | weekly | Automatic report frequency: `daily` / `weekly` / `monthly` / `never` |
 | `ignore_off_automations` | false | Skips automations that are turned off — except one another automation, a script or a scene names, which may turn it back on |
 | `mcp_server_enabled` | **off** | MCP server over HTTP — see [Security & privacy](#security--privacy) |
@@ -225,7 +230,7 @@ Home Assistant derives a label's ID from the name it is created with, so a label
 
 ### Native HA LLM API
 
-HACA registers itself as a **native LLM API** in Home Assistant. Configure it once:
+HACA registers itself as a **native LLM API** in Home Assistant. Turn it on under **Configuration → Exposed features** (it is off on a new install), then choose it once:
 
 > Settings → Voice Assistants → [your agent] → LLM API → **HACA**
 
@@ -240,22 +245,23 @@ A voice satellite with no authenticated user is never an administrator. When wri
 
 ### AI Chat
 
-The **Chat** tab is a conversational AI assistant with access to **61 MCP tools** enabling reading, creating, modifying and reloading any HA configuration.
+The **Chat** tab answers your questions about your configuration. The AI looks up what it needs with the read tools of H.A.C.A (automations, entities, history, dashboards, traces…), explains, and writes the YAML for you to copy.
 
 Example requests:
 ```
-"Create a blueprint from the kitchen_lights automation and apply it to the 3 similar rooms"
-"Analyze the 5 automations with the highest Recorder impact and generate an exclusion YAML block"
-"Rename all entities in the Living Room area to follow snake_case convention"
+"Which automations turn on the living room light, and when?"
+"Analyze the 5 automations with the highest Recorder impact and write the exclusion YAML block"
+"Why did the night_lights automation not run yesterday?"
 ```
+
+The Chat does not change anything itself. To let an AI write, use [Assist with the write tools allowed](#native-ha-llm-api), or an external agent through the [MCP server](#mcp-server-61-tools).
 
 ### AI buttons on issues
 
-Each issue has an **AI** button that opens Chat with a pre-filled prompt tailored to the issue type:
-- **66 types → Imperative Chat**: the AI directly executes the fix via MCP tools
-- **8 informational types → Explanation**: the AI explains the problem with best practices
+Each issue has an **AI** button:
 
-Simple field issues (`no_description`, `no_alias`) show an editable suggestion modal — no full Chat needed.
+- **A missing name or description** (`no_alias`, `no_description`): the AI suggests one, you edit it if you like, then apply it.
+- **Any other issue**: the **Chat** opens with a request already written for that issue. The AI explains the problem and proposes the fix.
 
 ### MCP Server (61 tools)
 
@@ -266,7 +272,7 @@ The built-in MCP server exposes all H.A.C.A and HA tools to external AI agents:
 http://homeassistant.local:8123/api/haca_mcp
 
 # Authentication header
-Authorization: Bearer <your-haca-token>
+Authorization: Bearer <long-lived token of a Home Assistant administrator>
 ```
 
 **Tool categories:** Audit HACA · Discovery · Control · Automations & Scripts · Blueprints · Scenes · Dashboards · Monitoring · Helpers & Areas · Config files · Security & Validation
@@ -323,11 +329,11 @@ Everything above is a toggle in the panel's **Configuration** tab:
 |---|---|
 | `mcp_server_enabled` | The `/api/haca_mcp` endpoints are not registered at all |
 | `llm_api_enabled` | The HACA LLM API disappears from Settings → Voice assistants |
-| `llm_write_enabled` | Conversation agents keep the read tools and lose the 33 write ones |
+| `llm_write_enabled` | Conversation agents keep the read tools and lose the 31 write ones |
 | `proactive_agent_enabled` | No autonomous analysis, no AI report |
 | `report_frequency: never` | Keeps the agent's event monitoring, drops the periodic report |
 
-Changing one of the first three reloads the integration, so the change takes effect immediately. Removing the integration removes every endpoint and service with it; `.haca_backups/` and `.haca_reports/` stay on disk for you to delete.
+Changing one of the first three reloads the integration, so the change takes effect immediately. Removing the integration removes every endpoint and service with it; `.haca_backups/` and `haca_reports/` stay on disk for you to delete.
 
 ### Do not expose Home Assistant directly on the internet
 
@@ -339,63 +345,55 @@ Reach your instance through Home Assistant Cloud, a VPN, or a reverse proxy with
 
 ## Detected Issue Types
 
+The main checks, among the 90. The full list, with what each one means, is in the [documentation](https://jeanmarc-labs.github.io/docs-haca/documentation.html#ref-issues). Each can be turned off under *Configuration → Issue types to detect*; the 14 that are only a matter of taste (missing descriptions, unused helpers…) are off on a new install.
+
 ### 🤖 Automations & Scripts
 
 | Type | Severity | Fix |
 |---|---|---|
-| `device_id_in_trigger` / `device_id_in_action` / `device_id_in_target` | 🔴 HIGH | ✅ Auto |
-| `incorrect_mode_motion_single` | 🔴 HIGH | ✅ Auto |
-| `template_simple_state` | 🟡 MEDIUM | ✅ Auto |
-| `no_alias` / `no_description` | 🔵 LOW | ✅ AI modal |
-| `duplicate_automation` / `probable_duplicate_automation` | 🟡 MEDIUM | ✅ AI Chat |
-| `potential_self_loop` | 🔴 HIGH | Manual |
-| `high_complexity_actions` | 🟡 MEDIUM | ✅ AI Chat |
-| `deprecated_service` | 🔴 HIGH | Manual |
-| `script_blueprint_candidate` | 🟡 MEDIUM | ✅ AI Chat |
+| `device_id_in_trigger` / `device_id_in_condition` / `device_id_in_action` / `device_id_in_target` | 🔴 HIGH | ✅ 1 click |
+| `device_trigger_platform` / `device_condition_platform` | 🔴 HIGH | ✅ 1 click |
+| `template_simple_state` / `incorrect_mode_motion_single` | 🔴 HIGH | ✅ 1 click |
+| `unknown_service` / `duplicate_automation` / `script_cycle` / `empty_script` | 🔴 HIGH | By hand or with the AI |
+| `unknown_area_reference` / `unknown_floor_reference` / `unknown_label_reference` | 🔴 HIGH | By hand or with the AI |
+| `probable_duplicate_automation` / `excessive_delay` / `god_automation` | 🟡 MEDIUM | By hand or with the AI |
+| `no_alias` | 🟡 MEDIUM | ✅ AI suggestion |
+| `no_description` | 🔵 LOW | ✅ AI suggestion |
+| `deprecated_service` / `never_triggered` / `complex_automation` | 🔵 LOW | By hand or with the AI |
 
-### 📦 Entities
+### 📦 Entities, Helpers & Dashboards
 
 | Type | Severity | Fix |
 |---|---|---|
-| `unavailable_entity` / `stale_entity` | 🔴/🟡 | Manual |
-| `zombie_entity` | 🟡 MEDIUM | ✅ Auto |
-| `broken_device_reference` | 🔴 HIGH | ✅ Auto |
-| `disabled_but_referenced` | 🟡 MEDIUM | Manual |
+| `zombie_entity` / `broken_device_reference` | 🔴 HIGH | ✅ 1 click |
+| `disabled_but_referenced` / `dashboard_missing_entity` / `blueprint_file_not_found` | 🔴 HIGH | By hand or with the AI |
+| `unavailable_entity` | 🔴 HIGH if used, else 🟡 MEDIUM | By hand or with the AI |
+| `ghost_registry_entry` | 🟡 MEDIUM | ✅ 1 click |
+| `stale_entity` | 🟡 MEDIUM if used, else 🔵 LOW | By hand or with the AI |
+| `group_missing_entities` / `unknown_state` | 🟡 MEDIUM | By hand or with the AI |
 
-### ⚡ Performance & Recorder
+### ⚡ Performance
 
-| Type | Severity |
-|---|---|
-| `expensive_template_states_all` | 🔴 HIGH |
-| `high_parallel_max` | 🟡 MEDIUM |
-| `recorder_high_impact` | 🟡 MEDIUM |
+| Type | Severity | Fix |
+|---|---|---|
+| `expensive_template_states_all` / `expensive_template_selectattr` | 🔴 HIGH | By hand or with the AI |
+| `potential_self_loop` / `high_parallel_max` / `high_complexity_actions` | 🟡 MEDIUM | By hand or with the AI |
+| `noisy_entity` | 🟡 MEDIUM / 🔵 LOW | By hand or with the AI |
 
 ### 🛡️ Security
 
-| Type | Severity |
-|---|---|
-| `hardcoded_secret` | 🔴 HIGH |
-| `sensitive_data_exposure` | 🔴 HIGH |
+| Type | Severity | Fix |
+|---|---|---|
+| `hardcoded_secret` / `sensitive_data_exposure` | 🔴 HIGH | By hand or with the AI |
 
 ### ✅ Compliance
 
-| Type | Severity |
-|---|---|
-| `compliance_no_friendly_name` / `compliance_raw_entity_name` | 🔵 LOW |
-| `compliance_area_no_icon` / `compliance_unused_label` | 🔵 LOW |
-| `compliance_automation_no_description` / `compliance_automation_no_unique_id` | 🔵 LOW |
-| `compliance_entity_no_area` / `compliance_helper_no_icon` / `compliance_helper_no_area` | 🔵 LOW |
+| Type | Severity | Fix |
+|---|---|---|
+| `compliance_yaml_file_not_loaded` / `compliance_automation_no_unique_id` | 🟡 MEDIUM | By hand or with the AI |
+| `compliance_no_friendly_name` / `compliance_entity_no_area` / `compliance_unused_label` / `compliance_area_no_icon` / … | 🔵 LOW | By hand or with the AI |
 
-### 🗺️ Areas & Redundancies *(v1.5.0)*
-
-| Type | Severity |
-|---|---|
-| `area_high_complexity` | 🟡 MEDIUM |
-| `area_split_suggested` | 🟡 MEDIUM |
-| `area_merge_suggested` | 🔵 LOW |
-| `redundancy_overlap` | 🟡 MEDIUM |
-| `redundancy_blueprint_candidate` | 🟡 MEDIUM |
-| `redundancy_native_ha` | 🔵 LOW |
+The **Area Map** and **Redundancies** sub-tabs are analyses, not issues: they suggest what could be merged, split or replaced by a native feature, and weigh nothing in the score.
 
 ---
 
@@ -403,25 +401,25 @@ Reach your instance through Home Assistant Cloud, a VPN, or a reverse proxy with
 
 ```yaml
 # Full audit
-service: config_auditor.scan_all
+action: config_auditor.scan_all
 
 # Selective scans
-service: config_auditor.scan_automations
-service: config_auditor.scan_entities
+action: config_auditor.scan_automations
+action: config_auditor.scan_entities
 
 # Preview a fix
-service: config_auditor.preview_device_id
+action: config_auditor.preview_device_id
 data:
   automation_id: "abc123"
 
 # Apply a fix (with automatic backup)
-service: config_auditor.fix_device_id
+action: config_auditor.fix_device_id
 data:
   automation_id: "abc123"
   dry_run: false  # true = simulate without writing
 
 # Generate a report, in PDF, Markdown and JSON
-service: config_auditor.generate_report
+action: config_auditor.generate_report
 
 # Replace a device: simulated unless dry_run is false
 action: config_auditor.replace_device
@@ -445,28 +443,30 @@ response_variable: undone
 ```yaml
 automation:
   - alias: "HACA: Low health score alert"
-    trigger:
-      - platform: numeric_state
-        entity_id: sensor.haca_health_score
+    triggers:
+      - trigger: numeric_state
+        entity_id: sensor.h_a_c_a_health_score
         below: 70
-    action:
-      - service: notify.mobile_app
+    actions:
+      - action: notify.mobile_app
         data:
           title: "⚠️ HA config degraded"
-          message: "Score: {{ states('sensor.haca_health_score') }}/100"
+          message: "Score: {{ states('sensor.h_a_c_a_health_score') }}/100"
 ```
 
 **Available sensors:**
 
 | Sensor | Description |
 |---|---|
-| `sensor.haca_health_score` | Global health score (0–100) |
-| `sensor.haca_total_issues` | Total number of issues |
-| `sensor.haca_automation_issues` | Automation issues |
-| `sensor.haca_entity_issues` | Entity issues |
-| `sensor.haca_battery_low_count` | Devices below battery threshold |
-| `sensor.haca_battery_critical_count` | Devices below 10% |
-| `sensor.haca_battery_threshold` | Current battery threshold |
+| `sensor.h_a_c_a_health_score` | Health score (0–100) |
+| `sensor.h_a_c_a_total_issues` | Total number of issues |
+| `sensor.h_a_c_a_<category>_issues` | Issues of one category: `automation`, `script`, `scene`, `blueprint`, `entity`, `helper`, `dashboard`, `performance`, `security`, `compliance` |
+| `sensor.h_a_c_a_battery_alerts` | Batteries under a threshold. Attributes: `alert_7d`, `battery_count`, `alert_entities` |
+| `sensor.h_a_c_a_recorder_orphans` | Entities left in the database. Attribute: `wasted_mb` |
+
+An installation that dates from an old version may have kept other names: **Settings → Devices & Services → H.A.C.A** lists yours.
+
+Two cards come with H.A.C.A, in the card picker: **HACA score** and **HACA overview**. The **Config** tab can also create a whole dashboard for you.
 
 ---
 
@@ -480,10 +480,10 @@ automation:
 │   │   └── 20260314_143022.yaml
 │   └── scripts.yaml/
 │       └── 20260314_091500.yaml
-└── .haca_reports/                      # Generated reports
-    ├── haca_report_20260314.pdf
-    ├── haca_report_20260314.md
-    └── haca_report_20260314.json
+└── haca_reports/                       # Generated reports
+    ├── report_20260314_143022.pdf
+    ├── report_20260314_143022.md
+    └── report_20260314_143022.json
 ```
 
 ---
