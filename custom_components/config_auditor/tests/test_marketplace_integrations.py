@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -19,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from homeassistant.config_entries import ConfigEntry
 
-from custom_components.config_auditor.integration_analyzer import IntegrationAnalyzer
+from custom_components.config_auditor.integration_analyzer import IntegrationAnalyzer, _versions
 from custom_components.config_auditor.tests.test_never_triggered_traces import _running_hass
 
 BASE = Path(__file__).parent.parent
@@ -50,11 +52,11 @@ def _manager(*installed) -> SimpleNamespace:
     return SimpleNamespace(repositories=SimpleNamespace(list_installed=list(installed)))
 
 
-def _custom_component(tmp_path, domain: str) -> None:
+def _custom_component(tmp_path, domain: str, version: str = "1.0.0") -> None:
     folder = tmp_path / "custom_components" / domain
     folder.mkdir(parents=True)
     (folder / "manifest.json").write_text(
-        json.dumps({"domain": domain, "name": domain.title(), "version": "1.0.0"}), encoding="utf-8")
+        json.dumps({"domain": domain, "name": domain.title(), "version": version}), encoding="utf-8")
 
 
 def _by_name(result: dict) -> dict[str, dict]:
@@ -82,6 +84,45 @@ async def test_what_the_marketplace_installed_is_shown(tmp_path):
     # Cards carry the name the Marketplace shows, and link to their repository.
     assert shown["Mushroom"]["documentation"] == "https://github.com/piitaya/lovelace-mushroom"
     json.dumps(result)
+
+
+@pytest.mark.asyncio
+async def test_files_copied_by_hand_are_the_version_shown(tmp_path):
+    """The Marketplace said 1.8.3, with an update to 1.9.0, of files that were 1.9.1."""
+    _custom_component(tmp_path, "config_auditor", "1.9.1")
+    _custom_component(tmp_path, "bermuda", "0.8.7")
+    async with _running_hass(tmp_path) as hass:
+        _marketplace(hass, _manager(
+            _repo("JeanMarc-Labs/ha-config-auditor", "integration", domain="config_auditor",
+                  installed="v1.8.3", available="v1.9.0", update=True),
+            _repo("agittins/bermuda", "integration", domain="bermuda", installed="v0.8.7", available="v0.8.8", update=True),
+        ))
+        result = await IntegrationAnalyzer(hass).async_analyze()
+    shown = {i["domain"]: i for i in result["integrations"]}
+    fields = ("version", "available_version", "update_available", "recorded_version")
+    assert [shown["config_auditor"][name] for name in fields] == ["1.9.1", "1.9.0", False, "1.8.3"]
+    assert [shown["bermuda"][name] for name in fields] == ["0.8.7", "0.8.8", True, ""]
+    assert result["update_count"] == 1
+
+
+@pytest.mark.parametrize(("files", "recorded", "offered", "update", "expected"), [
+    # The release of the version copied by hand: installing it puts the record right.
+    ("1.9.1", "v1.8.3", "v1.9.1", True, ("1.9.1", False, "1.8.3")),
+    # A real update, over files copied by hand as over the others.
+    ("1.9.1", "v1.8.3", "v1.9.2", True, ("1.9.1", True, "")),
+    ("1.9.1.1", "v1.9.1", "v1.9.1", False, ("1.9.1.1", False, "")),
+    # An author who forgot to raise the manifest, or counts in another way there.
+    ("0.0.0", "v3.1.0", "v3.2.0", True, ("3.1.0", True, "")),
+    ("2025.1.0", "v1.2.0", "v1.3.0", True, ("1.2.0", True, "")),
+    # Without releases, the store gives commits: nothing tells which is newer.
+    ("1.9.1", "a1b2c3d", "e4f5a6b", True, ("a1b2c3d", True, "")),
+    ("1.9.1", "v1.8.3", "e4f5a6b", True, ("1.9.1", True, "")),
+    (None, "v1.0.0", "v1.0.0", False, ("1.0.0", False, "")),
+    ("1.0.0", None, None, False, ("1.0.0", False, "")),
+])
+def test_the_files_are_believed_only_when_they_are_newer(files, recorded, offered, update, expected):
+    found = _versions(files, {"installed_version": recorded, "available_version": offered, "update_available": update})
+    assert (found["version"], found["update_available"], found["recorded_version"]) == expected
 
 
 @pytest.mark.asyncio
@@ -141,6 +182,23 @@ def test_the_panel_names_the_store_it_read():
     assert "store === 'hacs' ? 'HACS' : 'Marketplace'" in source
     # Nowhere else: a label written out would be wrong for one of the two.
     assert len(re.findall(r"HACS", re.sub(r"//[^\n]*", "", source))) == 1
+
+
+def test_a_version_has_one_v():
+    """The Marketplace names a release `v1.8.3`: the panel wrote `vv1.8.3`."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node is not installed")
+    recorded = _versions(None, {"installed_version": "v1.8.3", "available_version": "V1.9.0", "update_available": True})
+    versions = [recorded["version"], recorded["available_version"], "2026.12.4", "3", "a1b2c3d", "3f2a1b7", "vanilla"]
+    done = subprocess.run(
+        [node, "-e", "const fs = require('fs'); const { file, versions } = JSON.parse(fs.readFileSync(0, 'utf8'));"
+         "const Panel = new Function(`return class { ${fs.readFileSync(file, 'utf8')} }`)();"
+         "process.stdout.write(JSON.stringify(versions.map(version => new Panel()._versionText(version))));"],
+        input=json.dumps({"file": str(PANEL), "versions": versions}),
+        capture_output=True, text=True, encoding="utf-8", timeout=30, check=False)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == ["v1.8.3", "v1.9.0", "v2026.12.4", "v3", "a1b2c3d", "3f2a1b7", "vanilla"]
 
 
 @pytest.mark.asyncio

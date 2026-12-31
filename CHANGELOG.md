@@ -11,7 +11,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 
 - **An *X-ray* tab** — it shows the house floor by floor and area by area, one pill per device, with its issues, what is unavailable in it and the level of its battery. Four filters and a search (press `/`) narrow the view; the devices without an area are gathered at the bottom, apart from the services (weather, online accounts…), which need none.
 - **The sheet of an object: who uses it, and what breaks without it** — in the X-ray, a click on a device or an area, or the new *X-ray* button of an issue, shows what uses the object, what it uses, its issues with their usual buttons, and what would break without it; the devices it is linked to are outlined in the house. The links are read at each scan in the automations, scripts, scenes, groups, blueprints and dashboards, down to the templates and the inputs of a blueprint.
-- **The X-ray as a list** — the new *House / List* switch shows the same house as a tree: floor, area, device, entities. It is made for the keyboard and screen readers: the arrows go through it and open it, Enter opens the sheet.
+- **The X-ray as a list** — the new *House / List* switch shows the same house as a tree: floor, area, device, entities. A click on a line opens it with its sheet, and it is made for the keyboard and screen readers: the arrows go through it and open it, Enter opens the sheet.
 - **CSV and Markdown exports of the relations** — for the whole graph, in the bar of the *Dep. Graph* tab, and for one object, at the bottom of its sheet.
 
 ### Changed
@@ -23,6 +23,8 @@ Versioning: [Semantic Versioning](https://semver.org/)
 - **The graph moved more and more slowly, and part of it ended up off the screen** — on a configuration of 47 objects it fell from 32 to 9 frames per second within six seconds; it now stays at 60. *Fit view* now really shows all of it, and a click no longer sets the objects moving.
 - **What an automation reaches through a floor, or through a label put on an area, was taken for unused** — helpers could be reported as such, and unavailable entities got a lower severity. Conversely, hidden, configuration and diagnostic entities no longer count as used when only their area, device or label is targeted, since Home Assistant leaves them out. The score may move a little.
 - **The integrations that come with Home Assistant had no version in the *Integrations* tab** — they now show that of Home Assistant.
+- **An integration updated by copying its files kept its old version in the *Integrations* tab, with an update older than the files** — the tab showed what the Marketplace had installed itself. It now shows the version of the files when it is the newer one, and says when the update offered would replace them.
+- **Versions were shown with two *v*, like *vv1.8.3*** — the Marketplace already writes one.
 - **24 icons of the panel were blank** — among others in the Batteries and Configuration tabs, and on the *Not fixable* badge.
 - **Downloading the diagnostics always failed** — H.A.C.A looked for the version of Home Assistant where it is not. For the same reason, the MCP tool `ha_get_system_health` gave it as *unknown*.
 - **H.A.C.A was among the devices without an area** — it is now declared to Home Assistant as a service. Its entities do not change.

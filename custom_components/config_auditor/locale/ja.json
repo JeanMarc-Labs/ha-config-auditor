@@ -1319,6 +1319,7 @@
       "error": "インテグレーションの読み込みエラー",
       "run_scan_first": "インテグレーションタブをクリックしてスキャンを開始します。",
       "no_marketplace": "Marketplace も HACS も読み取れませんでした — カード、テーマ、更新は表示されません。",
+      "older_offered": "{store}: 記録されているバージョンは {recorded} ですが、インストール済みのファイルは {files} です。提示されている更新（{offered}）を行うと、これらのファイルは置き換えられます。",
       "search_placeholder": "インテグレーションを検索...",
       "sort_name": "名前順",
       "sort_type": "タイプ順",

@@ -1319,6 +1319,7 @@
       "error": "Error loading integrations",
       "run_scan_first": "Click the Integrations tab to scan your integrations.",
       "no_marketplace": "Neither the Marketplace nor HACS could be read — cards, themes and updates are not shown.",
+      "older_offered": "{store}: version {recorded} on record, while the installed files are {files}. The update offered ({offered}) would replace them.",
       "search_placeholder": "Search integrations...",
       "sort_name": "Sort by name",
       "sort_type": "Sort by type",

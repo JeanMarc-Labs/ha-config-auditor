@@ -1319,6 +1319,7 @@
       "error": "Errore nel caricamento delle integrazioni",
       "run_scan_first": "Fare clic sulla scheda Integrazioni per analizzare le integrazioni.",
       "no_marketplace": "Impossibile leggere sia il Marketplace sia HACS — schede, temi e aggiornamenti non vengono mostrati.",
+      "older_offered": "{store}: risulta la versione {recorded}, ma i file installati sono della {files}. L'aggiornamento proposto ({offered}) li sostituirebbe.",
       "search_placeholder": "Cerca integrazioni...",
       "sort_name": "Ordina per nome",
       "sort_type": "Ordina per tipo",

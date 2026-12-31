@@ -1319,6 +1319,7 @@
       "error": "加载集成时出错",
       "run_scan_first": "点击集成标签页扫描您的集成。",
       "no_marketplace": "无法读取 Marketplace 或 HACS — 不显示卡片、主题和更新。",
+      "older_offered": "{store}：记录的版本为 {recorded}，但已安装的文件为 {files}。所提供的更新（{offered}）会替换这些文件。",
       "search_placeholder": "搜索集成...",
       "sort_name": "按名称排序",
       "sort_type": "按类型排序",

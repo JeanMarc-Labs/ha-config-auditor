@@ -1319,6 +1319,7 @@
       "error": "Erreur lors du chargement des intégrations",
       "run_scan_first": "Cliquez sur l'onglet Intégrations pour analyser vos intégrations.",
       "no_marketplace": "Ni le Marketplace ni HACS n'ont pu être lus — les cartes, les thèmes et les mises à jour ne sont pas affichés.",
+      "older_offered": "{store} : version {recorded} enregistrée, alors que les fichiers installés sont en {files}. La mise à jour proposée ({offered}) les remplacerait.",
       "search_placeholder": "Rechercher une intégration...",
       "sort_name": "Trier par nom",
       "sort_type": "Trier par type",
