@@ -1369,7 +1369,21 @@
       "search": "Search an area or a device (press /)",
       "nothing": "Nothing to show here.",
       "partial": "Incomplete view: part of the configuration could not be read ({sources}). The Home Assistant log says why.",
-      "run_scan": "Run a scan to see your house."
+      "run_scan": "Run a scan to see your house.",
+      "used_by": "Used by",
+      "uses": "Uses",
+      "contents": "Contains",
+      "breaks": "What breaks without it",
+      "goes_on": "What works on without it",
+      "probable": "probable, read in a template",
+      "missing": "Not found",
+      "open_ha": "Open in Home Assistant",
+      "see": "Show in the X-ray",
+      "not_found": "This object is not in the results of the last scan.",
+      "excluded": "Left out of the scan in Configuration ({sources}): what links them to the other objects is not shown.",
+      "areas": "Areas",
+      "floors": "Floors",
+      "labels": "Labels"
     }
   },
   "analyzer": {

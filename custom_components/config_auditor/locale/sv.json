@@ -1369,7 +1369,21 @@
       "search": "Sök ett område eller en enhet (tangenten /)",
       "nothing": "Det finns inget att visa här.",
       "partial": "Ofullständig vy: en del av konfigurationen kunde inte läsas ({sources}). Loggen i Home Assistant säger varför.",
-      "run_scan": "Kör en skanning för att se ditt hus."
+      "run_scan": "Kör en skanning för att se ditt hus.",
+      "used_by": "Används av",
+      "uses": "Använder",
+      "contents": "Innehåller",
+      "breaks": "Vad som slutar fungera utan det här objektet",
+      "goes_on": "Vad som fortsätter fungera utan det här objektet",
+      "probable": "troligt, läst i en mall",
+      "missing": "Hittades inte",
+      "open_ha": "Öppna i Home Assistant",
+      "see": "Visa i röntgen",
+      "not_found": "Det här objektet finns inte i resultaten från den senaste skanningen.",
+      "excluded": "Uteslutna från skanningen i Konfiguration ({sources}): deras kopplingar till andra objekt visas inte.",
+      "areas": "Områden",
+      "floors": "Våningar",
+      "labels": "Etiketter"
     }
   },
   "analyzer": {

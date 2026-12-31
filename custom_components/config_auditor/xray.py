@@ -41,6 +41,14 @@ _ISSUE_PREFIXES = {"area": AREA, "label": LABEL}
 # one, but is not missing one.
 _PLACED = frozenset({ENTITY, GROUP})
 
+# When an automation targets one, the house outlines the devices it stands for,
+# not the place itself.
+_PLACES = frozenset({AREA, FLOOR, LABEL})
+
+# The pill of the entities without a device: followed by the id of their room, or
+# by nothing for those in no room.
+_OTHERS = "others:"
+
 
 def _worst(severities: Iterable[str | None]) -> str | None:
     known = [_SEVERITIES.index(severity) for severity in severities if severity in _SEVERITIES]
@@ -120,12 +128,8 @@ class XRay:
         }
 
     def _pills(self, area_id: str) -> dict[str, Any]:
-        inside = self._index.contents(area_id)
-        shown = {
-            entity for device in inside["devices"] for entity in self._index.contents(device)["entities"]
-        }
         return self._devices_and_others(
-            inside["devices"], [entity for entity in inside["entities"] if entity not in shown]
+            self._index.contents(area_id)["devices"], self._others_in(area_id)
         )
 
     def _unassigned(self) -> dict[str, Any]:
@@ -134,12 +138,23 @@ class XRay:
             node.id for node in index.of_type(DEVICE)
             if not node.missing and index.area_of(node.id) is None
         ]
-        others = [
-            node.id for node in index.nodes.values()
-            if node.type in _PLACED and not node.missing
-            and index.device_of(node.id) is None and index.area_of(node.id) is None
-        ]
-        return self._devices_and_others(devices, others)
+        return self._devices_and_others(devices, self._others_in(None))
+
+    def _others_in(self, area_id: str | None) -> list[str]:
+        """The entities of a room that none of its devices holds, or those that
+        are in no room."""
+        index = self._index
+        if area_id is None:
+            return [
+                node.id for node in index.nodes.values()
+                if node.type in _PLACED and not node.missing
+                and index.device_of(node.id) is None and index.area_of(node.id) is None
+            ]
+        inside = index.contents(area_id)
+        shown = {
+            entity for device in inside["devices"] for entity in index.contents(device)["entities"]
+        }
+        return [entity for entity in inside["entities"] if entity not in shown]
 
     def _devices_and_others(self, devices: list[str], others: list[str]) -> dict[str, Any]:
         """The devices by name, and the entities without one taken together."""
@@ -158,14 +173,21 @@ class XRay:
     # ── One object ───────────────────────────────────────────────────────
 
     def node(self, key: str) -> dict[str, Any] | None:
-        """Everything about one object, or None if the index does not have it."""
+        """Everything about one object, or None if the index does not have it.
+
+        A pill "other entities" is asked for in the same way: it holds entities,
+        and is nothing one could use or remove.
+        """
         index = self._index
+        if key.startswith(_OTHERS):
+            return self._others(key)
         if index.get(key) is None:
             return None
         inside = index.contents(key)
+        who_uses, reaches = index.who_uses(key), index.what_it_reaches(key)
         impact = index.impact_if_removed(key)
-        own = {key, *(inside["entities"] if index.nodes[key].type == DEVICE else ())}
         device, area, floor = index.device_of(key), index.area_of(key), index.floor_of(key)
+        place = self._pill_of(key)
         return {
             "node": {
                 **self._describe(key),
@@ -174,18 +196,13 @@ class XRay:
                 "floor": self._describe(floor) if floor else None,
                 "labels": [self._describe(label) for label in index.labels_of(key)],
             },
-            "state": self._state_inside(key),
-            "contents": {
-                kind: [self._describe(one) for one in found] for kind, found in inside.items()
-            },
-            "who_uses": self._uses(index.who_uses(key)),
-            "reaches": self._uses(index.what_it_reaches(key)),
-            "issues": [
-                {**issue, "issue_list": list_key}
-                for list_key, issues in self._lists.items()
-                for issue in issues
-                if _node_of(issue) in own
-            ],
+            # Its pill, room or floor in the house, then the pills it is linked to.
+            "place": place,
+            "linked": sorted(self._pills_of(who_uses + reaches) - {place}),
+            **self._held([key, *inside["areas"], *inside["devices"], *inside["entities"]]),
+            "contents": {kind: self._inside(found) for kind, found in inside.items()},
+            "who_uses": self._uses(who_uses),
+            "reaches": self._uses(reaches),
             "impact": {
                 "removed": [self._describe(one) for one in impact.removed],
                 "breaks": self._uses(impact.breaks, certainty=True),
@@ -194,6 +211,74 @@ class XRay:
             "sources_failed": index.sources_failed,
             "sources_excluded": index.sources_excluded,
         }
+
+    def _others(self, key: str) -> dict[str, Any] | None:
+        """What is behind a pill "other entities"."""
+        index = self._index
+        area = key.removeprefix(_OTHERS) or None
+        if area and ((node := index.get(area)) is None or node.type != AREA):
+            return None
+        if not (entities := self._others_in(area)):
+            return None
+        floor = index.floor_of(area) if area else None
+        return {
+            "node": {
+                "id": key, "type": "others", "name": "", "device": None,
+                "area": self._describe(area) if area else None,
+                "floor": self._describe(floor) if floor else None,
+                "labels": [],
+            },
+            "place": key,
+            "linked": [],
+            **self._held(entities),
+            "contents": {"areas": [], "devices": [], "entities": self._inside(entities)},
+            "who_uses": [],
+            "reaches": [],
+            "impact": None,
+            "sources_failed": index.sources_failed,
+            "sources_excluded": index.sources_excluded,
+        }
+
+    def _held(self, keys: list[str]) -> dict[str, Any]:
+        """The state of these objects taken together, and the issues it counts,
+        with those of Compliance, which it leaves out."""
+        own = set(keys)
+        return {
+            "state": self._state(keys),
+            "issues": [
+                {**issue, "issue_list": list_key}
+                for list_key, issues in self._lists.items()
+                for issue in issues
+                if _node_of(issue) in own
+            ],
+        }
+
+    def _inside(self, keys: Iterable[str]) -> list[dict[str, Any]]:
+        """What an object holds, by name, each with its state."""
+        return sorted(
+            ({**self._describe(one), "state": self._state_inside(one)} for one in keys),
+            key=lambda one: (one["name"].casefold(), one["id"]),
+        )
+
+    def _pill_of(self, key: str) -> str | None:
+        """Where the house shows an object: itself, its device, or the "other
+        entities" of its room. None for what is in no room and misses none."""
+        index = self._index
+        node = index.nodes[key]
+        if node.missing:
+            return None
+        if node.type in (DEVICE, AREA, FLOOR):
+            return key
+        if device := index.device_of(key):
+            return device
+        if area := index.area_of(key):
+            return _OTHERS + area
+        return _OTHERS if node.type in _PLACED else None
+
+    def _pills_of(self, uses: Iterable[Use]) -> set[str]:
+        nodes = self._index.nodes
+        pills = {self._pill_of(use.node_id) for use in uses if nodes[use.node_id].type not in _PLACES}
+        return {pill for pill in pills if pill}
 
     def _uses(self, uses: list[Use], *, certainty: bool = False) -> list[dict[str, Any]]:
         lines = []

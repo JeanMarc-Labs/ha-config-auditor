@@ -38,7 +38,7 @@ def test_the_bundle_has_the_module():
     assert re.search(r"^\s+score\.js$", (BASE / "www" / "build.sh").read_text(encoding="utf-8"), re.M)
     bundle = panel_bundle_path().read_text(encoding="utf-8")
     for name in ("_renderStartHere(lines)", "_showObject(object)", "_sameScoreModel(a, b)", 'id="start-here"',
-                 "_renderObjects(container, objects, issues)", "_renderCards(container, issues)", 'id="issue-view"'):
+                 "_renderObjects(container, objects, issues)", "_renderCards(container, issues, ", 'id="issue-view"'):
         assert name in bundle, f"{name} is not in the bundle — run www/build.sh"
 
 
@@ -78,7 +78,7 @@ def test_both_views_show_the_same_cards():
     holds the card."""
     issues = _source("issues.js")
     assert issues.count('class="issue-item ${') == 1
-    cards = issues.split("  _renderCards(container, issues) {")[1].split("\n  }\n")[0]
+    cards = issues.split("  _renderCards(container, issues, { inXray = false } = {}) {")[1].split("\n  }\n")[0]
     assert "container._renderedIssues = issues;" in cards
     for button in ("fix-btn", "ignore-btn", "explain-btn", "open-entity-btn"):
         assert f"querySelectorAll('.{button}')" in cards, button

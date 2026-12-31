@@ -1369,7 +1369,21 @@
       "search": "Søg et område eller en enhed (tasten /)",
       "nothing": "Der er intet at vise her.",
       "partial": "Ufuldstændig visning: en del af konfigurationen kunne ikke læses ({sources}). Loggen i Home Assistant fortæller hvorfor.",
-      "run_scan": "Kør en skanning for at se dit hus."
+      "run_scan": "Kør en skanning for at se dit hus.",
+      "used_by": "Bruges af",
+      "uses": "Bruger",
+      "contents": "Indeholder",
+      "breaks": "Hvad der holder op med at virke uden dette objekt",
+      "goes_on": "Hvad der virker videre uden dette objekt",
+      "probable": "sandsynligt, læst i en skabelon",
+      "missing": "Ikke fundet",
+      "open_ha": "Åbn i Home Assistant",
+      "see": "Vis i røntgen",
+      "not_found": "Dette objekt er ikke i resultaterne af den seneste scanning.",
+      "excluded": "Udeladt af scanningen i Konfiguration ({sources}): deres forbindelser til andre objekter vises ikke.",
+      "areas": "Områder",
+      "floors": "Etager",
+      "labels": "Etiketter"
     }
   },
   "analyzer": {

@@ -2514,8 +2514,9 @@ async def handle_xray_node(
     msg: dict[str, Any],
 ) -> None:
     """One object: where it is, who uses it, what it reaches, its issues, and
-    what breaks if it goes. ``node`` is an entity id, or an id that
-    ``haca/xray_overview`` gave (``device:…``, ``area:…``)."""
+    what breaks if it goes. ``node`` is an entity id, an id that
+    ``haca/xray_overview`` gave (``device:…``, ``area:…``), or ``others:`` and
+    the id of a room, if any, for its entities without a device."""
     try:
         xray = await _async_xray(hass)
         if xray is None:

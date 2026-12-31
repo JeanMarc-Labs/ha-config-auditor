@@ -1369,7 +1369,21 @@
       "search": "Szukaj obszaru lub urządzenia (klawisz /)",
       "nothing": "Nie ma tu nic do pokazania.",
       "partial": "Widok niepełny: nie udało się odczytać części konfiguracji ({sources}). Dziennik Home Assistant podaje przyczynę.",
-      "run_scan": "Uruchom skan, aby zobaczyć swój dom."
+      "run_scan": "Uruchom skan, aby zobaczyć swój dom.",
+      "used_by": "Używane przez",
+      "uses": "Używa",
+      "contents": "Zawiera",
+      "breaks": "Co przestanie działać bez tego obiektu",
+      "goes_on": "Co będzie działać bez tego obiektu",
+      "probable": "prawdopodobne, odczytane z szablonu",
+      "missing": "Nie znaleziono",
+      "open_ha": "Otwórz w Home Assistant",
+      "see": "Pokaż na prześwietleniu",
+      "not_found": "Tego obiektu nie ma w wynikach ostatniego skanowania.",
+      "excluded": "Wykluczone ze skanowania w Konfiguracji ({sources}): ich powiązania z innymi obiektami nie są pokazane.",
+      "areas": "Obszary",
+      "floors": "Piętra",
+      "labels": "Etykiety"
     }
   },
   "analyzer": {

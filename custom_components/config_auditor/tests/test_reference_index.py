@@ -835,6 +835,71 @@ class TestTheCommands:
             assert await _call(house.hass, ws.handle_xray_node, node="light.nope") == {"error": "not_found"}
 
     @pytest.mark.asyncio
+    async def test_where_the_house_shows_an_object(self, tmp_path):
+        async with _scanned_house(tmp_path) as house:
+            await house.haca.scan()
+
+            async def _place(key):
+                return (await _call(house.hass, ws.handle_xray_node, node=key))["place"]
+
+            # Itself, its device wherever the entity was put, or the entities without one.
+            assert await _place(house.ids["Lamp"]) == house.ids["Lamp"]
+            assert await _place("area:salon") == "area:salon"
+            assert await _place("light.relay") == house.ids["Relay"]
+            assert await _place("light.ceiling") == "others:area:salon"
+            assert await _place("binary_sensor.door") == "others:"
+            # An automation in no room is not among what is missing one.
+            night = await _call(house.hass, ws.handle_xray_node, node="automation.good_night")
+            assert night["place"] is None
+            assert set(night["linked"]) == {house.ids["Lamp"], "others:area:salon"}
+
+    @pytest.mark.asyncio
+    async def test_the_sheet_agrees_with_the_house(self, tmp_path):
+        """Whatever is opened: its place is on screen, and it lists the issues
+        its mark counts."""
+        async with _scanned_house(tmp_path) as house:
+            index = (await house.haca.scan())["reference_index"]
+            view = await _call(house.hass, ws.handle_xray_overview)
+            states = {place["id"]: place["state"] for place in view["floors"] + view["areas"]}
+            for key, place in (("", view["unassigned"]), *((area["id"], area) for area in view["areas"])):
+                states |= {pill["id"]: pill["state"] for pill in place["devices"]}
+                if place["others"]:
+                    states[f"others:{key}"] = place["others"]["state"]
+            for key in (*index.nodes, *(key for key in states if key.startswith("others:"))):
+                sheet = await _call(house.hass, ws.handle_xray_node, node=key)
+                counted = [i for i in sheet["issues"] if i["issue_list"] != "compliance_issue_list"]
+                assert len(counted) == sheet["state"]["issues"], key
+                assert {sheet["place"], *sheet["linked"]} - {None} <= states.keys(), key
+                assert key not in states or sheet["state"] == states[key], key
+                assert sheet["place"] not in sheet["linked"], key
+
+    @pytest.mark.asyncio
+    async def test_what_is_behind_the_other_entities(self, tmp_path):
+        async with _scanned_house(tmp_path) as house:
+            await house.haca.scan()
+            salon = await _call(house.hass, ws.handle_xray_node, node="others:area:salon")
+            json.dumps(salon)
+            assert [e["id"] for e in salon["contents"]["entities"]] == ["light.ceiling"]
+            assert (salon["node"]["type"], salon["node"]["area"]["name"], salon["impact"]) == ("others", "Salon", None)
+            nowhere = await _call(house.hass, ws.handle_xray_node, node="others:")
+            assert "binary_sensor.door" in {e["id"] for e in nowhere["contents"]["entities"]}
+            assert nowhere["node"]["area"] is None
+            for key in ("others:area:shed", "others:area:nope", "others:light.lamp"):
+                assert await _call(house.hass, ws.handle_xray_node, node=key) == {"error": "not_found"}, key
+
+    @pytest.mark.asyncio
+    async def test_what_an_object_holds_is_by_name_with_its_state(self, tmp_path):
+        async with _scanned_house(tmp_path) as house:
+            await house.haca.scan()
+            salon = (await _call(house.hass, ws.handle_xray_node, node="area:salon"))["contents"]
+            assert [device["name"] for device in salon["devices"]] == ["Lamp", "Relay"]
+            assert salon["devices"][0]["state"]["unavailable"] == 1
+            names = [entity["name"].casefold() for entity in salon["entities"]]
+            assert names == sorted(names) and len(names) == 3
+            states = {entity["id"]: entity["state"] for entity in salon["entities"]}
+            assert states["light.lamp"]["unavailable"] == 1 and states["light.ceiling"]["unavailable"] == 0
+
+    @pytest.mark.asyncio
     async def test_an_ignored_issue_leaves_the_mark_at_once(self, tmp_path):
         async with _scanned_house(tmp_path) as house:
             data = await house.haca.scan()

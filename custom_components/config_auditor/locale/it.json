@@ -1369,7 +1369,21 @@
       "search": "Cerca un'area o un dispositivo (tasto /)",
       "nothing": "Niente da mostrare qui.",
       "partial": "Vista incompleta: una parte della configurazione non è stata letta ({sources}). Il registro di Home Assistant spiega perché.",
-      "run_scan": "Esegui una scansione per vedere la tua casa."
+      "run_scan": "Esegui una scansione per vedere la tua casa.",
+      "used_by": "Usato da",
+      "uses": "Usa",
+      "contents": "Contiene",
+      "breaks": "Cosa smette di funzionare senza questo oggetto",
+      "goes_on": "Cosa continua a funzionare senza questo oggetto",
+      "probable": "probabile, letto in un template",
+      "missing": "Non trovato",
+      "open_ha": "Apri in Home Assistant",
+      "see": "Mostra nella radiografia",
+      "not_found": "Questo oggetto non è nei risultati dell'ultima scansione.",
+      "excluded": "Esclusi dalla scansione nella Configurazione ({sources}): i loro collegamenti con gli altri oggetti non sono mostrati.",
+      "areas": "Aree",
+      "floors": "Piani",
+      "labels": "Etichette"
     }
   },
   "analyzer": {

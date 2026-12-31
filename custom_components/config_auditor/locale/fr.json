@@ -1369,7 +1369,21 @@
       "search": "Rechercher une pièce ou un appareil (touche /)",
       "nothing": "Rien à afficher ici.",
       "partial": "Vue incomplète : une partie de la configuration n'a pas pu être lue ({sources}). Le journal de Home Assistant dit pourquoi.",
-      "run_scan": "Lancez un scan pour voir votre maison."
+      "run_scan": "Lancez un scan pour voir votre maison.",
+      "used_by": "Utilisé par",
+      "uses": "Utilise",
+      "contents": "Contient",
+      "breaks": "Ce qui casse sans cet objet",
+      "goes_on": "Ce qui continue sans cet objet",
+      "probable": "probable, lu dans un template",
+      "missing": "Introuvable",
+      "open_ha": "Ouvrir dans Home Assistant",
+      "see": "Voir dans la radiographie",
+      "not_found": "Cet objet n'est pas dans les résultats du dernier scan.",
+      "excluded": "Exclus du scan dans la Configuration ({sources}) : ce qui les relie aux autres objets n'est pas affiché.",
+      "areas": "Pièces",
+      "floors": "Étages",
+      "labels": "Labels"
     }
   },
   "analyzer": {
