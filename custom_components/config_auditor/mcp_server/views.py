@@ -72,6 +72,7 @@ async def _handle_jsonrpc(
                     "FIX SINGLE   : haca_fix_batch(issue_id='HACA-XXX-YYY-hash') → dry_run preview → set dry_run=false to apply.\n"
                     "FIX BATCH    : haca_fix_batch(category?, type?, severity?) → preview all matching → dry_run=false to apply.\n"
                     "CATALOG      : haca_list_issue_catalog() → discover all categories, types, severities, fixable status.\n"
+                    "REPLACE      : haca_replace_device(old_device) → candidates → haca_replace_device(old_device, new_device) → preview only, the user applies it in the X-ray tab.\n"
                     "CONTROL      : ha_get_entities() to discover, ha_call_service() to act.\n"
                     "AUTOMATE     : ha_create_automation() or ha_update_automation()\n"
                     "DELETE AUTO  : haca_get_automation() → confirm with the user → ha_remove_automation()\n"
@@ -291,7 +292,7 @@ class HacaMcpInfoView(HomeAssistantView):
     """Vue d'information — réservée aux administrateurs.
 
     Cet endpoint annonce le score de santé, le nombre d'issues et la liste
-    nominative des 60 outils. Publié sans authentification, il confirmait à
+    nominative des 61 outils. Publié sans authentification, il confirmait à
     n'importe qui que HACA tourne sur l'instance et fuitait l'état de l'audit.
     Le serveur MCP lui-même étant admin-only, sa fiche de découverte l'est aussi.
     """

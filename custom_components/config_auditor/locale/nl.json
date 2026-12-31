@@ -1405,6 +1405,24 @@
       "labels": "Labels",
       "view_house": "Huis",
       "view_list": "Lijst"
+    },
+    "replace": {
+      "button": "Dit apparaat vervangen",
+      "find": "Een apparaat zoeken",
+      "choose": "Kies het apparaat dat zijn plaats inneemt. Alleen apparaten die hetzelfde doen worden aangeboden; de nieuwste, en die nog nergens worden gebruikt, staan bovenaan.",
+      "unused": "Nog niet gebruikt",
+      "added": "toegevoegd op {date}",
+      "pairs": "Elke nieuwe entiteit neemt de naam van de oude over en zet de geschiedenis ervan voort; de oude krijgt een naam die eindigt op ‘_old’. Controleer welke welke vervangt.",
+      "no_match": "Geen",
+      "check": "Te controleren",
+      "new_only": "Zonder tegenhanger op het oude apparaat, ze houden hun naam",
+      "preview": "Er is nog niets gewijzigd. Het nieuwe apparaat neemt ook de naam, het gebied en de labels van het oude over, behalve wat je het al hebt gegeven.",
+      "refused": "Eerst op te lossen: Home Assistant zou deze wijzigingen weigeren",
+      "paused": "Automatiseringen die tijdens de wissel uit gaan en daarna weer aan",
+      "old_stays": "Het oude apparaat staat nog in Home Assistant. Bewaar het tot je hebt gecontroleerd dat alles werkt: zodra het is verwijderd, kan de vervanging niet meer ongedaan worden gemaakt.",
+      "undo": "Vervanging ongedaan maken",
+      "undo_confirm": "{old} terugzetten op zijn plaats, zoals vóór de vervanging door {new}?",
+      "list": "Vervangen apparaten"
     }
   },
   "analyzer": {

@@ -37,7 +37,7 @@ Au fil du temps, une installation Home Assistant accumule des automatisations ob
 | 🗺️ **Complexité des zones** | Heatmap interactive de la complexité par zone. Suggestions de fusion et de découpage. |
 | 🔄 **Redondances** | Détection des automations en double logique, candidates à la blueprintisation, et remplaçables par des fonctionnalités HA natives. |
 | 🧩 **Helpers** | Onglet dédié à tous les `input_*` et timers avec détection des helpers jamais utilisés. |
-| 🔗 **Serveur MCP (60 outils)** | Serveur Model Context Protocol intégré pour 12 agents IA : Claude Desktop, Cursor, VS Code, Windsurf, Cline, n8n et plus. |
+| 🔗 **Serveur MCP (61 outils)** | Serveur Model Context Protocol intégré pour 12 agents IA : Claude Desktop, Cursor, VS Code, Windsurf, Cline, n8n et plus. |
 | 🗂️ **Graphe de dépendances** | Graphe D3.js avec sidebar de relations (Utilisé par / Utilise), exports CSV et Markdown par nœud ou graphe complet. |
 
 ---
@@ -93,7 +93,7 @@ Le panel H.A.C.A est organisé en **10 onglets principaux** :
 | **Reports** | Rapports PDF/Markdown/JSON |
 | **Carte** | Graphe de dépendances D3.js avec exports de relations |
 | **Batteries** | Moniteur · **Prédictions** (régression linéaire) |
-| **Chat** | Assistant IA conversationnel (LLM API natif, 60 outils MCP) |
+| **Chat** | Assistant IA conversationnel (LLM API natif, 61 outils MCP) |
 | **Compliance** | Audit de qualité des métadonnées |
 | **Config** | Ce que H.A.C.A ignore, options, seuils, token MCP, fréquence rapport, types d'issues activés |
 
@@ -189,7 +189,7 @@ Un satellite vocal sans utilisateur authentifié n'est jamais administrateur. Qu
 
 ### Chat IA
 
-L'onglet **Chat** est un assistant IA conversationnel avec accès à **60 outils MCP** permettant de lire, créer, modifier et recharger toute configuration HA.
+L'onglet **Chat** est un assistant IA conversationnel avec accès à **61 outils MCP** permettant de lire, créer, modifier et recharger toute configuration HA.
 
 Exemples de requêtes :
 ```
@@ -206,7 +206,7 @@ Chaque issue dispose d'un bouton **IA** qui ouvre le Chat avec un prompt pré-re
 
 Les issues à correction de champ simple (`no_description`, `no_alias`) affichent une modale avec suggestion éditable — pas besoin du Chat complet.
 
-### Serveur MCP (60 outils)
+### Serveur MCP (61 outils)
 
 Le serveur MCP intégré expose tous les outils H.A.C.A et HA aux agents IA externes :
 
@@ -238,9 +238,9 @@ H.A.C.A lit toute votre configuration, peut la réécrire, et peut en confier de
 | 32 commandes WebSocket `haca/*` (tout ce qu'appelle le panneau) | Administrateurs uniquement | activé |
 | 16 services HA `config_auditor.*` | Administrateurs uniquement | activé |
 | `/api/config_auditor/report/<fichier>` — rapports générés | Administrateurs authentifiés | activé |
-| `/api/haca_mcp` — serveur MCP, 60 outils en HTTP | Jeton d'administrateur ; tout le reste reçoit `403` | **désactivé** |
+| `/api/haca_mcp` — serveur MCP, 61 outils en HTTP | Jeton d'administrateur ; tout le reste reçoit `403` | **désactivé** |
 | `/api/haca_mcp/info` — fiche de découverte MCP | Jeton d'administrateur | **désactivé** |
-| API LLM H.A.C.A — les mêmes 60 outils proposés aux agents conversationnels HA | Outils de lecture : quiconque parle à cet agent. Outils d'écriture : administrateurs, et seulement si `llm_write_enabled` est activé | **désactivé** |
+| API LLM H.A.C.A — les mêmes 61 outils proposés aux agents conversationnels HA | Outils de lecture : quiconque parle à cet agent. Outils d'écriture : administrateurs, et seulement si `llm_write_enabled` est activé | **désactivé** |
 | Agent proactif — rapport périodique enrichi par l'IA | Tourne tout seul ; appelle le fournisseur d'IA configuré dans HA | **désactivé** |
 
 Deux points méritent d'être connus sur ce tableau :

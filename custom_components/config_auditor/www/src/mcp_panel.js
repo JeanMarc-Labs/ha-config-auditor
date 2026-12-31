@@ -333,7 +333,7 @@ function renderMcpSection(mcpStatus, agentStatus, t) {
       color: '',
       tools: ['haca_get_score','haca_get_issues','haca_get_automation',
               'haca_fix_suggestion','haca_apply_fix','haca_get_batteries','haca_explain_issue',
-              'haca_list_issue_catalog','haca_fix_batch']
+              'haca_list_issue_catalog','haca_fix_batch','haca_replace_device']
     },
     {
       icon: '🔍', key: 'mcp.cat_discovery', fallback: 'Recherche & Découverte',

@@ -1405,6 +1405,24 @@
       "labels": "Etykiety",
       "view_house": "Dom",
       "view_list": "Lista"
+    },
+    "replace": {
+      "button": "Wymień to urządzenie",
+      "find": "Szukaj urządzenia",
+      "choose": "Wybierz urządzenie, które zajmie jego miejsce. Proponowane są tylko te, które robią to samo; najnowsze oraz jeszcze nigdzie nieużywane są na początku.",
+      "unused": "Jeszcze nieużywane",
+      "added": "dodano {date}",
+      "pairs": "Każda nowa encja przejmuje nazwę starej i kontynuuje jej historię; stara otrzymuje nazwę zakończoną na „_old”. Sprawdź, która zastępuje którą.",
+      "no_match": "Brak",
+      "check": "Do sprawdzenia",
+      "new_only": "Bez odpowiednika w starym urządzeniu, zachowują swoją nazwę",
+      "preview": "Nic jeszcze nie zmieniono. Nowe urządzenie przejmie też nazwę, obszar i etykiety starego, z wyjątkiem tego, co już mu nadano.",
+      "refused": "Najpierw do rozwiązania: Home Assistant odrzuciłby te zmiany",
+      "paused": "Automatyzacje wyłączone na czas wymiany, potem włączone ponownie",
+      "old_stays": "Stare urządzenie nadal jest w Home Assistant. Zachowaj je, dopóki nie sprawdzisz, że wszystko działa: po jego usunięciu wymiany nie będzie można cofnąć.",
+      "undo": "Cofnij wymianę",
+      "undo_confirm": "Przywrócić {old} na swoje miejsce, jak przed wymianą na {new}?",
+      "list": "Wymienione urządzenia"
     }
   },
   "analyzer": {

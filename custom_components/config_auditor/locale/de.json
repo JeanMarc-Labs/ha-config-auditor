@@ -1405,6 +1405,24 @@
       "labels": "Labels",
       "view_house": "Haus",
       "view_list": "Liste"
+    },
+    "replace": {
+      "button": "Dieses Gerät ersetzen",
+      "find": "Gerät suchen",
+      "choose": "Wähle das Gerät, das seinen Platz einnimmt. Angeboten werden nur Geräte mit derselben Funktion; die neuesten und die noch nirgends verwendeten stehen zuerst.",
+      "unused": "Noch nicht verwendet",
+      "added": "hinzugefügt am {date}",
+      "pairs": "Jede neue Entität übernimmt den Namen der alten und führt deren Verlauf fort; die alte erhält einen Namen mit „_old“ am Ende. Prüfe, welche welche ersetzt.",
+      "no_match": "Keine",
+      "check": "Zu prüfen",
+      "new_only": "Ohne Entsprechung auf dem alten Gerät, sie behalten ihren Namen",
+      "preview": "Noch wurde nichts geändert. Das neue Gerät übernimmt auch Namen, Bereich und Labels des alten, außer dem, was du ihm bereits gegeben hast.",
+      "refused": "Zuerst zu klären: Home Assistant würde diese Änderungen ablehnen",
+      "paused": "Automatisierungen, die während des Austauschs aus- und danach wieder eingeschaltet werden",
+      "old_stays": "Das alte Gerät ist noch in Home Assistant. Behalte es, bis du geprüft hast, dass alles funktioniert: Sobald es gelöscht ist, lässt sich der Austausch nicht mehr rückgängig machen.",
+      "undo": "Austausch rückgängig machen",
+      "undo_confirm": "{old} wieder an seinen Platz setzen, wie vor dem Austausch durch {new}?",
+      "list": "Ersetzte Geräte"
     }
   },
   "analyzer": {

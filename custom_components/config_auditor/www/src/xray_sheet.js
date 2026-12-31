@@ -210,6 +210,8 @@
       ${node.missing ? `<p class="xray-where"><span class="xray-tag missing">${this.t('xray.missing')}</span></p>` : ''}
       ${words ? `<p class="xray-where">${esc(words)}</p>` : ''}
       ${this._xrayOpenButton(node)}
+      ${node.type === 'device' && !node.missing
+        ? `<button class="xray-open" data-xray-do="replace">${_icon('swap-horizontal', 14)} ${this.t('replace.button')}</button>` : ''}
       ${partial.map(text => `<div class="xray-partial" role="status">${_icon('alert', 16)}<span>${esc(text)}</span></div>`).join('')}
       ${node.type === 'others' ? '' : this._xraySection('used_by', this.t('xray.used_by'), found.who_uses.length, this._xrayLines(found.who_uses, '→'))}
       ${acts || found.reaches.length ? this._xraySection('uses', this.t('xray.uses'), found.reaches.length, this._xrayLines(found.reaches, '←')) : ''}
@@ -377,6 +379,8 @@
       this._closeXraySheet();
     } else if (target.dataset.xrayDo === 'more-info') {
       this._openMoreInfo(key);
+    } else if (target.dataset.xrayDo === 'replace') {
+      this._openReplace(key.slice('device:'.length), this._xraySheet.found.node.name);
     } else if (target.dataset.xrayDo) {
       this._exportXraySheet(target.dataset.xrayDo);
     } else if (target.parentElement.dataset.section) {

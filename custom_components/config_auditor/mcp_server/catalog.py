@@ -31,6 +31,7 @@ from .tools_audit import (
     _tool_get_issues,
     _tool_get_score,
     _tool_list_issue_catalog,
+    _tool_replace_device,
 )
 from .tools_automation import (
     _tool_ha_create_automation,
@@ -116,6 +117,7 @@ TOOL_HANDLERS = {
     "haca_explain_issue":     _tool_explain_issue,
     "haca_list_issue_catalog": _tool_list_issue_catalog,
     "haca_fix_batch":         _tool_fix_batch,
+    "haca_replace_device":    _tool_replace_device,
     # ── HA control tools — v1.4 ──────────────────────────────────────────
     "ha_get_entities":          _tool_ha_get_entities,
     "ha_call_service":          _tool_ha_call_service,

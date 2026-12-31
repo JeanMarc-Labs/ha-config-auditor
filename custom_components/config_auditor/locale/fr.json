@@ -1405,6 +1405,24 @@
       "labels": "Étiquettes",
       "view_house": "Maison",
       "view_list": "Liste"
+    },
+    "replace": {
+      "button": "Remplacer cet appareil",
+      "find": "Rechercher un appareil",
+      "choose": "Choisissez l'appareil qui prend sa place. Seuls ceux qui font la même chose sont proposés ; les plus récents, et ceux que rien n'utilise encore, viennent en premier.",
+      "unused": "Pas encore utilisé",
+      "added": "ajouté le {date}",
+      "pairs": "Chaque nouvelle entité prend le nom de l'ancienne et continue son historique ; l'ancienne reçoit un nom en « _old ». Vérifiez laquelle remplace laquelle.",
+      "no_match": "Aucune",
+      "check": "À vérifier",
+      "new_only": "Sans équivalent sur l'ancien appareil, elles gardent leur nom",
+      "preview": "Rien n'est encore modifié. Le nouvel appareil prendra aussi le nom, la pièce et les étiquettes de l'ancien, sauf ce que vous lui avez déjà donné.",
+      "refused": "À régler d'abord : Home Assistant refuserait ces modifications",
+      "paused": "Automatisations éteintes le temps de l'échange, puis rallumées",
+      "old_stays": "L'ancien appareil est toujours dans Home Assistant. Gardez-le le temps de vérifier que tout fonctionne : une fois supprimé, le remplacement ne peut plus être annulé.",
+      "undo": "Annuler le remplacement",
+      "undo_confirm": "Remettre {old} à sa place, comme avant son remplacement par {new} ?",
+      "list": "Appareils remplacés"
     }
   },
   "analyzer": {

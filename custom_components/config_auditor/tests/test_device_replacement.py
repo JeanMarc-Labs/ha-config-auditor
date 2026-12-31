@@ -16,7 +16,7 @@ import json
 import logging
 import re
 import sys
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -1041,6 +1041,158 @@ class TestHistory:
             assert states[:2] == ["20", "18"] and means == [18.0]
             assert (await self._seen(hass, "sensor.bulb_7_warmth"))[1] == [30.0]
             assert er.async_get(hass).async_get("sensor.bulb_7_warmth").device_id == house.new.id
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Which devices are offered, and which replacements can be undone
+# ═══════════════════════════════════════════════════════════════════════════
+
+class _Index:
+    """What the last scan knows: device → who names it, and through what."""
+
+    def __init__(self, uses):
+        self._uses = {f"device:{key}": found for key, found in uses.items()}
+
+    def get(self, key):
+        return SimpleNamespace(type=key.partition(":")[0]) if key in self._uses or ":" not in key or (
+            key.startswith("area:")) else None
+
+    def who_uses(self, key):
+        return [SimpleNamespace(node_id="automation.a", via=via) for via in self._uses[key]]
+
+
+def _set_date(hass, device, days):
+    """As if the device had been added so many days ago; None for before Home Assistant kept it."""
+    import attr
+    from homeassistant.helpers import device_registry as dr
+    from homeassistant.util import dt as dt_util
+
+    registry = dr.async_get(hass)
+    when = dt_util.utc_from_timestamp(0) if days is None else dt_util.utcnow() - timedelta(days=days)
+    devices = getattr(registry, "_devices", registry.devices)
+    devices[device.id] = attr.evolve(registry.async_get(device.id), created_at=when)
+
+
+class TestCandidates:
+    @pytest.mark.asyncio
+    async def test_the_likeliest_comes_first(self, tmp_path):
+        """Recent or unused, then those at work, then those that do not answer."""
+        from homeassistant.helpers import area_registry as ar, device_registry as dr
+
+        lamp = [("light", "lamp", None, {})]
+        async with _house(tmp_path) as house:
+            hass = house.hass
+            both = await _add_device(hass, "globex", "Twin", [*lamp, (
+                "sensor", "temperature", "T", dict(TEMPERATURE))])
+            busy = await _add_device(hass, "globex", "Busy", list(lamp), manufacturer="Globex", model="B2")
+            dead = await _add_device(hass, "globex", "Dead", list(lamp))
+            hass.states.async_set(dead.lamp, "unavailable")
+            # A thermometer alone is no lamp, and a service is no device.
+            await _add_device(hass, "globex", "Probe", [("sensor", "t", "T", dict(TEMPERATURE))])
+            await _add_device(hass, "globex", "Cloud", list(lamp), entry_type=dr.DeviceEntryType.SERVICE)
+            off = await _add_device(hass, "globex", "Off", list(lamp))
+            dr.async_get(hass).async_update_device(off.id, disabled_by=dr.DeviceEntryDisabler.USER)
+            area = ar.async_get(hass).async_create("Hall")
+            dr.async_get(hass).async_update_device(busy.id, area_id=area.id)
+            for device, days in ((house.new, 400), (both, 2), (busy, 90), (dead, 1)):
+                _set_date(hass, device, days)
+
+            index = _Index({house.new.id: [f"area:{area.id}"], busy.id: [None], dead.id: []})
+            found = await dp.async_candidates(hass, house.old.id, index=index)
+            assert found["success"] and found["old"] == {"id": house.old.id, "name": "Kitchen"}
+            assert [(d["name"], d["used"], d["unavailable"]) for d in found["devices"]] == [
+                ("Twin", None, False),      # added after the last scan
+                ("Bulb 7", False, False),   # its room is targeted, not the lamp
+                ("Busy", True, False),
+                ("Dead", False, True),
+            ]
+            shown = found["devices"][2]
+            assert (shown["area"], shown["model"]) == ("Hall", "Globex B2") and shown["added"]
+            assert json.dumps(found)
+
+    @pytest.mark.asyncio
+    async def test_a_date_that_was_never_kept_is_not_shown(self, tmp_path):
+        async with _house(tmp_path) as house:
+            _set_date(house.hass, house.new, None)
+            [device] = (await dp.async_candidates(house.hass, house.old.id))["devices"]
+            assert device["added"] is None and device["used"] is None
+
+    @pytest.mark.asyncio
+    async def test_a_remote_without_entities_is_offered_every_device(self, tmp_path):
+        from homeassistant.helpers import device_registry as dr
+
+        async with _house(tmp_path) as house:
+            remote = dr.async_get(house.hass).async_get_or_create(
+                config_entry_id="acme", identifiers={("acme", "remote")}, name="Remote")
+            found = await dp.async_candidates(house.hass, remote.id)
+            assert {device["name"] for device in found["devices"]} == {"Kitchen", "Bulb 7"}
+
+    @pytest.mark.asyncio
+    async def test_a_device_that_is_gone(self, tmp_path):
+        async with _house(tmp_path) as house:
+            found = await dp.async_candidates(house.hass, "nothing")
+            assert found == {"success": False, "error": "This device no longer exists in Home Assistant."}
+
+
+class TestWhatCanBeUndone:
+    @pytest.mark.asyncio
+    async def test_the_list_holds_each_until_it_is_undone(self, tmp_path):
+        async with _house(tmp_path) as house:
+            assert await dp.async_replacements(house.hass) == []
+            done = await dp.async_replace(house.hass, house.old.id, house.new.id, dry_run=False)
+            [one] = await dp.async_replacements(house.hass)
+            assert (one["id"], one["old"], one["new"]) == (done["replacement_id"], "Kitchen", "Bulb 7")
+            assert abs(datetime.now(timezone.utc) - datetime.fromisoformat(one["date"])) < timedelta(minutes=1)
+            assert (await dp.async_undo(house.hass, one["id"]))["success"]
+            assert await dp.async_replacements(house.hass) == []
+
+    @pytest.mark.asyncio
+    async def test_not_once_the_old_device_is_deleted(self, tmp_path):
+        """Everything would name a device that is gone."""
+        from homeassistant.helpers import device_registry as dr
+
+        async with _house(tmp_path, automations=AUTOMATIONS) as house:
+            done = await dp.async_replace(house.hass, house.old.id, house.new.id, dry_run=False)
+            dr.async_get(house.hass).async_remove_device(house.old.id)
+            before = house.files["automations.yaml"].read_bytes()
+            assert await dp.async_replacements(house.hass) == []
+            undone = await dp.async_undo(house.hass, done["replacement_id"])
+            assert undone == {"success": False, "error": "This device no longer exists in Home Assistant."}
+            assert house.files["automations.yaml"].read_bytes() == before
+            assert "light.kitchen" in _names(house.hass, house.new)
+
+
+class TestTheToolOfAnAgent:
+    @pytest.mark.asyncio
+    async def test_it_lists_then_previews_and_never_changes_anything(self, tmp_path):
+        from custom_components.config_auditor.mcp_server import MCP_TOOLS, TOOL_HANDLERS
+
+        tool = TOOL_HANDLERS["haca_replace_device"]
+        assert next(t for t in MCP_TOOLS if t["name"] == "haca_replace_device")["access"] == "read"
+        async with _house(tmp_path, automations=AUTOMATIONS) as house:
+            before = _photo(house)
+            listed = await tool(house.hass, {"old_device": "light.kitchen"})
+            assert [device["id"] for device in listed["candidates"]] == [house.new.id]
+            # Whatever it is asked: `dry_run` is no argument of this tool.
+            shown = await tool(house.hass, {
+                "old_device": "kitchen", "new_device": house.new.id, "dry_run": False,
+                "pairs": {"sensor.kitchen_temperature": None}})
+            assert shown["dry_run"] and [pair["old"]["entity_id"] for pair in shown["pairs"]] == ["light.kitchen"]
+            assert "token" not in shown and "diff" in shown["files"][0] and "diff" not in shown["stores"][0]
+            assert _photo(house) == before and await dp.async_replacements(house.hass) == []
+
+    @pytest.mark.asyncio
+    async def test_a_name_that_says_too_little(self, tmp_path):
+        from custom_components.config_auditor.mcp_server.tools_audit import _tool_replace_device as tool
+
+        async with _house(tmp_path) as house:
+            twin = await _add_device(house.hass, "other", "Bulb 7", [("light", "lamp", None, {})])
+            assert "old_device" in (await tool(house.hass, {}))["error"]
+            assert "No device 'Attic'" in (await tool(house.hass, {"old_device": "Attic"}))["error"]
+            error = (await tool(house.hass, {"old_device": house.old.id, "new_device": "Bulb 7"}))["error"]
+            assert twin.id in error and house.new.id in error
+            assert "different devices" in (await tool(
+                house.hass, {"old_device": house.old.id, "new_device": house.old.id}))["error"]
 
 
 # ═══════════════════════════════════════════════════════════════════════════

@@ -1405,6 +1405,24 @@
       "labels": "Etiketter",
       "view_house": "Hus",
       "view_list": "Lista"
+    },
+    "replace": {
+      "button": "Byt ut den här enheten",
+      "find": "Sök efter en enhet",
+      "choose": "Välj enheten som tar över dess plats. Bara de som gör samma sak föreslås; de nyaste, och de som inget använder ännu, kommer först.",
+      "unused": "Används inte ännu",
+      "added": "tillagd {date}",
+      "pairs": "Varje ny entitet tar över den gamlas namn och fortsätter dess historik; den gamla får ett namn som slutar på ”_old”. Kontrollera vilken som ersätter vilken.",
+      "no_match": "Ingen",
+      "check": "Bör kontrolleras",
+      "new_only": "Utan motsvarighet på den gamla enheten, de behåller sitt namn",
+      "preview": "Inget har ändrats ännu. Den nya enheten tar också över den gamlas namn, område och etiketter, utom det du redan har gett den.",
+      "refused": "Att lösa först: Home Assistant skulle neka de här ändringarna",
+      "paused": "Automationer som stängs av under bytet och sedan slås på igen",
+      "old_stays": "Den gamla enheten finns kvar i Home Assistant. Behåll den medan du kontrollerar att allt fungerar: när den är borttagen går bytet inte längre att ångra.",
+      "undo": "Ångra bytet",
+      "undo_confirm": "Sätta tillbaka {old} på sin plats, som innan {new} ersatte den?",
+      "list": "Utbytta enheter"
     }
   },
   "analyzer": {

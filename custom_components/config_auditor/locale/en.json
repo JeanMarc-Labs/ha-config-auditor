@@ -1405,6 +1405,24 @@
       "labels": "Labels",
       "view_house": "House",
       "view_list": "List"
+    },
+    "replace": {
+      "button": "Replace this device",
+      "find": "Search for a device",
+      "choose": "Choose the device that takes its place. Only those that do the same thing are offered; the newest ones, and those nothing uses yet, come first.",
+      "unused": "Not used yet",
+      "added": "added on {date}",
+      "pairs": "Each new entity takes the name of the old one and continues its history; the old one gets a name ending in “_old”. Check which one replaces which.",
+      "no_match": "None",
+      "check": "To be checked",
+      "new_only": "Without an equivalent on the old device, they keep their name",
+      "preview": "Nothing has been changed yet. The new device will also take the name, the area and the labels of the old one, except for what you have already given it.",
+      "refused": "To be sorted out first: Home Assistant would reject these changes",
+      "paused": "Automations turned off for the moment of the exchange, then on again",
+      "old_stays": "The old device is still in Home Assistant. Keep it while you check that everything works: once it is deleted, the replacement can no longer be undone.",
+      "undo": "Undo the replacement",
+      "undo_confirm": "Put {old} back in its place, as it was before {new} replaced it?",
+      "list": "Replaced devices"
     }
   },
   "analyzer": {

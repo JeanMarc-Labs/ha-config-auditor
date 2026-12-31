@@ -8,10 +8,13 @@ from __future__ import annotations
 import hashlib as _hashlib
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .. import device_conversion
 from ..const import DOMAIN
+from ..device_replacement import async_candidates, async_replace
 from ..health_score import SCORE_MODEL
+from ..registry_utils import iter_devices
 from .common import (
     _async_scan_list_domain,
     _caller_context,
@@ -700,6 +703,56 @@ async def _tool_get_batteries(hass: HomeAssistant, params: dict) -> dict:
             }
             for b in batteries
         ],
+    }
+
+
+def _device_id(hass: HomeAssistant, named: str) -> tuple[str | None, str | None]:
+    """The device that an id, one of its entities or its name stands for, or why none."""
+    devices = dr.async_get(hass)
+    if devices.async_get(named):
+        return named, None
+    if (entry := er.async_get(hass).async_get(named)) and entry.device_id:
+        return entry.device_id, None
+    found = [
+        device.id for device in iter_devices(devices)
+        if named.casefold() == (device.name_by_user or device.name or "").casefold()
+    ]
+    if len(found) == 1:
+        return found[0], None
+    if found:
+        return None, f"Several devices are called '{named}', give the device_id of one: {', '.join(found)}"
+    return None, f"No device '{named}'. Give its device_id, one of its entity_ids, or its exact name"
+
+
+async def _tool_replace_device(hass: HomeAssistant, params: dict) -> dict:
+    """What replacing a device would do. Never does it: the user does, in the panel."""
+    if not params.get("old_device"):
+        return {"error": "old_device is required"}
+    old, error = _device_id(hass, params["old_device"])
+    if error:
+        return {"error": error}
+    index = _get_coordinator_data(hass).get("reference_index")
+    if not params.get("new_device"):
+        found = await async_candidates(hass, old, index=index)
+        if not found["success"]:
+            return {"error": found["error"]}
+        return {
+            "old": found["old"], "candidates": found["devices"],
+            "next": "Ask the user which one replaces it, then call again with new_device.",
+        }
+    new, error = _device_id(hass, params["new_device"])
+    if error:
+        return {"error": error}
+    shown = await async_replace(hass, old, new, pairs=params.get("pairs"), dry_run=True, index=index)
+    if not shown["success"]:
+        return {"error": shown["error"]}
+    # A dashboard can be long, and the token is only of use to apply.
+    shown.pop("token")
+    shown["stores"] = [{key: value for key, value in store.items() if key != "diff"} for store in shown["stores"]]
+    return {
+        **shown,
+        "next": "Nothing was changed, and this tool cannot do it. To go ahead, the user opens the old device "
+                "in the X-ray tab of H.A.C.A and clicks its 'Replace' button.",
     }
 
 
