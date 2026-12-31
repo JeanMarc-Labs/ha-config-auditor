@@ -30,6 +30,7 @@ MODULES=(
   optimizer.js
   ai_explain.js
   xray.js
+  xray_sheet.js
   dep_graph.js
   utils.js
   scan.js

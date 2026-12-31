@@ -1369,7 +1369,21 @@
       "search": "Bereich oder Gerät suchen (Taste /)",
       "nothing": "Hier gibt es nichts anzuzeigen.",
       "partial": "Unvollständige Ansicht: Ein Teil der Konfiguration konnte nicht gelesen werden ({sources}). Das Protokoll von Home Assistant nennt den Grund.",
-      "run_scan": "Führe einen Scan aus, um dein Haus zu sehen."
+      "run_scan": "Führe einen Scan aus, um dein Haus zu sehen.",
+      "used_by": "Verwendet von",
+      "uses": "Verwendet",
+      "contents": "Enthält",
+      "breaks": "Was ohne dieses Objekt nicht mehr funktioniert",
+      "goes_on": "Was ohne dieses Objekt weiterläuft",
+      "probable": "wahrscheinlich, in einem Template gelesen",
+      "missing": "Nicht gefunden",
+      "open_ha": "In Home Assistant öffnen",
+      "see": "Im Röntgenbild anzeigen",
+      "not_found": "Dieses Objekt ist nicht in den Ergebnissen des letzten Scans enthalten.",
+      "excluded": "In der Konfiguration vom Scan ausgeschlossen ({sources}): Ihre Verbindungen zu anderen Objekten werden nicht angezeigt.",
+      "areas": "Bereiche",
+      "floors": "Etagen",
+      "labels": "Labels"
     }
   },
   "analyzer": {

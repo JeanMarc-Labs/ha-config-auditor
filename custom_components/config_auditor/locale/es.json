@@ -1369,7 +1369,21 @@
       "search": "Buscar un área o un dispositivo (tecla /)",
       "nothing": "No hay nada que mostrar aquí.",
       "partial": "Vista incompleta: no se pudo leer una parte de la configuración ({sources}). El registro de Home Assistant explica por qué.",
-      "run_scan": "Ejecute un escaneo para ver su casa."
+      "run_scan": "Ejecute un escaneo para ver su casa.",
+      "used_by": "Utilizado por",
+      "uses": "Utiliza",
+      "contents": "Contiene",
+      "breaks": "Lo que falla sin este objeto",
+      "goes_on": "Lo que sigue funcionando sin este objeto",
+      "probable": "probable, leído en una plantilla",
+      "missing": "No encontrado",
+      "open_ha": "Abrir en Home Assistant",
+      "see": "Ver en la radiografía",
+      "not_found": "Este objeto no está en los resultados del último análisis.",
+      "excluded": "Excluidos del análisis en la Configuración ({sources}): no se muestra lo que los une a los demás objetos.",
+      "areas": "Áreas",
+      "floors": "Pisos",
+      "labels": "Etiquetas"
     }
   },
   "analyzer": {

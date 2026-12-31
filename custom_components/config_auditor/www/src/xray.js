@@ -1,5 +1,6 @@
   // ═══════════════════════════════════════════════════════════════════
-  //  X-RAY — the house floor by floor, with what is wrong on it
+  //  X-RAY — the house floor by floor, with what is wrong on it. A click
+  //  opens the sheet of an object (xray_sheet.js)
   //  loadXray · _xrayBands · _renderXray · _renderXrayHouse · _xrayKey
   // ═══════════════════════════════════════════════════════════════════
 
@@ -16,8 +17,10 @@
       const view = await this._hass.callWS({ type: 'haca/xray_overview' });
       if (request !== this._xrayRequest) return; // a newer answer is on its way
       this._xrayView = view.ready ? view : null;
-      if (view.ready) this._renderXray(root);
-      else root.innerHTML = `<div class="empty-state">${_icon('radiology-box-outline', 48)}<p>${this.t('xray.run_scan')}</p></div>`;
+      if (view.ready) {
+        this._renderXray(root);
+        await this._loadXraySheet();
+      } else root.innerHTML = `<div class="empty-state">${_icon('radiology-box-outline', 48)}<p>${this.t('xray.run_scan')}</p></div>`;
     } catch (e) {
       if (request !== this._xrayRequest) return;
       root.innerHTML = `<div class="empty-state">${this.escapeHtml(this.t('misc.error_loading', { error: e?.message || String(e) }))}</div>`;
@@ -105,7 +108,10 @@
           ${key('battery-alert', this.t('xray.battery'))}
           ${key('pause-circle-outline', this.t('xray.disabled'))}
         </div>
-        <div id="xray-house"></div>`;
+        <div id="xray-split">
+          <div id="xray-house"></div>
+          <aside id="xray-sheet" class="xray-sheet" hidden></aside>
+        </div>`;
       root.querySelector('#xray-search').addEventListener('input', () => this._renderXrayHouse(root));
       root.querySelector('#xray-filters').addEventListener('click', (e) => {
         const chip = e.target.closest('[data-xray-filter]');
@@ -117,7 +123,10 @@
       root.querySelector('#xray-house').addEventListener('click', (e) => {
         const summary = e.target.closest('summary');
         if (summary) this._xrayServicesOpen = !summary.parentElement.open;
+        const object = e.target.closest('[data-xray]');
+        if (object) this._openXraySheet(object.dataset.xray);
       });
+      root.querySelector('#xray-sheet').addEventListener('click', (e) => this._onXraySheetClick(e));
     }
     root.querySelector('#xray-filters').innerHTML = this._xrayFilters().map(([filter, label, count]) =>
       `<button class="segment-btn" data-xray-filter="${filter}">${label} <span class="xray-number">${count}</span></button>`
@@ -170,6 +179,13 @@
       !bands.length && !devices.length && !services.length
         ? `<div class="empty-state">${this.t('xray.nothing')}</div>` : '',
     ].join('');
+    this._markXrayLinks(root);
+  }
+
+  // The name of a floor or a room, which opens its sheet.
+  _xrayTitle(place) {
+    if (!place.id) return this.escapeHtml(place.name);
+    return `<button class="xray-link" data-xray="${this.escapeHtml(place.id)}">${this.escapeHtml(place.name)}</button>`;
   }
 
   _xrayBand(band) {
@@ -178,11 +194,11 @@
       const size = Math.min(room.pills.length, 16);
       return `
         <div class="xray-room ${this._xrayTotal(room.pills).severity || ''}" style="flex:${1 + size} 1 ${200 + 30 * size}px;">
-          <div class="xray-room-head"><h4>${this.escapeHtml(room.name)}</h4>${this._xrayTotals(room.pills)}</div>
+          <div class="xray-room-head"><h4>${this._xrayTitle(room)}</h4>${this._xrayTotals(room.pills)}</div>
           ${this._xrayPillList(room.pills)}
         </div>`;
     }).join('');
-    const title = this.escapeHtml(band.name);
+    const title = this._xrayTitle(band);
     return `
       <section class="xray-floor ${title ? '' : 'untitled'}">
         ${title && `<h3>${title}</h3>`}
@@ -249,20 +265,22 @@
     const gone = pill.disabled || (state.entities > 0 && state.unavailable === state.entities);
     const label = this.escapeHtml(words ? `${pill.name} — ${words}` : pill.name);
     const attributes = `class="xray-pill ${state.severity || ''} ${gone ? 'gone' : ''}" title="${label}" aria-label="${label}"`;
-    const inside = `<span class="xray-name">${this.escapeHtml(pill.name)}</span>${marks}`;
-    return pill.others
-      ? `<span role="img" ${attributes}>${inside}</span>`
-      : `<a href="/config/devices/device/${encodeURIComponent(pill.id.replace(/^device:/, ''))}" target="_blank" ${attributes}>${inside}</a>`;
+    return `<button data-xray="${this.escapeHtml(pill.id)}" ${attributes}><span class="xray-name">${this.escapeHtml(pill.name)}</span>${marks}</button>`;
   }
 
   // ── Keyboard ────────────────────────────────────────────────────────
 
-  // "/" goes to the search, unless something is being typed or a window is open.
+  // "/" goes to the search and Escape closes the sheet, unless something is
+  // being typed or a window is open.
   _xrayKey(event) {
-    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!['/', 'Escape'].includes(event.key) || event.ctrlKey || event.metaKey || event.altKey) return;
     if (this._activeTab !== 'xray' || document.querySelector('.haca-modal')) return;
     const from = event.composedPath()[0];
     if (from?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(from?.tagName || '')) return;
+    if (event.key === 'Escape') {
+      if (this._xraySheet) this._closeXraySheet();
+      return;
+    }
     const search = this.shadowRoot.querySelector('#xray-search');
     if (!search) return;
     event.preventDefault();

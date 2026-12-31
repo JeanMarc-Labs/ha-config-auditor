@@ -14,6 +14,12 @@
 
   // Table des paths MDI — remplace ha-icon pour éviter les problèmes dans l'iframe
   const _MDI = {
+    'devices': 'M3 6H21V4H3C1.9 4 1 4.9 1 6V18C1 19.1 1.9 20 3 20H7V18H3V6M13 12H9V13.78C8.39 14.33 8 15.11 8 16C8 16.89 8.39 17.67 9 18.22V20H13V18.22C13.61 17.67 14 16.88 14 16S13.61 14.33 13 13.78V12M11 17.5C10.17 17.5 9.5 16.83 9.5 16S10.17 14.5 11 14.5 12.5 15.17 12.5 16 11.83 17.5 11 17.5M22 8H16C15.5 8 15 8.5 15 9V19C15 19.5 15.5 20 16 20H22C22.5 20 23 19.5 23 19V9C23 8.5 22.5 8 22 8M21 18H17V10H21V18Z',
+    'texture-box': 'M20 2H4C2.9 2 2 2.9 2 4V20C2 21.11 2.9 22 4 22H20C21.11 22 22 21.11 22 20V4C22 2.9 21.11 2 20 2M4 6L6 4H10.9L4 10.9V6M4 13.7L13.7 4H18.6L4 18.6V13.7M20 18L18 20H13.1L20 13.1V18M20 10.3L10.3 20H5.4L20 5.4V10.3Z',
+    'layers-outline': 'M12,18.54L19.37,12.8L21,14.07L12,21.07L3,14.07L4.62,12.81L12,18.54M12,16L3,9L12,2L21,9L12,16M12,4.53L6.26,9L12,13.47L17.74,9L12,4.53Z',
+    'label-outline': 'M16,17H5V7H16L19.55,12M17.63,5.84C17.27,5.33 16.67,5 16,5H5A2,2 0 0,0 3,7V17A2,2 0 0,0 5,19H16C16.67,19 17.27,18.66 17.63,18.15L22,12L17.63,5.84Z',
+    'shape-outline': 'M11,13.5V21.5H3V13.5H11M9,15.5H5V19.5H9V15.5M12,2L17.5,11H6.5L12,2M12,5.86L10.08,9H13.92L12,5.86M17.5,13C20,13 22,15 22,17.5C22,20 20,22 17.5,22C15,22 13,20 13,17.5C13,15 15,13 17.5,13M17.5,15A2.5,2.5 0 0,0 15,17.5A2.5,2.5 0 0,0 17.5,20A2.5,2.5 0 0,0 20,17.5A2.5,2.5 0 0,0 17.5,15Z',
+    'google-circles-communities': 'M15,12C13.89,12 13,12.89 13,14A2,2 0 0,0 15,16A2,2 0 0,0 17,14C17,12.89 16.1,12 15,12M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M14,9C14,7.89 13.1,7 12,7C10.89,7 10,7.89 10,9A2,2 0 0,0 12,11A2,2 0 0,0 14,9M9,12A2,2 0 0,0 7,14A2,2 0 0,0 9,16A2,2 0 0,0 11,14C11,12.89 10.1,12 9,12Z',
     'magnify': 'M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z',
     'power-plug-off-outline': 'M22.11 21.46L2.39 1.73L1.11 3L6.25 8.14C6.1 8.41 6 8.7 6 9V14.5L9.5 18V21H14.5V18L15.31 17.2L20.84 22.73L22.11 21.46M13.09 16.59L12.67 17H11.33L10.92 16.59L8 13.67V9.89L13.89 15.78L13.09 16.59M12.2 9L10.2 7H14V3H16V7C17 7 18 8 18 9V14.5L17.85 14.65L16 12.8V9.09C16 9.06 15.95 9 15.92 9H12.2M10 6.8L8 4.8V3H10V6.8Z',
     'radiology-box-outline': 'M19 5V19H5V5H19M19 3H5C3.89 3 3 3.89 3 5V19C3 20.11 3.89 21 5 21H19C20.11 21 21 20.11 21 19V5C21 3.89 20.11 3 19 3M12 6C12.55 6 13 6.45 13 7V8H16.17C16.35 8.31 16.5 8.65 16.66 9H13V10H17C17.1 10.33 17.17 10.67 17.19 11H13V12H17.2C17.16 12.35 17.15 12.69 17.1 13H13V14H17C17 14 16.94 17 15.5 17C14.15 17 14.5 15.47 13 15V17C13 17.55 12.55 18 12 18S11 17.55 11 17V15C9.5 15.47 9.85 17 8.5 17C7.06 17 7 14 7 14H11V13H6.9C6.85 12.69 6.84 12.35 6.8 12H11V11H6.81C6.83 10.67 6.91 10.33 7 10H11V9H7.34C7.5 8.65 7.65 8.31 7.83 8H11V7C11 6.45 11.45 6 12 6Z',
@@ -1282,7 +1288,7 @@
         /* Issue layout: info left, buttons right — stacks on mobile */
         .issue-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
         .issue-info { flex: 1; min-width: 0; }
-        .issue-btns { display: flex; gap: 8px; flex-shrink: 0; align-items: flex-start; }
+        .issue-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; flex-shrink: 0; max-width: 60%; align-items: flex-start; }
         .issue-header-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
         .issue-title { font-size: 15px; font-weight: 600; color: var(--primary-text-color); word-break: break-word; }
         .issue-entity {
@@ -1331,6 +1337,7 @@
         .xray-partial { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; padding: 10px 14px; font-size: 13px; color: var(--primary-text-color); border: 1px solid var(--warning-color, #ffa726); border-radius: 10px; }
         .xray-floor { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-bottom: 4px solid var(--divider-color); }
         .xray-floor.untitled { display: block; border-bottom: none; }
+        #xray-house { min-width: 0; }
         .xray-floor h3 { margin: 0; padding-top: 12px; font-size: 14px; font-weight: 700; color: var(--primary-text-color); overflow-wrap: anywhere; }
         .xray-rooms { display: flex; flex-wrap: wrap; gap: 12px; }
         .xray-room { min-width: 0; max-width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--divider-color); border-left: 5px solid var(--divider-color); border-radius: 12px; }
@@ -1348,12 +1355,61 @@
         .xray-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
         .xray-pills:empty::before { content: '—'; color: var(--secondary-text-color); }
         .xray-pills li { max-width: 100%; }
-        .xray-pill { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; box-sizing: border-box; padding: 4px 10px; font-size: 12px; line-height: 18px; text-decoration: none; color: var(--primary-text-color); background: var(--secondary-background-color); border: 1px solid var(--divider-color); border-radius: 14px; }
+        .xray-pill { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; box-sizing: border-box; padding: 4px 10px; font-size: 12px; line-height: 18px; font-weight: 400; color: var(--primary-text-color); background: var(--secondary-background-color); border: 1px solid var(--divider-color); border-radius: 14px; transition: none; }
         .xray-pill.high   { border-color: var(--error-color, #ef5350); }
         .xray-pill.medium { border-color: var(--warning-color, #ffa726); }
         .xray-pill.low    { border-color: var(--info-color, #26c6da); }
         .xray-pill.gone { color: var(--secondary-text-color); border-style: dashed; }
-        a.xray-pill:hover, a.xray-pill:focus-visible { border-color: var(--primary-color); outline: 2px solid var(--primary-color); outline-offset: 1px; }
+        .xray-pill:hover, .xray-link:hover, .xray-line:hover { transform: none; box-shadow: none; }
+        .xray-pill:hover { color: var(--primary-text-color); background: var(--secondary-background-color); border-color: var(--primary-color); }
+        .xray-pill:hover, #xray-root button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+        .xray-pill.gone:hover { color: var(--secondary-text-color); }
+        #xray-house .linked { box-shadow: 0 0 0 2px var(--primary-color); }
+        #xray-house .current { box-shadow: 0 0 0 3px var(--primary-color); background: color-mix(in srgb, var(--primary-color) 25%, var(--card-background-color)); font-weight: 700; }
+        .xray-link { display: inline; padding: 0; font: inherit; color: inherit; text-align: inherit; white-space: normal; overflow-wrap: anywhere; background: none; border: none; border-radius: 4px; transition: none; }
+        .xray-link:hover { color: inherit; background: none; text-decoration: underline; }
+
+        /* The sheet of an object: beside the house, or over its lower half */
+        #xray-split.open { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; align-items: start; }
+        /* Below the bar of the tabs, which stays at the top. An overflow set to hidden would stop it from following the scroll. */
+        .section-card:has(#tab-xray.active) { overflow: clip; }
+        #xray-root, #xray-house [data-xray] { scroll-margin-top: 84px; }
+        .xray-sheet { position: sticky; top: 76px; max-height: calc(100vh - 88px); overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 18px; border: 1px solid var(--divider-color); border-radius: 14px; background: var(--card-background-color); font-size: 13px; }
+        .xray-sheet[hidden] { display: none; }
+        .xray-sheet-head { position: sticky; top: -14px; z-index: 1; display: flex; align-items: flex-start; gap: 8px; margin: -14px -16px 0; padding: 14px 16px 4px; background: var(--card-background-color); }
+        .xray-sheet-head h3 { flex: 1; min-width: 0; margin: 4px 0 6px; font-size: 16px; font-weight: 700; overflow-wrap: anywhere; outline: none; }
+        .xray-tool { flex-shrink: 0; padding: 6px; border-radius: 8px; }
+        .xray-id { font-size: 12px; color: var(--secondary-text-color); overflow-wrap: anywhere; }
+        .xray-where { margin: 6px 0; color: var(--secondary-text-color); }
+        .xray-where:empty { display: none; }
+        .xray-where .xray-by { margin-left: 8px; }
+        .xray-open { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 10px; padding: 7px 12px; font-size: 12px; font-weight: 600; text-decoration: none; color: var(--primary-text-color); background: var(--secondary-background-color); border: 1px solid var(--divider-color); border-radius: 8px; }
+        .xray-section { padding: 10px 0; border-top: 1px solid var(--divider-color); }
+        /* What a <details> holds does not inherit it. */
+        .xray-section-body { box-sizing: border-box; }
+        .xray-section h4 { display: inline; margin: 0; font-size: 13px; font-weight: 700; }
+        .xray-section > summary { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+        .xray-section > summary::-webkit-details-marker { display: none; }
+        .xray-section > summary > svg { transition: transform 0.15s ease; }
+        .xray-section[open] > summary > svg { transform: rotate(90deg); }
+        .xray-section h5 { display: flex; align-items: center; gap: 6px; margin: 10px 0 4px; font-size: 12px; font-weight: 600; color: var(--secondary-text-color); }
+        .xray-lines { margin: 0; padding: 0; list-style: none; }
+        .xray-line { width: 100%; flex-wrap: wrap; gap: 3px 8px; padding: 6px 8px; font-weight: 400; text-align: left; white-space: normal; background: none; border: none; border-radius: 8px; transition: none; }
+        .xray-line:hover { color: var(--primary-text-color); background: var(--secondary-background-color); }
+        .xray-line-name { overflow-wrap: anywhere; }
+        .xray-by { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--secondary-text-color); overflow-wrap: anywhere; }
+        .xray-tag { padding: 0 7px; font-size: 11px; line-height: 17px; color: var(--secondary-text-color); border: 1px solid var(--divider-color); border-radius: 9px; }
+        .xray-tag.missing { color: var(--primary-text-color); border-color: var(--error-color, #ef5350); }
+        .xray-line .xray-marks { margin-left: auto; }
+        .xray-sheet .issue-item { padding: 12px; margin: 10px 0; }
+        .xray-sheet .issue-main { flex-direction: column; gap: 10px; }
+        .xray-sheet .issue-btns { max-width: 100%; justify-content: flex-start; }
+        .xray-sheet .issue-btns button { padding: 7px 12px; font-size: 12px; }
+        .xray-sheet .ignored-row { flex-direction: column; align-items: stretch; }
+        @media (max-width: 999px) {
+          #xray-split.open { display: block; padding-bottom: 60vh; }
+          .xray-sheet { position: fixed; z-index: 50; top: auto; bottom: 0; left: 0; right: 0; max-height: 55vh; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 24px rgba(0,0,0,0.3); }
+        }
         .xray-name { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .xray-count { display: inline-block; min-width: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
         .xray-count.high   { background: var(--error-color, #ef5350); color: #fff; }
@@ -1482,7 +1538,7 @@
           .issue-item { padding: 12px; margin: 10px 0; }
           .object-issues { padding: 0 8px; }
           .issue-main { flex-direction: column; gap: 10px; }
-          .issue-btns { width: 100%; flex-wrap: wrap; }
+          .issue-btns { width: 100%; max-width: 100%; }
           .issue-btns button { flex: 1; justify-content: center; }
           .ignored-row { flex-direction: column; align-items: stretch; }
           #xray-root { padding: 12px; }

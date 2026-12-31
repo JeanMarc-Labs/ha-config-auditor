@@ -1,4 +1,4 @@
-// HACA-BUILD: 1a4b89dd  2026-12-31T08:00:50Z
+// HACA-BUILD: 0de3b17c  2026-12-31T08:35:19Z
 // ── config_tab.js ──────────────────────────────────────────
 // ── config_tab.js ─────────────────────────────────────────────────────────
 // Onglet Configuration du panel HACA
@@ -636,6 +636,12 @@ function _updateTypeCounts(el) {
 
   // Table des paths MDI — remplace ha-icon pour éviter les problèmes dans l'iframe
   const _MDI = {
+    'devices': 'M3 6H21V4H3C1.9 4 1 4.9 1 6V18C1 19.1 1.9 20 3 20H7V18H3V6M13 12H9V13.78C8.39 14.33 8 15.11 8 16C8 16.89 8.39 17.67 9 18.22V20H13V18.22C13.61 17.67 14 16.88 14 16S13.61 14.33 13 13.78V12M11 17.5C10.17 17.5 9.5 16.83 9.5 16S10.17 14.5 11 14.5 12.5 15.17 12.5 16 11.83 17.5 11 17.5M22 8H16C15.5 8 15 8.5 15 9V19C15 19.5 15.5 20 16 20H22C22.5 20 23 19.5 23 19V9C23 8.5 22.5 8 22 8M21 18H17V10H21V18Z',
+    'texture-box': 'M20 2H4C2.9 2 2 2.9 2 4V20C2 21.11 2.9 22 4 22H20C21.11 22 22 21.11 22 20V4C22 2.9 21.11 2 20 2M4 6L6 4H10.9L4 10.9V6M4 13.7L13.7 4H18.6L4 18.6V13.7M20 18L18 20H13.1L20 13.1V18M20 10.3L10.3 20H5.4L20 5.4V10.3Z',
+    'layers-outline': 'M12,18.54L19.37,12.8L21,14.07L12,21.07L3,14.07L4.62,12.81L12,18.54M12,16L3,9L12,2L21,9L12,16M12,4.53L6.26,9L12,13.47L17.74,9L12,4.53Z',
+    'label-outline': 'M16,17H5V7H16L19.55,12M17.63,5.84C17.27,5.33 16.67,5 16,5H5A2,2 0 0,0 3,7V17A2,2 0 0,0 5,19H16C16.67,19 17.27,18.66 17.63,18.15L22,12L17.63,5.84Z',
+    'shape-outline': 'M11,13.5V21.5H3V13.5H11M9,15.5H5V19.5H9V15.5M12,2L17.5,11H6.5L12,2M12,5.86L10.08,9H13.92L12,5.86M17.5,13C20,13 22,15 22,17.5C22,20 20,22 17.5,22C15,22 13,20 13,17.5C13,15 15,13 17.5,13M17.5,15A2.5,2.5 0 0,0 15,17.5A2.5,2.5 0 0,0 17.5,20A2.5,2.5 0 0,0 20,17.5A2.5,2.5 0 0,0 17.5,15Z',
+    'google-circles-communities': 'M15,12C13.89,12 13,12.89 13,14A2,2 0 0,0 15,16A2,2 0 0,0 17,14C17,12.89 16.1,12 15,12M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M14,9C14,7.89 13.1,7 12,7C10.89,7 10,7.89 10,9A2,2 0 0,0 12,11A2,2 0 0,0 14,9M9,12A2,2 0 0,0 7,14A2,2 0 0,0 9,16A2,2 0 0,0 11,14C11,12.89 10.1,12 9,12Z',
     'magnify': 'M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z',
     'power-plug-off-outline': 'M22.11 21.46L2.39 1.73L1.11 3L6.25 8.14C6.1 8.41 6 8.7 6 9V14.5L9.5 18V21H14.5V18L15.31 17.2L20.84 22.73L22.11 21.46M13.09 16.59L12.67 17H11.33L10.92 16.59L8 13.67V9.89L13.89 15.78L13.09 16.59M12.2 9L10.2 7H14V3H16V7C17 7 18 8 18 9V14.5L17.85 14.65L16 12.8V9.09C16 9.06 15.95 9 15.92 9H12.2M10 6.8L8 4.8V3H10V6.8Z',
     'radiology-box-outline': 'M19 5V19H5V5H19M19 3H5C3.89 3 3 3.89 3 5V19C3 20.11 3.89 21 5 21H19C20.11 21 21 20.11 21 19V5C21 3.89 20.11 3 19 3M12 6C12.55 6 13 6.45 13 7V8H16.17C16.35 8.31 16.5 8.65 16.66 9H13V10H17C17.1 10.33 17.17 10.67 17.19 11H13V12H17.2C17.16 12.35 17.15 12.69 17.1 13H13V14H17C17 14 16.94 17 15.5 17C14.15 17 14.5 15.47 13 15V17C13 17.55 12.55 18 12 18S11 17.55 11 17V15C9.5 15.47 9.85 17 8.5 17C7.06 17 7 14 7 14H11V13H6.9C6.85 12.69 6.84 12.35 6.8 12H11V11H6.81C6.83 10.67 6.91 10.33 7 10H11V9H7.34C7.5 8.65 7.65 8.31 7.83 8H11V7C11 6.45 11.45 6 12 6Z',
@@ -1904,7 +1910,7 @@ function _updateTypeCounts(el) {
         /* Issue layout: info left, buttons right — stacks on mobile */
         .issue-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
         .issue-info { flex: 1; min-width: 0; }
-        .issue-btns { display: flex; gap: 8px; flex-shrink: 0; align-items: flex-start; }
+        .issue-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; flex-shrink: 0; max-width: 60%; align-items: flex-start; }
         .issue-header-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
         .issue-title { font-size: 15px; font-weight: 600; color: var(--primary-text-color); word-break: break-word; }
         .issue-entity {
@@ -1953,6 +1959,7 @@ function _updateTypeCounts(el) {
         .xray-partial { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; padding: 10px 14px; font-size: 13px; color: var(--primary-text-color); border: 1px solid var(--warning-color, #ffa726); border-radius: 10px; }
         .xray-floor { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-bottom: 4px solid var(--divider-color); }
         .xray-floor.untitled { display: block; border-bottom: none; }
+        #xray-house { min-width: 0; }
         .xray-floor h3 { margin: 0; padding-top: 12px; font-size: 14px; font-weight: 700; color: var(--primary-text-color); overflow-wrap: anywhere; }
         .xray-rooms { display: flex; flex-wrap: wrap; gap: 12px; }
         .xray-room { min-width: 0; max-width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--divider-color); border-left: 5px solid var(--divider-color); border-radius: 12px; }
@@ -1970,12 +1977,61 @@ function _updateTypeCounts(el) {
         .xray-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
         .xray-pills:empty::before { content: '—'; color: var(--secondary-text-color); }
         .xray-pills li { max-width: 100%; }
-        .xray-pill { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; box-sizing: border-box; padding: 4px 10px; font-size: 12px; line-height: 18px; text-decoration: none; color: var(--primary-text-color); background: var(--secondary-background-color); border: 1px solid var(--divider-color); border-radius: 14px; }
+        .xray-pill { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; box-sizing: border-box; padding: 4px 10px; font-size: 12px; line-height: 18px; font-weight: 400; color: var(--primary-text-color); background: var(--secondary-background-color); border: 1px solid var(--divider-color); border-radius: 14px; transition: none; }
         .xray-pill.high   { border-color: var(--error-color, #ef5350); }
         .xray-pill.medium { border-color: var(--warning-color, #ffa726); }
         .xray-pill.low    { border-color: var(--info-color, #26c6da); }
         .xray-pill.gone { color: var(--secondary-text-color); border-style: dashed; }
-        a.xray-pill:hover, a.xray-pill:focus-visible { border-color: var(--primary-color); outline: 2px solid var(--primary-color); outline-offset: 1px; }
+        .xray-pill:hover, .xray-link:hover, .xray-line:hover { transform: none; box-shadow: none; }
+        .xray-pill:hover { color: var(--primary-text-color); background: var(--secondary-background-color); border-color: var(--primary-color); }
+        .xray-pill:hover, #xray-root button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+        .xray-pill.gone:hover { color: var(--secondary-text-color); }
+        #xray-house .linked { box-shadow: 0 0 0 2px var(--primary-color); }
+        #xray-house .current { box-shadow: 0 0 0 3px var(--primary-color); background: color-mix(in srgb, var(--primary-color) 25%, var(--card-background-color)); font-weight: 700; }
+        .xray-link { display: inline; padding: 0; font: inherit; color: inherit; text-align: inherit; white-space: normal; overflow-wrap: anywhere; background: none; border: none; border-radius: 4px; transition: none; }
+        .xray-link:hover { color: inherit; background: none; text-decoration: underline; }
+
+        /* The sheet of an object: beside the house, or over its lower half */
+        #xray-split.open { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; align-items: start; }
+        /* Below the bar of the tabs, which stays at the top. An overflow set to hidden would stop it from following the scroll. */
+        .section-card:has(#tab-xray.active) { overflow: clip; }
+        #xray-root, #xray-house [data-xray] { scroll-margin-top: 84px; }
+        .xray-sheet { position: sticky; top: 76px; max-height: calc(100vh - 88px); overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 18px; border: 1px solid var(--divider-color); border-radius: 14px; background: var(--card-background-color); font-size: 13px; }
+        .xray-sheet[hidden] { display: none; }
+        .xray-sheet-head { position: sticky; top: -14px; z-index: 1; display: flex; align-items: flex-start; gap: 8px; margin: -14px -16px 0; padding: 14px 16px 4px; background: var(--card-background-color); }
+        .xray-sheet-head h3 { flex: 1; min-width: 0; margin: 4px 0 6px; font-size: 16px; font-weight: 700; overflow-wrap: anywhere; outline: none; }
+        .xray-tool { flex-shrink: 0; padding: 6px; border-radius: 8px; }
+        .xray-id { font-size: 12px; color: var(--secondary-text-color); overflow-wrap: anywhere; }
+        .xray-where { margin: 6px 0; color: var(--secondary-text-color); }
+        .xray-where:empty { display: none; }
+        .xray-where .xray-by { margin-left: 8px; }
+        .xray-open { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 10px; padding: 7px 12px; font-size: 12px; font-weight: 600; text-decoration: none; color: var(--primary-text-color); background: var(--secondary-background-color); border: 1px solid var(--divider-color); border-radius: 8px; }
+        .xray-section { padding: 10px 0; border-top: 1px solid var(--divider-color); }
+        /* What a <details> holds does not inherit it. */
+        .xray-section-body { box-sizing: border-box; }
+        .xray-section h4 { display: inline; margin: 0; font-size: 13px; font-weight: 700; }
+        .xray-section > summary { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+        .xray-section > summary::-webkit-details-marker { display: none; }
+        .xray-section > summary > svg { transition: transform 0.15s ease; }
+        .xray-section[open] > summary > svg { transform: rotate(90deg); }
+        .xray-section h5 { display: flex; align-items: center; gap: 6px; margin: 10px 0 4px; font-size: 12px; font-weight: 600; color: var(--secondary-text-color); }
+        .xray-lines { margin: 0; padding: 0; list-style: none; }
+        .xray-line { width: 100%; flex-wrap: wrap; gap: 3px 8px; padding: 6px 8px; font-weight: 400; text-align: left; white-space: normal; background: none; border: none; border-radius: 8px; transition: none; }
+        .xray-line:hover { color: var(--primary-text-color); background: var(--secondary-background-color); }
+        .xray-line-name { overflow-wrap: anywhere; }
+        .xray-by { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--secondary-text-color); overflow-wrap: anywhere; }
+        .xray-tag { padding: 0 7px; font-size: 11px; line-height: 17px; color: var(--secondary-text-color); border: 1px solid var(--divider-color); border-radius: 9px; }
+        .xray-tag.missing { color: var(--primary-text-color); border-color: var(--error-color, #ef5350); }
+        .xray-line .xray-marks { margin-left: auto; }
+        .xray-sheet .issue-item { padding: 12px; margin: 10px 0; }
+        .xray-sheet .issue-main { flex-direction: column; gap: 10px; }
+        .xray-sheet .issue-btns { max-width: 100%; justify-content: flex-start; }
+        .xray-sheet .issue-btns button { padding: 7px 12px; font-size: 12px; }
+        .xray-sheet .ignored-row { flex-direction: column; align-items: stretch; }
+        @media (max-width: 999px) {
+          #xray-split.open { display: block; padding-bottom: 60vh; }
+          .xray-sheet { position: fixed; z-index: 50; top: auto; bottom: 0; left: 0; right: 0; max-height: 55vh; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 24px rgba(0,0,0,0.3); }
+        }
         .xray-name { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .xray-count { display: inline-block; min-width: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
         .xray-count.high   { background: var(--error-color, #ef5350); color: #fff; }
@@ -2104,7 +2160,7 @@ function _updateTypeCounts(el) {
           .issue-item { padding: 12px; margin: 10px 0; }
           .object-issues { padding: 0 8px; }
           .issue-main { flex-direction: column; gap: 10px; }
-          .issue-btns { width: 100%; flex-wrap: wrap; }
+          .issue-btns { width: 100%; max-width: 100%; }
           .issue-btns button { flex: 1; justify-content: center; }
           .ignored-row { flex-direction: column; align-items: stretch; }
           #xray-root { padding: 12px; }
@@ -7118,7 +7174,8 @@ function _updateTypeCounts(el) {
 
 // ── xray.js ──────────────────────────────────────────
   // ═══════════════════════════════════════════════════════════════════
-  //  X-RAY — the house floor by floor, with what is wrong on it
+  //  X-RAY — the house floor by floor, with what is wrong on it. A click
+  //  opens the sheet of an object (xray_sheet.js)
   //  loadXray · _xrayBands · _renderXray · _renderXrayHouse · _xrayKey
   // ═══════════════════════════════════════════════════════════════════
 
@@ -7135,8 +7192,10 @@ function _updateTypeCounts(el) {
       const view = await this._hass.callWS({ type: 'haca/xray_overview' });
       if (request !== this._xrayRequest) return; // a newer answer is on its way
       this._xrayView = view.ready ? view : null;
-      if (view.ready) this._renderXray(root);
-      else root.innerHTML = `<div class="empty-state">${_icon('radiology-box-outline', 48)}<p>${this.t('xray.run_scan')}</p></div>`;
+      if (view.ready) {
+        this._renderXray(root);
+        await this._loadXraySheet();
+      } else root.innerHTML = `<div class="empty-state">${_icon('radiology-box-outline', 48)}<p>${this.t('xray.run_scan')}</p></div>`;
     } catch (e) {
       if (request !== this._xrayRequest) return;
       root.innerHTML = `<div class="empty-state">${this.escapeHtml(this.t('misc.error_loading', { error: e?.message || String(e) }))}</div>`;
@@ -7224,7 +7283,10 @@ function _updateTypeCounts(el) {
           ${key('battery-alert', this.t('xray.battery'))}
           ${key('pause-circle-outline', this.t('xray.disabled'))}
         </div>
-        <div id="xray-house"></div>`;
+        <div id="xray-split">
+          <div id="xray-house"></div>
+          <aside id="xray-sheet" class="xray-sheet" hidden></aside>
+        </div>`;
       root.querySelector('#xray-search').addEventListener('input', () => this._renderXrayHouse(root));
       root.querySelector('#xray-filters').addEventListener('click', (e) => {
         const chip = e.target.closest('[data-xray-filter]');
@@ -7236,7 +7298,10 @@ function _updateTypeCounts(el) {
       root.querySelector('#xray-house').addEventListener('click', (e) => {
         const summary = e.target.closest('summary');
         if (summary) this._xrayServicesOpen = !summary.parentElement.open;
+        const object = e.target.closest('[data-xray]');
+        if (object) this._openXraySheet(object.dataset.xray);
       });
+      root.querySelector('#xray-sheet').addEventListener('click', (e) => this._onXraySheetClick(e));
     }
     root.querySelector('#xray-filters').innerHTML = this._xrayFilters().map(([filter, label, count]) =>
       `<button class="segment-btn" data-xray-filter="${filter}">${label} <span class="xray-number">${count}</span></button>`
@@ -7289,6 +7354,13 @@ function _updateTypeCounts(el) {
       !bands.length && !devices.length && !services.length
         ? `<div class="empty-state">${this.t('xray.nothing')}</div>` : '',
     ].join('');
+    this._markXrayLinks(root);
+  }
+
+  // The name of a floor or a room, which opens its sheet.
+  _xrayTitle(place) {
+    if (!place.id) return this.escapeHtml(place.name);
+    return `<button class="xray-link" data-xray="${this.escapeHtml(place.id)}">${this.escapeHtml(place.name)}</button>`;
   }
 
   _xrayBand(band) {
@@ -7297,11 +7369,11 @@ function _updateTypeCounts(el) {
       const size = Math.min(room.pills.length, 16);
       return `
         <div class="xray-room ${this._xrayTotal(room.pills).severity || ''}" style="flex:${1 + size} 1 ${200 + 30 * size}px;">
-          <div class="xray-room-head"><h4>${this.escapeHtml(room.name)}</h4>${this._xrayTotals(room.pills)}</div>
+          <div class="xray-room-head"><h4>${this._xrayTitle(room)}</h4>${this._xrayTotals(room.pills)}</div>
           ${this._xrayPillList(room.pills)}
         </div>`;
     }).join('');
-    const title = this.escapeHtml(band.name);
+    const title = this._xrayTitle(band);
     return `
       <section class="xray-floor ${title ? '' : 'untitled'}">
         ${title && `<h3>${title}</h3>`}
@@ -7368,25 +7440,347 @@ function _updateTypeCounts(el) {
     const gone = pill.disabled || (state.entities > 0 && state.unavailable === state.entities);
     const label = this.escapeHtml(words ? `${pill.name} — ${words}` : pill.name);
     const attributes = `class="xray-pill ${state.severity || ''} ${gone ? 'gone' : ''}" title="${label}" aria-label="${label}"`;
-    const inside = `<span class="xray-name">${this.escapeHtml(pill.name)}</span>${marks}`;
-    return pill.others
-      ? `<span role="img" ${attributes}>${inside}</span>`
-      : `<a href="/config/devices/device/${encodeURIComponent(pill.id.replace(/^device:/, ''))}" target="_blank" ${attributes}>${inside}</a>`;
+    return `<button data-xray="${this.escapeHtml(pill.id)}" ${attributes}><span class="xray-name">${this.escapeHtml(pill.name)}</span>${marks}</button>`;
   }
 
   // ── Keyboard ────────────────────────────────────────────────────────
 
-  // "/" goes to the search, unless something is being typed or a window is open.
+  // "/" goes to the search and Escape closes the sheet, unless something is
+  // being typed or a window is open.
   _xrayKey(event) {
-    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!['/', 'Escape'].includes(event.key) || event.ctrlKey || event.metaKey || event.altKey) return;
     if (this._activeTab !== 'xray' || document.querySelector('.haca-modal')) return;
     const from = event.composedPath()[0];
     if (from?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(from?.tagName || '')) return;
+    if (event.key === 'Escape') {
+      if (this._xraySheet) this._closeXraySheet();
+      return;
+    }
     const search = this.shadowRoot.querySelector('#xray-search');
     if (!search) return;
     event.preventDefault();
     search.focus();
     search.select();
+  }
+
+// ── xray_sheet.js ──────────────────────────────────────────
+  // ═══════════════════════════════════════════════════════════════════
+  //  THE SHEET OF ONE OBJECT — beside the house: where it is, who uses
+  //  it, what it uses, its issues, and what breaks if it goes
+  //  _showInXray · _openXraySheet · _loadXraySheet · _closeXraySheet
+  // ═══════════════════════════════════════════════════════════════════
+
+  // ── Opening and closing ─────────────────────────────────────────────
+
+  // The object an issue is about, as the server names it. A file has none.
+  _xrayNodeOf(issue) {
+    const id = issue.entity_id || '';
+    return id.includes('.') && !id.startsWith('file.') ? id : null;
+  }
+
+  // From the card of an issue. The whole house is shown, or a filter could hide
+  // the object.
+  _showInXray(key) {
+    this._xrayFilter = 'all';
+    const search = this.shadowRoot.querySelector('#xray-search');
+    if (search) search.value = '';
+    this._xraySheet = { key, trail: [], focus: true, centre: true };
+    this.switchTab('xray'); // draws the house, then the sheet
+  }
+
+  // `trail` holds the objects gone through, for the way back.
+  _openXraySheet(key, trail = []) {
+    this._xraySheet = { key, trail, focus: true };
+    return this._loadXraySheet();
+  }
+
+  _closeXraySheet() {
+    const root = this.shadowRoot.querySelector('#xray-root');
+    const sheet = root?.querySelector('#xray-sheet');
+    const place = this._xraySheet?.found?.place;
+    this._xraySheet = null;
+    this._xraySheetRequest = (this._xraySheetRequest || 0) + 1; // an answer on its way comes too late
+    if (!sheet) return;
+    this._foldXraySheet(root, sheet, true);
+    this._markXrayLinks(root);
+    // An id can hold any character: compared, not put in a selector.
+    [...root.querySelectorAll('#xray-house [data-xray]')]
+      .find(el => el.dataset.xray === place)?.focus({ preventScroll: true });
+  }
+
+  _foldXraySheet(root, sheet, hidden) {
+    sheet.hidden = hidden;
+    root.querySelector('#xray-split').classList.toggle('open', !hidden);
+    if (hidden) {
+      sheet.innerHTML = '';
+      sheet._drawn = null;
+    }
+  }
+
+  // Asked for again with the house: after a scan, or an issue ignored.
+  async _loadXraySheet() {
+    const root = this.shadowRoot.querySelector('#xray-root');
+    const sheet = root?.querySelector('#xray-sheet');
+    const asked = this._xraySheet;
+    if (!sheet || !asked) return;
+    const request = this._xraySheetRequest = (this._xraySheetRequest || 0) + 1;
+    if (sheet.hidden) {
+      this._foldXraySheet(root, sheet, false);
+      sheet.innerHTML = `<div class="empty-state"><div class="loader" style="margin:0 auto 8px;"></div>${this.t('misc.loading')}</div>`;
+    }
+    let error = null;
+    asked.found = await this._hass.callWS({ type: 'haca/xray_node', node: asked.key })
+      .catch(e => { error = e || {}; return null; });
+    if (request !== this._xraySheetRequest) return; // closed, or another object opened
+    this._renderXraySheet(sheet, asked, error);
+    this._markXrayLinks(root, asked);
+    asked.focus = asked.centre = false;
+  }
+
+  // ── The house, seen from the object ─────────────────────────────────
+
+  // The object is marked where it is, and what it is linked to is outlined.
+  // `asked` when it has just been opened: it is brought into view.
+  _markXrayLinks(root, asked = null) {
+    const { place = null, linked = [] } = this._xraySheet?.found || {};
+    const around = new Set(linked);
+    let current = null;
+    let first = null;
+    root.querySelectorAll('#xray-house [data-xray]').forEach(el => {
+      const here = el.dataset.xray === place;
+      const near = around.has(el.dataset.xray);
+      el.classList.toggle('current', here);
+      el.classList.toggle('linked', near);
+      if (here) el.setAttribute('aria-current', 'true');
+      else el.removeAttribute('aria-current');
+      if (here) current ??= el;
+      if (near) first ??= el;
+    });
+    if (!asked?.focus) return;
+    // An automation is in no room, most of the time: what it acts on, then.
+    const target = current || (asked.centre ? first || root : null);
+    const services = target?.closest('details');
+    if (services) services.open = true;
+    const covered = window.innerWidth < 1000; // the sheet is over the lower half
+    target?.scrollIntoView({
+      behavior: 'smooth',
+      block: target === root || covered ? 'start' : (asked.centre ? 'center' : 'nearest'),
+    });
+  }
+
+  // ── Drawing ─────────────────────────────────────────────────────────
+
+  // The groups of a list, in this order.
+  _xrayTypes() {
+    return {
+      automation: ['robot', this.t('tabs.automations')],
+      script: ['script-text', this.t('tabs.scripts')],
+      scene: ['palette', this.t('tabs.scenes')],
+      blueprint: ['blueprint', this.t('tabs.blueprints')],
+      dashboard: ['view-dashboard-outline', this.t('tabs.dashboards')],
+      floor: ['layers-outline', this.t('xray.floors')],
+      area: ['texture-box', this.t('xray.areas')],
+      label: ['label-outline', this.t('xray.labels')],
+      device: ['devices', this.t('filter_type.device')],
+      group: ['google-circles-communities', this.t('issue_types.categories.groups')],
+      entity: ['shape-outline', this.t('tabs.entities')],
+    };
+  }
+
+  // Drawn only when the answer has changed: a refresh takes neither the focus,
+  // nor the place in the list, nor a card on its way out.
+  _renderXraySheet(sheet, asked, error) {
+    const { key, trail, found, focus } = asked;
+    const drawn = JSON.stringify([key, trail.length, found, error?.code]);
+    if (sheet._drawn !== drawn) {
+      const top = sheet._key === key ? sheet.scrollTop : 0;
+      sheet.innerHTML = found ? this._xraySheetHtml(found, trail) : `
+        ${this._xraySheetHead(this.escapeHtml(key), trail)}
+        <p class="xray-where">${error?.code === 'not_found' ? this.t('xray.not_found')
+          : this.escapeHtml(this.t('misc.error_loading', { error: error?.message || String(error) }))}</p>`;
+      sheet.setAttribute('aria-label', found ? this._xraySheetName(found) : key);
+      sheet._drawn = drawn;
+      sheet._key = key;
+      if (found) this._fillXrayIssues(sheet, found);
+      sheet.scrollTop = top;
+    }
+    if (focus) sheet.querySelector('h3').focus({ preventScroll: true });
+  }
+
+  _xraySheetName({ node, state }) {
+    return node.type === 'others' ? this.t('xray.others', { n: state.entities }) : node.name;
+  }
+
+  // `title` is HTML already.
+  _xraySheetHead(title, trail) {
+    const button = (action, icon, label) =>
+      `<button class="xray-tool" data-xray-do="${action}" title="${label}" aria-label="${label}">${_icon(icon, 18)}</button>`;
+    return `
+      <div class="xray-sheet-head">
+        ${trail.length ? button('back', 'chevron-left', this.t('pagination.prev')) : ''}
+        <h3 tabindex="-1">${title}</h3>
+        ${button('close', 'close', this.t('actions.close'))}
+      </div>`;
+  }
+
+  _xraySheetHtml(found, trail) {
+    const { node, state, contents, impact } = found;
+    const esc = (text) => this.escapeHtml(text);
+    const [icon] = this._xrayTypes()[node.type] || ['shape-outline'];
+    const link = (one) => `<button class="xray-link" data-xray="${esc(one.id)}">${esc(one.name)}</button>`;
+    const { words } = this._xrayMarks(state, node.disabled);
+    const isEntity = !node.id.includes(':');
+    const inside = [...contents.areas, ...contents.devices, ...contents.entities];
+    // What is set to act on something says so even when it reaches nothing.
+    const acts = ['automation', 'script', 'scene', 'dashboard', 'group'].includes(node.type);
+    const partial = [
+      found.sources_failed.length && this.t('xray.partial', { sources: found.sources_failed.join(', ') }),
+      found.sources_excluded.length && this.t('xray.excluded', {
+        sources: found.sources_excluded.map(source => this.t('tabs.' + source)).join(', '),
+      }),
+    ].filter(Boolean);
+
+    return `
+      ${this._xraySheetHead(`${_icon(icon, 18)} ${esc(this._xraySheetName(found))}`, trail)}
+      ${isEntity ? `<code class="xray-id">${esc(node.id)}</code>` : ''}
+      <div class="xray-where">
+        ${[node.device, node.area, node.floor].filter(Boolean).map(link).join(' · ')}
+        ${node.labels.map(label => `<span class="xray-by">${_icon('label-outline', 12)}${link(label)}</span>`).join('')}
+      </div>
+      ${node.missing ? `<p class="xray-where"><span class="xray-tag missing">${this.t('xray.missing')}</span></p>` : ''}
+      ${words ? `<p class="xray-where">${esc(words)}</p>` : ''}
+      ${this._xrayOpenButton(node)}
+      ${partial.map(text => `<div class="xray-partial" role="status">${_icon('alert', 16)}<span>${esc(text)}</span></div>`).join('')}
+      ${node.type === 'others' ? '' : this._xraySection('used_by', this.t('xray.used_by'), found.who_uses.length, this._xrayLines(found.who_uses, '→'))}
+      ${acts || found.reaches.length ? this._xraySection('uses', this.t('xray.uses'), found.reaches.length, this._xrayLines(found.reaches, '←')) : ''}
+      ${inside.length ? this._xraySection('contents', this.t('xray.contents'), inside.length, this._xrayLines(inside)) : ''}
+      ${this._xraySection('issues', this.t('xray.issues'), this._xrayIssues(found).length, '')}
+      ${this._xrayRemarks(found).length ? this._xraySection('compliance', this.t('tabs.compliance'), this._xrayRemarks(found).length, '', true) : ''}
+      ${impact && !node.missing ? this._xraySection('breaks', this.t('xray.breaks'), impact.breaks.length, this._xrayLines(impact.breaks, '→')) : ''}
+      ${impact?.goes_on.length ? this._xraySection('goes_on', this.t('xray.goes_on'), impact.goes_on.length, this._xrayLines(impact.goes_on, '→'), true) : ''}`;
+  }
+
+  // A long list starts folded; what was folded or not by hand stays so from one
+  // object to the next.
+  _xraySection(id, title, count, body, folded = false) {
+    const head = `<h4>${title} <span class="xray-number">${count}</span></h4>`;
+    if (!count) return `<div class="xray-section">${head}</div>`;
+    const open = this._xrayFolds?.[id] ?? (!folded && count <= 15);
+    return `
+      <details class="xray-section" data-section="${id}" ${open ? 'open' : ''}>
+        <summary>${_icon('chevron-right', 16)}${head}</summary>
+        <div class="xray-section-body">${body}</div>
+      </details>`;
+  }
+
+  // By type. `arrow` is the way the link goes, before what it goes through: a
+  // room that is targeted, the entity of a device.
+  _xrayLines(items, arrow = '') {
+    const types = this._xrayTypes();
+    const name = (one) => `<span class="xray-by">${arrow} ${_icon(types[one.type][0], 12)} ${this.escapeHtml(one.name)}</span>`;
+    return Object.entries(types).map(([type, [icon, label]]) => {
+      const own = items.filter(item => item.type === type);
+      if (!own.length) return '';
+      return `
+        <h5>${_icon(icon, 14)} ${label} <span class="xray-number">${own.length}</span></h5>
+        <ul class="xray-lines">${own.map(item => `
+          <li><button class="xray-line" data-xray="${this.escapeHtml(item.id)}" title="${this.escapeHtml(item.id.includes(':') ? item.name : item.id)}">
+            <span class="xray-line-name">${this.escapeHtml(item.name)}</span>
+            ${item.via ? name(item.via) : ''}${item.through ? name(item.through) : ''}
+            ${item.strength === 'template' ? `<span class="xray-tag">${this.t('xray.probable')}</span>` : ''}
+            ${item.missing ? `<span class="xray-tag missing">${this.t('xray.missing')}</span>` : ''}
+            ${this._xrayLineMarks(item)}
+          </button></li>`).join('')}
+        </ul>`;
+    }).join('');
+  }
+
+  _xrayLineMarks(item) {
+    if (!item.state) return item.disabled ? `<span class="xray-tag">${this.t('xray.disabled')}</span>` : '';
+    const { words, marks } = this._xrayMarks(item.state, item.disabled);
+    return marks && `<span class="xray-marks" role="img" title="${this.escapeHtml(words)}" aria-label="${this.escapeHtml(words)}">${marks}</span>`;
+  }
+
+  _xrayOpenButton(node) {
+    if (node.missing || node.type === 'others') return '';
+    const id = encodeURIComponent(node.id.slice(node.id.indexOf(':') + 1));
+    const url = {
+      device: `/config/devices/device/${id}`,
+      area: `/config/areas/area/${id}`,
+      floor: '/config/areas',
+      label: '/config/labels',
+      blueprint: '/config/blueprint/dashboard',
+      dashboard: `/${id}`,
+    }[node.type] || this.getHAEditUrl(node.id);
+    const text = `${_icon('open-in-new', 14)} ${this.t('xray.open_ha')}`;
+    return url
+      ? `<a class="xray-open" href="${url}" target="_blank">${text}</a>`
+      : `<button class="xray-open" data-xray-do="more-info">${text}</button>`;
+  }
+
+  // ── Its issues ──────────────────────────────────────────────────────
+
+  // The remarks of the Compliance tab cost nothing, and the pills do not count
+  // them: kept apart, the sheet gives the number its pill gave.
+  _xrayIssues(found) {
+    return this._notExcluded(found.issues).filter(issue => issue.issue_list !== 'compliance_issue_list');
+  }
+
+  _xrayRemarks(found) {
+    return found.issues.filter(issue => issue.issue_list === 'compliance_issue_list');
+  }
+
+  // Built when the list is opened: a room can have hundreds.
+  _fillXrayIssues(sheet, found) {
+    const fill = {
+      issues: (body) => this._renderCards(body, this._xrayIssues(found), { inXray: true }),
+      compliance: (body) => this._renderXrayRemarks(body, this._xrayRemarks(found)),
+    };
+    for (const [id, draw] of Object.entries(fill)) {
+      const section = sheet.querySelector(`details[data-section="${id}"]`);
+      if (!section) continue;
+      const body = section.querySelector('.xray-section-body');
+      const open = () => {
+        if (section.open && !body.childElementCount) draw(body);
+      };
+      open();
+      section.addEventListener('toggle', open);
+    }
+  }
+
+  _renderXrayRemarks(body, issues) {
+    body.innerHTML = issues.map((issue, idx) => `
+      <div class="ignored-row">
+        <div class="ignored-info">
+          <div class="ignored-name">${this.escapeHtml(issue.alias || issue.entity_id || '')}</div>
+          <div class="ignored-what">${this.escapeHtml(this._issueTypeLabel(issue.type || ''))} — ${this.escapeHtml(this._issueMessage(issue))}</div>
+        </div>
+        ${issue.ignore_key ? `<div class="ignored-btns"><button data-idx="${idx}">${_icon('eye-off', 14)} ${this.t('ignore.button')}</button></div>` : ''}
+      </div>`).join('');
+    body.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => this._openIgnoreDialog(issues[btn.dataset.idx], btn));
+    });
+  }
+
+  // ── Clicks ──────────────────────────────────────────────────────────
+
+  _onXraySheetClick(event) {
+    const { key, trail } = this._xraySheet || {};
+    if (!key) return;
+    const target = event.target.closest('[data-xray], [data-xray-do], summary');
+    if (!target) return;
+    if (target.dataset.xray) {
+      this._openXraySheet(target.dataset.xray, [...trail, key]);
+    } else if (target.dataset.xrayDo === 'back') {
+      this._openXraySheet(trail[trail.length - 1], trail.slice(0, -1));
+    } else if (target.dataset.xrayDo === 'close') {
+      this._closeXraySheet();
+    } else if (target.dataset.xrayDo === 'more-info') {
+      this._openMoreInfo(key);
+    } else if (target.parentElement.dataset.section) {
+      const { dataset, open } = target.parentElement; // still as it was before the click
+      this._xrayFolds = { ...this._xrayFolds, [dataset.section]: !open };
+    }
   }
 
 // ── dep_graph.js ──────────────────────────────────────────
@@ -9571,14 +9965,17 @@ function _updateTypeCounts(el) {
     }, 250);
   }
 
+  _notExcluded(issues) {
+    if (!this._excluded || this._excluded.scan !== this._lastData?.last_scan) return issues;
+    return issues.filter(issue => !this._excluded.keys.has(issue.ignore_key));
+  }
+
   renderIssues(issues, containerId, severityFilter) {
     const container = this.shadowRoot.querySelector(`#${containerId}`);
     if (!container) return;
 
     container._allIssues = issues;
-    if (this._excluded && this._excluded.scan === this._lastData?.last_scan) {
-      issues = issues.filter(i => !this._excluded.keys.has(i.ignore_key));
-    }
+    issues = this._notExcluded(issues);
     // "All", down to the object picked in "Where to start" — see score.js
     const oneObject = containerId === 'issues-all' && !!this._shownObject;
     if (oneObject) issues = issues.filter(i => this._objectOf(i) === this._shownObject);
@@ -9647,8 +10044,8 @@ function _updateTypeCounts(el) {
   }
 
   // One card per issue, with its buttons: a page of a list, or the issues of
-  // one object.
-  _renderCards(container, issues) {
+  // one object. Those in the X-ray do not offer to go there.
+  _renderCards(container, issues, { inXray = false } = {}) {
     // Store the list by index — buttons use data-idx, never raw JSON in DOM
     container._renderedIssues = issues;
 
@@ -9740,6 +10137,7 @@ function _updateTypeCounts(el) {
                 ${isFixable ? `<button class="fix-btn" data-idx="${idx}">${_icon("magic-staff")} ${this.t('actions.fix')}</button>` : ''}
                 ${isBlueprintCandidate ? `<button class="blueprint-ai-btn" data-idx="${idx}" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);color:white;border:none;display:flex;align-items:center;gap:4px;" title="${this.t('actions.generate_blueprint')}">${_icon("robot", 15)} ${this.t('actions.generate_blueprint')}</button>` : ''}
                 ${i.type === 'noisy_entity' && i.entity_id ? `<button class="recorder-exclude-btn" data-entity-id="${this.escapeHtml(i.entity_id)}" title="${this.t('actions.recorder_exclude_title')}" style="background:linear-gradient(135deg,#16a34a,#15803d);color:white;border:none;display:flex;align-items:center;gap:4px;">${_icon('database-off-outline', 15)} ${this.t('actions.recorder_exclude')}</button>` : ''}
+                ${!inXray && this._xrayNodeOf(i) ? `<button class="xray-btn" data-idx="${idx}" title="${this.t('xray.see')}" style="background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);">${_icon('radiology-box-outline')} ${this.t('tabs.xray')}</button>` : ''}
                 ${i.ignore_key ? `<button class="ignore-btn" data-idx="${idx}" style="background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);">${_icon('eye-off')} ${this.t('ignore.button')}</button>` : ''}
             </div>
         </div>
@@ -9875,6 +10273,14 @@ function _updateTypeCounts(el) {
       btn.addEventListener('click', () => {
         const issue = container._renderedIssues?.[btn.dataset.idx];
         if (issue) this._openIgnoreDialog(issue, btn);
+      });
+    });
+
+    // ── Its object, in the house — see xray_sheet.js ─────────────────────
+    container.querySelectorAll('.xray-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const issue = container._renderedIssues?.[btn.dataset.idx];
+        if (issue) this._showInXray(this._xrayNodeOf(issue));
       });
     });
 

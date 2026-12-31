@@ -10,7 +10,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 ### Added
 
 - **An *X-ray* tab** — it shows the house floor by floor and area by area, one pill per device, with its issues, what is unavailable in it and the level of its battery. Four filters and a search (press `/`) narrow the view; the devices without an area are gathered at the bottom, apart from the services (weather, online accounts…), which need none.
-- **H.A.C.A now knows what uses each object, and what breaks if it goes** — every scan links the automations, scripts, scenes, groups, blueprints and dashboards to the entities, devices, areas, floors and labels they refer to, down to the templates and the inputs of a blueprint. These links do not show on screen yet.
+- **The sheet of an object: who uses it, and what breaks without it** — in the X-ray, a click on a device or an area, or the new *X-ray* button of an issue, shows what uses the object, what it uses, its issues with their usual buttons, and what would break without it; the devices it is linked to are outlined in the house. The links are read at each scan in the automations, scripts, scenes, groups, blueprints and dashboards, down to the templates and the inputs of a blueprint.
 
 ### Fixed
 

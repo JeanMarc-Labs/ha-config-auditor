@@ -10,7 +10,7 @@ Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 ### Ajouté
 
 - **Un onglet *Radiographie*** — il montre la maison étage par étage et pièce par pièce, une pastille par appareil, avec ses problèmes, ce qui y est indisponible et le niveau de sa batterie. Quatre filtres et une recherche (touche `/`) réduisent la vue ; les appareils sans pièce sont réunis en bas, à part des services (météo, comptes en ligne…), qui n'en ont pas besoin.
-- **H.A.C.A sait maintenant ce qui utilise chaque objet, et ce qui casse s'il disparaît** — chaque scan relie les automations, scripts, scènes, groupes, blueprints et tableaux de bord aux entités, appareils, pièces, étages et labels qu'ils citent, jusque dans les templates et les champs d'un blueprint. Ces liens ne se voient pas encore à l'écran.
+- **La fiche d'un objet : ce qui l'utilise, et ce qui casse sans lui** — dans la Radiographie, un clic sur un appareil ou une pièce, ou le nouveau bouton *Radiographie* d'une anomalie, montre ce qui utilise l'objet, ce qu'il utilise, ses anomalies avec leurs boutons habituels, et ce qui casserait sans lui ; les appareils qui lui sont liés sont entourés dans la maison. Les liens sont relevés à chaque scan dans les automatisations, scripts, scènes, groupes, blueprints et tableaux de bord, jusque dans les templates et les champs d'un blueprint.
 
 ### Corrigé
 

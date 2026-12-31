@@ -1369,7 +1369,21 @@
       "search": "Zoek een gebied of apparaat (toets /)",
       "nothing": "Hier is niets om te tonen.",
       "partial": "Onvolledige weergave: een deel van de configuratie kon niet worden gelezen ({sources}). In het logboek van Home Assistant staat waarom.",
-      "run_scan": "Voer een scan uit om je huis te zien."
+      "run_scan": "Voer een scan uit om je huis te zien.",
+      "used_by": "Gebruikt door",
+      "uses": "Gebruikt",
+      "contents": "Bevat",
+      "breaks": "Wat niet meer werkt zonder dit object",
+      "goes_on": "Wat blijft werken zonder dit object",
+      "probable": "waarschijnlijk, gelezen in een template",
+      "missing": "Niet gevonden",
+      "open_ha": "Openen in Home Assistant",
+      "see": "Tonen in de röntgenfoto",
+      "not_found": "Dit object staat niet in de resultaten van de laatste scan.",
+      "excluded": "In de Configuratie uitgesloten van de scan ({sources}): hun verbindingen met andere objecten worden niet getoond.",
+      "areas": "Gebieden",
+      "floors": "Verdiepingen",
+      "labels": "Labels"
     }
   },
   "analyzer": {

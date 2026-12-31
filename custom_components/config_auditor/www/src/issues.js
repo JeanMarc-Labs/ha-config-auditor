@@ -90,14 +90,17 @@
     }, 250);
   }
 
+  _notExcluded(issues) {
+    if (!this._excluded || this._excluded.scan !== this._lastData?.last_scan) return issues;
+    return issues.filter(issue => !this._excluded.keys.has(issue.ignore_key));
+  }
+
   renderIssues(issues, containerId, severityFilter) {
     const container = this.shadowRoot.querySelector(`#${containerId}`);
     if (!container) return;
 
     container._allIssues = issues;
-    if (this._excluded && this._excluded.scan === this._lastData?.last_scan) {
-      issues = issues.filter(i => !this._excluded.keys.has(i.ignore_key));
-    }
+    issues = this._notExcluded(issues);
     // "All", down to the object picked in "Where to start" — see score.js
     const oneObject = containerId === 'issues-all' && !!this._shownObject;
     if (oneObject) issues = issues.filter(i => this._objectOf(i) === this._shownObject);
@@ -166,8 +169,8 @@
   }
 
   // One card per issue, with its buttons: a page of a list, or the issues of
-  // one object.
-  _renderCards(container, issues) {
+  // one object. Those in the X-ray do not offer to go there.
+  _renderCards(container, issues, { inXray = false } = {}) {
     // Store the list by index — buttons use data-idx, never raw JSON in DOM
     container._renderedIssues = issues;
 
@@ -259,6 +262,7 @@
                 ${isFixable ? `<button class="fix-btn" data-idx="${idx}">${_icon("magic-staff")} ${this.t('actions.fix')}</button>` : ''}
                 ${isBlueprintCandidate ? `<button class="blueprint-ai-btn" data-idx="${idx}" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);color:white;border:none;display:flex;align-items:center;gap:4px;" title="${this.t('actions.generate_blueprint')}">${_icon("robot", 15)} ${this.t('actions.generate_blueprint')}</button>` : ''}
                 ${i.type === 'noisy_entity' && i.entity_id ? `<button class="recorder-exclude-btn" data-entity-id="${this.escapeHtml(i.entity_id)}" title="${this.t('actions.recorder_exclude_title')}" style="background:linear-gradient(135deg,#16a34a,#15803d);color:white;border:none;display:flex;align-items:center;gap:4px;">${_icon('database-off-outline', 15)} ${this.t('actions.recorder_exclude')}</button>` : ''}
+                ${!inXray && this._xrayNodeOf(i) ? `<button class="xray-btn" data-idx="${idx}" title="${this.t('xray.see')}" style="background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);">${_icon('radiology-box-outline')} ${this.t('tabs.xray')}</button>` : ''}
                 ${i.ignore_key ? `<button class="ignore-btn" data-idx="${idx}" style="background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);">${_icon('eye-off')} ${this.t('ignore.button')}</button>` : ''}
             </div>
         </div>
@@ -394,6 +398,14 @@
       btn.addEventListener('click', () => {
         const issue = container._renderedIssues?.[btn.dataset.idx];
         if (issue) this._openIgnoreDialog(issue, btn);
+      });
+    });
+
+    // ── Its object, in the house — see xray_sheet.js ─────────────────────
+    container.querySelectorAll('.xray-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const issue = container._renderedIssues?.[btn.dataset.idx];
+        if (issue) this._showInXray(this._xrayNodeOf(issue));
       });
     });
 

@@ -1369,7 +1369,21 @@
       "search": "搜索区域或设备（按 / 键）",
       "nothing": "这里没有可显示的内容。",
       "partial": "视图不完整：部分配置无法读取 ({sources})。原因请查看 Home Assistant 日志。",
-      "run_scan": "运行一次扫描即可查看您的家。"
+      "run_scan": "运行一次扫描即可查看您的家。",
+      "used_by": "被使用于",
+      "uses": "使用",
+      "contents": "包含",
+      "breaks": "没有它就会失效的内容",
+      "goes_on": "没有它仍能运行的内容",
+      "probable": "可能，在模板中读取",
+      "missing": "未找到",
+      "open_ha": "在 Home Assistant 中打开",
+      "see": "在透视图中显示",
+      "not_found": "此对象不在上次扫描的结果中。",
+      "excluded": "已在配置中排除扫描 ({sources})：不显示它们与其他对象的关联。",
+      "areas": "区域",
+      "floors": "楼层",
+      "labels": "标签"
     }
   },
   "analyzer": {
