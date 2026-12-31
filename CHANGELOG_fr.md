@@ -30,6 +30,7 @@ Versionnement : [Semantic Versioning](https://semver.org/lang/fr/)
 - **Le téléchargement du diagnostic échouait toujours** — H.A.C.A cherchait la version de Home Assistant là où elle n'est pas. Pour la même raison, l'outil MCP `ha_get_system_health` la donnait comme *unknown*.
 - **H.A.C.A comptait parmi les appareils sans pièce** — il est désormais déclaré à Home Assistant comme un service. Ses entités ne changent pas.
 - **La recherche de l'onglet Intégrations n'avait pas son icône de loupe**.
+- **Sur téléphone, la barre de l'onglet *Intégrations* sortait de l'écran** — le bouton *MD* était coupé, et le champ de recherche trop étroit pour y écrire. La recherche a désormais sa propre ligne, avec le tri et les exports en dessous.
 
 ---
 ## [1.9.0] — 2026-12-30 — Une anomalie précise peut être ignorée, avec une raison et une échéance, une page montre tout ce que H.A.C.A ignore, et le panel dit par où commencer

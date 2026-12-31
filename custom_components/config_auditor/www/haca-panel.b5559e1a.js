@@ -1,4 +1,4 @@
-// HACA-BUILD: 1afe5394  2026-12-31T10:33:40Z
+// HACA-BUILD: b5559e1a  2026-12-31T10:41:55Z
 // ── config_tab.js ──────────────────────────────────────────
 // ── config_tab.js ─────────────────────────────────────────────────────────
 // Onglet Configuration du panel HACA
@@ -12305,26 +12305,30 @@ function _updateTypeCounts(el) {
         ${_icon('alert', 16)} ${t('integrations.no_supervisor')}
       </div>` : '';
 
+    // On a narrow screen the search takes a line of its own and the rest goes
+    // under it; the list of sorts gives way first, the buttons keep their size.
     const searchHtml = `
-      <div style="margin-bottom:14px;display:flex;gap:8px;align-items:center;">
-        <div style="flex:1;position:relative;">
+      <div id="integ-bar" style="margin-bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <div style="flex:999 1 220px;position:relative;">
           <input id="integ-search" type="text" placeholder="${t('integrations.search_placeholder')}"
             value="${esc(search)}"
             style="width:100%;padding:8px 12px 8px 34px;border:1px solid var(--divider-color);border-radius:8px;font-size:13px;background:var(--secondary-background-color);color:var(--primary-text-color);box-sizing:border-box;">
           <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:0.5;">${_icon('magnify', 16)}</span>
         </div>
-        <select id="integ-sort" style="padding:8px 12px;border:1px solid var(--divider-color);border-radius:8px;font-size:12px;background:var(--secondary-background-color);color:var(--primary-text-color);">
-          <option value="name" ${sort === 'name' ? 'selected' : ''}>${t('integrations.sort_name')}</option>
-          <option value="type" ${sort === 'type' ? 'selected' : ''}>${t('integrations.sort_type')}</option>
-          <option value="entities" ${sort === 'entities' ? 'selected' : ''}>${t('integrations.sort_entities')}</option>
-          <option value="age" ${sort === 'age' ? 'selected' : ''}>${t('integrations.sort_age')}</option>
-        </select>
-        <button id="integ-csv-btn" title="${t('integrations.export_csv')}" style="padding:6px 10px;border:1px solid var(--divider-color);border-radius:8px;background:var(--secondary-background-color);color:var(--primary-text-color);cursor:pointer;display:flex;align-items:center;gap:4px;font-size:12px;">
-          ${_icon('download', 14)} CSV
-        </button>
-        <button id="integ-md-btn" title="${t('integrations.export_md')}" style="padding:6px 10px;border:1px solid var(--divider-color);border-radius:8px;background:var(--secondary-background-color);color:var(--primary-text-color);cursor:pointer;display:flex;align-items:center;gap:4px;font-size:12px;">
-          ${_icon('download', 14)} MD
-        </button>
+        <div style="flex:1 1 auto;min-width:0;max-width:100%;display:flex;gap:8px;">
+          <select id="integ-sort" style="flex:1 1 auto;min-width:0;padding:8px 12px;border:1px solid var(--divider-color);border-radius:8px;font-size:12px;background:var(--secondary-background-color);color:var(--primary-text-color);">
+            <option value="name" ${sort === 'name' ? 'selected' : ''}>${t('integrations.sort_name')}</option>
+            <option value="type" ${sort === 'type' ? 'selected' : ''}>${t('integrations.sort_type')}</option>
+            <option value="entities" ${sort === 'entities' ? 'selected' : ''}>${t('integrations.sort_entities')}</option>
+            <option value="age" ${sort === 'age' ? 'selected' : ''}>${t('integrations.sort_age')}</option>
+          </select>
+          <button id="integ-csv-btn" title="${t('integrations.export_csv')}" style="flex-shrink:0;padding:6px 10px;border:1px solid var(--divider-color);border-radius:8px;background:var(--secondary-background-color);color:var(--primary-text-color);cursor:pointer;display:flex;align-items:center;gap:4px;font-size:12px;">
+            ${_icon('download', 14)} CSV
+          </button>
+          <button id="integ-md-btn" title="${t('integrations.export_md')}" style="flex-shrink:0;padding:6px 10px;border:1px solid var(--divider-color);border-radius:8px;background:var(--secondary-background-color);color:var(--primary-text-color);cursor:pointer;display:flex;align-items:center;gap:4px;font-size:12px;">
+            ${_icon('download', 14)} MD
+          </button>
+        </div>
       </div>`;
 
     container.innerHTML = statsHtml + storeWarning + supervisorWarning + searchHtml +

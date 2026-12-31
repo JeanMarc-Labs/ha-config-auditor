@@ -201,6 +201,19 @@ def test_a_version_has_one_v():
     assert json.loads(done.stdout) == ["v1.8.3", "v1.9.0", "v2026.12.4", "v3", "a1b2c3d", "3f2a1b7", "vanilla"]
 
 
+def test_the_bar_fits_a_phone():
+    """On one line, it pushed the exports off the screen and left the search the width of its icon."""
+    source = PANEL.read_text(encoding="utf-8")
+    bar = source[source.index('id="integ-bar"'):source.index("container.innerHTML = statsHtml")]
+    style = dict(re.findall(r'id="(integ-[a-z-]+)"[^>]*?style="([^"]*)"', bar))
+    assert "flex-wrap:wrap" in style["integ-bar"]
+    # A width to start from: with `flex:1` alone, it shrinks to nothing instead of going to a new line.
+    assert re.search(r'<div style="flex:\d+ 1 \d{3}px;[^"]*">\s*<input id="integ-search"', bar)
+    # The names of the sorts are longer in some languages: the list shrinks, not the buttons.
+    assert "min-width:0" in style["integ-sort"]
+    assert all("flex-shrink:0" in style[button] for button in ("integ-csv-btn", "integ-md-btn"))
+
+
 @pytest.mark.asyncio
 async def test_what_comes_with_home_assistant_has_its_version(tmp_path):
     """In a real one: `hass.config.version`, which does not exist, was read as empty."""

@@ -30,6 +30,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 - **Downloading the diagnostics always failed** — H.A.C.A looked for the version of Home Assistant where it is not. For the same reason, the MCP tool `ha_get_system_health` gave it as *unknown*.
 - **H.A.C.A was among the devices without an area** — it is now declared to Home Assistant as a service. Its entities do not change.
 - **The search of the Integrations tab had no magnifier icon**.
+- **On a phone, the bar of the *Integrations* tab went off the screen** — the *MD* button was cut off, and the search field was too narrow to type in. The search now has a line of its own, with the sort and the exports under it.
 
 ---
 ## [1.9.0] — 2026-12-30 — One precise issue can be ignored, with a reason and an end date, one page shows everything H.A.C.A ignores, and the panel says where to start
