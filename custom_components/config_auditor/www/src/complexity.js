@@ -173,7 +173,7 @@
           <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${this.escapeHtml(row.alias)}">
             ${editUrl ? `<a href="${editUrl}" target="_blank" style="color:var(--primary-text-color);text-decoration:none;">${this.escapeHtml(row.alias)}</a>` : this.escapeHtml(row.alias)}
           </div>
-          <div style="font-size:11px;color:var(--secondary-text-color);">${this.escapeHtml(row.entity_id)}</div>
+          <div style="font-size:11px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${this.escapeHtml(row.entity_id)}">${this.escapeHtml(row.entity_id)}</div>
         </td>
         <td style="padding:8px 10px;text-align:center;min-width:80px;">
           <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
@@ -228,7 +228,7 @@
           <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${this.escapeHtml(row.alias)}">
             ${editUrl ? `<a href="${editUrl}" target="_blank" style="color:var(--primary-text-color);text-decoration:none;">${this.escapeHtml(row.alias)}</a>` : this.escapeHtml(row.alias)}
           </div>
-          <div style="font-size:11px;color:var(--secondary-text-color);">${this.escapeHtml(row.entity_id)}</div>
+          <div style="font-size:11px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${this.escapeHtml(row.entity_id)}">${this.escapeHtml(row.entity_id)}</div>
         </td>
         <td style="padding:8px 10px;text-align:center;min-width:120px;">
           <div style="display:flex;align-items:center;gap:8px;justify-content:center;">
@@ -264,7 +264,7 @@
 
       return `<tr style="border-bottom:1px solid var(--divider-color);">
         <td style="padding:8px 10px;max-width:240px;">
-          <div style="font-weight:600;" title="${this.escapeHtml(row.path)}">${this.escapeHtml(shortPath)}</div>
+          <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${this.escapeHtml(row.path)}">${this.escapeHtml(shortPath)}</div>
           <div style="font-size:11px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${this.escapeHtml(row.path)}</div>
         </td>
         <td style="padding:8px 10px;text-align:center;min-width:110px;">
@@ -275,7 +275,7 @@
             </div>
           </div>
         </td>
-        <td style="padding:8px 10px;font-size:12px;color:var(--secondary-text-color);">${autoList || '—'}</td>
+        <td style="padding:8px 10px;min-width:180px;font-size:12px;color:var(--secondary-text-color);">${autoList || '—'}</td>
       </tr>`;
     }).join('');
   }

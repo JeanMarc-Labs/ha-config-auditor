@@ -414,3 +414,41 @@ class TestButtons:
         assert not [(name, style) for name, style in styles
                     if re.search(r"(?<![-\w])background(-color)?\s*:", style)
                     and not re.search(r"(?<![-\w])color\s*:", style)]
+
+
+class TestNarrowScreens:
+    """On a phone, what is wider than the screen is cut: nothing scrolls the panel sideways."""
+
+    def test_every_table_slides_in_its_own_frame(self):
+        framed, loose = 0, []
+        for path in sorted(SRC.glob("*.js")):
+            source = path.read_text(encoding="utf-8")
+            for table in re.finditer(r"<table[ >]", source):
+                around = re.findall(r"<div\b[^>]*>", source[:table.start()])
+                if around and re.search(r'overflow-x:\s*auto|class="table-wrap"', around[-1]):
+                    framed += 1
+                elif not source[:table.start()].rsplit("\n", 1)[-1].lstrip().startswith("//"):
+                    loose.append((path.name, source.count("\n", 0, table.start()) + 1))
+        assert framed >= 12
+        assert not loose
+
+    def test_a_long_name_goes_to_the_next_line(self):
+        core = (SRC / "core.js").read_text(encoding="utf-8")
+        for rule in (".issue-item", ".modal-content-wrapper"):
+            bodies = re.findall(rf"(?m)^\s*{re.escape(rule)} \{{([^}}]*)\}}", core)
+            assert any("overflow-wrap: anywhere" in body for body in bodies), rule
+
+    def test_a_grid_column_never_asks_for_more_than_a_phone_has(self):
+        columns = [(path.name, int(width)) for path in sorted(SRC.glob("*.js"))
+                   for width in re.findall(r"minmax\(\s*(\d+)px", path.read_text(encoding="utf-8"))]
+        assert columns
+        assert not [column for column in columns if column[1] > 200]
+
+    def test_the_configuration_styles_have_one_copy(self):
+        """core.js had its own, older one: the pattern fields had no style in it."""
+        core = (SRC / "core.js").read_text(encoding="utf-8")
+        config = (SRC / "config_tab.js").read_text(encoding="utf-8")
+        assert core.count("${CONFIG_TAB_CSS}") == 1
+        assert not re.findall(r"(?m)^\s*\.cfg-[\w-]+[^{\n]*\{", core)
+        styles = config[config.index("CONFIG_TAB_CSS = `"):]
+        assert ".cfg-textarea {" in styles[:styles.index("`;")]

@@ -1,4 +1,4 @@
-// HACA-BUILD: b5559e1a  2026-12-31T10:41:55Z
+// HACA-BUILD: bd68f270  2026-12-31T10:57:21Z
 // ── config_tab.js ──────────────────────────────────────────
 // ── config_tab.js ─────────────────────────────────────────────────────────
 // Onglet Configuration du panel HACA
@@ -368,7 +368,7 @@ function renderConfigTab(options, lang, t, floors, esc) {
     '<div style="margin-top:12px;padding:10px 14px;background:var(--secondary-background-color);border-radius:8px;font-size:11px;color:var(--secondary-text-color);line-height:1.9;">' +
     t('config.filter_in_ha_logs') + ' <code>custom_components.config_auditor</code><br>' +
     t('config.persist_hint') + ' <code>configuration.yaml</code> :<br>' +
-    '<code style="display:block;margin-top:4px;padding:6px 8px;background:rgba(0,0,0,0.1);border-radius:4px;white-space:pre;">logger:\n  logs:\n    custom_components.config_auditor: debug</code>' +
+    '<code style="display:block;margin-top:4px;padding:6px 8px;background:rgba(0,0,0,0.1);border-radius:4px;white-space:pre;overflow-x:auto;">logger:\n  logs:\n    custom_components.config_auditor: debug</code>' +
     '</div>' +
     '</div>' +
 
@@ -461,6 +461,7 @@ function renderConfigTab(options, lang, t, floors, esc) {
 }
 
 // ─── CSS ──────────────────────────────────────────────────────────────────
+// Read by the <style> of core.js: there is no other copy.
 
 var CONFIG_TAB_CSS = `
   .cfg-root { max-width: 860px; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 20px; }
@@ -468,11 +469,11 @@ var CONFIG_TAB_CSS = `
   .cfg-header-title { font-size: 1.2em; font-weight: 700; color: var(--primary-text-color); }
   .cfg-header-sub { font-size: 0.85em; color: var(--secondary-text-color); margin-top: 2px; }
   .cfg-section { background: var(--card-background-color); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: hidden; }
-  .cfg-section-title { display: flex; align-items: center; gap: 8px; padding: 16px 20px 12px; font-weight: 700; font-size: 0.9em; color: var(--primary-color); text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--divider-color); }
+  .cfg-section-title { overflow-wrap: anywhere; display: flex; align-items: center; gap: 8px; padding: 16px 20px 12px; font-weight: 700; font-size: 0.9em; color: var(--primary-color); text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--divider-color); }
   .cfg-section-hint { font-size: 0.82em; color: var(--secondary-text-color); padding: 10px 20px; background: rgba(var(--rgb-primary-color,33,150,243),0.04); border-bottom: 1px solid var(--divider-color); line-height: 1.5; }
   .cfg-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 16px; border-bottom: 1px solid var(--divider-color); }
   .cfg-row:last-child { border-bottom: none; }
-  .cfg-row-label { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .cfg-row-label { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .cfg-row-label > span:first-child { font-size: 0.92em; color: var(--primary-text-color); }
   .cfg-row-hint { font-size: 0.78em; color: var(--secondary-text-color); }
   .cfg-input { width: 90px; padding: 8px 12px; border: 1.5px solid var(--divider-color); border-radius: 8px; background: var(--primary-background-color); color: var(--primary-text-color); font-size: 0.9em; text-align: center; flex-shrink: 0; transition: border-color 0.2s; }
@@ -490,11 +491,11 @@ var CONFIG_TAB_CSS = `
   .cfg-categories-root { padding: 0 0 8px; }
   .cfg-cat-section { border-bottom: 1px solid var(--divider-color); }
   .cfg-cat-section:last-child { border-bottom: none; }
-  .cfg-cat-section-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: rgba(var(--rgb-primary-color,33,150,243),0.04); cursor: pointer; }
+  .cfg-cat-section-header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 12px 20px; background: rgba(var(--rgb-primary-color,33,150,243),0.04); cursor: pointer; }
   .cfg-cat-header-left { display: flex; align-items: center; gap: 10px; }
   .cfg-cat-section-title { font-weight: 700; font-size: 0.88em; color: var(--primary-text-color); }
   .cfg-cat-count { font-size: 0.78em; color: var(--secondary-text-color); margin-left: 4px; }
-  .cfg-cat-header-actions { display: flex; gap: 6px; }
+  .cfg-cat-header-actions { display: flex; flex-wrap: wrap; gap: 6px; }
   .cfg-cat-all-btn { font-size: 0.75em; padding: 3px 8px; border: 1px solid var(--divider-color); border-radius: 4px; background: var(--card-background-color); color: var(--secondary-text-color); cursor: pointer; }
   .cfg-cat-all-btn:hover { background: var(--primary-background-color); color: var(--primary-text-color); }
   .cfg-type-list { display: flex; flex-direction: column; }
@@ -506,13 +507,13 @@ var CONFIG_TAB_CSS = `
   .cfg-badge { font-size: 0.72em; padding: 1px 6px; border-radius: 3px; margin-left: 6px; font-weight: 600; vertical-align: middle; }
   .cfg-badge-fix { background: rgba(34,197,94,0.15); color: #15803d; border: 1px solid rgba(34,197,94,0.4); }
   /* ── Actions ── */
-  .cfg-actions { display: flex; gap: 12px; justify-content: flex-end; padding: 8px 0; flex-wrap: wrap; }
-  .cfg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border-radius: 8px; font-size: 0.9em; font-weight: 600; cursor: pointer; border: none; transition: background 0.2s, transform 0.1s; white-space: nowrap; height: 40px; box-sizing: border-box; }
+  .cfg-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; padding: 8px 0; }
+  .cfg-btn { max-width: 100%; white-space: normal; display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px; font-size: 0.9em; font-weight: 600; cursor: pointer; border: none; transition: background 0.2s, transform 0.1s; }
   .cfg-btn:active { transform: scale(0.97); }
   .cfg-btn-primary { background: var(--primary-color); color: white; border-color: transparent; }
   .cfg-btn-primary:hover { background: var(--primary-color); color: white; filter: brightness(1.1); border-color: transparent; }
   .cfg-btn-secondary { background: var(--card-background-color); color: var(--primary-text-color); border: 1.5px solid var(--divider-color); }
-  .cfg-btn-secondary:hover { background: var(--primary-color); color: white; border-color: var(--primary-color); }
+  .cfg-btn-secondary:hover { background: color-mix(in srgb, var(--error-color, #ef5350) 15%, transparent); color: var(--error-color, #ef5350); border-color: var(--error-color, #ef5350); }
   .cfg-save-status { padding: 12px 20px; border-radius: 8px; font-size: 0.88em; font-weight: 500; text-align: center; animation: fadeIn 0.2s ease-out; }
   .cfg-save-status.success { background: rgba(34,197,94,0.15); color: #15803d; border: 1px solid rgba(34,197,94,0.3); }
   .cfg-save-status.error { background: rgba(239,68,68,0.12); color: #dc2626; border: 1px solid rgba(239,68,68,0.3); }
@@ -1251,6 +1252,9 @@ function _updateTypeCounts(el) {
             color: inherit;
             pointer-events: none;
           }
+          /* The windows hold entity_ids, each one long word. */
+          .modal-content-wrapper { overflow-wrap: anywhere; }
+          .haca-modal button, #haca-purge-modal button { overflow-wrap: normal; }
           .haca-modal button {
             cursor: pointer;
             transition: filter 0.15s ease, transform 0.1s ease;
@@ -1927,7 +1931,9 @@ function _updateTypeCounts(el) {
           border-left: 6px solid var(--primary-color);
           border-radius: 12px;
           transition: all 0.2s ease;
+          overflow-wrap: anywhere; /* an entity_id is one long word */
         }
+        .issue-item button { overflow-wrap: normal; }
         .issue-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
         .issue-item.high   { border-left-color: var(--error-color, #ef5350); background: rgba(239,83,80,0.02); }
         .issue-item.medium { border-left-color: var(--warning-color, #ffa726); background: rgba(255,167,38,0.02); }
@@ -2050,7 +2056,7 @@ function _updateTypeCounts(el) {
         .xray-tag.missing { color: var(--primary-text-color); border-color: var(--error-color, #ef5350); }
         .xray-line .xray-marks { margin-left: auto; }
         .xray-sheet .issue-item { padding: 12px; margin: 10px 0; }
-        .xray-sheet .issue-main { flex-direction: column; gap: 10px; }
+        .xray-sheet .issue-main { flex-direction: column; align-items: stretch; gap: 10px; }
         .xray-sheet .issue-btns { max-width: 100%; justify-content: flex-start; }
         .xray-sheet .issue-btns button { padding: 7px 12px; font-size: 12px; }
         .xray-sheet .ignored-row { flex-direction: column; align-items: stretch; }
@@ -2198,10 +2204,10 @@ function _updateTypeCounts(el) {
           .actions button { flex: 1; justify-content: center; }
 
           /* Stats: 2-col grid */
-          .stats { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+          .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
           .stat-card { padding: 12px; gap: 4px; }
           .stat-value { font-size: 28px; }
-          .stat-label { font-size: 10px; }
+          .stat-label { min-width: 0; overflow-wrap: anywhere; font-size: 10px; }
           .stat-desc { display: none; }
 
           /* Top-level tabs: keep labels visible at < 600px via icon-only already */
@@ -2214,7 +2220,8 @@ function _updateTypeCounts(el) {
           .issue-list { padding: 6px 10px 16px; }
           .issue-item { padding: 12px; margin: 10px 0; }
           .object-issues { padding: 0 8px; }
-          .issue-main { flex-direction: column; gap: 10px; }
+          .issue-main { flex-direction: column; align-items: stretch; gap: 10px; }
+          .issue-entity { white-space: normal; }
           .issue-btns { width: 100%; max-width: 100%; }
           .issue-btns button { flex: 1; justify-content: center; }
           .ignored-row { flex-direction: column; align-items: stretch; }
@@ -2240,6 +2247,9 @@ function _updateTypeCounts(el) {
           .filter-bar { padding: 8px 12px; gap: 8px; }
           .export-csv-btn { margin-left: 0; width: 100%; justify-content: center; }
 
+          /* So that the Diff button of each line is on the screen */
+          .history-scroll th, .history-scroll td { padding-left: 4px !important; padding-right: 4px !important; }
+
           /* Tables → card view */
           .table-wrap { display: none; }
           .mobile-cards { display: block; }
@@ -2255,60 +2265,8 @@ function _updateTypeCounts(el) {
             border-radius: 16px 16px 0 0 !important;
           }
         }
-        /* ── Config tab (injected from config_tab.js) ─── */
-  .cfg-root { max-width: 860px; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 20px; }
-  .cfg-header { display: flex; align-items: center; gap: 16px; padding: 20px 24px; background: var(--card-background-color); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-  .cfg-header-title { font-size: 1.2em; font-weight: 700; color: var(--primary-text-color); }
-  .cfg-header-sub { font-size: 0.85em; color: var(--secondary-text-color); margin-top: 2px; }
-  .cfg-section { background: var(--card-background-color); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: hidden; }
-  .cfg-section-title { display: flex; align-items: center; gap: 8px; padding: 16px 20px 12px; font-weight: 700; font-size: 0.9em; color: var(--primary-color); text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--divider-color); }
-  .cfg-section-hint { font-size: 0.82em; color: var(--secondary-text-color); padding: 10px 20px; background: rgba(var(--rgb-primary-color,33,150,243),0.04); border-bottom: 1px solid var(--divider-color); line-height: 1.5; }
-  .cfg-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 16px; border-bottom: 1px solid var(--divider-color); }
-  .cfg-row:last-child { border-bottom: none; }
-  .cfg-row-label { display: flex; flex-direction: column; gap: 3px; flex: 1; }
-  .cfg-row-label > span:first-child { font-size: 0.92em; color: var(--primary-text-color); }
-  .cfg-row-hint { font-size: 0.78em; color: var(--secondary-text-color); }
-  .cfg-input { width: 90px; padding: 8px 12px; border: 1.5px solid var(--divider-color); border-radius: 8px; background: var(--primary-background-color); color: var(--primary-text-color); font-size: 0.9em; text-align: center; flex-shrink: 0; transition: border-color 0.2s; }
-  .cfg-input:focus { outline: none; border-color: var(--primary-color); }
-  .cfg-toggle { position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0; cursor: pointer; }
-  .cfg-toggle-sm { width: 40px; height: 22px; }
-  .cfg-toggle input { opacity: 0; width: 0; height: 0; }
-  .cfg-toggle-slider { position: absolute; inset: 0; background: var(--disabled-text-color,#bbb); border-radius: 26px; transition: 0.25s; }
-  .cfg-toggle-slider::before { content: ''; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.25s; box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
-  .cfg-toggle-sm .cfg-toggle-slider::before { height: 16px; width: 16px; left: 3px; bottom: 3px; }
-  .cfg-toggle input:checked + .cfg-toggle-slider { background: var(--primary-color); }
-  .cfg-toggle input:checked + .cfg-toggle-slider::before { transform: translateX(22px); }
-  .cfg-toggle-sm input:checked + .cfg-toggle-slider::before { transform: translateX(18px); }
-  /* ── Issue type list ── */
-  .cfg-categories-root { padding: 0 0 8px; }
-  .cfg-cat-section { border-bottom: 1px solid var(--divider-color); }
-  .cfg-cat-section:last-child { border-bottom: none; }
-  .cfg-cat-section-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: rgba(var(--rgb-primary-color,33,150,243),0.04); cursor: pointer; }
-  .cfg-cat-header-left { display: flex; align-items: center; gap: 10px; }
-  .cfg-cat-section-title { font-weight: 700; font-size: 0.88em; color: var(--primary-text-color); }
-  .cfg-cat-count { font-size: 0.78em; color: var(--secondary-text-color); margin-left: 4px; }
-  .cfg-cat-header-actions { display: flex; gap: 6px; }
-  .cfg-cat-all-btn { font-size: 0.75em; padding: 3px 8px; border: 1px solid var(--divider-color); border-radius: 4px; background: var(--card-background-color); color: var(--secondary-text-color); cursor: pointer; }
-  .cfg-cat-all-btn:hover { background: var(--primary-background-color); color: var(--primary-text-color); }
-  .cfg-type-list { display: flex; flex-direction: column; }
-  .cfg-type-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 20px 9px 32px; gap: 12px; border-bottom: 1px solid var(--divider-color); transition: background 0.15s; cursor: default; }
-  .cfg-type-row:last-child { border-bottom: none; }
-  .cfg-type-row.disabled { opacity: 0.45; background: rgba(0,0,0,0.015); }
-  .cfg-type-row:hover { background: rgba(var(--rgb-primary-color,33,150,243),0.03); }
-  .cfg-type-label { font-size: 0.85em; color: var(--primary-text-color); flex: 1; }
-  .cfg-badge { font-size: 0.72em; padding: 1px 6px; border-radius: 3px; margin-left: 6px; font-weight: 600; vertical-align: middle; }
-  .cfg-badge-fix { background: rgba(34,197,94,0.15); color: #15803d; border: 1px solid rgba(34,197,94,0.4); }
-  /* ── Actions ── */
-  .cfg-actions { display: flex; gap: 12px; justify-content: flex-end; padding: 8px 0; }
-  .cfg-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px; font-size: 0.9em; font-weight: 600; cursor: pointer; border: none; transition: background 0.2s, transform 0.1s; }
-  .cfg-btn:active { transform: scale(0.97); }
-  .cfg-btn-primary { background: var(--primary-color); color: white; border-color: transparent; }
-  .cfg-btn-primary:hover { background: var(--primary-color); color: white; filter: brightness(1.1); border-color: transparent; }
-  .cfg-btn-secondary { background: var(--card-background-color); color: var(--primary-text-color); border: 1.5px solid var(--divider-color); }
-  .cfg-btn-secondary:hover { background: color-mix(in srgb, var(--error-color, #ef5350) 15%, transparent); color: var(--error-color, #ef5350); border-color: var(--error-color, #ef5350); }
-  .cfg-save-status { padding: 12px 20px; border-radius: 8px; font-size: 0.88em; font-weight: 500; text-align: center; animation: fadeIn 0.2s ease-out; }
-  .cfg-save-status.success { background: rgba(34,197,94,0.15); color: #15803d; border: 1px solid rgba(34,197,94,0.3); }
-  .cfg-save-status.error { background: rgba(239,68,68,0.12); color: #dc2626; border: 1px solid rgba(239,68,68,0.3); }
+        /* ── Config tab: its styles are in config_tab.js ─── */
+${CONFIG_TAB_CSS}
 
         /* ════════════════════════════════════════════════════════════════════
            DARK MODE OVERRIDES
@@ -3053,7 +3011,7 @@ function _updateTypeCounts(el) {
             </div>
             <div id="history-summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;padding:0 20px 20px;"></div>
             <div style="padding:0 20px 20px;">
-              <div id="history-delete-bar" style="display:none;padding:8px 0 12px;display:flex;align-items:center;gap:10px;">
+              <div id="history-delete-bar" style="display:none;padding:8px 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
                 <span id="history-selected-count" style="font-size:13px;color:var(--secondary-text-color);"></span>
                 <button id="history-delete-selected" style="background:var(--error-color,#ef5350);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;">
                   ${_icon("delete-outline", 15)} ${this.t('misc.delete_selection')}
@@ -3062,6 +3020,7 @@ function _updateTypeCounts(el) {
                   Tout supprimer
                 </button>
               </div>
+              <div class="history-scroll" style="overflow-x:auto;">
               <table style="width:100%;border-collapse:collapse;font-size:13px;" id="history-table">
                 <thead>
                   <tr style="border-bottom:2px solid var(--divider-color);">
@@ -3078,6 +3037,7 @@ function _updateTypeCounts(el) {
                   <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--secondary-text-color);">${this.t('misc.loading')}</td></tr>
                 </tbody>
               </table>
+              </div>
             </div>
           </div><!-- /tab-history -->
 
@@ -3264,9 +3224,9 @@ function _updateTypeCounts(el) {
 
           <!-- Predict detail modal -->
           <div id="predict-detail-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;">
-            <div style="background:var(--card-background-color);border-radius:14px;padding:20px;width:90%;max-width:480px;position:relative;">
-              <button id="predict-modal-close" style="position:absolute;top:10px;right:12px;background:none;border:none;cursor:pointer;font-size:20px;color:var(--secondary-text-color);">&#x2715;</button>
-              <h3 id="predict-modal-title" style="margin:0 0 12px;font-size:16px;font-weight:700;"></h3>
+            <div style="background:var(--card-background-color);border-radius:14px;padding:20px;width:90%;max-width:480px;position:relative;box-sizing:border-box;">
+              <button id="predict-modal-close" style="position:absolute;top:10px;right:12px;padding:4px 8px;background:none;border:none;cursor:pointer;font-size:20px;color:var(--secondary-text-color);">&#x2715;</button>
+              <h3 id="predict-modal-title" style="margin:0 0 12px;padding-right:36px;overflow-wrap:anywhere;font-size:16px;font-weight:700;"></h3>
               <div id="predict-modal-chart"></div>
               <div id="predict-modal-stats"></div>
             </div>
@@ -3358,9 +3318,9 @@ function _updateTypeCounts(el) {
 
           <!-- ── History diff modal ─────────────────────────────────── -->
           <div id="history-diff-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:1000;align-items:center;justify-content:center;">
-            <div style="background:var(--card-background-color);border-radius:14px;padding:20px;width:95%;max-width:680px;max-height:85vh;overflow-y:auto;position:relative;">
-              <button id="history-diff-close" style="position:absolute;top:10px;right:12px;background:none;border:none;cursor:pointer;font-size:20px;color:var(--secondary-text-color);">&#x2715;</button>
-              <h3 style="margin:0 0 16px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;">
+            <div style="background:var(--card-background-color);border-radius:14px;padding:20px;width:95%;max-width:680px;max-height:85vh;overflow-y:auto;position:relative;box-sizing:border-box;">
+              <button id="history-diff-close" style="position:absolute;top:10px;right:12px;padding:4px 8px;background:none;border:none;cursor:pointer;font-size:20px;color:var(--secondary-text-color);">&#x2715;</button>
+              <h3 style="margin:0 0 16px;padding-right:36px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;">
                 ${_icon("source-branch-check", 18)} ${this.t('history.diff_title')}
               </h3>
               <div id="diff-modal-body"></div>
@@ -3392,7 +3352,7 @@ function _updateTypeCounts(el) {
         return '<button class="chat-example-chip" data-example="' + safe + '"'
           + ' style="font-size:11px;padding:4px 10px;border-radius:16px;border:1px solid var(--divider-color);'
           + 'background:var(--card-background-color);color:var(--primary-text-color);cursor:pointer;'
-          + 'white-space:nowrap;transition:all 0.15s;display:inline-flex;align-items:center;gap:4px;"'
+          + 'white-space:normal;text-align:left;overflow-wrap:anywhere;transition:all 0.15s;display:inline-flex;align-items:center;gap:4px;"'
           + ' onmouseover="this.style.background=\'var(--primary-color)\';this.style.color=\'white\';this.style.borderColor=\'var(--primary-color)\';"'
           + ' onmouseout="this.style.background=\'var(--card-background-color)\';this.style.color=\'var(--primary-text-color)\';this.style.borderColor=\'var(--divider-color)\';">'
           + safe
@@ -4877,6 +4837,7 @@ function _updateTypeCounts(el) {
           ${label}${sortArrow(key)}</button>`;
 
       listEl.innerHTML = `
+      <div style="overflow-x:auto;">
       <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:13px;">
         <thead>
           <tr style="border-bottom:2px solid var(--divider-color);text-align:left;">
@@ -4896,7 +4857,7 @@ function _updateTypeCounts(el) {
               <td style="padding:8px 12px;">
                 <input type="checkbox" class="recorder-orphan-cb" data-entity="${this.escapeHtml(o.entity_id)}"${this._orphanSel.has(o.entity_id) ? ' checked' : ''}>
               </td>
-              <td style="padding:8px 12px;font-family:monospace;color:var(--primary-text-color);">
+              <td style="padding:8px 12px;min-width:150px;overflow-wrap:anywhere;font-family:monospace;color:var(--primary-text-color);">
                 ${this.escapeHtml(o.entity_id)}
                 ${o.has_stats ? '<span style="font-size:10px;background:var(--info-color,#26c6da);color:#fff;padding:1px 5px;border-radius:8px;margin-left:4px;">stats</span>' : ''}
               </td>
@@ -4914,6 +4875,7 @@ function _updateTypeCounts(el) {
             </tr>`).join('')}
         </tbody>
       </table>
+      </div>
       <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
         <span style="font-size:12px;color:var(--secondary-text-color);">
           ${this.t('recorder.estimated_total', {mb, count})}
@@ -5029,7 +4991,7 @@ function _updateTypeCounts(el) {
       const box = document.createElement('div');
       box.style.cssText = [
         'background:var(--card-background-color)', 'border-radius:12px', 'padding:28px',
-        'max-width:480px', 'width:90%', 'box-shadow:0 8px 40px rgba(0,0,0,0.3)',
+        'max-width:480px', 'width:90%', 'box-sizing:border-box', 'overflow-wrap:anywhere', 'box-shadow:0 8px 40px rgba(0,0,0,0.3)',
         'color:var(--primary-text-color)',
       ].join(';');
       box.innerHTML = `
@@ -5040,7 +5002,7 @@ function _updateTypeCounts(el) {
         ${this.t('recorder.purge_confirm_body').replace('{count}', entityIds.length)}
       </p>
       <ul style="margin:0 0 20px;padding-left:16px;">${preview}${more}</ul>
-      <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;">
         <button id="haca-purge-cancel"
           style="padding:8px 18px;border-radius:6px;border:1px solid var(--divider-color);background:var(--secondary-background-color);color:var(--primary-text-color);cursor:pointer;font-size:14px;">
           ${this.t('actions.cancel')}
@@ -5811,9 +5773,8 @@ function _updateTypeCounts(el) {
     this._updateHistoryDeleteBar();
 
     // Barre de pagination
-    // tbody.parentElement = <table> (pas de .table-wrap ici)
-    // La barre est insérée APRÈS <table> comme sibling → supprimer dans le parent
-    const tableEl = tbody.closest('table') || tbody.parentElement;
+    // La barre est insérée APRÈS le cadre qui fait défiler <table> → supprimer dans le parent
+    const tableEl = tbody.closest('.history-scroll') || tbody.parentElement;
     const tableParent = tableEl?.parentElement;
     if (tableParent) {
       // Supprimer toutes les barres existantes dans le parent (évite l'accumulation)
@@ -6251,7 +6212,7 @@ function _updateTypeCounts(el) {
           <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${this.escapeHtml(row.alias)}">
             ${editUrl ? `<a href="${editUrl}" target="_blank" style="color:var(--primary-text-color);text-decoration:none;">${this.escapeHtml(row.alias)}</a>` : this.escapeHtml(row.alias)}
           </div>
-          <div style="font-size:11px;color:var(--secondary-text-color);">${this.escapeHtml(row.entity_id)}</div>
+          <div style="font-size:11px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${this.escapeHtml(row.entity_id)}">${this.escapeHtml(row.entity_id)}</div>
         </td>
         <td style="padding:8px 10px;text-align:center;min-width:80px;">
           <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
@@ -6306,7 +6267,7 @@ function _updateTypeCounts(el) {
           <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${this.escapeHtml(row.alias)}">
             ${editUrl ? `<a href="${editUrl}" target="_blank" style="color:var(--primary-text-color);text-decoration:none;">${this.escapeHtml(row.alias)}</a>` : this.escapeHtml(row.alias)}
           </div>
-          <div style="font-size:11px;color:var(--secondary-text-color);">${this.escapeHtml(row.entity_id)}</div>
+          <div style="font-size:11px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${this.escapeHtml(row.entity_id)}">${this.escapeHtml(row.entity_id)}</div>
         </td>
         <td style="padding:8px 10px;text-align:center;min-width:120px;">
           <div style="display:flex;align-items:center;gap:8px;justify-content:center;">
@@ -6342,7 +6303,7 @@ function _updateTypeCounts(el) {
 
       return `<tr style="border-bottom:1px solid var(--divider-color);">
         <td style="padding:8px 10px;max-width:240px;">
-          <div style="font-weight:600;" title="${this.escapeHtml(row.path)}">${this.escapeHtml(shortPath)}</div>
+          <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${this.escapeHtml(row.path)}">${this.escapeHtml(shortPath)}</div>
           <div style="font-size:11px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${this.escapeHtml(row.path)}</div>
         </td>
         <td style="padding:8px 10px;text-align:center;min-width:110px;">
@@ -6353,7 +6314,7 @@ function _updateTypeCounts(el) {
             </div>
           </div>
         </td>
-        <td style="padding:8px 10px;font-size:12px;color:var(--secondary-text-color);">${autoList || '—'}</td>
+        <td style="padding:8px 10px;min-width:180px;font-size:12px;color:var(--secondary-text-color);">${autoList || '—'}</td>
       </tr>`;
     }).join('');
   }
@@ -6448,7 +6409,7 @@ function _updateTypeCounts(el) {
 
     // ── Tab panels ─────────────────────────────────────────────────────
     const panelAnalysis = `
-      <div id="optim-tab-analysis" class="optim-panel active" style="padding:20px;overflow-y:auto;flex:1;">
+      <div id="optim-tab-analysis" class="optim-panel active" style="flex-direction:column;padding:20px;overflow-y:auto;flex:1;">
         ${patterns.length ? `
         <div style="margin-bottom:16px;">
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;
@@ -6457,9 +6418,7 @@ function _updateTypeCounts(el) {
         </div>` : ''}
         <div style="background:var(--secondary-background-color);padding:18px;border-radius:12px;
              line-height:1.8;font-size:14px;white-space:pre-wrap;
-             border-left:4px solid var(--primary-color);">
-          ${this.escapeHtml(data.analysis || this.t('misc.no_explanation'))}
-        </div>
+             border-left:4px solid var(--primary-color);">${this.escapeHtml(data.analysis || this.t('misc.no_explanation'))}</div>
         ${issues.length ? `
         <div style="margin-top:16px;">
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;
@@ -6480,7 +6439,7 @@ function _updateTypeCounts(el) {
           ${this.t('optimizer.preview_warning')}
           ${isMulti ? this.t('optimizer.multi_yaml') : ''}
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1;overflow:hidden;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:0;flex:1;overflow:auto;">
           <div style="overflow:auto;border-right:1px solid var(--divider-color);">
             <div style="padding:8px 12px;font-size:11px;font-weight:700;text-transform:uppercase;
                  color:#ef5350;background:rgba(239,83,80,0.05);border-bottom:1px solid var(--divider-color);">
@@ -6522,7 +6481,7 @@ function _updateTypeCounts(el) {
     // Blueprint panel
     const bp = data.blueprint_match || {};
     const panelBP = hasBlueprint ? `
-      <div id="optim-tab-blueprint" class="optim-panel" style="display:none;padding:20px;overflow-y:auto;flex:1;">
+      <div id="optim-tab-blueprint" class="optim-panel" style="display:none;flex-direction:column;padding:20px;overflow-y:auto;flex:1;">
         <div style="background:rgba(232,168,56,0.1);border:1px solid #e8a838;border-radius:12px;padding:16px;margin-bottom:16px;">
           <div style="font-size:13px;font-weight:700;color:#e65100;margin-bottom:8px;">
             ${this.t('optimizer.blueprint_match')}
@@ -6554,7 +6513,7 @@ function _updateTypeCounts(el) {
       <div style="display:flex;flex-direction:column;height:100%;max-height:92vh;">
 
         <!-- Header -->
-        <div style="padding:16px 20px;border-bottom:1px solid var(--divider-color);
+        <div style="padding:16px 60px 16px 20px;border-bottom:1px solid var(--divider-color);
              flex-shrink:0;background:var(--secondary-background-color);">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
             <div style="display:flex;align-items:center;gap:10px;">
@@ -6567,8 +6526,6 @@ function _updateTypeCounts(el) {
             <div style="display:flex;align-items:center;gap:8px;">
               ${score ? `<span style="font-size:20px;font-weight:800;color:${scoreColor};">${score}</span>
               <span style="font-size:11px;padding:2px 8px;border-radius:6px;background:var(--card-background-color);font-weight:600;">${levelLabel}</span>` : ''}
-              <button onclick="this.closest('.haca-modal').remove()"
-                style="background:none;border:none;cursor:pointer;color:var(--secondary-text-color);font-size:20px;padding:4px;">✕</button>
             </div>
           </div>
         </div>
@@ -6815,7 +6772,7 @@ function _updateTypeCounts(el) {
 
       card._updateContent(`
         <div style="padding: 24px;">
-            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--divider-color); padding-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--divider-color); padding: 0 32px 16px 0;">
                 ${_icon("robot", 48)}
                 <div>
                     <h2 style="margin: 0;">${this.t('modals.ai_analysis')}</h2>
@@ -6876,7 +6833,7 @@ function _updateTypeCounts(el) {
         <div style="display:flex;flex-direction:column;height:100%;max-height:90vh;">
 
           <!-- Header -->
-          <div style="padding:20px 60px 20px 24px;border-bottom:1px solid var(--divider-color);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;">
+          <div style="padding:20px 60px 20px 24px;border-bottom:1px solid var(--divider-color);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;">
             <div style="display:flex;align-items:center;gap:12px;">
               ${_icon("robot", 36)}
               <div>
@@ -6906,9 +6863,7 @@ function _updateTypeCounts(el) {
               <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--secondary-text-color);margin-bottom:8px;">
                 ${_icon("lightbulb-outline", 14)} ${this.t('ai_explain.analysis_title')}
               </div>
-              <div style="background:var(--secondary-background-color);padding:16px;border-radius:12px;line-height:1.7;font-size:14px;white-space:pre-wrap;border-left:4px solid var(--primary-color);">
-                ${this.escapeHtml(explanation)}
-              </div>
+              <div style="background:var(--secondary-background-color);padding:16px;border-radius:12px;line-height:1.7;font-size:14px;white-space:pre-wrap;border-left:4px solid var(--primary-color);">${this.escapeHtml(explanation)}</div>
             </div>
 
             ${hasProposal ? `
@@ -9044,7 +8999,7 @@ function _updateTypeCounts(el) {
 
       const card = this.createModal(`
         <div style="padding: 24px;">
-            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--divider-color); padding-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--divider-color); padding: 0 32px 16px 0;">
                 ${_icon("alert-circle", 48)}
                 <div>
                     <h2 style="margin: 0;">${this.t('modals.broken_device_ref')}</h2>
@@ -9070,7 +9025,7 @@ function _updateTypeCounts(el) {
                 </ol>
             </div>
             
-            <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+            <div style="margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px;">
                 <button class="close-btn" style="background: var(--secondary-background-color); color: var(--primary-text-color); border: 1px solid var(--divider-color);">${this.t('actions.close')}</button>
                 ${editUrl ? `<a href="${this.escapeHtml(editUrl)}" target="_blank" style="text-decoration: none;"><button class="edit-btn" style="background: var(--primary-color); color: white;">${_icon("pencil")} ${this.t('modals.open_editor')}</button></a>` : ''}
             </div>
@@ -9156,7 +9111,7 @@ function _updateTypeCounts(el) {
           // item, instead of an empty diff (a ZHA button event, an unknown type…)
           modal._updateContent(`
             <div style="padding:24px;">
-              <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;border-bottom:1px solid var(--divider-color);padding-bottom:16px;">
+              <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;border-bottom:1px solid var(--divider-color);padding:0 32px 16px 0;">
                 ${_icon("alert-circle-outline", 36)}
                 <div>
                   <h2 style="margin:0;">${this.t('modals.cannot_auto_fix')}</h2>
@@ -9167,7 +9122,7 @@ function _updateTypeCounts(el) {
                 ${this.t('fix.not_convertible')}
                 ${this._skippedList(response.skipped)}
               </div>
-              <div style="display:flex;justify-content:flex-end;gap:12px;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;">
                 <button style="background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px 18px;cursor:pointer;"
                   onclick="this.closest('.haca-modal').remove()">${this.t('actions.close')}</button>
                 ${this.getHAEditUrl(issue.entity_id) ? `<a href="${this.escapeHtml(this.getHAEditUrl(issue.entity_id))}" target="_blank" style="text-decoration:none;">
@@ -9224,7 +9179,7 @@ function _updateTypeCounts(el) {
               <button class="suggestion-btn" data-value="${this.escapeHtml(s)}"
                 style="background:var(--secondary-background-color);color:var(--primary-text-color);
                        border:1px solid var(--primary-color);border-radius:8px;padding:6px 14px;
-                       font-size:13px;cursor:pointer;">
+                       font-size:13px;cursor:pointer;max-width:100%;overflow-wrap:anywhere;">
                 ${_icon("swap-horizontal", 14)} ${this.escapeHtml(s)}
               </button>`).join('')}
           </div>
@@ -9243,7 +9198,7 @@ function _updateTypeCounts(el) {
 
     card._updateContent(`
       <div style="padding:24px;max-height:80vh;overflow-y:auto;">
-        <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;border-bottom:1px solid var(--divider-color);padding-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;border-bottom:1px solid var(--divider-color);padding:0 32px 16px 0;">
           ${_icon("ghost-outline", 42)}
           <div>
             <h2 style="margin:0;">${this.t('zombie.entity_not_found')}</h2>
@@ -9388,7 +9343,7 @@ function _updateTypeCounts(el) {
 
       card._updateContent(`
             <div style="padding: 24px;">
-                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--divider-color); padding-bottom: 16px;">
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--divider-color); padding: 0 32px 16px 0;">
                     ${_icon("robot-confused-outline", 40)}
                     <div>
                         <h2 style="margin: 0;">${this.t('modals.suggest_description')}</h2>
@@ -9400,7 +9355,7 @@ function _updateTypeCounts(el) {
                 <textarea id="desc-input" style="width: 100%; height: 100px; padding: 12px; border-radius: 8px; border: 1px solid var(--divider-color); background: var(--secondary-background-color); color: var(--primary-text-color); font-family: inherit; font-size: 14px; box-sizing: border-box; resize: none; margin-bottom: 4px;">${this.escapeHtml(response.suggestion)}</textarea>
                 <div style="font-size: 12px; color: var(--secondary-text-color); margin-bottom: 20px;">${this.t('modals.edit_text')}</div>
                 
-                <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+                <div style="margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px;">
                     <button class="close-btn" style="background: var(--secondary-background-color); color: var(--primary-text-color); border: 1px solid var(--divider-color);">${this.t('actions.cancel')}</button>
                     <button class="apply-btn" style="background: var(--primary-color); color: white;">${this.t('actions.apply')}</button>
                 </div>
@@ -9480,17 +9435,17 @@ function _updateTypeCounts(el) {
         </div>
         <div style="padding: 24px; flex: 1; overflow-y: auto; min-height: 0;">
             <div style="margin-bottom: 24px; background: rgba(var(--rgb-primary-color), 0.05); padding: 16px; border-radius: 12px; border-left: 4px solid var(--primary-color);">
-                <div style="margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                <div style="margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;">
                     ${_icon("robot", 18)}
                     <strong>${this.t('modals.automation')}:</strong> <span style="font-weight: 500;">${this.escapeHtml(result.alias)}</span> (${this.escapeHtml(result.automation_id)})
                 </div>
-                <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;">
                     ${_icon("alert-circle-outline", 18)}
                     <strong>${this.t('modals.problem')}:</strong> ${this.escapeHtml(issue.message)}
                 </div>
             </div>
             
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; margin-bottom: 24px;">
                 <div>
                     <h3 style="margin-top:0; color: var(--error-color); font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px;">
                         ${_icon("minus-box-outline")} ${this.t('modals.before')}
@@ -9943,9 +9898,7 @@ function _updateTypeCounts(el) {
             <div style="padding: 16px 60px 16px 16px; border-bottom: 1px solid var(--divider-color); display: flex; justify-content: space-between; align-items: center;">
                 <h2 style="margin:0">${esc(name)}</h2>
             </div>
-            <div style="padding: 16px; flex: 1; max-height: 60vh; overflow-y: auto; background: var(--secondary-background-color); font-family: monospace; white-space: pre-wrap; font-size: 13px;">
-                ${esc(data.type === 'json' ? JSON.stringify(data.content, null, 2) : data.content)}
-            </div>
+            <div style="padding: 16px; flex: 1; max-height: 60vh; overflow-y: auto; background: var(--secondary-background-color); font-family: monospace; white-space: pre-wrap; font-size: 13px;">${esc(data.type === 'json' ? JSON.stringify(data.content, null, 2) : data.content)}</div>
         `);
       } else {
         card._updateContent(`<div style="padding:20px;color:red">${this.t('notifications.error')}: ${esc(data.error)}</div>`);
@@ -10252,7 +10205,7 @@ function _updateTypeCounts(el) {
                 <div class="issue-header-row">
                     ${_icon((isSecurity ? 'shield-alert' : cardIcon.replace('mdi:', '')), 17)}
                     <div class="issue-title">${this.escapeHtml(i.alias || i.entity_id || '')}</div>
-                    ${isNonStandardSource ? `<span title="${this.escapeHtml(sourceFile)}" style="margin-left:6px;font-size:10px;background:var(--info-color,#2196f3);color:white;border-radius:4px;padding:1px 6px;opacity:0.85;">${_icon('file-document-outline',10)} ${sourceFile.startsWith('packages/') ? 'pkg' : sourceFile.startsWith('.storage') ? 'UI' : 'incl'}</span>` : ''}
+                    ${isNonStandardSource ? `<span title="${this.escapeHtml(sourceFile)}" style="flex-shrink:0;margin-left:6px;font-size:10px;background:var(--info-color,#2196f3);color:white;border-radius:4px;padding:1px 6px;opacity:0.85;">${_icon('file-document-outline',10)} ${sourceFile.startsWith('packages/') ? 'pkg' : sourceFile.startsWith('.storage') ? 'UI' : 'incl'}</span>` : ''}
                 </div>
                 <div class="issue-entity">${this.escapeHtml(i.entity_id || '')}</div>
                 <div style="margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -10644,7 +10597,7 @@ function _updateTypeCounts(el) {
             <textarea name="reason" rows="2" maxlength="500" style="${field}resize:vertical;">${this.escapeHtml(issue.ignore_reason || '')}</textarea>
           </label>
         </div>
-        <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;">
           <button type="button" data-part="cancel" style="${button}background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);">${this.t('actions.cancel')}</button>
           <button type="submit" style="${button}background:var(--primary-color);color:white;border:none;">${this.t('ignore.button')}</button>
         </div>
@@ -11988,7 +11941,7 @@ function _updateTypeCounts(el) {
           <div style="flex:1;min-width:160px;">
             <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
               ${_icon('source-merge', 13, '#ff5722')}
-              <span style="font-size:11px;background:rgba(255,87,34,0.1);color:#ff5722;border-radius:5px;padding:1px 7px;font-weight:600;">${this.escapeHtml(o.trigger_sig)}</span>
+              <span style="min-width:0;overflow-wrap:anywhere;font-size:11px;background:rgba(255,87,34,0.1);color:#ff5722;border-radius:5px;padding:1px 7px;font-weight:600;">${this.escapeHtml(o.trigger_sig)}</span>
             </div>
             <div style="font-size:12px;display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">
               <span style="background:var(--secondary-background-color);border-radius:5px;padding:1px 8px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${this.escapeHtml(o.alias_a)}">${this.escapeHtml(o.alias_a)}</span>
@@ -12158,7 +12111,7 @@ function _updateTypeCounts(el) {
         <td style="padding:8px 6px;text-align:center;font-size:14px;">${rank}</td>
         <td style="padding:8px 10px;max-width:240px;">
           <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${this.escapeHtml(a.alias)}">${this.escapeHtml(a.alias)}</div>
-          <div style="font-size:11px;color:var(--secondary-text-color);">${this.escapeHtml(a.entity_id)}</div>
+          <div style="font-size:11px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${this.escapeHtml(a.entity_id)}">${this.escapeHtml(a.entity_id)}</div>
           <div style="margin-top:4px;height:4px;background:var(--divider-color);border-radius:2px;overflow:hidden;">
             <div style="width:${barPct}%;height:100%;background:${i < 3 ? '#ef5350' : '#ffa726'};border-radius:2px;"></div>
           </div>
@@ -12176,9 +12129,9 @@ function _updateTypeCounts(el) {
       </h4>
       <div style="background:rgba(76,175,80,0.08);border-radius:10px;padding:14px;border:1px solid rgba(76,175,80,0.2);">
         ${excludes.slice(0, 10).map(s => `
-          <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--divider-color);">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 0;border-bottom:1px solid var(--divider-color);">
             ${_icon('code-tags', 14, '#4caf50')}
-            <code style="flex:1;font-size:12px;">${this.escapeHtml(s.entity_id)}</code>
+            <code style="flex:1 1 180px;min-width:0;overflow-wrap:anywhere;font-size:12px;">${this.escapeHtml(s.entity_id)}</code>
             <span style="font-size:12px;color:var(--secondary-text-color);">${s.writes_per_day}${this.t('recorder_impact.unit_day')}</span>
             <span style="font-size:12px;color:#4caf50;font-weight:600;">−${s.mb_saved_per_year} MB${this.t('recorder_impact.unit_year')}</span>
           </div>`).join('')}
@@ -12484,7 +12437,7 @@ function _updateTypeCounts(el) {
               ${orphanBadge}
             </div>
             <div style="font-size:11px;color:var(--secondary-text-color);margin-top:2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span style="font-family:monospace;">${esc(i.domain)}</span>
+              <span style="font-family:monospace;overflow-wrap:anywhere;">${esc(i.domain)}</span>
               ${i.version ? `<span>${esc(this._versionText(i.version))}</span>` : ''}
               ${i.entity_count ? `<span>${_icon('counter',10)} ${i.entity_count} ${t('integrations.entities')}</span>` : ''}
               ${ageTxt ? `<span>${_icon('calendar-outline',10)} ${esc(ageTxt)}</span>` : ''}
@@ -12874,7 +12827,7 @@ function renderComplianceTab(items, t, sortBy, filterBy, pagHtml, counts, scanni
         (eid && eid !== alias ? '<div style="font-size:10px;color:var(--secondary-text-color);font-family:monospace;word-break:break-all;">' + eid + '</div>' : '') +
         (issue.haca_id ? '<div style="margin-top:4px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">' +
           '<span style="font-size:9px;font-weight:600;color:var(--secondary-text-color);">ID =</span>' +
-          '<code class="haca-id-badge-compl" data-haca-id="' + esc(issue.haca_id) + '" title="' + t('issues.click_to_copy_id') + '" style="font-size:9px;font-family:monospace;background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:4px;padding:2px 7px;color:var(--primary-text-color);cursor:pointer;display:inline-flex;align-items:center;gap:3px;line-height:14px;">' +
+          '<code class="haca-id-badge-compl" data-haca-id="' + esc(issue.haca_id) + '" title="' + t('issues.click_to_copy_id') + '" style="font-size:9px;font-family:monospace;background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:4px;padding:2px 7px;color:var(--primary-text-color);cursor:pointer;display:inline-flex;align-items:center;gap:3px;line-height:14px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;">' +
             _i('content-copy',9) + ' ' + esc(issue.haca_id) +
           '</code>' +
         '</div>' : '') +

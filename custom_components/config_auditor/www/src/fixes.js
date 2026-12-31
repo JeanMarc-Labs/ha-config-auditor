@@ -37,7 +37,7 @@
 
       const card = this.createModal(`
         <div style="padding: 24px;">
-            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--divider-color); padding-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--divider-color); padding: 0 32px 16px 0;">
                 ${_icon("alert-circle", 48)}
                 <div>
                     <h2 style="margin: 0;">${this.t('modals.broken_device_ref')}</h2>
@@ -63,7 +63,7 @@
                 </ol>
             </div>
             
-            <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+            <div style="margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px;">
                 <button class="close-btn" style="background: var(--secondary-background-color); color: var(--primary-text-color); border: 1px solid var(--divider-color);">${this.t('actions.close')}</button>
                 ${editUrl ? `<a href="${this.escapeHtml(editUrl)}" target="_blank" style="text-decoration: none;"><button class="edit-btn" style="background: var(--primary-color); color: white;">${_icon("pencil")} ${this.t('modals.open_editor')}</button></a>` : ''}
             </div>
@@ -149,7 +149,7 @@
           // item, instead of an empty diff (a ZHA button event, an unknown type…)
           modal._updateContent(`
             <div style="padding:24px;">
-              <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;border-bottom:1px solid var(--divider-color);padding-bottom:16px;">
+              <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;border-bottom:1px solid var(--divider-color);padding:0 32px 16px 0;">
                 ${_icon("alert-circle-outline", 36)}
                 <div>
                   <h2 style="margin:0;">${this.t('modals.cannot_auto_fix')}</h2>
@@ -160,7 +160,7 @@
                 ${this.t('fix.not_convertible')}
                 ${this._skippedList(response.skipped)}
               </div>
-              <div style="display:flex;justify-content:flex-end;gap:12px;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;">
                 <button style="background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px 18px;cursor:pointer;"
                   onclick="this.closest('.haca-modal').remove()">${this.t('actions.close')}</button>
                 ${this.getHAEditUrl(issue.entity_id) ? `<a href="${this.escapeHtml(this.getHAEditUrl(issue.entity_id))}" target="_blank" style="text-decoration:none;">
@@ -217,7 +217,7 @@
               <button class="suggestion-btn" data-value="${this.escapeHtml(s)}"
                 style="background:var(--secondary-background-color);color:var(--primary-text-color);
                        border:1px solid var(--primary-color);border-radius:8px;padding:6px 14px;
-                       font-size:13px;cursor:pointer;">
+                       font-size:13px;cursor:pointer;max-width:100%;overflow-wrap:anywhere;">
                 ${_icon("swap-horizontal", 14)} ${this.escapeHtml(s)}
               </button>`).join('')}
           </div>
@@ -236,7 +236,7 @@
 
     card._updateContent(`
       <div style="padding:24px;max-height:80vh;overflow-y:auto;">
-        <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;border-bottom:1px solid var(--divider-color);padding-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;border-bottom:1px solid var(--divider-color);padding:0 32px 16px 0;">
           ${_icon("ghost-outline", 42)}
           <div>
             <h2 style="margin:0;">${this.t('zombie.entity_not_found')}</h2>
@@ -381,7 +381,7 @@
 
       card._updateContent(`
             <div style="padding: 24px;">
-                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--divider-color); padding-bottom: 16px;">
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--divider-color); padding: 0 32px 16px 0;">
                     ${_icon("robot-confused-outline", 40)}
                     <div>
                         <h2 style="margin: 0;">${this.t('modals.suggest_description')}</h2>
@@ -393,7 +393,7 @@
                 <textarea id="desc-input" style="width: 100%; height: 100px; padding: 12px; border-radius: 8px; border: 1px solid var(--divider-color); background: var(--secondary-background-color); color: var(--primary-text-color); font-family: inherit; font-size: 14px; box-sizing: border-box; resize: none; margin-bottom: 4px;">${this.escapeHtml(response.suggestion)}</textarea>
                 <div style="font-size: 12px; color: var(--secondary-text-color); margin-bottom: 20px;">${this.t('modals.edit_text')}</div>
                 
-                <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+                <div style="margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px;">
                     <button class="close-btn" style="background: var(--secondary-background-color); color: var(--primary-text-color); border: 1px solid var(--divider-color);">${this.t('actions.cancel')}</button>
                     <button class="apply-btn" style="background: var(--primary-color); color: white;">${this.t('actions.apply')}</button>
                 </div>
@@ -473,17 +473,17 @@
         </div>
         <div style="padding: 24px; flex: 1; overflow-y: auto; min-height: 0;">
             <div style="margin-bottom: 24px; background: rgba(var(--rgb-primary-color), 0.05); padding: 16px; border-radius: 12px; border-left: 4px solid var(--primary-color);">
-                <div style="margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                <div style="margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;">
                     ${_icon("robot", 18)}
                     <strong>${this.t('modals.automation')}:</strong> <span style="font-weight: 500;">${this.escapeHtml(result.alias)}</span> (${this.escapeHtml(result.automation_id)})
                 </div>
-                <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;">
                     ${_icon("alert-circle-outline", 18)}
                     <strong>${this.t('modals.problem')}:</strong> ${this.escapeHtml(issue.message)}
                 </div>
             </div>
             
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; margin-bottom: 24px;">
                 <div>
                     <h3 style="margin-top:0; color: var(--error-color); font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px;">
                         ${_icon("minus-box-outline")} ${this.t('modals.before')}

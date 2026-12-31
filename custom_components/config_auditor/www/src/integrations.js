@@ -257,7 +257,7 @@
               ${orphanBadge}
             </div>
             <div style="font-size:11px;color:var(--secondary-text-color);margin-top:2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span style="font-family:monospace;">${esc(i.domain)}</span>
+              <span style="font-family:monospace;overflow-wrap:anywhere;">${esc(i.domain)}</span>
               ${i.version ? `<span>${esc(this._versionText(i.version))}</span>` : ''}
               ${i.entity_count ? `<span>${_icon('counter',10)} ${i.entity_count} ${t('integrations.entities')}</span>` : ''}
               ${ageTxt ? `<span>${_icon('calendar-outline',10)} ${esc(ageTxt)}</span>` : ''}

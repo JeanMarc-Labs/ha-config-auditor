@@ -87,7 +87,7 @@
 
     // ── Tab panels ─────────────────────────────────────────────────────
     const panelAnalysis = `
-      <div id="optim-tab-analysis" class="optim-panel active" style="padding:20px;overflow-y:auto;flex:1;">
+      <div id="optim-tab-analysis" class="optim-panel active" style="flex-direction:column;padding:20px;overflow-y:auto;flex:1;">
         ${patterns.length ? `
         <div style="margin-bottom:16px;">
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;
@@ -96,9 +96,7 @@
         </div>` : ''}
         <div style="background:var(--secondary-background-color);padding:18px;border-radius:12px;
              line-height:1.8;font-size:14px;white-space:pre-wrap;
-             border-left:4px solid var(--primary-color);">
-          ${this.escapeHtml(data.analysis || this.t('misc.no_explanation'))}
-        </div>
+             border-left:4px solid var(--primary-color);">${this.escapeHtml(data.analysis || this.t('misc.no_explanation'))}</div>
         ${issues.length ? `
         <div style="margin-top:16px;">
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;
@@ -119,7 +117,7 @@
           ${this.t('optimizer.preview_warning')}
           ${isMulti ? this.t('optimizer.multi_yaml') : ''}
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1;overflow:hidden;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:0;flex:1;overflow:auto;">
           <div style="overflow:auto;border-right:1px solid var(--divider-color);">
             <div style="padding:8px 12px;font-size:11px;font-weight:700;text-transform:uppercase;
                  color:#ef5350;background:rgba(239,83,80,0.05);border-bottom:1px solid var(--divider-color);">
@@ -161,7 +159,7 @@
     // Blueprint panel
     const bp = data.blueprint_match || {};
     const panelBP = hasBlueprint ? `
-      <div id="optim-tab-blueprint" class="optim-panel" style="display:none;padding:20px;overflow-y:auto;flex:1;">
+      <div id="optim-tab-blueprint" class="optim-panel" style="display:none;flex-direction:column;padding:20px;overflow-y:auto;flex:1;">
         <div style="background:rgba(232,168,56,0.1);border:1px solid #e8a838;border-radius:12px;padding:16px;margin-bottom:16px;">
           <div style="font-size:13px;font-weight:700;color:#e65100;margin-bottom:8px;">
             ${this.t('optimizer.blueprint_match')}
@@ -193,7 +191,7 @@
       <div style="display:flex;flex-direction:column;height:100%;max-height:92vh;">
 
         <!-- Header -->
-        <div style="padding:16px 20px;border-bottom:1px solid var(--divider-color);
+        <div style="padding:16px 60px 16px 20px;border-bottom:1px solid var(--divider-color);
              flex-shrink:0;background:var(--secondary-background-color);">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
             <div style="display:flex;align-items:center;gap:10px;">
@@ -206,8 +204,6 @@
             <div style="display:flex;align-items:center;gap:8px;">
               ${score ? `<span style="font-size:20px;font-weight:800;color:${scoreColor};">${score}</span>
               <span style="font-size:11px;padding:2px 8px;border-radius:6px;background:var(--card-background-color);font-weight:600;">${levelLabel}</span>` : ''}
-              <button onclick="this.closest('.haca-modal').remove()"
-                style="background:none;border:none;cursor:pointer;color:var(--secondary-text-color);font-size:20px;padding:4px;">✕</button>
             </div>
           </div>
         </div>

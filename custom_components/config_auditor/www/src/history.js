@@ -334,9 +334,8 @@
     this._updateHistoryDeleteBar();
 
     // Barre de pagination
-    // tbody.parentElement = <table> (pas de .table-wrap ici)
-    // La barre est insérée APRÈS <table> comme sibling → supprimer dans le parent
-    const tableEl = tbody.closest('table') || tbody.parentElement;
+    // La barre est insérée APRÈS le cadre qui fait défiler <table> → supprimer dans le parent
+    const tableEl = tbody.closest('.history-scroll') || tbody.parentElement;
     const tableParent = tableEl?.parentElement;
     if (tableParent) {
       // Supprimer toutes les barres existantes dans le parent (évite l'accumulation)

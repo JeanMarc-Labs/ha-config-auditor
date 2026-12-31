@@ -178,7 +178,7 @@
           <div style="flex:1;min-width:160px;">
             <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
               ${_icon('source-merge', 13, '#ff5722')}
-              <span style="font-size:11px;background:rgba(255,87,34,0.1);color:#ff5722;border-radius:5px;padding:1px 7px;font-weight:600;">${this.escapeHtml(o.trigger_sig)}</span>
+              <span style="min-width:0;overflow-wrap:anywhere;font-size:11px;background:rgba(255,87,34,0.1);color:#ff5722;border-radius:5px;padding:1px 7px;font-weight:600;">${this.escapeHtml(o.trigger_sig)}</span>
             </div>
             <div style="font-size:12px;display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">
               <span style="background:var(--secondary-background-color);border-radius:5px;padding:1px 8px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${this.escapeHtml(o.alias_a)}">${this.escapeHtml(o.alias_a)}</span>

@@ -216,7 +216,7 @@
                 <div class="issue-header-row">
                     ${_icon((isSecurity ? 'shield-alert' : cardIcon.replace('mdi:', '')), 17)}
                     <div class="issue-title">${this.escapeHtml(i.alias || i.entity_id || '')}</div>
-                    ${isNonStandardSource ? `<span title="${this.escapeHtml(sourceFile)}" style="margin-left:6px;font-size:10px;background:var(--info-color,#2196f3);color:white;border-radius:4px;padding:1px 6px;opacity:0.85;">${_icon('file-document-outline',10)} ${sourceFile.startsWith('packages/') ? 'pkg' : sourceFile.startsWith('.storage') ? 'UI' : 'incl'}</span>` : ''}
+                    ${isNonStandardSource ? `<span title="${this.escapeHtml(sourceFile)}" style="flex-shrink:0;margin-left:6px;font-size:10px;background:var(--info-color,#2196f3);color:white;border-radius:4px;padding:1px 6px;opacity:0.85;">${_icon('file-document-outline',10)} ${sourceFile.startsWith('packages/') ? 'pkg' : sourceFile.startsWith('.storage') ? 'UI' : 'incl'}</span>` : ''}
                 </div>
                 <div class="issue-entity">${this.escapeHtml(i.entity_id || '')}</div>
                 <div style="margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
