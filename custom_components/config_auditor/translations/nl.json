@@ -25,8 +25,8 @@
           "scan_interval": "Scaninterval (minuten)",
           "auto_fix_enabled": "Automatische correcties inschakelen",
           "startup_delay_seconds": "Scan bij opstarten: maximale wachttijd (seconden)",
-          "event_monitoring_enabled": "Continue monitoring (auto-scan bij gebeurtenissen)",
-          "event_debounce_seconds": "Debounce vertraging gebeurtenismonitoring (seconden)"
+          "event_monitoring_enabled": "Continue bewaking (automatische scan bij gebeurtenissen)",
+          "event_debounce_seconds": "Wachttijd na een gebeurtenis voor de scan (seconden)"
         }
       }
     }
@@ -35,75 +35,495 @@
   "entity": {
     "sensor": {
       "health_score": {
-        "name": "Gezondheidswaarde"
+        "name": "Gezondheidsscore",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "health_score": "Gezondheidsscore"
+            }
+          },
+          "status": {
+            "name": "Toestand",
+            "state": {
+              "excellent": "Uitstekend",
+              "good": "Goed",
+              "fair": "Redelijk",
+              "poor": "Zwak",
+              "critical": "Kritiek"
+            }
+          },
+          "color": {
+            "name": "Kleur",
+            "state": {
+              "green": "Groen",
+              "blue": "Blauw",
+              "yellow": "Geel",
+              "orange": "Oranje",
+              "red": "Rood"
+            }
+          },
+          "score_model": {
+            "name": "Versie van de berekening"
+          },
+          "last_scan": {
+            "name": "Laatste controle"
+          },
+          "total_issues": {
+            "name": "Problemen"
+          }
+        }
       },
       "automation_issues": {
-        "name": "Automatiseringsproblemen"
+        "name": "Automatiseringsproblemen",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "automation_issues": "Automatiseringsproblemen"
+            }
+          }
+        }
       },
       "script_issues": {
-        "name": "Scriptproblemen"
+        "name": "Scriptproblemen",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "script_issues": "Scriptproblemen"
+            }
+          }
+        }
       },
       "scene_issues": {
-        "name": "Sceneproblemen"
+        "name": "Scèneproblemen",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "scene_issues": "Scèneproblemen"
+            }
+          }
+        }
       },
       "blueprint_issues": {
-        "name": "Blauwdrukproblemen"
+        "name": "Blueprintproblemen",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "blueprint_issues": "Blueprintproblemen"
+            }
+          }
+        }
       },
       "entity_issues": {
-        "name": "Entiteitsproblemen"
+        "name": "Entiteitsproblemen",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "entity_issues": "Entiteitsproblemen"
+            }
+          }
+        }
       },
       "performance_issues": {
-        "name": "Prestatieproblemen"
+        "name": "Prestatieproblemen",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "performance_issues": "Prestatieproblemen"
+            }
+          }
+        }
       },
       "security_issues": {
-        "name": "Beveiligingsproblemen"
+        "name": "Beveiligingsproblemen",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "security_issues": "Beveiligingsproblemen"
+            }
+          }
+        }
       },
       "total_issues": {
-        "name": "Totaal aantal problemen"
+        "name": "Totaal aantal problemen",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "total_issues": "Totaal aantal problemen"
+            }
+          }
+        }
       },
       "dashboard_issues": {
-        "name": "Dashboardproblemen"
+        "name": "Dashboardproblemen",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "dashboard_issues": "Dashboardproblemen"
+            }
+          }
+        }
       },
       "helper_issues": {
-        "name": "Helper problemen"
+        "name": "Helperproblemen",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "helper_issues": "Helperproblemen"
+            }
+          }
+        }
       },
       "compliance_issues": {
-        "name": "Conformiteitsproblemen"
+        "name": "Conformiteitsproblemen",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "compliance_issues": "Conformiteitsproblemen"
+            }
+          }
+        }
       },
       "battery_alerts": {
-        "name": "Batterijwaarschuwingen"
+        "name": "Batterijwaarschuwingen",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "battery_alerts": "Batterijwaarschuwingen"
+            }
+          },
+          "alert_7d": {
+            "name": "Waarschuwingen binnen 7 dagen"
+          },
+          "battery_count": {
+            "name": "Batterijen"
+          },
+          "alert_entities": {
+            "name": "Batterijen met waarschuwing"
+          }
+        }
       },
       "recorder_orphans": {
-        "name": "Recorder wezen"
+        "name": "Verweesde databasegegevens",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "recorder_orphans": "Verweesde databasegegevens"
+            }
+          },
+          "wasted_mb": {
+            "name": "Verspilde ruimte (MB)"
+          },
+          "db_available": {
+            "name": "Database beschikbaar",
+            "state": {
+              "true": "Ja",
+              "false": "Nee"
+            }
+          }
+        }
       }
     }
   },
   "services": {
     "scan_all": {
-      "name": "Alles Scannen",
-      "description": "Voer een volledige configuratie-audit uit"
+      "name": "Een volledige controle uitvoeren",
+      "description": "Controleert de hele configuratie: automatiseringen, scripts, scènes, entiteiten, prestaties, beveiliging, dashboards en conformiteit."
     },
     "scan_automations": {
-      "name": "Automatiseringen Scannen",
-      "description": "Scan automatiseringen op problemen"
+      "name": "De automatiseringen controleren",
+      "description": "Controleert alleen de automatiseringen, scripts, scènes en blueprints."
     },
     "scan_entities": {
-      "name": "Entiteiten Scannen",
-      "description": "Scan entiteiten op problemen"
+      "name": "De entiteiten controleren",
+      "description": "Controleert alleen de entiteiten en de helpers."
     },
     "generate_report": {
-      "name": "Rapport Genereren",
-      "description": "Genereer een uitgebreid auditrapport"
+      "name": "Een rapport maken",
+      "description": "Schrijft het rapport van de laatste controle naar Markdown-, JSON- en PDF-bestanden."
+    },
+    "list_reports": {
+      "name": "De rapporten tonen",
+      "description": "Geeft de al geschreven rapporten terug."
+    },
+    "get_report_content": {
+      "name": "Een rapport lezen",
+      "description": "Geeft de inhoud van een rapport terug.",
+      "fields": {
+        "filename": {
+          "name": "Bestandsnaam",
+          "description": "De naam van het rapportbestand."
+        }
+      }
+    },
+    "delete_report": {
+      "name": "Een rapport verwijderen",
+      "description": "Verwijdert de bestanden van een rapport, in alle formaten.",
+      "fields": {
+        "session_id": {
+          "name": "Datum van het rapport",
+          "description": "De datum en tijd in de naam van de rapportbestanden."
+        }
+      }
+    },
+    "preview_device_id": {
+      "name": "Voorbeeld van het vervangen van apparaatverwijzingen",
+      "description": "Toont een automatisering waarvan de apparaatverwijzingen door entiteiten zijn vervangen, zonder haar te wijzigen.",
+      "fields": {
+        "automation_id": {
+          "name": "ID van de automatisering",
+          "description": "De unieke ID van de automatisering, zoals die in haar configuratie staat."
+        },
+        "location": {
+          "name": "Plaats",
+          "description": "De enige plaats die wordt gewijzigd, bijvoorbeeld trigger[0] of action[2]. Leeg: de hele automatisering."
+        }
+      }
     },
     "fix_device_id": {
-      "name": "Apparaat-ID Repareren",
-      "description": "Converteer device_id naar entity_id in een automatisering"
+      "name": "Apparaatverwijzingen vervangen",
+      "description": "Vervangt de apparaatverwijzingen van een automatisering door entiteiten, na een back-up.",
+      "fields": {
+        "automation_id": {
+          "name": "ID van de automatisering",
+          "description": "De unieke ID van de automatisering, zoals die in haar configuratie staat."
+        },
+        "location": {
+          "name": "Plaats",
+          "description": "De enige plaats die wordt gewijzigd, bijvoorbeeld trigger[0] of action[2]. Leeg: de hele automatisering."
+        },
+        "dry_run": {
+          "name": "Simulatie",
+          "description": "Toont het resultaat zonder iets te wijzigen."
+        }
+      }
+    },
+    "preview_mode": {
+      "name": "Voorbeeld van een andere uitvoeringsmodus",
+      "description": "Toont een automatisering met een andere uitvoeringsmodus, zonder haar te wijzigen.",
+      "fields": {
+        "automation_id": {
+          "name": "ID van de automatisering",
+          "description": "De unieke ID van de automatisering, zoals die in haar configuratie staat."
+        },
+        "mode": {
+          "name": "Uitvoeringsmodus",
+          "description": "Wat de automatisering doet als ze wordt geactiveerd terwijl ze al loopt."
+        }
+      }
+    },
+    "fix_mode": {
+      "name": "De uitvoeringsmodus wijzigen",
+      "description": "Wijzigt de uitvoeringsmodus van een automatisering, na een back-up.",
+      "fields": {
+        "automation_id": {
+          "name": "ID van de automatisering",
+          "description": "De unieke ID van de automatisering, zoals die in haar configuratie staat."
+        },
+        "mode": {
+          "name": "Uitvoeringsmodus",
+          "description": "Wat de automatisering doet als ze wordt geactiveerd terwijl ze al loopt."
+        },
+        "dry_run": {
+          "name": "Simulatie",
+          "description": "Toont het resultaat zonder iets te wijzigen."
+        }
+      }
+    },
+    "preview_template": {
+      "name": "Voorbeeld van het vervangen van templates",
+      "description": "Toont een automatisering waarvan de eenvoudige templatevoorwaarden door toestandsvoorwaarden zijn vervangen, zonder haar te wijzigen.",
+      "fields": {
+        "automation_id": {
+          "name": "ID van de automatisering",
+          "description": "De unieke ID van de automatisering, zoals die in haar configuratie staat."
+        }
+      }
+    },
+    "fix_template": {
+      "name": "Eenvoudige templates vervangen",
+      "description": "Vervangt de eenvoudige templatevoorwaarden van een automatisering door toestandsvoorwaarden, na een back-up.",
+      "fields": {
+        "automation_id": {
+          "name": "ID van de automatisering",
+          "description": "De unieke ID van de automatisering, zoals die in haar configuratie staat."
+        },
+        "dry_run": {
+          "name": "Simulatie",
+          "description": "Toont het resultaat zonder iets te wijzigen."
+        }
+      }
+    },
+    "suggest_description_ai": {
+      "name": "Een beschrijving voorstellen",
+      "description": "Vraagt de AI om een beschrijving van een automatisering of een script.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatisering of script",
+          "description": "De automatisering of het script waar het om gaat."
+        }
+      }
+    },
+    "fix_description": {
+      "name": "Een beschrijving schrijven",
+      "description": "Schrijft de beschrijving van een automatisering of een script, na een back-up.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatisering of script",
+          "description": "De automatisering of het script waar het om gaat."
+        },
+        "description": {
+          "name": "Beschrijving",
+          "description": "De tekst die wordt geschreven."
+        }
+      }
+    },
+    "list_backups": {
+      "name": "De back-ups tonen",
+      "description": "Geeft de back-ups terug die H.A.C.A van de gewijzigde bestanden heeft gemaakt, de nieuwste eerst."
+    },
+    "create_backup": {
+      "name": "Een back-up maken",
+      "description": "Maakt een back-up van het bestand met de automatiseringen."
+    },
+    "restore_backup": {
+      "name": "Een back-up terugzetten",
+      "description": "Zet een back-up terug op de plaats van het bestand, na een back-up van de huidige versie.",
+      "fields": {
+        "backup_path": {
+          "name": "Back-up",
+          "description": "Het volledige pad van het back-upbestand."
+        }
+      }
+    },
+    "delete_backup": {
+      "name": "Een back-up verwijderen",
+      "description": "Verwijdert een back-up die H.A.C.A heeft gemaakt.",
+      "fields": {
+        "backup_path": {
+          "name": "Back-up",
+          "description": "Het volledige pad van het back-upbestand."
+        }
+      }
+    },
+    "purge_ghosts": {
+      "name": "Verweesde entiteiten verwijderen",
+      "description": "Verwijdert uit Home Assistant de entiteiten waarvan de integratie niet meer bestaat.",
+      "fields": {
+        "dry_run": {
+          "name": "Simulatie",
+          "description": "Toont het resultaat zonder iets te wijzigen."
+        }
+      }
+    },
+    "apply_zombie_fix": {
+      "name": "Een ontbrekende entiteit vervangen",
+      "description": "Vervangt in een automatisering een entiteit die niet meer bestaat, of haalt haar weg, na een back-up.",
+      "fields": {
+        "automation_id": {
+          "name": "ID van de automatisering",
+          "description": "De unieke ID van de automatisering, zoals die in haar configuratie staat."
+        },
+        "old_entity_id": {
+          "name": "Ontbrekende entiteit",
+          "description": "De entiteit die niet meer bestaat."
+        },
+        "new_entity_id": {
+          "name": "Nieuwe entiteit",
+          "description": "De entiteit die in plaats daarvan wordt gebruikt. Leeg: de verwijzing wordt weggehaald."
+        }
+      }
+    },
+    "get_fuzzy_suggestions": {
+      "name": "Vergelijkbare entiteiten zoeken",
+      "description": "Geeft de bestaande entiteiten terug waarvan de naam op die van een ontbrekende entiteit lijkt.",
+      "fields": {
+        "entity_id": {
+          "name": "Ontbrekende entiteit",
+          "description": "De entiteit die niet meer bestaat."
+        }
+      }
+    },
+    "explain_issue_ai": {
+      "name": "Een probleem uitleggen",
+      "description": "Vraagt de AI om een probleem uit te leggen dat de controle heeft gevonden.",
+      "fields": {
+        "issue": {
+          "name": "Probleem",
+          "description": "Het probleem, zoals de controle het meldt."
+        }
+      }
+    },
+    "analyze_complexity_ai": {
+      "name": "Een complexe automatisering vereenvoudigen",
+      "description": "Vraagt de AI hoe een automatisering of een script eenvoudiger kan.",
+      "fields": {
+        "row": {
+          "name": "Automatisering of script",
+          "description": "De bijbehorende rij in de complexiteitstabel."
+        }
+      }
+    },
+    "optimize_automation": {
+      "name": "Een optimalisatie voorstellen",
+      "description": "Vraagt de AI om een betere versie van een automatisering, zonder haar te wijzigen.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatisering",
+          "description": "De automatisering waar het om gaat."
+        },
+        "issues": {
+          "name": "Problemen",
+          "description": "De problemen van de automatisering om rekening mee te houden."
+        },
+        "complexity_scores": {
+          "name": "Complexiteit",
+          "description": "De rijen van de automatisering in de complexiteitstabel."
+        }
+      }
+    },
+    "apply_optimization": {
+      "name": "Een optimalisatie toepassen",
+      "description": "Schrijft de nieuwe versie van een automatisering, na een back-up.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatisering",
+          "description": "De automatisering waar het om gaat."
+        },
+        "new_yaml": {
+          "name": "Nieuwe versie",
+          "description": "De volledige configuratie van de automatisering, in YAML."
+        }
+      }
     }
   },
   "issues": {
     "generic_high_issue": {
       "title": "HACA: {type} — {entity}",
       "description": "{message}\n\nOpen het HACA-paneel voor details en beschikbare oplossingen."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "single": "Enkelvoudig",
+        "restart": "Herstart",
+        "queued": "Wachtrij",
+        "parallel": "Parallel"
+      }
     }
   }
 }

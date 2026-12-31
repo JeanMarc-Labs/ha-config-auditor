@@ -5,12 +5,12 @@
         "title": "Home Assistant Config Auditor",
         "description": "Konfigurér H.A.C.A til at overvåge og revidere din Home Assistant-konfiguration.",
         "data": {
-          "scan_interval": "Skanningsinterval (minutter)"
+          "scan_interval": "Scanningsinterval (minutter)"
         }
       }
     },
     "error": {
-      "invalid_interval": "Skanningsintervallet skal være mellem 5 og 1440 minutter"
+      "invalid_interval": "Scanningsintervallet skal være mellem 5 og 1440 minutter"
     },
     "abort": {
       "already_configured": "H.A.C.A er allerede konfigureret"
@@ -22,11 +22,11 @@
         "title": "H.A.C.A-indstillinger",
         "description": "Konfigurér H.A.C.A-adfærd",
         "data": {
-          "scan_interval": "Skanningsinterval (minutter)",
+          "scan_interval": "Scanningsinterval (minutter)",
           "auto_fix_enabled": "Aktivér automatiske rettelser",
           "startup_delay_seconds": "Opstartsskanning: maksimal ventetid (sekunder)",
-          "event_monitoring_enabled": "Kontinuerlig overvågning (automatisk skanning ved hændelser)",
-          "event_debounce_seconds": "Debounce-forsinkelse for hændelsesovervågning (sekunder)"
+          "event_monitoring_enabled": "Kontinuerlig overvågning (automatisk scanning ved hændelser)",
+          "event_debounce_seconds": "Ventetid efter en hændelse før scanningen (sekunder)"
         }
       }
     }
@@ -35,75 +35,495 @@
   "entity": {
     "sensor": {
       "health_score": {
-        "name": "Sundhedsscore"
+        "name": "Sundhedsscore",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "health_score": "Sundhedsscore"
+            }
+          },
+          "status": {
+            "name": "Tilstand",
+            "state": {
+              "excellent": "Udmærket",
+              "good": "God",
+              "fair": "Middel",
+              "poor": "Svag",
+              "critical": "Kritisk"
+            }
+          },
+          "color": {
+            "name": "Farve",
+            "state": {
+              "green": "Grøn",
+              "blue": "Blå",
+              "yellow": "Gul",
+              "orange": "Orange",
+              "red": "Rød"
+            }
+          },
+          "score_model": {
+            "name": "Beregningens version"
+          },
+          "last_scan": {
+            "name": "Seneste kontrol"
+          },
+          "total_issues": {
+            "name": "Problemer"
+          }
+        }
       },
       "automation_issues": {
-        "name": "Automatiseringsproblemer"
+        "name": "Automatiseringsproblemer",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "automation_issues": "Automatiseringsproblemer"
+            }
+          }
+        }
       },
       "script_issues": {
-        "name": "Scriptproblemer"
+        "name": "Scriptproblemer",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "script_issues": "Scriptproblemer"
+            }
+          }
+        }
       },
       "scene_issues": {
-        "name": "Sceneproblemer"
+        "name": "Sceneproblemer",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "scene_issues": "Sceneproblemer"
+            }
+          }
+        }
       },
       "blueprint_issues": {
-        "name": "Blueprint-problemer"
+        "name": "Blueprint-problemer",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "blueprint_issues": "Blueprint-problemer"
+            }
+          }
+        }
       },
       "entity_issues": {
-        "name": "Enhedsproblemer"
+        "name": "Entitetsproblemer",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "entity_issues": "Entitetsproblemer"
+            }
+          }
+        }
       },
       "performance_issues": {
-        "name": "Ydelsesproblemer"
+        "name": "Ydeevneproblemer",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "performance_issues": "Ydeevneproblemer"
+            }
+          }
+        }
       },
       "security_issues": {
-        "name": "Sikkerhedsproblemer"
+        "name": "Sikkerhedsproblemer",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "security_issues": "Sikkerhedsproblemer"
+            }
+          }
+        }
       },
       "total_issues": {
-        "name": "Samlet antal problemer"
+        "name": "Samlet antal problemer",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "total_issues": "Samlet antal problemer"
+            }
+          }
+        }
       },
       "dashboard_issues": {
-        "name": "Dashboardproblemer"
+        "name": "Betjeningspanelproblemer",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "dashboard_issues": "Betjeningspanelproblemer"
+            }
+          }
+        }
       },
       "helper_issues": {
-        "name": "Hjælperproblemer"
+        "name": "Hjælperproblemer",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "helper_issues": "Hjælperproblemer"
+            }
+          }
+        }
       },
       "compliance_issues": {
-        "name": "Overholdelsesproblemer"
+        "name": "Overholdelsesproblemer",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "compliance_issues": "Overholdelsesproblemer"
+            }
+          }
+        }
       },
       "battery_alerts": {
-        "name": "Batteriadvarsler"
+        "name": "Batteriadvarsler",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "battery_alerts": "Batteriadvarsler"
+            }
+          },
+          "alert_7d": {
+            "name": "Advarsler inden for 7 dage"
+          },
+          "battery_count": {
+            "name": "Batterier"
+          },
+          "alert_entities": {
+            "name": "Batterier med advarsel"
+          }
+        }
       },
       "recorder_orphans": {
-        "name": "Recorder forældreløse"
+        "name": "Forældreløse databaseposter",
+        "state_attributes": {
+          "haca_type": {
+            "name": "Type",
+            "state": {
+              "recorder_orphans": "Forældreløse databaseposter"
+            }
+          },
+          "wasted_mb": {
+            "name": "Spildt plads (MB)"
+          },
+          "db_available": {
+            "name": "Database tilgængelig",
+            "state": {
+              "true": "Ja",
+              "false": "Nej"
+            }
+          }
+        }
       }
     }
   },
   "services": {
     "scan_all": {
-      "name": "Skan alt",
-      "description": "Kør en komplet konfigurationsrevision"
+      "name": "Kør en fuld kontrol",
+      "description": "Kontrollerer hele konfigurationen: automatiseringer, scripts, scener, entiteter, ydeevne, sikkerhed, betjeningspaneler og overholdelse."
     },
     "scan_automations": {
-      "name": "Skan automatiseringer",
-      "description": "Skan automatiseringer for problemer"
+      "name": "Kontrollér automatiseringerne",
+      "description": "Kontrollerer kun automatiseringer, scripts, scener og blueprints."
     },
     "scan_entities": {
-      "name": "Skan enheder",
-      "description": "Skan enheder for problemer"
+      "name": "Kontrollér entiteterne",
+      "description": "Kontrollerer kun entiteterne og hjælperne."
     },
     "generate_report": {
-      "name": "Generér rapport",
-      "description": "Generér en omfattende revisionsrapport"
+      "name": "Opret en rapport",
+      "description": "Skriver rapporten over den seneste kontrol som Markdown-, JSON- og PDF-filer."
+    },
+    "list_reports": {
+      "name": "Vis rapporterne",
+      "description": "Returnerer de rapporter, der allerede er skrevet."
+    },
+    "get_report_content": {
+      "name": "Læs en rapport",
+      "description": "Returnerer indholdet af en rapport.",
+      "fields": {
+        "filename": {
+          "name": "Filnavn",
+          "description": "Navnet på rapportfilen."
+        }
+      }
+    },
+    "delete_report": {
+      "name": "Slet en rapport",
+      "description": "Sletter filerne til en rapport i alle formater.",
+      "fields": {
+        "session_id": {
+          "name": "Rapportens dato",
+          "description": "Datoen og klokkeslættet i rapportfilernes navn."
+        }
+      }
+    },
+    "preview_device_id": {
+      "name": "Forhåndsvis erstatning af enhedsreferencer",
+      "description": "Viser en automatisering, hvor enhedsreferencerne er erstattet af entiteter, uden at ændre den.",
+      "fields": {
+        "automation_id": {
+          "name": "Automatiseringens ID",
+          "description": "Automatiseringens unikke ID, som det står i dens konfiguration."
+        },
+        "location": {
+          "name": "Placering",
+          "description": "Det eneste sted, der ændres, for eksempel trigger[0] eller action[2]. Tom: hele automatiseringen."
+        }
+      }
     },
     "fix_device_id": {
-      "name": "Ret enheds-ID",
-      "description": "Konvertér device_id til entity_id i en automatisering"
+      "name": "Erstat enhedsreferencer",
+      "description": "Erstatter enhedsreferencerne i en automatisering med entiteter, efter en sikkerhedskopi.",
+      "fields": {
+        "automation_id": {
+          "name": "Automatiseringens ID",
+          "description": "Automatiseringens unikke ID, som det står i dens konfiguration."
+        },
+        "location": {
+          "name": "Placering",
+          "description": "Det eneste sted, der ændres, for eksempel trigger[0] eller action[2]. Tom: hele automatiseringen."
+        },
+        "dry_run": {
+          "name": "Simulering",
+          "description": "Viser resultatet uden at ændre noget."
+        }
+      }
+    },
+    "preview_mode": {
+      "name": "Forhåndsvis en anden kørselstilstand",
+      "description": "Viser en automatisering med en anden kørselstilstand, uden at ændre den.",
+      "fields": {
+        "automation_id": {
+          "name": "Automatiseringens ID",
+          "description": "Automatiseringens unikke ID, som det står i dens konfiguration."
+        },
+        "mode": {
+          "name": "Kørselstilstand",
+          "description": "Hvad automatiseringen gør, når den udløses, mens den allerede kører."
+        }
+      }
+    },
+    "fix_mode": {
+      "name": "Skift kørselstilstand",
+      "description": "Ændrer kørselstilstanden for en automatisering, efter en sikkerhedskopi.",
+      "fields": {
+        "automation_id": {
+          "name": "Automatiseringens ID",
+          "description": "Automatiseringens unikke ID, som det står i dens konfiguration."
+        },
+        "mode": {
+          "name": "Kørselstilstand",
+          "description": "Hvad automatiseringen gør, når den udløses, mens den allerede kører."
+        },
+        "dry_run": {
+          "name": "Simulering",
+          "description": "Viser resultatet uden at ændre noget."
+        }
+      }
+    },
+    "preview_template": {
+      "name": "Forhåndsvis erstatning af skabeloner",
+      "description": "Viser en automatisering, hvor enkle skabelonbetingelser er erstattet af tilstandsbetingelser, uden at ændre den.",
+      "fields": {
+        "automation_id": {
+          "name": "Automatiseringens ID",
+          "description": "Automatiseringens unikke ID, som det står i dens konfiguration."
+        }
+      }
+    },
+    "fix_template": {
+      "name": "Erstat enkle skabeloner",
+      "description": "Erstatter de enkle skabelonbetingelser i en automatisering med tilstandsbetingelser, efter en sikkerhedskopi.",
+      "fields": {
+        "automation_id": {
+          "name": "Automatiseringens ID",
+          "description": "Automatiseringens unikke ID, som det står i dens konfiguration."
+        },
+        "dry_run": {
+          "name": "Simulering",
+          "description": "Viser resultatet uden at ændre noget."
+        }
+      }
+    },
+    "suggest_description_ai": {
+      "name": "Foreslå en beskrivelse",
+      "description": "Beder AI'en om en beskrivelse af en automatisering eller et script.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatisering eller script",
+          "description": "Den automatisering eller det script, det drejer sig om."
+        }
+      }
+    },
+    "fix_description": {
+      "name": "Skriv en beskrivelse",
+      "description": "Skriver beskrivelsen af en automatisering eller et script, efter en sikkerhedskopi.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatisering eller script",
+          "description": "Den automatisering eller det script, det drejer sig om."
+        },
+        "description": {
+          "name": "Beskrivelse",
+          "description": "Den tekst, der skrives."
+        }
+      }
+    },
+    "list_backups": {
+      "name": "Vis sikkerhedskopierne",
+      "description": "Returnerer de sikkerhedskopier, H.A.C.A har taget af de ændrede filer, de nyeste først."
+    },
+    "create_backup": {
+      "name": "Opret en sikkerhedskopi",
+      "description": "Tager en sikkerhedskopi af filen med automatiseringer."
+    },
+    "restore_backup": {
+      "name": "Gendan en sikkerhedskopi",
+      "description": "Sætter en sikkerhedskopi tilbage i stedet for dens fil, efter en kopi af den nuværende.",
+      "fields": {
+        "backup_path": {
+          "name": "Sikkerhedskopi",
+          "description": "Den fulde sti til filen med sikkerhedskopien."
+        }
+      }
+    },
+    "delete_backup": {
+      "name": "Slet en sikkerhedskopi",
+      "description": "Sletter en sikkerhedskopi, som H.A.C.A har taget.",
+      "fields": {
+        "backup_path": {
+          "name": "Sikkerhedskopi",
+          "description": "Den fulde sti til filen med sikkerhedskopien."
+        }
+      }
+    },
+    "purge_ghosts": {
+      "name": "Fjern forældreløse entiteter",
+      "description": "Fjerner de entiteter fra Home Assistant, hvis integration ikke længere findes.",
+      "fields": {
+        "dry_run": {
+          "name": "Simulering",
+          "description": "Viser resultatet uden at ændre noget."
+        }
+      }
+    },
+    "apply_zombie_fix": {
+      "name": "Erstat en manglende entitet",
+      "description": "Erstatter en entitet, der ikke længere findes, i en automatisering, eller fjerner den, efter en sikkerhedskopi.",
+      "fields": {
+        "automation_id": {
+          "name": "Automatiseringens ID",
+          "description": "Automatiseringens unikke ID, som det står i dens konfiguration."
+        },
+        "old_entity_id": {
+          "name": "Manglende entitet",
+          "description": "Den entitet, der ikke længere findes."
+        },
+        "new_entity_id": {
+          "name": "Ny entitet",
+          "description": "Den entitet, der skal bruges i stedet. Tom: referencen fjernes."
+        }
+      }
+    },
+    "get_fuzzy_suggestions": {
+      "name": "Find lignende entiteter",
+      "description": "Returnerer de eksisterende entiteter, hvis navn ligner navnet på en manglende entitet.",
+      "fields": {
+        "entity_id": {
+          "name": "Manglende entitet",
+          "description": "Den entitet, der ikke længere findes."
+        }
+      }
+    },
+    "explain_issue_ai": {
+      "name": "Forklar et problem",
+      "description": "Beder AI'en om at forklare et problem, som kontrollen har fundet.",
+      "fields": {
+        "issue": {
+          "name": "Problem",
+          "description": "Problemet, som kontrollen melder det."
+        }
+      }
+    },
+    "analyze_complexity_ai": {
+      "name": "Forenkl en kompleks automatisering",
+      "description": "Spørger AI'en, hvordan en automatisering eller et script kan forenkles.",
+      "fields": {
+        "row": {
+          "name": "Automatisering eller script",
+          "description": "Dens række i kompleksitetstabellen."
+        }
+      }
+    },
+    "optimize_automation": {
+      "name": "Foreslå en optimering",
+      "description": "Beder AI'en om en bedre version af en automatisering, uden at ændre den.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatisering",
+          "description": "Den automatisering, det drejer sig om."
+        },
+        "issues": {
+          "name": "Problemer",
+          "description": "De problemer i automatiseringen, der skal tages højde for."
+        },
+        "complexity_scores": {
+          "name": "Kompleksitet",
+          "description": "Automatiseringens rækker i kompleksitetstabellen."
+        }
+      }
+    },
+    "apply_optimization": {
+      "name": "Anvend en optimering",
+      "description": "Skriver den nye version af en automatisering, efter en sikkerhedskopi.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatisering",
+          "description": "Den automatisering, det drejer sig om."
+        },
+        "new_yaml": {
+          "name": "Ny version",
+          "description": "Automatiseringens fulde konfiguration i YAML."
+        }
+      }
     }
   },
   "issues": {
     "generic_high_issue": {
       "title": "HACA: {type} — {entity}",
       "description": "{message}\n\nÅbn HACA-panelet for detaljer og tilgængelige rettelser."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "single": "Enkelt",
+        "restart": "Genstart",
+        "queued": "I kø",
+        "parallel": "Parallel"
+      }
     }
   }
 }

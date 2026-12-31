@@ -340,7 +340,7 @@ class DashboardAnalyzer:
             try:
                 config = await obj.async_load(False)
                 if isinstance(config, dict):
-                    title = config.get("title") or url_path or "default"
+                    title = config.get("title") or url_path or "lovelace"
                     result[str(title)] = (config, url_path or "lovelace")
             except Exception as exc:
                 _LOGGER.debug("[HACA Dashboard] API load failed for '%s': %s", url_path, exc)
@@ -372,7 +372,7 @@ class DashboardAnalyzer:
         for view_idx, view in enumerate(config.get("views", [])):
             if not isinstance(view, dict):
                 continue
-            view_label = view.get("title") or view.get("path") or f"vue_{view_idx}"
+            view_label = view.get("title") or view.get("path") or f"#{view_idx + 1}"
 
             # Legacy layout: view → cards[]
             cards = view.get("cards", [])
@@ -383,7 +383,7 @@ class DashboardAnalyzer:
             for sec_idx, section in enumerate(view.get("sections", [])):
                 if not isinstance(section, dict):
                     continue
-                sec_label = section.get("title") or f"section_{sec_idx}"
+                sec_label = section.get("title") or f"#{sec_idx + 1}"
                 sec_cards = section.get("cards", [])
                 if isinstance(sec_cards, list):
                     self._walk_cards(sec_cards, f"{view_label} › {sec_label}", refs)
@@ -416,7 +416,7 @@ class DashboardAnalyzer:
                     continue
                 sec_cards = section.get("cards", [])
                 if isinstance(sec_cards, list):
-                    self._walk_cards(sec_cards, f"{card_path} › section_{sec_idx}", refs)
+                    self._walk_cards(sec_cards, f"{card_path} › #{sec_idx + 1}", refs)
 
     def _extract_from_card(
         self, card: dict, card_path: str, refs: list[tuple[str, str]]

@@ -26,7 +26,7 @@
           "auto_fix_enabled": "自動修正を有効にする",
           "startup_delay_seconds": "起動時スキャン：最大待機時間（秒）",
           "event_monitoring_enabled": "継続的監視（イベント発生時に自動スキャン）",
-          "event_debounce_seconds": "イベント監視のディバウンス遅延（秒）"
+          "event_debounce_seconds": "イベント後、スキャンまでの待ち時間（秒）"
         }
       }
     }
@@ -35,75 +35,495 @@
   "entity": {
     "sensor": {
       "health_score": {
-        "name": "ヘルススコア"
+        "name": "ヘルススコア",
+        "state_attributes": {
+          "haca_type": {
+            "name": "種類",
+            "state": {
+              "health_score": "ヘルススコア"
+            }
+          },
+          "status": {
+            "name": "状態",
+            "state": {
+              "excellent": "優秀",
+              "good": "良好",
+              "fair": "普通",
+              "poor": "不十分",
+              "critical": "危険"
+            }
+          },
+          "color": {
+            "name": "色",
+            "state": {
+              "green": "緑",
+              "blue": "青",
+              "yellow": "黄",
+              "orange": "オレンジ",
+              "red": "赤"
+            }
+          },
+          "score_model": {
+            "name": "計算方法のバージョン"
+          },
+          "last_scan": {
+            "name": "最後の監査"
+          },
+          "total_issues": {
+            "name": "問題"
+          }
+        }
       },
       "automation_issues": {
-        "name": "オートメーションの問題"
+        "name": "オートメーションの問題",
+        "state_attributes": {
+          "haca_type": {
+            "name": "種類",
+            "state": {
+              "automation_issues": "オートメーションの問題"
+            }
+          }
+        }
       },
       "script_issues": {
-        "name": "スクリプトの問題"
+        "name": "スクリプトの問題",
+        "state_attributes": {
+          "haca_type": {
+            "name": "種類",
+            "state": {
+              "script_issues": "スクリプトの問題"
+            }
+          }
+        }
       },
       "scene_issues": {
-        "name": "シーンの問題"
+        "name": "シーンの問題",
+        "state_attributes": {
+          "haca_type": {
+            "name": "種類",
+            "state": {
+              "scene_issues": "シーンの問題"
+            }
+          }
+        }
       },
       "blueprint_issues": {
-        "name": "ブループリントの問題"
+        "name": "ブループリントの問題",
+        "state_attributes": {
+          "haca_type": {
+            "name": "種類",
+            "state": {
+              "blueprint_issues": "ブループリントの問題"
+            }
+          }
+        }
       },
       "entity_issues": {
-        "name": "エンティティの問題"
+        "name": "エンティティの問題",
+        "state_attributes": {
+          "haca_type": {
+            "name": "種類",
+            "state": {
+              "entity_issues": "エンティティの問題"
+            }
+          }
+        }
       },
       "performance_issues": {
-        "name": "パフォーマンスの問題"
+        "name": "パフォーマンスの問題",
+        "state_attributes": {
+          "haca_type": {
+            "name": "種類",
+            "state": {
+              "performance_issues": "パフォーマンスの問題"
+            }
+          }
+        }
       },
       "security_issues": {
-        "name": "セキュリティの問題"
+        "name": "セキュリティの問題",
+        "state_attributes": {
+          "haca_type": {
+            "name": "種類",
+            "state": {
+              "security_issues": "セキュリティの問題"
+            }
+          }
+        }
       },
       "total_issues": {
-        "name": "全ての問題"
+        "name": "問題の合計",
+        "state_attributes": {
+          "haca_type": {
+            "name": "種類",
+            "state": {
+              "total_issues": "問題の合計"
+            }
+          }
+        }
       },
       "dashboard_issues": {
-        "name": "ダッシュボードの問題"
+        "name": "ダッシュボードの問題",
+        "state_attributes": {
+          "haca_type": {
+            "name": "種類",
+            "state": {
+              "dashboard_issues": "ダッシュボードの問題"
+            }
+          }
+        }
       },
       "helper_issues": {
-        "name": "ヘルパーの問題"
+        "name": "ヘルパーの問題",
+        "state_attributes": {
+          "haca_type": {
+            "name": "種類",
+            "state": {
+              "helper_issues": "ヘルパーの問題"
+            }
+          }
+        }
       },
       "compliance_issues": {
-        "name": "コンプライアンスの問題"
+        "name": "コンプライアンスの問題",
+        "state_attributes": {
+          "haca_type": {
+            "name": "種類",
+            "state": {
+              "compliance_issues": "コンプライアンスの問題"
+            }
+          }
+        }
       },
       "battery_alerts": {
-        "name": "バッテリーアラート"
+        "name": "バッテリーアラート",
+        "state_attributes": {
+          "haca_type": {
+            "name": "種類",
+            "state": {
+              "battery_alerts": "バッテリーアラート"
+            }
+          },
+          "alert_7d": {
+            "name": "7 日以内のアラート"
+          },
+          "battery_count": {
+            "name": "バッテリー"
+          },
+          "alert_entities": {
+            "name": "アラート中のバッテリー"
+          }
+        }
       },
       "recorder_orphans": {
-        "name": "レコーダー孤立エントリ"
+        "name": "データベースの孤立エントリ",
+        "state_attributes": {
+          "haca_type": {
+            "name": "種類",
+            "state": {
+              "recorder_orphans": "データベースの孤立エントリ"
+            }
+          },
+          "wasted_mb": {
+            "name": "無駄な容量 (MB)"
+          },
+          "db_available": {
+            "name": "データベース利用可",
+            "state": {
+              "true": "はい",
+              "false": "いいえ"
+            }
+          }
+        }
       }
     }
   },
   "services": {
     "scan_all": {
-      "name": "すべてスキャン",
-      "description": "完全な設定監査を実行する"
+      "name": "完全な監査を実行",
+      "description": "オートメーション、スクリプト、シーン、エンティティ、パフォーマンス、セキュリティ、ダッシュボード、コンプライアンスなど、設定全体を確認します。"
     },
     "scan_automations": {
-      "name": "オートメーションをスキャン",
-      "description": "オートメーションの問題をスキャンする"
+      "name": "オートメーションを監査",
+      "description": "オートメーション、スクリプト、シーン、ブループリントだけを確認します。"
     },
     "scan_entities": {
-      "name": "エンティティをスキャン",
-      "description": "エンティティの問題をスキャンする"
+      "name": "エンティティを監査",
+      "description": "エンティティとヘルパーだけを確認します。"
     },
     "generate_report": {
-      "name": "レポートを生成",
-      "description": "包括的な監査レポートを生成する"
+      "name": "レポートを作成",
+      "description": "最後の監査のレポートを Markdown、JSON、PDF のファイルに書き出します。"
+    },
+    "list_reports": {
+      "name": "レポートを一覧表示",
+      "description": "作成済みの監査レポートを返します。"
+    },
+    "get_report_content": {
+      "name": "レポートを読む",
+      "description": "レポートの内容を返します。",
+      "fields": {
+        "filename": {
+          "name": "ファイル名",
+          "description": "レポートファイルの名前。"
+        }
+      }
+    },
+    "delete_report": {
+      "name": "レポートを削除",
+      "description": "レポートのファイルをすべての形式で削除します。",
+      "fields": {
+        "session_id": {
+          "name": "レポートの日付",
+          "description": "レポートファイルの名前に含まれる日付と時刻。"
+        }
+      }
+    },
+    "preview_device_id": {
+      "name": "デバイス参照の置き換えをプレビュー",
+      "description": "デバイス参照をエンティティに置き換えたオートメーションを、変更せずに表示します。",
+      "fields": {
+        "automation_id": {
+          "name": "オートメーション ID",
+          "description": "設定に書かれている、オートメーションの一意の ID。"
+        },
+        "location": {
+          "name": "場所",
+          "description": "変更する唯一の場所。例: trigger[0]、action[2]。空の場合: オートメーション全体。"
+        }
+      }
     },
     "fix_device_id": {
-      "name": "デバイスIDを修正",
-      "description": "オートメーション内のdevice_idをentity_idに変換する"
+      "name": "デバイス参照を置き換え",
+      "description": "バックアップを作成してから、オートメーションのデバイス参照をエンティティに置き換えます。",
+      "fields": {
+        "automation_id": {
+          "name": "オートメーション ID",
+          "description": "設定に書かれている、オートメーションの一意の ID。"
+        },
+        "location": {
+          "name": "場所",
+          "description": "変更する唯一の場所。例: trigger[0]、action[2]。空の場合: オートメーション全体。"
+        },
+        "dry_run": {
+          "name": "シミュレーション",
+          "description": "何も変更せずに結果を表示します。"
+        }
+      }
+    },
+    "preview_mode": {
+      "name": "実行モードの変更をプレビュー",
+      "description": "実行モードを変えたオートメーションを、変更せずに表示します。",
+      "fields": {
+        "automation_id": {
+          "name": "オートメーション ID",
+          "description": "設定に書かれている、オートメーションの一意の ID。"
+        },
+        "mode": {
+          "name": "実行モード",
+          "description": "すでに実行中のオートメーションがトリガーされたときの動作。"
+        }
+      }
+    },
+    "fix_mode": {
+      "name": "実行モードを変更",
+      "description": "バックアップを作成してから、オートメーションの実行モードを変更します。",
+      "fields": {
+        "automation_id": {
+          "name": "オートメーション ID",
+          "description": "設定に書かれている、オートメーションの一意の ID。"
+        },
+        "mode": {
+          "name": "実行モード",
+          "description": "すでに実行中のオートメーションがトリガーされたときの動作。"
+        },
+        "dry_run": {
+          "name": "シミュレーション",
+          "description": "何も変更せずに結果を表示します。"
+        }
+      }
+    },
+    "preview_template": {
+      "name": "テンプレートの置き換えをプレビュー",
+      "description": "単純なテンプレート条件を状態の条件に置き換えたオートメーションを、変更せずに表示します。",
+      "fields": {
+        "automation_id": {
+          "name": "オートメーション ID",
+          "description": "設定に書かれている、オートメーションの一意の ID。"
+        }
+      }
+    },
+    "fix_template": {
+      "name": "単純なテンプレートを置き換え",
+      "description": "バックアップを作成してから、オートメーションの単純なテンプレート条件を状態の条件に置き換えます。",
+      "fields": {
+        "automation_id": {
+          "name": "オートメーション ID",
+          "description": "設定に書かれている、オートメーションの一意の ID。"
+        },
+        "dry_run": {
+          "name": "シミュレーション",
+          "description": "何も変更せずに結果を表示します。"
+        }
+      }
+    },
+    "suggest_description_ai": {
+      "name": "説明を提案",
+      "description": "オートメーションまたはスクリプトの説明を AI に依頼します。",
+      "fields": {
+        "entity_id": {
+          "name": "オートメーションまたはスクリプト",
+          "description": "対象のオートメーションまたはスクリプト。"
+        }
+      }
+    },
+    "fix_description": {
+      "name": "説明を書き込む",
+      "description": "バックアップを作成してから、オートメーションまたはスクリプトの説明を書き込みます。",
+      "fields": {
+        "entity_id": {
+          "name": "オートメーションまたはスクリプト",
+          "description": "対象のオートメーションまたはスクリプト。"
+        },
+        "description": {
+          "name": "説明",
+          "description": "書き込むテキスト。"
+        }
+      }
+    },
+    "list_backups": {
+      "name": "バックアップを一覧表示",
+      "description": "H.A.C.A が変更したファイルのバックアップを新しい順に返します。"
+    },
+    "create_backup": {
+      "name": "バックアップを作成",
+      "description": "オートメーションのファイルのバックアップを作成します。"
+    },
+    "restore_backup": {
+      "name": "バックアップを復元",
+      "description": "現在のファイルのバックアップを作成してから、選んだバックアップを元の場所に戻します。",
+      "fields": {
+        "backup_path": {
+          "name": "バックアップ",
+          "description": "バックアップファイルのフルパス。"
+        }
+      }
+    },
+    "delete_backup": {
+      "name": "バックアップを削除",
+      "description": "H.A.C.A が作成したバックアップを削除します。",
+      "fields": {
+        "backup_path": {
+          "name": "バックアップ",
+          "description": "バックアップファイルのフルパス。"
+        }
+      }
+    },
+    "purge_ghosts": {
+      "name": "孤立したエンティティを削除",
+      "description": "統合がなくなったエンティティを Home Assistant から削除します。",
+      "fields": {
+        "dry_run": {
+          "name": "シミュレーション",
+          "description": "何も変更せずに結果を表示します。"
+        }
+      }
+    },
+    "apply_zombie_fix": {
+      "name": "見つからないエンティティを置き換え",
+      "description": "バックアップを作成してから、オートメーション内の存在しないエンティティを置き換えるか、取り除きます。",
+      "fields": {
+        "automation_id": {
+          "name": "オートメーション ID",
+          "description": "設定に書かれている、オートメーションの一意の ID。"
+        },
+        "old_entity_id": {
+          "name": "見つからないエンティティ",
+          "description": "存在しなくなったエンティティ。"
+        },
+        "new_entity_id": {
+          "name": "新しいエンティティ",
+          "description": "代わりに使うエンティティ。空の場合: 参照を取り除きます。"
+        }
+      }
+    },
+    "get_fuzzy_suggestions": {
+      "name": "似たエンティティを探す",
+      "description": "見つからないエンティティに名前が近い、既存のエンティティを返します。",
+      "fields": {
+        "entity_id": {
+          "name": "見つからないエンティティ",
+          "description": "存在しなくなったエンティティ。"
+        }
+      }
+    },
+    "explain_issue_ai": {
+      "name": "問題を説明",
+      "description": "監査で見つかった問題の説明を AI に依頼します。",
+      "fields": {
+        "issue": {
+          "name": "問題",
+          "description": "監査が報告したままの問題。"
+        }
+      }
+    },
+    "analyze_complexity_ai": {
+      "name": "複雑なオートメーションを簡単にする",
+      "description": "オートメーションまたはスクリプトを簡単にする方法を AI に尋ねます。",
+      "fields": {
+        "row": {
+          "name": "オートメーションまたはスクリプト",
+          "description": "複雑さの表の該当する行。"
+        }
+      }
+    },
+    "optimize_automation": {
+      "name": "最適化を提案",
+      "description": "オートメーションの改善版を AI に依頼します。変更はしません。",
+      "fields": {
+        "entity_id": {
+          "name": "オートメーション",
+          "description": "対象のオートメーション。"
+        },
+        "issues": {
+          "name": "問題",
+          "description": "考慮するオートメーションの問題。"
+        },
+        "complexity_scores": {
+          "name": "複雑さ",
+          "description": "複雑さの表にあるオートメーションの行。"
+        }
+      }
+    },
+    "apply_optimization": {
+      "name": "最適化を適用",
+      "description": "バックアップを作成してから、オートメーションの新しいバージョンを書き込みます。",
+      "fields": {
+        "entity_id": {
+          "name": "オートメーション",
+          "description": "対象のオートメーション。"
+        },
+        "new_yaml": {
+          "name": "新しいバージョン",
+          "description": "オートメーションの設定全体（YAML）。"
+        }
+      }
     }
   },
   "issues": {
     "generic_high_issue": {
       "title": "HACA: {type} — {entity}",
       "description": "{message}\n\n詳細と利用可能な修正は HACA パネルで確認してください。"
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "single": "シングル",
+        "restart": "再起動",
+        "queued": "待機",
+        "parallel": "パラレル"
+      }
     }
   }
 }

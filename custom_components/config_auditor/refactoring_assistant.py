@@ -14,7 +14,7 @@ from homeassistant.helpers import entity_registry as er
 
 from . import device_conversion
 from .const import BACKUP_DIR
-from .translation_utils import notification_ts
+from .translation_utils import error_text, notification_ts, with_text
 from .yaml_sources import iter_domain_files
 from .yaml_writer import (
     EditScan,
@@ -355,10 +355,10 @@ class RefactoringAssistant:
 
         except RejectedByHomeAssistant as e:
             _LOGGER.info("device_id fix on %s not applied: %s", automation_id, e)
-            return {"success": False, "error": str(e)}
+            return {"success": False, "error": error_text(self.hass, e)}
         except Exception as e:
             _LOGGER.error("Error applying fixes: %s", e)
-            return {"success": False, "error": str(e)}
+            return {"success": False, "error": error_text(self.hass, e)}
 
     async def preview_mode_fix(self, automation_id: str, new_mode: str) -> dict[str, Any]:
         """Preview automation mode change."""
@@ -367,7 +367,7 @@ class RefactoringAssistant:
         if new_mode not in valid_modes:
             return {
                 "success": False,
-                "error": f"Invalid mode. Must be one of: {valid_modes}"
+                "error": self._text("invalid_mode", modes=", ".join(valid_modes))
             }
         
         automation_config = await self._load_automation_by_id(automation_id)
@@ -463,10 +463,10 @@ class RefactoringAssistant:
 
         except RejectedByHomeAssistant as e:
             _LOGGER.info("Mode fix on %s not applied: %s", automation_id, e)
-            return {"success": False, "error": str(e)}
+            return {"success": False, "error": error_text(self.hass, e)}
         except Exception as e:
             _LOGGER.error("Error changing mode: %s", e)
-            return {"success": False, "error": str(e)}
+            return {"success": False, "error": error_text(self.hass, e)}
 
     async def preview_template_fix(self, automation_id: str) -> dict[str, Any]:
         """Preview template to native condition conversion."""
@@ -575,10 +575,10 @@ class RefactoringAssistant:
             }
         except RejectedByHomeAssistant as e:
             _LOGGER.info("Template fix on %s not applied: %s", automation_id, e)
-            return {"success": False, "error": str(e)}
+            return {"success": False, "error": error_text(self.hass, e)}
         except Exception as e:
             _LOGGER.error("Error applying template fix: %s", e)
-            return {"success": False, "error": str(e)}
+            return {"success": False, "error": error_text(self.hass, e)}
 
     def _parse_is_state_template(self, template: str) -> dict[str, str] | None:
         """Parse is_state('entity', 'state') from template string."""
@@ -664,12 +664,12 @@ class RefactoringAssistant:
             )
             return {
                 "success": False,
-                "error": "Invalid backup path — file must be inside the HACA backup directory.",
+                "error": self._text("backup_outside"),
             }
         if verdict == "missing":
             return {
                 "success": False,
-                "error": "Backup file not found"
+                "error": self._text("backup_missing")
             }
         
         # ── Which file does this backup belong to? ────────────────────────
@@ -685,11 +685,9 @@ class RefactoringAssistant:
             return {
                 "success": False,
                 "error": (
-                    f"Cannot tell which file '{backup_file.name}' belongs to: no "
-                    f"automation file named '{stem}.yaml' is loaded by 'automation:' "
-                    f"any more. Restore it by hand."
-                ) if stem and backup_file.parent == self._backup_dir else (
-                    f"'{backup_file.name}' is not a snapshot HACA took. Restore it by hand."
+                    self._text("backup_no_target", name=backup_file.name, file=f"{stem}.yaml")
+                    if stem and backup_file.parent == self._backup_dir
+                    else self._text("backup_unknown", name=backup_file.name)
                 ),
             }
 
@@ -711,7 +709,7 @@ class RefactoringAssistant:
             _LOGGER.error("Error restoring backup: %s", e)
             return {
                 "success": False,
-                "error": str(e)
+                "error": error_text(self.hass, e)
             }
 
     def _resolve_restore_target(self, backup_file: Path) -> Path | None:
@@ -759,7 +757,7 @@ class RefactoringAssistant:
             _LOGGER.error("Error creating backup: %s", e)
             return {
                 "success": False,
-                "error": str(e)
+                "error": error_text(self.hass, e)
             }
 
     async def delete_backup(self, backup_path: str) -> dict[str, Any]:
@@ -773,12 +771,12 @@ class RefactoringAssistant:
         if verdict == "outside":
             return {
                 "success": False,
-                "error": "Invalid backup path - file must be in backup directory"
+                "error": self._text("backup_outside")
             }
         if verdict == "missing":
             return {
                 "success": False,
-                "error": "Backup file not found"
+                "error": self._text("backup_missing")
             }
         
         try:
@@ -797,7 +795,7 @@ class RefactoringAssistant:
             _LOGGER.error("Error deleting backup: %s", e)
             return {
                 "success": False,
-                "error": str(e)
+                "error": error_text(self.hass, e)
             }
 
     async def _create_backup(self, target: Path | str | None = None) -> Path:
@@ -818,9 +816,12 @@ class RefactoringAssistant:
                 )
                 source = Path(files[0]) if files else None
             if source is None or not source.is_file():
-                raise FileNotFoundError(
-                    "no automation YAML file to back up — `automation:` resolves "
-                    "to nothing that exists on disk"
+                raise with_text(
+                    FileNotFoundError(
+                        "no automation YAML file to back up — `automation:` resolves "
+                        "to nothing that exists on disk"
+                    ),
+                    "nothing_to_back_up",
                 )
             return Path(create_backup(self._config_dir, str(source)))
 
@@ -893,7 +894,7 @@ class RefactoringAssistant:
 
             changed = self._replace_entity_in_config(config, old_entity_id, new_entity_id)
             if not changed:
-                return {"success": False, "error": f"{old_entity_id} not found in automation config"}
+                return {"success": False, "error": self._text("entity_not_used", entity_id=old_entity_id)}
 
             # The entry was mutated in place inside the document of the file
             # that holds it — no second lookup, no risk of matching a namesake.
@@ -902,20 +903,23 @@ class RefactoringAssistant:
             )
             _LOGGER.info("Backup created before zombie fix: %s", backup_path)
 
-            action = f"replaced with {new_entity_id}" if new_entity_id else "removed"
             return {
                 "success": True,
-                "message": f"Reference to {old_entity_id} {action} in {config.get('alias') or automation_id}",
+                "message": self._text(
+                    "entity_replaced" if new_entity_id else "entity_removed",
+                    name=config.get("alias") or automation_id,
+                    old=old_entity_id, new=new_entity_id,
+                ),
                 "backup_path": str(backup_path),
             }
 
         except RejectedByHomeAssistant as exc:
             # Nothing was written: Home Assistant's own verdict, not a fault here.
             _LOGGER.info("Zombie fix on %s not applied: %s", automation_id, exc)
-            return {"success": False, "error": str(exc)}
+            return {"success": False, "error": error_text(self.hass, exc)}
         except Exception as exc:
             _LOGGER.error("apply_zombie_entity_fix error: %s", exc)
-            return {"success": False, "error": str(exc)}
+            return {"success": False, "error": error_text(self.hass, exc)}
 
     def _replace_entity_in_config(
         self, config: dict, old_entity_id: str, new_entity_id: str
@@ -1001,7 +1005,7 @@ class RefactoringAssistant:
                 config = await self._load_automation_by_id(entity_id.replace("automation.", ""))
             
         if not config:
-            return {"success": False, "error": f"Configuration not found for {entity_id}"}
+            return {"success": False, "error": self._text("not_in_yaml", entity_id=entity_id)}
             
         alias = config.get("alias", entity_id)
         
@@ -1055,7 +1059,7 @@ class RefactoringAssistant:
     async def apply_description_fix(self, entity_id: str, description: str) -> dict[str, Any]:
         """Write a description field into an automation or script YAML config."""
         if not entity_id or not description:
-            return {"success": False, "error": "entity_id and description are required"}
+            return {"success": False, "error": self._text("description_needed")}
 
         is_script = entity_id.startswith("script.")
 
@@ -1064,14 +1068,14 @@ class RefactoringAssistant:
             if not scan.found:
                 return {
                     "success": False,
-                    "error": f"Script '{entity_id}' not found in any script YAML file",
+                    "error": self._text("not_in_yaml", entity_id=entity_id),
                 }
         else:
             scan = await self._async_locate_automation(entity_id)
             if not scan.found:
                 return {
                     "success": False,
-                    "error": f"Automation '{entity_id}' not found in any automation YAML file",
+                    "error": self._text("not_in_yaml", entity_id=entity_id),
                 }
 
         try:
@@ -1094,7 +1098,7 @@ class RefactoringAssistant:
 
         except RejectedByHomeAssistant as exc:
             _LOGGER.info("Description fix on %s not applied: %s", entity_id, exc)
-            return {"success": False, "error": str(exc)}
+            return {"success": False, "error": error_text(self.hass, exc)}
         except Exception as exc:
             _LOGGER.error("apply_description_fix error: %s", exc)
-            return {"success": False, "error": str(exc)}
+            return {"success": False, "error": error_text(self.hass, exc)}

@@ -536,7 +536,9 @@
       "description_updated": "Description updated successfully.",
       "alias_updated": "Alias updated successfully.",
       "last_scan": "Last scan",
-      "delete_all": "Delete all"
+      "delete_all": "Delete all",
+      "size_kb": "{n} KB",
+      "size_mb": "{n} MB"
     },
     "history": {
       "days": "{n} days",
@@ -1451,7 +1453,6 @@
     "use_entity_id_or_update": "Use entity_id or update to a valid device",
     "verify_entity_updates": "Verify entity is receiving updates",
     "entity_may_be_broken": "Entity may be broken or no longer in use",
-    "triggered_recently_loop": "Triggered very recently ({delta}s ago), high frequency",
     "complex_automation": "Automation has {count} actions, which is complex",
     "parallel_mode_resources": "Parallel mode with max={max_runs} can consume resources",
     "triggers_modifies_same": "Automation triggers on and modifies the same entities: {entities}",
@@ -1534,9 +1535,6 @@
     "template_add_availability": "Add 'availability:' to control sensor state when referenced entities are unavailable",
     "template_sensor_cycle": "Template \"{entity_id}\" is part of a circular reference cycle",
     "template_break_cycle": "Restructure templates to remove circular dependencies",
-    "automation_source_packages": "from packages/",
-    "automation_source_storage": "from UI (.storage)",
-    "automation_source_include": "from include directory",
     "script_cycle": "Script cycle detected: {cycle}",
     "script_break_cycle": "Break the cycle by removing one of the calls",
     "script_call_depth": "Script '{alias}' has a call depth of {depth} levels (max recommended: 3)",
@@ -1569,7 +1567,8 @@
     "blueprint_no_entity": "Blueprint input '{key}' has no entity configured",
     "verify_blueprint_empty": "Verify that leaving '{key}' empty is intentional",
     "blueprint_falsy_input": "Blueprint input '{key}' has an empty or disabled value",
-    "verify_blueprint_disabled": "Verify that leaving '{key}' empty/disabled is intentional"
+    "verify_blueprint_disabled": "Verify that leaving '{key}' empty/disabled is intentional",
+    "unnamed": "(no name)"
   },
   "fixes": {
     "label_trigger": "Trigger {n}",
@@ -1596,17 +1595,26 @@
     "automation_not_found": "Automation {automation_id} not found",
     "nothing_to_change": "Nothing to change",
     "changed_since_preview": "Automation {automation_id} changed since the preview; nothing was written",
-    "no_simple_template": "No template condition here can be replaced by a state condition"
-  },
-  "stats": {
-    "dashboards": "Dashboards",
-    "dashboards_desc": "Missing entities"
-  },
-  "tabs": {
-    "dashboards": "Dashboards"
-  },
-  "sections": {
-    "dashboard_issues": "Dashboard Issues"
+    "no_simple_template": "No template condition here can be replaced by a state condition",
+    "invalid_mode": "Unknown mode. Choose one of: {modes}",
+    "backup_outside": "This file is not in the H.A.C.A backup folder.",
+    "backup_missing": "This backup no longer exists.",
+    "backup_no_target": "Cannot tell which file '{name}' belongs to: Home Assistant no longer loads any automation file named '{file}'. Restore it by hand.",
+    "backup_unknown": "'{name}' is not a backup made by H.A.C.A. Restore it by hand.",
+    "nothing_to_back_up": "There is no automation file to back up.",
+    "file_gone": "The file {file} no longer exists.",
+    "outside_config": "{file} is outside the Home Assistant configuration folder, so H.A.C.A does not change it.",
+    "entity_not_used": "This automation does not use {entity_id}.",
+    "entity_replaced": "In '{name}', {old} was replaced by {new}.",
+    "entity_removed": "In '{name}', {old} was removed.",
+    "description_needed": "An entity and a description are needed.",
+    "not_in_yaml": "'{entity_id}' was not found in the YAML files that Home Assistant loads. Only an automation or a script written there can be changed.",
+    "files_skipped": "{count} file(s) could not be opened for editing and were not searched: {files}. They usually contain a !secret or !include tag, sometimes a syntax error: change what they define by hand.",
+    "rejected_automation": "Home Assistant rejects this automation, so nothing was written: {error}",
+    "rejected_script": "Home Assistant rejects this script, so nothing was written: {error}",
+    "rejected_scene": "Home Assistant rejects this scene, so nothing was written: {error}",
+    "reload_failed_new": "{file} was created, but Home Assistant could not reload its configuration. The file was left in place so that you can look at it. Error: {error}",
+    "reload_failed": "Home Assistant could not reload its configuration, so {file} was put back as it was. Error: {error}"
   },
   "report": {
     "title": "H.A.C.A Configuration Report",
@@ -1676,7 +1684,6 @@
     "report_deleted_detail": "**{count} file(s) deleted** successfully.",
     "preview_device_id_title": "🔍 Preview — device_id fix",
     "preview_for": "Preview for: {alias}",
-    "changes_detected": "**Changes detected:** {count}",
     "fix_device_id_title_applied": "✅ device_id fix applied",
     "fix_device_id_title_dry": "🔍 Dry Run device_id",
     "fix_applied_with_backup": "Fix applied with backup",
@@ -1694,14 +1701,22 @@
     "report_deleted_summary": "Report deletion",
     "backup_deleted_summary": "Backup deletion",
     "preview_changes_detected": "**Changes detected:** {count}",
-    "preview_mode_detail": "**New mode:** `{mode}`\n\n**Changes:** {count}"
+    "preview_mode_detail": "**New mode:** `{mode}`\n\n**Changes:** {count}",
+    "fix_extra": "**Automation:** `{automation_id}`",
+    "fix_mode_extra": "**Automation:** `{automation_id}` → mode `{mode}`"
   },
   "optimizer": {
     "yaml_empty": "Empty or invalid YAML.",
     "yaml_invalid": "Invalid YAML: {error}",
     "not_a_mapping": "Document {index} is not a valid YAML mapping (got {kind}).",
     "not_an_automation": "Document {index} does not look like a Home Assistant automation (no triggers/actions key found).",
-    "written": "{count} automation(s) written."
+    "written": "{count} automation(s) written.",
+    "pattern_is_state": "is_state() in a template → use a 'state' condition",
+    "pattern_is_state_attr": "is_state_attr() in a template → use a 'state' condition with 'attribute'",
+    "pattern_states_object": "states.domain.entity.state → use states('entity_id')",
+    "pattern_now": "now() in a template → use a 'time' trigger or condition instead",
+    "pattern_trigger_entity": "trigger.entity_id → prefer trigger.to_state.entity_id",
+    "pattern_selectattr": "states | selectattr without a domain → very expensive"
   },
   "proactive_agent": {
     "weekly_report_notification_title": "H.A.C.A — Weekly report (score: {score}/100)",
@@ -1729,13 +1744,23 @@
     "ignore_not_found": "This issue is no longer in the results. Reload the panel or run a scan.",
     "no_suggestion": "The AI returned no suggestion.",
     "unsupported_field": "Field '{field}' is not supported.",
-    "unsupported_type": "Issue type '{issue_type}' is not a single-field fix."
+    "unsupported_type": "Issue type '{issue_type}' is not a single-field fix.",
+    "not_ready": "H.A.C.A is still starting. Wait a moment, then try again.",
+    "unavailable": "This part of H.A.C.A is not available.",
+    "unknown_fix": "Unknown type of fix: {fix_type}",
+    "no_entities": "No entity was chosen.",
+    "purge_unavailable": "The action recorder.purge_entities of Home Assistant is not available.",
+    "rate_limited": "Too many requests: wait a moment.",
+    "empty_message": "The message is empty.",
+    "no_agent": "The H.A.C.A agent is not running.",
+    "report_not_found": "Report '{filename}' was not found.",
+    "scan_not_found": "This scan is no longer in the history.",
+    "no_scan": "No scan has been run yet.",
+    "not_in_scan": "This item is not in the results of the last scan."
   },
   "conversation": {
     "prompt": "You are a Home Assistant expert. Explain this issue detected by HACA and give concrete advice to resolve it.\n\nIssue: {message}\nType: {type}\nSeverity: {severity}\nEntity: {entity}\nHACA Recommendation: {recommendation}\n\nRespond in a pedagogical and concise manner (5-8 sentences maximum).",
     "fallback_intro": "Could not reach an advanced AI assistant (OpenAI/Gemini), here is a local analysis:\n\n",
-    "fallback_issue": "**Issue detected:** {message}\n",
-    "fallback_impact": "**Impact:** {impact}\n\n",
     "fallback_recommendation": "**Recommendation:** {recommendation}",
     "fallback_default_rec": "Check the configuration manually.",
     "impacts": {
@@ -1750,21 +1775,8 @@
   },
   "ai_prompts": {
     "explain_issue_system": "You are a Home Assistant configuration expert. A HACA audit found the following issue.\nYour task: explain the problem briefly (2-3 sentences) then provide a CONCRETE FIX.\n\nIssue type: {type}\nEntity / object: {entity}\nProblem description: {message}\nHACA recommendation: {recommendation}\n\nIMPORTANT RULES:\n- If the issue is a missing friendly_name or description, PROPOSE a specific example name/description based on the entity ID (e.g., entity \"input_boolean.notify_morning\" → suggest \"Morning Notification Switch\").\n- If the issue is a missing area, suggest the most likely area based on the entity name.\n- If the issue is missing automation description, write a short concrete description based on its name.\n- NEVER for blueprint_* or script_blueprint_candidate types: do NOT provide a generic YAML example. ONLY tell the user to click the \"Create Blueprint\" button or use the Chat AI to actually create the file.\n- Be direct. Format: 1) short explanation 2) \"Suggested fix: <concrete value/step>\"\n- Maximum 6 sentences total.",
-    "explain_issue_fallback_intro": "Could not reach an advanced AI assistant, here is a local analysis:\n\n",
-    "explain_issue_fallback_label_issue": "**Issue detected:**",
-    "explain_issue_fallback_label_impact": "**Impact:**",
-    "explain_issue_fallback_label_rec": "**Recommendation:**",
-    "explain_issue_fallback_default_rec": "Check the configuration manually.",
-    "explain_issue_fallback_device_id": "Using device_id instead of entities weakens your automation — replacing hardware will break the link.",
-    "explain_issue_fallback_unavailable": "This entity no longer exists or is offline, which can block your automations.",
-    "explain_issue_fallback_mode": "The single mode risks dropping triggers if the automation is already running.",
-    "explain_issue_fallback_secret": "Sensitive data is exposed in plaintext — security risk.",
-    "explain_issue_fallback_default": "This issue may affect the stability or performance of your system.",
-    "complexity_system": "You are a Home Assistant expert analysing the complexity of this {kind}.\n\n{yaml}\n\nGive a complexity score between 0 and 100, a one-sentence summary, and suggest a refactoring approach if score > 60. Respond in JSON: {\"score\": int, \"summary\": str, \"refactoring\": str|null}",
     "description_suggest_system": "As a Home Assistant expert, suggest a short description (one clear sentence, maximum 150 characters) for this configuration:\n\n{yaml}\n\nRespond ONLY with the suggested description, without quotes.",
     "optimizer_system": "You are a Home Assistant expert tasked with ACTIVELY OPTIMISING this automation.\n\n{content}\n\nRespond in JSON with the optimised YAML.",
-    "chat_system": "You are a Home Assistant expert assistant. Answer questions about Home Assistant configuration, automations and HACA issues.\n\n{context}",
-    "chat_context": "HACA context: {total_issues} issues found ({automations} automations, {scripts} scripts). ",
     "fallback_intro": "Could not reach an advanced AI assistant, here is a local analysis:\n\n",
     "fallback_issue_label": "**Issue detected:**",
     "fallback_impact_label": "**Impact:**",
@@ -1805,5 +1817,51 @@
     "workflow_fix_title": "Fix issues workflow:",
     "workflow_fix": "1. haca_list_issue_catalog() to discover categories, types, and fixable issues\n2. haca_get_issues(category?, type?, severity?) to list specific issues\n3. haca_fix_batch(issue_id='HACA-XXX-TYPE-hash') to fix a single issue (dry_run=true by default)\n4. haca_fix_batch(category?, type?, severity?) to fix multiple issues in batch\n5. Always preview with dry_run=true first, then set dry_run=false to apply after user confirmation\nIssue IDs use format: HACA-{CATEGORY}-{TYPE}-{HASH6}, e.g. HACA-AUTO-NO_ALIAS-a3f2c1",
     "rule_use_haca_id": "Each issue has a unique haca_id (format: HACA-CAT-TYPE-hash). ALWAYS use the exact haca_id provided — NEVER fabricate or guess an ID."
+  },
+  "recorder_exclude": {
+    "invalid_entity": "This is not a valid entity ID.",
+    "no_file": "The file {file} was not found.",
+    "no_library": "The ruamel.yaml library is missing.",
+    "empty_file": "configuration.yaml is empty, so nothing was written. Another program may be writing to it: try again.",
+    "unexpected_file": "configuration.yaml does not have the expected content, so nothing was written.",
+    "unexpected_key": "In configuration.yaml, {path} does not have the expected form, so nothing was written.",
+    "included": "{path} is loaded from another file (!include): add the entity to that file by hand.",
+    "already": "{entity_id} is already excluded from the recorder.",
+    "added": "{entity_id} is now excluded from the recorder.",
+    "rejected": "Home Assistant rejects the new configuration.yaml, so the file was put back as it was.",
+    "check_failed": "The configuration could not be checked: {error}",
+    "restore_failed": "The backup could not be put back: {error}"
+  },
+  "redundancy": {
+    "native_manual_toggle": "Only switches an input_boolean (use the toggle action directly)",
+    "native_counter_increment": "Only changes a counter (use the counter.increment action directly)",
+    "native_time_based_scene": "Activates a scene at a set time (use a Schedule helper)",
+    "native_notify_only_automation": "Only sends a notification (use the notify action directly, or a blueprint)",
+    "blueprint_message": "Could be replaced by the blueprint {name}",
+    "blueprint_advice": "Ask the AI to create the blueprint and convert this automation.",
+    "native_advice": "Ask the AI to rewrite this automation with that feature.",
+    "overlap_message": "Same trigger as {alias}: {trigger}",
+    "overlap_advice": "Check whether the two automations conflict or should be merged."
+  },
+  "card": {
+    "dashboard_name": "HACA overview",
+    "dashboard_description": "Health score gauge and issue counters from H.A.C.A.",
+    "score_name": "HACA score",
+    "score_description": "Health score gauge from H.A.C.A.",
+    "score_title": "HACA health",
+    "title": "Title",
+    "show_score": "Health score gauge",
+    "show_scan": "Scan button",
+    "show_panel_link": "Link to the panel",
+    "columns": "Columns",
+    "entities": "Entities (empty = automatic)",
+    "entity": "Entity",
+    "entity_auto": "Automatic (health score)",
+    "show_details": "Show the issue counters",
+    "scan": "Scan",
+    "panel": "Panel",
+    "no_data": "No data",
+    "no_entities": "No H.A.C.A entity was found. Run a scan first.",
+    "no_score": "The health score of H.A.C.A was not found. Choose the entity in the settings of the card."
   }
 }

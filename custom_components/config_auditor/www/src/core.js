@@ -3088,7 +3088,7 @@ ${CONFIG_TAB_CSS}
                   </div>
                 </td>
                 <td style="white-space:nowrap;">${new Date(b.created).toLocaleString()}</td>
-                <td><span style="background:var(--secondary-background-color);padding:4px 8px;border-radius:6px;font-size:12px;white-space:nowrap;">${Math.round(b.size / 1024)} KB</span></td>
+                <td><span style="background:var(--secondary-background-color);padding:4px 8px;border-radius:6px;font-size:12px;white-space:nowrap;">${this.t('misc.size_kb', { n: Math.round(b.size / 1024) })}</span></td>
                 <td>
                   <div style="display:flex;gap:8px;">
                     <button class="restore-btn" data-path="${this.escapeHtml(b.path)}" style="background:var(--warning-color,#ff9800);color:black;">
@@ -3111,7 +3111,7 @@ ${CONFIG_TAB_CSS}
               ${_icon("zip-box-outline")}
               ${this.escapeHtml(b.name)}
             </div>
-            <div class="m-card-meta">📅 ${new Date(b.created).toLocaleString()} · ${Math.round(b.size / 1024)} KB</div>
+            <div class="m-card-meta">📅 ${new Date(b.created).toLocaleString()} · ${this.t('misc.size_kb', { n: Math.round(b.size / 1024) })}</div>
             <div class="m-card-btns">
               <button class="restore-btn" data-path="${this.escapeHtml(b.path)}" style="background:var(--warning-color,#ff9800);color:black;">
                 ${_icon("backup-restore")} ${this.t('actions.restore')}
@@ -3361,7 +3361,7 @@ ${CONFIG_TAB_CSS}
       modal.id = 'haca-bn-edit-modal';
       modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
       modal.innerHTML = `
-        <div style="background:var(--card-background-color);border-radius:12px;max-width:720px;width:100%;max-height:90vh;overflow-y:auto;padding:20px 24px;box-shadow:0 8px 32px rgba(0,0,0,0.3);">
+        <div style="background:var(--card-background-color);border-radius:12px;max-width:720px;width:100%;max-height:90vh;overflow-y:auto;overflow-wrap:anywhere;padding:20px 24px;box-shadow:0 8px 32px rgba(0,0,0,0.3);">
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
             ${_icon('book-open-variant', 22)}
             <h3 style="margin:0;flex:1;font-size:17px;color:var(--primary-text-color);">${this.t('battery.bn_edit_modal_title')}</h3>
@@ -4241,7 +4241,7 @@ ${CONFIG_TAB_CSS}
               <td style="padding:8px 12px;text-align:right;color:var(--secondary-text-color);">${o.state_rows.toLocaleString()}</td>
               <td style="padding:8px 12px;text-align:right;color:var(--secondary-text-color);">${o.stat_rows.toLocaleString()}</td>
               <td style="padding:8px 12px;text-align:right;font-weight:600;color:#ff7043;">
-                ${o.est_mb >= 0.1 ? o.est_mb + ' MB' : '<1 KB'}
+                ${o.est_mb >= 0.1 ? this.t('misc.size_mb', { n: o.est_mb }) : '&lt; ' + this.t('misc.size_kb', { n: 1 })}
               </td>
               <td style="padding:8px 12px;text-align:center;">
                 <button class="recorder-purge-one" data-entity="${this.escapeHtml(o.entity_id)}"
@@ -4493,7 +4493,7 @@ ${CONFIG_TAB_CSS}
     async _createHacaDashboard() {
       const hass = this._hass;
       const t = (k) => this.t('dashboard.' + k);
-      if (!hass || !hass.callWS) throw new Error('HA connection unavailable');
+      if (!hass || !hass.callWS) throw new Error(this.t('misc.reconnecting'));
       const URL_PATH = 'haca-overview';
 
       const dashboards = await hass.callWS({ type: 'lovelace/dashboards/list' });

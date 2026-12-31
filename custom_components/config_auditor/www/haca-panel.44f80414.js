@@ -1,4 +1,4 @@
-// HACA-BUILD: 2046eab6  2026-12-31T11:23:42Z
+// HACA-BUILD: 44f80414  2026-12-31T12:20:15Z
 // ── config_tab.js ──────────────────────────────────────────
 // ── config_tab.js ─────────────────────────────────────────────────────────
 // Onglet Configuration du panel HACA
@@ -3711,7 +3711,7 @@ ${CONFIG_TAB_CSS}
                   </div>
                 </td>
                 <td style="white-space:nowrap;">${new Date(b.created).toLocaleString()}</td>
-                <td><span style="background:var(--secondary-background-color);padding:4px 8px;border-radius:6px;font-size:12px;white-space:nowrap;">${Math.round(b.size / 1024)} KB</span></td>
+                <td><span style="background:var(--secondary-background-color);padding:4px 8px;border-radius:6px;font-size:12px;white-space:nowrap;">${this.t('misc.size_kb', { n: Math.round(b.size / 1024) })}</span></td>
                 <td>
                   <div style="display:flex;gap:8px;">
                     <button class="restore-btn" data-path="${this.escapeHtml(b.path)}" style="background:var(--warning-color,#ff9800);color:black;">
@@ -3734,7 +3734,7 @@ ${CONFIG_TAB_CSS}
               ${_icon("zip-box-outline")}
               ${this.escapeHtml(b.name)}
             </div>
-            <div class="m-card-meta">📅 ${new Date(b.created).toLocaleString()} · ${Math.round(b.size / 1024)} KB</div>
+            <div class="m-card-meta">📅 ${new Date(b.created).toLocaleString()} · ${this.t('misc.size_kb', { n: Math.round(b.size / 1024) })}</div>
             <div class="m-card-btns">
               <button class="restore-btn" data-path="${this.escapeHtml(b.path)}" style="background:var(--warning-color,#ff9800);color:black;">
                 ${_icon("backup-restore")} ${this.t('actions.restore')}
@@ -3984,7 +3984,7 @@ ${CONFIG_TAB_CSS}
       modal.id = 'haca-bn-edit-modal';
       modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
       modal.innerHTML = `
-        <div style="background:var(--card-background-color);border-radius:12px;max-width:720px;width:100%;max-height:90vh;overflow-y:auto;padding:20px 24px;box-shadow:0 8px 32px rgba(0,0,0,0.3);">
+        <div style="background:var(--card-background-color);border-radius:12px;max-width:720px;width:100%;max-height:90vh;overflow-y:auto;overflow-wrap:anywhere;padding:20px 24px;box-shadow:0 8px 32px rgba(0,0,0,0.3);">
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
             ${_icon('book-open-variant', 22)}
             <h3 style="margin:0;flex:1;font-size:17px;color:var(--primary-text-color);">${this.t('battery.bn_edit_modal_title')}</h3>
@@ -4864,7 +4864,7 @@ ${CONFIG_TAB_CSS}
               <td style="padding:8px 12px;text-align:right;color:var(--secondary-text-color);">${o.state_rows.toLocaleString()}</td>
               <td style="padding:8px 12px;text-align:right;color:var(--secondary-text-color);">${o.stat_rows.toLocaleString()}</td>
               <td style="padding:8px 12px;text-align:right;font-weight:600;color:#ff7043;">
-                ${o.est_mb >= 0.1 ? o.est_mb + ' MB' : '<1 KB'}
+                ${o.est_mb >= 0.1 ? this.t('misc.size_mb', { n: o.est_mb }) : '&lt; ' + this.t('misc.size_kb', { n: 1 })}
               </td>
               <td style="padding:8px 12px;text-align:center;">
                 <button class="recorder-purge-one" data-entity="${this.escapeHtml(o.entity_id)}"
@@ -5116,7 +5116,7 @@ ${CONFIG_TAB_CSS}
     async _createHacaDashboard() {
       const hass = this._hass;
       const t = (k) => this.t('dashboard.' + k);
-      if (!hass || !hass.callWS) throw new Error('HA connection unavailable');
+      if (!hass || !hass.callWS) throw new Error(this.t('misc.reconnecting'));
       const URL_PATH = 'haca-overview';
 
       const dashboards = await hass.callWS({ type: 'lovelace/dashboards/list' });
@@ -8684,7 +8684,7 @@ ${CONFIG_TAB_CSS}
    */
   showToastNotification(options = {}) {
     const {
-      title = 'Notification',
+      title = 'H.A.C.A',
       message = '',
       icon = 'mdi:information',
       iconColor = 'var(--primary-color, #03a9f4)',
@@ -9766,7 +9766,7 @@ ${CONFIG_TAB_CSS}
                               ${_icon("download-outline", 16)}
                             </button>
                           </div>
-                          <span style="font-size:10px;color:var(--secondary-text-color);">${Math.round(info.size / 1024)} KB</span>
+                          <span style="font-size:10px;color:var(--secondary-text-color);">${this.t('misc.size_kb', { n: Math.round(info.size / 1024) })}</span>
                         </div>
                       `).join('')}
                     </div>
@@ -9793,7 +9793,7 @@ ${CONFIG_TAB_CSS}
               <div class="fmt-pills">
                 ${Object.entries(s.formats).map(([ext, info]) => `
                   <div class="fmt-pill">
-                    <span class="fmt-pill-label">${esc(ext.toUpperCase())} · ${Math.round(info.size / 1024)} KB</span>
+                    <span class="fmt-pill-label">${esc(ext.toUpperCase())} · ${this.t('misc.size_kb', { n: Math.round(info.size / 1024) })}</span>
                     <div class="fmt-pill-btns">
                       <button class="view-report-btn" data-name="${esc(info.name)}" style="color:var(--primary-color);">
                         ${_icon("eye-outline", 16)}
@@ -10222,7 +10222,7 @@ ${CONFIG_TAB_CSS}
                 <div style="font-size:12px;color:var(--secondary-text-color);margin-top:4px;display:flex;align-items:center;gap:4px;">
                     ${_icon("view-dashboard-outline", 12)}
                     <span>${this.escapeHtml(i.source_name || i.dashboard || '?')} &rsaquo; ${this.escapeHtml((i.locations || [i.location || '?']).slice(0,2).join(', '))}</span>
-                </div>` : (i.location && i.location !== '—' ? `
+                </div>` : (i.location && !['—', 'root', 'logic'].includes(i.location) ? `
                 <div style="font-size:12px;color:var(--secondary-text-color);margin-top:4px;display:flex;align-items:center;gap:4px;">
                     ${_icon("map-marker-outline", 12)}
                     <span>${this.escapeHtml(i.location)}</span>
@@ -10364,14 +10364,14 @@ ${CONFIG_TAB_CSS}
           } else {
             const detail = (res?.errors && res.errors.length)
               ? res.errors.join('; ')
-              : (res?.message || 'unknown');
+              : (res?.message || this.t('misc.error_unknown'));
             this._showToast?.(
               this.t('actions.recorder_exclude_error') + ': ' + detail,
               'error',
             );
           }
         } catch (err) {
-          const msg = (err && (err.message || err.code || JSON.stringify(err))) || 'unknown';
+          const msg = (err && (err.message || err.code || JSON.stringify(err))) || this.t('misc.error_unknown');
           this._showToast?.(this.t('actions.recorder_exclude_error') + ': ' + msg, 'error');
         } finally {
           btn.disabled = false;
@@ -11217,7 +11217,7 @@ ${CONFIG_TAB_CSS}
           this._showToast(this.t('battery.mark_replaced_done'));
         } catch (err) {
           btn.disabled = false;
-          const msg = (err && (err.message || err.code || JSON.stringify(err))) || 'unknown';
+          const msg = (err && (err.message || err.code || JSON.stringify(err))) || this.t('misc.error_unknown');
           this._showToast(this.t('notifications.error') + ': ' + msg, 'error');
         }
       });
@@ -11906,7 +11906,7 @@ ${CONFIG_TAB_CSS}
         <div style="flex:1;min-width:140px;">
           <div style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px;" title="${this.escapeHtml(n.alias)}">${this.escapeHtml(n.alias)}</div>
           <div style="font-size:11px;margin-top:3px;">
-            <span style="background:rgba(33,150,243,0.1);color:#2196f3;border-radius:5px;padding:1px 7px;font-weight:600;">${this.escapeHtml(n.native_feature || n.pattern || '')}</span>
+            <span style="background:rgba(33,150,243,0.1);color:#2196f3;border-radius:5px;padding:1px 7px;font-weight:600;">${this.escapeHtml(n.description || n.pattern || '')}</span>
           </div>
           <div style="margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             ${_rid ? `<span style="font-size:9px;font-weight:600;color:var(--secondary-text-color);">ID =</span>
@@ -11920,7 +11920,7 @@ ${CONFIG_TAB_CSS}
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;align-self:center;">
           ${editUrl ? `<a href="${editUrl}" target="_blank" style="text-decoration:none;"><button style="border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;">${_icon('pencil-outline',12)} ${this.t('area_complexity.btn_edit')}</button></a>` : ''}
-          <button data-redund-ai-btn="${this.escapeHtml(n.entity_id)}" data-alias="${this.escapeHtml(n.alias)}" data-type="native" data-detail="${this.escapeHtml(n.native_feature || n.pattern || '')}" data-haca-id="${this.escapeHtml(_rid)}"
+          <button data-redund-ai-btn="${this.escapeHtml(n.entity_id)}" data-alias="${this.escapeHtml(n.alias)}" data-type="native" data-detail="${this.escapeHtml(n.description || n.pattern || '')}" data-haca-id="${this.escapeHtml(_rid)}"
             style="background:var(--primary-color);color:white;border:none;border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;">
             ${_icon('robot',12)} ${this.t('area_complexity.btn_ai')}
           </button>
@@ -12092,11 +12092,11 @@ ${CONFIG_TAB_CSS}
         </div>
         <div style="background:var(--secondary-background-color);border-radius:8px;padding:8px 14px;flex:1;min-width:140px;border:1px solid var(--divider-color);">
           <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--secondary-text-color);letter-spacing:0.5px;">${this.t('recorder_impact.est_mb_year')}</div>
-          <div style="font-size:22px;font-weight:800;">${mbPerYear} MB</div>
+          <div style="font-size:22px;font-weight:800;">${this.t('misc.size_mb', { n: mbPerYear })}</div>
         </div>
         ${mbSaved > 0 ? `<div style="background:rgba(76,175,80,0.1);border-radius:8px;padding:8px 14px;flex:1;min-width:140px;border:1px solid rgba(76,175,80,0.3);">
           <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#4caf50;letter-spacing:0.5px;">${this.t('recorder_impact.potential_saved')}</div>
-          <div style="font-size:22px;font-weight:800;color:#4caf50;">${mbSaved} MB${this.t('recorder_impact.unit_year')}</div>
+          <div style="font-size:22px;font-weight:800;color:#4caf50;">${this.t('misc.size_mb', { n: mbSaved })}${this.t('recorder_impact.unit_year')}</div>
         </div>` : ''}
       </div>`;
 
@@ -12115,7 +12115,7 @@ ${CONFIG_TAB_CSS}
           </div>
         </td>
         <td style="padding:8px 10px;text-align:center;font-weight:700;">${a.writes_per_day}${this.t('recorder_impact.unit_day')}</td>
-        <td style="padding:8px 10px;text-align:center;font-size:12px;color:var(--secondary-text-color);">${a.mb_per_year} MB${this.t('recorder_impact.unit_year')}</td>
+        <td style="padding:8px 10px;text-align:center;font-size:12px;color:var(--secondary-text-color);">${this.t('misc.size_mb', { n: a.mb_per_year })}${this.t('recorder_impact.unit_year')}</td>
         <td style="padding:8px 10px;text-align:center;font-size:12px;">${a.trigger_freq}${this.t('recorder_impact.unit_day')}</td>
       </tr>`;
     }).join('');
@@ -12131,7 +12131,7 @@ ${CONFIG_TAB_CSS}
             ${_icon('code-tags', 14, '#4caf50')}
             <code style="flex:1 1 180px;min-width:0;overflow-wrap:anywhere;font-size:12px;">${this.escapeHtml(s.entity_id)}</code>
             <span style="font-size:12px;color:var(--secondary-text-color);">${s.writes_per_day}${this.t('recorder_impact.unit_day')}</span>
-            <span style="font-size:12px;color:#4caf50;font-weight:600;">−${s.mb_saved_per_year} MB${this.t('recorder_impact.unit_year')}</span>
+            <span style="font-size:12px;color:#4caf50;font-weight:600;">−${this.t('misc.size_mb', { n: s.mb_saved_per_year })}${this.t('recorder_impact.unit_year')}</span>
           </div>`).join('')}
         <div style="margin-top:12px;">
           <button id="copy-recorder-yaml-btn" style="background:var(--primary-color);color:#fff;border:none;border-radius:8px;padding:7px 14px;cursor:pointer;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;">
@@ -12777,7 +12777,7 @@ function renderComplianceTab(items, t, sortBy, filterBy, pagHtml, counts, scanni
   function statCard(count, label, filterVal, color) {
     var active = filterBy === filterVal;
     return '<div class="compliance-filter-card" data-filter="' + filterVal + '" ' +
-      'style="background:var(--secondary-background-color);border-radius:12px;padding:12px 18px;flex:1;min-width:90px;text-align:center;cursor:pointer;' +
+      'style="background:var(--secondary-background-color);border-radius:12px;padding:12px 18px;flex:1 0 auto;min-width:90px;text-align:center;cursor:pointer;' +
       'border:2px solid ' + (active ? (color||'var(--primary-color)') : 'transparent') + ';transition:border-color 0.15s;">' +
       '<div style="font-size:26px;font-weight:800;color:' + (color||'var(--primary-text-color)') + ';">' + count + '</div>' +
       '<div style="font-size:11px;color:var(--secondary-text-color);margin-top:2px;">' + esc(label) + '</div></div>';
@@ -12849,7 +12849,7 @@ function renderComplianceTab(items, t, sortBy, filterBy, pagHtml, counts, scanni
           typeLabel +
         '</span>' +
       '</td>' +
-      '<td style="padding:10px 8px;font-size:13px;color:var(--secondary-text-color);word-break:break-word;">' + msg + '</td>' +
+      '<td style="padding:10px 8px;min-width:140px;font-size:13px;color:var(--secondary-text-color);word-break:break-word;">' + msg + '</td>' +
       '<td style="padding:10px 12px;vertical-align:top;white-space:nowrap;">' +
         '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
           (canMoreInfo ?

@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN, REPORTS_DIR
+from .translation_utils import notification_ts
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -18,7 +19,8 @@ import json as _json
 import re as _re
 
 def _load_translations_from_json(language: str) -> dict:
-    """Return the ``report`` translation section for the given language.
+    """Return the ``report`` translation section for the given language, with the
+    names of the severities (``severity``), which the panel also shows.
 
     Reads from the in-memory ``_TS_CACHE`` populated at integration setup;
     falls back to disk only when the cache has not been populated (early
@@ -30,7 +32,7 @@ def _load_translations_from_json(language: str) -> dict:
         from . import _TS_CACHE  # noqa: PLC0415
         cache = _TS_CACHE.get(language) or _TS_CACHE.get("en")
         if cache:
-            return cache.get("report", {})
+            return {**cache.get("report", {}), "severity": cache.get("severity", {})}
     except Exception:
         pass
 
@@ -41,8 +43,8 @@ def _load_translations_from_json(language: str) -> dict:
         _LOGGER.warning("HACA translations: %s not found, falling back to en.json", path)
         path = LOCALE_DIR / "en.json"
     try:
-        data = _json.loads(path.read_text(encoding="utf-8")).get("report", {})
-        return data
+        data = _json.loads(path.read_text(encoding="utf-8"))
+        return {**data.get("report", {}), "severity": data["panel"]["severity"]}
     except Exception as exc:
         _LOGGER.error("HACA translations load error: %s", exc)
         return {}
@@ -354,7 +356,7 @@ class ReportGenerator:
         report_data = {
             "timestamp": timestamp.isoformat(),
             "version": "1.2.0",
-            "language": self._translations.get("title", "H.A.C.A Configuration Report"),
+            "language": self._t("title"),
             "summary": summary,
             "issues": {
                 "automation":  automation_issues,
@@ -578,8 +580,8 @@ class ReportGenerator:
 
             if automation_issues:
                 for issue in automation_issues[:20]:  # Limit to 20 for PDF
-                    severity = issue.get('severity', 'low').upper()
-                    entity = issue.get('entity_id', issue.get('alias', 'N/A'))
+                    severity = self._severity(issue)
+                    entity = issue.get('entity_id', issue.get('alias', '—'))
                     msg = issue.get('message', '')
                     pdf.set_font(_pdf_font, "B", 10)
                     pdf.cell(0, 6, f"[{severity}] {entity}", ln=1)
@@ -611,8 +613,8 @@ class ReportGenerator:
                 pdf.cell(0, 10, f"{t(section_key)} ({len(issues)})", ln=1)
                 pdf.set_font(_pdf_font, "", 10)
                 for iss in issues[:max_items]:
-                    sev = iss.get("severity", "low").upper()
-                    ent = iss.get("entity_id", iss.get("alias", "N/A"))
+                    sev = self._severity(iss)
+                    ent = iss.get("entity_id", iss.get("alias", "—"))
                     msg = iss.get("message", "")
                     pdf.set_font(_pdf_font, "B", 10)
                     pdf.cell(0, 6, f"[{sev}] {ent}", ln=1)
@@ -661,14 +663,14 @@ class ReportGenerator:
                 with open(filepath, "r", encoding="utf-8") as f:
                     return {"content": f.read(), "type": "markdown"}
             elif filepath.suffix == '.pdf':
-                return {"content": "PDF content is binary", "type": "pdf"}
+                return {"content": "", "type": "pdf"}  # binary: opened by its URL
             return None
 
         return await self.hass.async_add_executor_job(read_file)
 
     def _format_issue(self, issue: dict) -> str:
         """Format issue for markdown."""
-        entity_id = issue.get('entity_id', issue.get('alias', 'N/A'))
+        entity_id = issue.get('entity_id', issue.get('alias', '—'))
         message = issue.get('message', '')
         recommendation = issue.get('recommendation', '')
         
@@ -689,6 +691,11 @@ class ReportGenerator:
         else:
             return "❌"
 
+    def _severity(self, issue: dict) -> str:
+        """The severity of an issue, in the words the panel uses."""
+        severity = issue.get("severity", "low")
+        return self._translations.get("severity", {}).get(severity, severity)
+
     def _get_status_text(self, score: int) -> str:
         """Get status explanation."""
         if score >= 90:
@@ -703,13 +710,30 @@ class ReportGenerator:
     def _get_status_text_pdf(self, score: int) -> str:
         """Get status explanation for PDF (no emojis)."""
         if score >= 90:
-            return f"[EXCELLENT] {self._t('status_excellent')}"
+            return self._t('status_excellent')
         elif score >= 75:
-            return f"[GOOD] {self._t('status_good')}"
+            return self._t('status_good')
         elif score >= 60:
-            return f"[FAIR] {self._t('status_fair')}"
+            return self._t('status_fair')
         else:
-            return f"[POOR] {self._t('status_poor')}"
+            return self._t('status_poor')
+
+    def _recommendations(
+        self,
+        score: int,
+        auto_issues: list,
+        entity_issues: list
+    ) -> list[str]:
+        """What to do first, in order; empty when there is nothing to do."""
+        automations = {issue.get("type") for issue in auto_issues}
+        entities = {issue.get("type") for issue in entity_issues}
+        found = {
+            "critical_remove_zombie": "zombie_entity" in entities,
+            "high_priority_device": "device_id_in_trigger" in automations or "broken_device_reference" in entities,
+            "ghost_cleanup": "ghost_registry_entry" in entities,
+            "general_weekly_scan": score < 75,
+        }
+        return [self._t(key) for key, needed in found.items() if needed]
 
     def _generate_recommendations(
         self,
@@ -718,25 +742,8 @@ class ReportGenerator:
         entity_issues: list
     ) -> str:
         """Generate recommendations."""
-        recs = []
-        
-        if any(i.get('type') == 'zombie_entity' for i in entity_issues):
-            recs.append(f"1. [CRITICAL] **{self._t('critical_remove_zombie')}**")
-        
-        if any(i.get('type') == 'device_id_in_trigger' for i in auto_issues) or \
-           any(i.get('type') == 'broken_device_reference' for i in entity_issues):
-            recs.append(f"2. [HIGH] **{self._t('high_priority_device')}**")
-            
-        if any(i.get('type') == 'ghost_registry_entry' for i in entity_issues):
-            recs.append(f"3. [GHOST] **{self._t('ghost_cleanup')}**")
-        
-        if score < 75:
-            recs.append(f"4. [GENERAL] **{self._t('general_weekly_scan')}**")
-        
-        if not recs:
-            recs.append(f"[OK] **{self._t('great_job')}**")
-        
-        return "\n".join(recs)
+        found = self._recommendations(score, auto_issues, entity_issues)
+        return "\n".join(f"{n}. **{text}**" for n, text in enumerate(found, 1)) or f"✅ **{self._t('great_job')}**"
 
     def _generate_recommendations_pdf(
         self,
@@ -745,25 +752,8 @@ class ReportGenerator:
         entity_issues: list
     ) -> str:
         """Generate recommendations for PDF (no emojis)."""
-        recs = []
-        
-        if any(i.get('type') == 'zombie_entity' for i in entity_issues):
-            recs.append(f"1. [CRITICAL] {self._t('critical_remove_zombie')}")
-        
-        if any(i.get('type') == 'device_id_in_trigger' for i in auto_issues) or \
-           any(i.get('type') == 'broken_device_reference' for i in entity_issues):
-            recs.append(f"2. [HIGH] {self._t('high_priority_device')}")
-            
-        if any(i.get('type') == 'ghost_registry_entry' for i in entity_issues):
-            recs.append(f"3. [GHOST] {self._t('ghost_cleanup')}")
-        
-        if score < 75:
-            recs.append(f"4. [GENERAL] {self._t('general_weekly_scan')}")
-        
-        if not recs:
-            recs.append(f"[OK] {self._t('great_job')}")
-        
-        return "\n".join(recs)
+        found = self._recommendations(score, auto_issues, entity_issues)
+        return "\n".join(f"{n}. {text}" for n, text in enumerate(found, 1)) or f"[OK] {self._t('great_job')}"
 
     def _count_by_severity(self, issues: list) -> dict:
         """Count by severity."""
@@ -866,7 +856,9 @@ class ReportGenerator:
         if not deleted_files and not errors:
             return {
                 "success": False,
-                "error": f"No reports found for session {session_id}"
+                "error": notification_ts(
+                    self.hass, "websocket", "report_not_found", filename=session_id
+                ),
             }
         
         return {

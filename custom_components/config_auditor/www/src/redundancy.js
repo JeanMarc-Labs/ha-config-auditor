@@ -145,7 +145,7 @@
         <div style="flex:1;min-width:140px;">
           <div style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px;" title="${this.escapeHtml(n.alias)}">${this.escapeHtml(n.alias)}</div>
           <div style="font-size:11px;margin-top:3px;">
-            <span style="background:rgba(33,150,243,0.1);color:#2196f3;border-radius:5px;padding:1px 7px;font-weight:600;">${this.escapeHtml(n.native_feature || n.pattern || '')}</span>
+            <span style="background:rgba(33,150,243,0.1);color:#2196f3;border-radius:5px;padding:1px 7px;font-weight:600;">${this.escapeHtml(n.description || n.pattern || '')}</span>
           </div>
           <div style="margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             ${_rid ? `<span style="font-size:9px;font-weight:600;color:var(--secondary-text-color);">ID =</span>
@@ -159,7 +159,7 @@
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;align-self:center;">
           ${editUrl ? `<a href="${editUrl}" target="_blank" style="text-decoration:none;"><button style="border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;">${_icon('pencil-outline',12)} ${this.t('area_complexity.btn_edit')}</button></a>` : ''}
-          <button data-redund-ai-btn="${this.escapeHtml(n.entity_id)}" data-alias="${this.escapeHtml(n.alias)}" data-type="native" data-detail="${this.escapeHtml(n.native_feature || n.pattern || '')}" data-haca-id="${this.escapeHtml(_rid)}"
+          <button data-redund-ai-btn="${this.escapeHtml(n.entity_id)}" data-alias="${this.escapeHtml(n.alias)}" data-type="native" data-detail="${this.escapeHtml(n.description || n.pattern || '')}" data-haca-id="${this.escapeHtml(_rid)}"
             style="background:var(--primary-color);color:white;border:none;border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;">
             ${_icon('robot',12)} ${this.t('area_complexity.btn_ai')}
           </button>

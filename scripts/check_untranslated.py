@@ -8,8 +8,9 @@ hand-translated in all 13 languages, never left to fall back to English. By
 
 Some strings are the same in every language and always will be — a product name,
 a format string with no words in it, a YAML key, a menu path in someone else's
-software. Those live in EXPECTED_IDENTICAL below, each with the reason, so the
-count means "still to translate" rather than "identical to English".
+software. Those live in EXPECTED_IDENTICAL below, each with the reason, and the
+words two languages share in SAME_WORD, so the count means "still to translate"
+rather than "identical to English".
 
 Both folders are read: ``translations/`` (what Home Assistant shows) and
 ``locale/`` (what H.A.C.A shows). They share no key.
@@ -31,14 +32,77 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 INTEGRATION = REPO_ROOT / "custom_components" / "config_auditor"
 FOLDERS = (INTEGRATION / "translations", INTEGRATION / "locale")
 
-# Below this length a match says nothing: "OK", "Wi-Fi", "{n}" and the like are
-# the same everywhere. The audit that opened this work used the same threshold.
-MIN_LENGTH = 12
-
-# …but a short word that this many languages share was never translated: "Error",
-# "Open" and "Copy YAML" sat below the threshold in 11 of the 12 until 1.9.1.
-SHARED_BY = 9
+# Fewer letters than this say nothing: "OK", "ID", "{n} MB" are the same everywhere.
+MIN_LETTERS = 3
 PLACEHOLDER = re.compile(r"\{\w+\}")
+
+# Words that are English and also the word of these languages, compared without
+# their punctuation. Until 1.9.1 anything of 12 characters or less went
+# unchecked, and "Error", "Open" or "Copy YAML" stayed in English for years.
+SAME_WORD: dict[str, str] = {
+    "0 items": "nl",
+    "Action": "fr",
+    "Actions": "fr",
+    "Apps": "da de nl",
+    "Area": "it",
+    "Automation": "sv",
+    "Backup": "de it",
+    "Backups": "de",
+    "Batteries": "fr",
+    "Blueprint": "da de fr it nl pl pt sv",
+    "Blueprints": "da de fr nl pt sv",
+    "Color": "es",
+    "Complex": "nl",
+    "Conditions": "fr",
+    "Control": "es",
+    "Dashboard": "de nl pl",
+    "Dashboards": "de nl",
+    "Date": "fr",
+    "Description": "fr",
+    "Details": "de nl",
+    "Domain": "de",
+    "Error": "es",
+    "Excellent": "fr",
+    "Filter": "da de nl sv",
+    "Helpers": "nl",
+    "Impact": "nl",
+    "Labels": "de nl",
+    "Name": "de",
+    "Orange": "da de fr sv",
+    "Original": "da de es fr pt sv",
+    "Page": "fr",
+    "Panel": "da de es pl sv",
+    "Parallel": "da de nl",
+    "Performance": "fr",
+    "Problem": "da de pl sv",
+    "Rate": "de",
+    "Restart": "pl",
+    "Scans": "de fr nl",
+    "Scene": "da",
+    "Score": "da de fr nl",
+    "Scores": "fr nl",
+    "Script": "da es fr it nl pt sv",
+    "Scripts": "da es fr nl pt",
+    "Send": "da",
+    "Services": "fr",
+    "Simple": "es fr",
+    "Simulation": "de fr",
+    "Stable": "fr",
+    "Status": "da de nl pl pt sv",
+    "Templates": "de nl pt",
+    "Test": "da",
+    "Theme": "de",
+    "Themes": "de",
+    "Total": "da es fr pt",
+    "Trend": "de nl pl sv",
+    "Trigger": "it nl",
+    "Triggers": "nl",
+    "Type": "da fr nl",
+    "Updates": "de nl",
+    "Urgent": "fr",
+    "Version": "da de fr sv",
+    "pts": "es fr pt",
+}
 
 # {dotted key: (languages it is legitimately identical in, why)}. "*" means all.
 EXPECTED_IDENTICAL: dict[str, tuple[tuple[str, ...], str]] = {
@@ -62,6 +126,7 @@ EXPECTED_IDENTICAL: dict[str, tuple[tuple[str, ...], str]] = {
     "panel.tabs.config": (("fr",), "'Configuration' is already French"),
     "panel.optimizer.tab_modern": (("fr",), "'Modernisation' is the French word"),
     "fixes.label_condition": (("fr",), "'Condition' is the French word"),
+    "services_notif.fix_extra": (("sv",), "'Automation' is the Swedish word"),
     "title": (("*",), "the product name"),
     "panel.title": (("*",), "the product name"),
     "panel.misc.alias": (("*",), "Home Assistant's own word for it"),
@@ -86,31 +151,28 @@ def _load(lang: str) -> dict[str, str]:
     return out
 
 
-def _expected(key: str, lang: str) -> bool:
-    entry = EXPECTED_IDENTICAL.get(key)
-    if entry is None:
-        return False
-    langs, _ = entry
-    return "*" in langs or lang in langs
+def _expected(key: str, value: str, lang: str) -> bool:
+    langs, _ = EXPECTED_IDENTICAL.get(key, ((), ""))
+    if "*" in langs or lang in langs:
+        return True
+    word = PLACEHOLDER.sub("", value).strip(" :*→◀⚠️✅📝")
+    return lang in SAME_WORD.get(word, SAME_WORD.get(word.capitalize(), "")).split()
 
 
 def find_untranslated() -> dict[str, list[str]]:
     """{language: [keys still carrying the English string]}, worst language first."""
     english = _load("en")
     languages = sorted(p.stem for p in FOLDERS[0].glob("*.json") if p.stem != "en")
-    others = {lang: _load(lang) for lang in languages}
-    shared = {
-        key for key, value in english.items()
-        if sum(char.isalpha() for char in PLACEHOLDER.sub("", value)) > 2
-        and sum(other.get(key) == value for other in others.values()) >= SHARED_BY
+    worded = {
+        key: value for key, value in english.items()
+        if sum(char.isalpha() for char in PLACEHOLDER.sub("", value)) >= MIN_LETTERS
     }
     out: dict[str, list[str]] = {}
-    for lang, other in others.items():
+    for lang in languages:
+        other = _load(lang)
         stale = [
-            key for key, value in english.items()
-            if (len(value) > MIN_LENGTH or key in shared)
-            and other.get(key) == value
-            and not _expected(key, lang)
+            key for key, value in worded.items()
+            if other.get(key) == value and not _expected(key, value, lang)
         ]
         if stale:
             out[lang] = sorted(stale)

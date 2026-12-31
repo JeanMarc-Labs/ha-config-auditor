@@ -19,7 +19,7 @@ import yaml
 from homeassistant.core import HomeAssistant
 
 from .const import BACKUP_DIR
-from .translation_utils import notification_ts as _ts
+from .translation_utils import error_text, notification_ts as _ts
 from .yaml_writer import (
     EditScan,
     RejectedByHomeAssistant,
@@ -31,18 +31,15 @@ from .yaml_writer import (
 _LOGGER = logging.getLogger(__name__)
 
 # ── Deprecated template patterns to detect ───────────────────────────────────
+# Each with the ``optimizer`` text that says what to write instead.
 DEPRECATED_PATTERNS = [
-    # is_state / is_state_attr template conditions → use state: condition
-    (r"\{\{-?\s*is_state\s*\(", "is_state() template → use 'condition: state'"),
-    (r"\{\{-?\s*is_state_attr\s*\(", "is_state_attr() template → use 'condition: state' with attribute"),
-    # states.domain → should use states() helper or trigger
-    (r"states\.[a-z_]+\.[a-z_]+\.state", "states.domain.entity.state → use states('entity_id')"),
-    # now() / utcnow() in templates
-    (r"\{\{-?\s*now\(\)", "now() in template → use 'time' trigger or condition instead"),
-    # trigger.entity_id (deprecated in newer HA)
-    (r"trigger\.entity_id", "trigger.entity_id → prefer trigger.to_state.entity_id"),
-    # loop over states | selectattr without domain filter
-    (r"states\s*\|\s*selectattr", "states | selectattr without domain → very expensive"),
+    (r"\{\{-?\s*is_state\s*\(", "pattern_is_state"),
+    (r"\{\{-?\s*is_state_attr\s*\(", "pattern_is_state_attr"),
+    (r"states\.[a-z_]+\.[a-z_]+\.state", "pattern_states_object"),
+    (r"\{\{-?\s*now\(\)", "pattern_now"),
+    (r"trigger\.entity_id", "pattern_trigger_entity"),  # deprecated in newer HA
+    # Goes through every entity when no domain narrows it.
+    (r"states\s*\|\s*selectattr", "pattern_selectattr"),
 ]
 
 
@@ -213,10 +210,7 @@ class AutomationOptimizer:
         if not scan.found:
             return {
                 "success": False,
-                "error": (
-                    f"Automation '{entity_id}' not found in any file the "
-                    f"'automation:' key resolves to"
-                ),
+                "error": _ts(self.hass, "fixes", "not_in_yaml", entity_id=entity_id),
             }
 
         try:
@@ -232,7 +226,11 @@ class AutomationOptimizer:
                     )
                 except RejectedByHomeAssistant as exc:
                     label = doc.get("alias") or f"#{number}"
-                    raise RejectedByHomeAssistant(f"{label}: {exc}") from None
+                    _LOGGER.info(
+                        "AutomationOptimizer.apply on %s not applied: %s: %s",
+                        entity_id, label, exc,
+                    )
+                    return {"success": False, "error": f"{label}: {error_text(self.hass, exc)}"}
 
             # 4. Replace the entry in its own file: every other automation
             #    there keeps its comments and formatting; `write_back` takes the
@@ -248,12 +246,9 @@ class AutomationOptimizer:
                 "backup_path": str(backup_path),
                 "count":       len(docs),
             }
-        except RejectedByHomeAssistant as e:
-            _LOGGER.info("AutomationOptimizer.apply on %s not applied: %s", entity_id, e)
-            return {"success": False, "error": str(e)}
         except Exception as e:
             _LOGGER.error("AutomationOptimizer.apply failed: %s", e)
-            return {"success": False, "error": str(e)}
+            return {"success": False, "error": error_text(self.hass, e)}
 
     # ── Internal helpers ───────────────────────────────────────────────────────
 
@@ -275,12 +270,12 @@ class AutomationOptimizer:
             return ""
 
     def _detect_deprecated(self, yaml_text: str) -> list[str]:
-        """Return list of deprecated pattern descriptions found in YAML."""
-        found = []
-        for pattern, desc in DEPRECATED_PATTERNS:
-            if re.search(pattern, yaml_text or ""):
-                found.append(desc)
-        return found
+        """What each deprecated pattern found in the YAML should become."""
+        return [
+            _ts(self.hass, "optimizer", key)
+            for pattern, key in DEPRECATED_PATTERNS
+            if re.search(pattern, yaml_text or "")
+        ]
 
     async def _scan_blueprints(self) -> list[dict]:
         """Scan the blueprints/automation directory and return metadata."""

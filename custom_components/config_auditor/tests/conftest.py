@@ -298,9 +298,15 @@ def server_texts(monkeypatch):
     import custom_components.config_auditor as haca
     from custom_components.config_auditor.translation_utils import LOCALE_DIR
 
+    def _texts(path):
+        texts = json.loads(path.read_text(encoding="utf-8"))
+        for section, node in texts.pop("panel").items():
+            if isinstance(node, dict):
+                texts[section] = {**texts.get(section, {}), **node}
+        return texts
+
     monkeypatch.setattr(haca, "_TS_CACHE", {
-        path.stem: {name: node for name, node in json.loads(path.read_text(encoding="utf-8")).items() if name != "panel"}
-        for path in LOCALE_DIR.glob("*.json")
+        path.stem: _texts(path) for path in LOCALE_DIR.glob("*.json")
     })
 
 

@@ -182,7 +182,7 @@ class TestTwoFolders:
     """
 
     # The sections Home Assistant reads for this integration.
-    HA_SECTIONS = {"config", "options", "title", "entity", "services", "issues"}
+    HA_SECTIONS = {"config", "options", "title", "entity", "services", "selector", "issues"}
 
     def test_both_folders_hold_the_same_languages(self):
         assert _ALL_LANGUAGES == sorted(p.stem for p in _LOCALE_DIR.glob("*.json"))
@@ -199,11 +199,11 @@ class TestTwoFolders:
             f"locale/{lang}.json: Home Assistant only reads translations/{lang}.json"
         )
 
-    def test_strings_json_holds_home_assistant_sections_only(self):
+    def test_strings_json_is_the_english_file(self):
         strings = json.loads(
             (_TRANSLATIONS_DIR.parent / "strings.json").read_text(encoding="utf-8")
         )
-        assert set(strings) <= self.HA_SECTIONS
+        assert strings == json.loads((_TRANSLATIONS_DIR / "en.json").read_text(encoding="utf-8"))
 
     @pytest.mark.asyncio
     async def test_the_cache_is_filled_from_locale(self, monkeypatch):
@@ -413,16 +413,26 @@ class TestSourceCodeKeyReferences:
         )
 
 
-    def test_the_texts_of_the_corrections(self):
-        """The correction window names its sentences by key: each exists, and each is used."""
-        used = set()
+    def test_the_texts_named_through_a_helper(self):
+        """``self._text("key")``, ``with_text(exc, "key")``, ``_refuse(…, "key")`` name real texts."""
+        root = Path(__file__).parent.parent
+        sources = {path.name: path.read_text(encoding="utf-8") for path in root.glob("*.py")}
+        texts = _load_translation_file("en")
+        fixes = {f"label_{role}" for role in ("trigger", "condition", "action")}
+        fixes |= {f"rejected_{domain}" for domain in ("automation", "script", "scene")}
         for name in ("device_conversion.py", "refactoring_assistant.py"):
-            text = (Path(__file__).parent.parent / name).read_text(encoding="utf-8")
-            used.update(re.findall(r'\bConversion\(\w+, "(\w+)"', text))
-            used.update(re.findall(r'\bself\._text\("(\w+)"', text))
-            used.update(re.findall(r'\bself\._change_note\(\("condition", idx\), "(\w+)"', text))
-        used |= {f"label_{role}" for role in ("trigger", "condition", "action")}
-        assert used == set(_load_translation_file("en")["fixes"])
+            fixes.update(re.findall(r'\bConversion\(\w+, "(\w+)"', sources[name]))
+            fixes.update(re.findall(r'\bself\._text\(\s*"(\w+)"', sources[name]))
+            fixes.update(re.findall(r'\bself\._change_note\(\("condition", idx\), "(\w+)"', sources[name]))
+        for name in ("yaml_writer.py", "refactoring_assistant.py"):
+            # The exception first, then the key of its text.
+            fixes.update(re.findall(r'\bwith_text\(\s*\w+\(.*?\),\s*"(\w+)"', sources[name], re.S))
+        assert {"outside_config", "file_gone", "reload_failed", "nothing_to_back_up"} <= fixes
+        assert fixes <= set(texts["fixes"])
+
+        refusals = set(re.findall(r'_refuse\(hass, connection, msg, "\w+", "(\w+)"', sources["websocket.py"]))
+        assert len(refusals) > 5
+        assert refusals <= set(texts["websocket"])
 
     def test_the_messages_of_the_automation_checks(self):
         source = (Path(__file__).parent.parent / "automation_analyzer.py").read_text(encoding="utf-8")
@@ -452,14 +462,14 @@ class TestNoDeadPanelKeys:
         from check_translation_keys import find_dead_keys
 
         dead, total, scanned = find_dead_keys()
-        assert total > 500, f"Only {total} panel keys found — is en.json being read?"
+        assert total > 500, f"Only {total} keys found — is en.json being read?"
         assert scanned > 20, f"Only {scanned} source files scanned"
         assert not dead, (
-            f"{len(dead)} panel translation key(s) are referenced nowhere in the "
+            f"{len(dead)} translation key(s) are referenced nowhere in the "
             f"sources (~{len(dead) * 13} dead strings). Remove them from all 13 "
             f"language files, or, if one is built at runtime, teach "
             f"scripts/check_translation_keys.py about the pattern:\n"
-            + "\n".join(f"  panel.{k}" for k in dead)
+            + "\n".join(f"  {k}" for k in dead)
         )
 
 
@@ -495,17 +505,20 @@ class TestNoUntranslatedStrings:
         )
 
 
-    def test_a_short_word_that_every_language_shares_is_seen(self, tmp_path, monkeypatch):
+    def test_a_short_word_is_seen(self, tmp_path, monkeypatch):
         """"Open" and "Copy YAML" were in English in 11 languages, too short to be looked at."""
         monkeypatch.syspath_prepend(str(Path(__file__).parent.parent.parent.parent / "scripts"))
         import check_untranslated
 
         for lang in _ALL_LANGUAGES:
-            texts = {"open": "Open", "scan": "Scan" if lang in ("en", "de", "nl") else f"Scan {lang}", "size": "{n} KB"}
+            texts = {
+                "open": "Open" if lang in ("en", "nl") else f"Open {lang}",
+                "size": "{n} KB",
+                "score": "Score:" if lang in ("en", "de") else f"Score {lang}",  # a German word too
+            }
             (tmp_path / f"{lang}.json").write_text(json.dumps(texts), encoding="utf-8")
         monkeypatch.setattr(check_untranslated, "FOLDERS", (tmp_path,))
-        assert check_untranslated.find_untranslated() == {
-            lang: ["open"] for lang in _ALL_LANGUAGES if lang != "en"}
+        assert check_untranslated.find_untranslated() == {"nl": ["open"]}
 
 
 # ── Placeholder parity ─────────────────────────────────────────────────────────

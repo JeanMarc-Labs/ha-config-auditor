@@ -68,7 +68,7 @@ class HACASensorBase(CoordinatorEntity, SensorEntity):
         self._attr_device_info = {
             "identifiers": {(DOMAIN, entry.entry_id)},
             "name": NAME,
-            "manufacturer": "Community",
+            "manufacturer": NAME,
             "model": "Config Auditor",
         }
 

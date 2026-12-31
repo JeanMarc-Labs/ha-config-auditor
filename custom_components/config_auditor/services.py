@@ -345,7 +345,10 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
             
             result = await report_gen.get_report_content(filename)
             if not result:
-                return {"success": False, "error": f"Report '{filename}' not found"}
+                return {
+                    "success": False,
+                    "error": _ts(hass, "websocket", "report_not_found", filename=filename),
+                }
                 
             return {"success": True, **result}
         
@@ -420,7 +423,7 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
                     summary=(_ts(hass, "services_notif", "fix_applied_with_backup") if not dry_run else _ts(hass, "services_notif", "dry_run_no_changes")),
                     detail=result.get("message", ""),
                     status="success" if not dry_run else "info",
-                    extra=f"**Automation :** `{automation_id}`",
+                    extra=_ts(hass, "services_notif", "fix_extra", automation_id=automation_id),
                 )
             
             return result
@@ -467,7 +470,10 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
                     summary=(_ts(hass, "services_notif", "mode_fixed_with_backup") if not dry_run else _ts(hass, "services_notif", "dry_run_no_changes")),
                     detail=result.get("message", ""),
                     status="success" if not dry_run else "info",
-                    extra=f"**Automation :** `{automation_id}` → mode `{new_mode}`",
+                    extra=_ts(
+                        hass, "services_notif", "fix_mode_extra",
+                        automation_id=automation_id, mode=new_mode,
+                    ),
                 )
             
             return result

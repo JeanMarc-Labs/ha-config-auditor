@@ -33,7 +33,10 @@ Versioning: [Semantic Versioning](https://semver.org/)
 - **On a phone, part of the panel went off the screen** — long names cut on the issue cards, the *Purge* button of the orphans of the database out of reach, fields and buttons of the *Configuration* tab, tables, windows, and the bar of the *Integrations* tab, whose search field was too narrow to type in. Everything now goes to the next line, or slides in its own frame for a table.
 - **In the optimizer, the button of the *Blueprint* tab was out of its frame**, even on a computer.
 - **In the dark theme, the pattern fields of the *Configuration* tab stayed white**.
-- **Part of the panel was in French or in English, whatever the language** — the optimizer, the comparison of two scans, the battery predictions, the impact on the database, the redundancies, the correction window, the Markdown export of the integrations, and three messages about the inputs of a blueprint. They now follow the language of the panel, in the 13 languages.
+- **Part of H.A.C.A was in French or in English, whatever the language** — whole parts of the panel (optimizer, comparison of two scans, battery predictions, redundancies, correction window…), the error messages, the two Lovelace cards, the severities in the reports, the types of issues in the Repairs of Home Assistant, and English words left in the middle of sentences. Everything now follows the language of the user, in the 13 languages; only the logs and what is written for AI agents stay in English.
+- **The actions of H.A.C.A were in English in Home Assistant, and seven of them had no description at all** — the 26 actions, their fields, the run modes and the attributes of the sensors now have a name and a description in the 13 languages. Their identifiers do not change.
+- **The *HACA overview* card overflowed when it was narrow, and ran over the card below in a *Sections* view** — it now goes down to two columns, and both cards take the height of their content. A size you set by hand is kept.
+- **The recommendations of a report were numbered 2, then 4** — each number was tied to one piece of advice.
 - **In the Compliance tab, a helper without an icon or an area showed `compliance_messages.helper_no_icon` instead of a sentence**.
 
 ---

@@ -85,6 +85,15 @@ def _ts(hass, section: str, key: str, connection=None, **kwargs) -> str:
     except Exception:
         return val
 
+
+def _refuse(hass, connection, msg: dict[str, Any], code: str, key: str, **kwargs) -> None:
+    """Answer ``msg`` with an error in the language of the user, who reads it as
+    it is in the panel. ``key`` is one of the ``websocket`` texts."""
+    connection.send_error(
+        msg["id"], code, _ts(hass, "websocket", key, connection=connection, **kwargs)
+    )
+
+
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -200,10 +209,10 @@ async def handle_get_data(
     try:
         entry, data = _get_entry_data(hass)
         if not entry:
-            connection.send_error(msg["id"], "no_entry", "No H.A.C.A entry found")
+            _refuse(hass, connection, msg, "no_entry", "not_ready")
             return
         if not data:
-            connection.send_error(msg["id"], "no_data", "No data available")
+            _refuse(hass, connection, msg, "no_data", "not_ready")
             return
 
         coordinator = data["coordinator"]
@@ -322,10 +331,10 @@ async def handle_scan_all(
     try:
         entry, data = _get_entry_data(hass)
         if not entry:
-            connection.send_error(msg["id"], "no_entry", "No H.A.C.A entry found")
+            _refuse(hass, connection, msg, "no_entry", "not_ready")
             return
         if not data:
-            connection.send_error(msg["id"], "no_data", "No H.A.C.A data found")
+            _refuse(hass, connection, msg, "no_data", "not_ready")
             return
 
         # Guard anti-spam : si un scan est déjà en cours, on rejette sans bloquer.
@@ -401,13 +410,13 @@ async def handle_preview_fix(
     try:
         entry, data = _get_entry_data(hass)
         if not entry:
-            connection.send_error(msg["id"], "no_entry", "No H.A.C.A entry found")
+            _refuse(hass, connection, msg, "no_entry", "not_ready")
             return
 
         refactoring = data.get("refactoring_assistant") if data else None
         
         if not refactoring:
-            connection.send_error(msg["id"], "no_refactoring", "Refactoring module not available")
+            _refuse(hass, connection, msg, "no_refactoring", "unavailable")
             return
 
         automation_id = msg["automation_id"]
@@ -419,7 +428,7 @@ async def handle_preview_fix(
             mode = msg.get("mode", "restart")
             result = await refactoring.preview_mode_fix(automation_id, mode)
         else:
-            connection.send_error(msg["id"], "invalid_type", f"Unknown fix type: {fix_type}")
+            _refuse(hass, connection, msg, "invalid_type", "unknown_fix", fix_type=fix_type)
             return
         
         connection.send_result(msg["id"], result)
@@ -448,13 +457,13 @@ async def handle_apply_fix(
     try:
         entry, data = _get_entry_data(hass)
         if not entry:
-            connection.send_error(msg["id"], "no_entry", "No H.A.C.A entry found")
+            _refuse(hass, connection, msg, "no_entry", "not_ready")
             return
 
         refactoring = data.get("refactoring_assistant") if data else None
         
         if not refactoring:
-            connection.send_error(msg["id"], "no_refactoring", "Refactoring module not available")
+            _refuse(hass, connection, msg, "no_refactoring", "unavailable")
             return
 
         automation_id = msg["automation_id"]
@@ -466,7 +475,7 @@ async def handle_apply_fix(
             mode = msg.get("mode", "restart")
             result = await refactoring.apply_mode_fix(automation_id, mode)
         else:
-            connection.send_error(msg["id"], "invalid_type", f"Unknown fix type: {fix_type}")
+            _refuse(hass, connection, msg, "invalid_type", "unknown_fix", fix_type=fix_type)
             return
         
         connection.send_result(msg["id"], result)
@@ -492,13 +501,13 @@ async def handle_list_backups(
     try:
         entry, data = _get_entry_data(hass)
         if not entry:
-            connection.send_error(msg["id"], "no_entry", "No H.A.C.A entry found")
+            _refuse(hass, connection, msg, "no_entry", "not_ready")
             return
 
         refactoring = data.get("refactoring_assistant") if data else None
         
         if not refactoring:
-            connection.send_error(msg["id"], "no_refactoring", "Refactoring module not available")
+            _refuse(hass, connection, msg, "no_refactoring", "unavailable")
             return
 
         backups = await refactoring.list_backups()
@@ -533,13 +542,13 @@ async def handle_restore_backup(
     try:
         entry, data = _get_entry_data(hass)
         if not entry:
-            connection.send_error(msg["id"], "no_entry", "No H.A.C.A entry found")
+            _refuse(hass, connection, msg, "no_entry", "not_ready")
             return
 
         refactoring = data.get("refactoring_assistant") if data else None
         
         if not refactoring:
-            connection.send_error(msg["id"], "no_refactoring", "Refactoring module not available")
+            _refuse(hass, connection, msg, "no_refactoring", "unavailable")
             return
 
         backup_path = msg["backup_path"]
@@ -827,7 +836,7 @@ async def handle_purge_recorder_orphans(
     )
 
     if not entity_ids:
-        connection.send_error(msg["id"], "no_entities", "No entity_ids provided")
+        _refuse(hass, connection, msg, "no_entities", "no_entities")
         return
 
     try:
@@ -844,11 +853,7 @@ async def handle_purge_recorder_orphans(
         # foreign keys HA enables on SQLite, which is exactly the code path
         # that used to lock the database.
         _LOGGER.warning("[HACA Purge] recorder.purge_entities service unavailable")
-        connection.send_error(
-            msg["id"],
-            "purge_unavailable",
-            "The recorder.purge_entities service is not available",
-        )
+        _refuse(hass, connection, msg, "purge_unavailable", "purge_unavailable")
         return
 
     try:
@@ -1017,11 +1022,11 @@ async def handle_delete_history(
     # handler then read a string where it expected the entry dict.
     _entry, data = _get_entry_data(hass)
     if not data:
-        connection.send_error(msg["id"], "not_ready", "HACA not initialized")
+        _refuse(hass, connection, msg, "not_ready", "not_ready")
         return
     history_manager = data.get("history_manager")
     if not history_manager:
-        connection.send_error(msg["id"], "no_history", "History manager unavailable")
+        _refuse(hass, connection, msg, "no_history", "unavailable")
         return
     try:
         timestamps = msg["timestamps"]
@@ -1212,13 +1217,21 @@ def _find_entry_sync(config_dir: str, entity_id: str, alias: str) -> EditScan:
     )
 
 
-def _entry_not_found_message(entity_id: str, alias: str, match: EditScan) -> str:
-    """Miss message that says what was searched — same wording as the MCP tools."""
-    return (
-        f"'{entity_id}' (alias={alias!r}) was not found in any YAML file for its "
-        f"domain ({len(match.files)} scanned). Only YAML entries can be edited "
-        f"this way." + skipped_note(match.skipped)
-    )
+def _entry_not_found_message(hass, connection, entity_id: str, match: EditScan) -> str:
+    """The entry is in no YAML file: says so, and names the files not searched."""
+    text = _ts(hass, "fixes", "not_in_yaml", connection=connection, entity_id=entity_id)
+    if match.skipped:
+        text += " " + _ts(
+            hass, "fixes", "files_skipped", connection=connection, count=len(match.skipped),
+            files=", ".join(Path(path).name for path in match.skipped),
+        )
+    return text
+
+
+def _error_text(hass, connection, exc: Exception) -> str:
+    """:func:`translation_utils.error_text`, in the language of the user."""
+    key, params = getattr(exc, "haca_text", (None, {}))
+    return _ts(hass, "fixes", key, connection=connection, **params) if key else str(exc)
 
 
 @websocket_api.websocket_command(
@@ -1356,7 +1369,7 @@ async def handle_apply_field_fix(
     # Rate-limit: prevent spamming YAML writes
     user_id = connection.user.id if connection.user else "anon"
     if _rate_limited(f"apply_field_fix:{user_id}"):
-        connection.send_error(msg["id"], "rate_limited", "Too many requests — please wait a moment")
+        _refuse(hass, connection, msg, "rate_limited", "rate_limited")
         return
 
     entity_id = msg["entity_id"]
@@ -1379,7 +1392,8 @@ async def handle_apply_field_fix(
         )
         if match.entry is None:
             connection.send_error(
-                msg["id"], "not_found", _entry_not_found_message(entity_id, alias, match)
+                msg["id"], "not_found",
+                _entry_not_found_message(hass, connection, entity_id, match),
             )
             return
 
@@ -1404,10 +1418,10 @@ async def handle_apply_field_fix(
         })
     except RejectedByHomeAssistant as exc:
         _LOGGER.info("[HACA apply_field_fix] %s not applied: %s", entity_id, exc)
-        connection.send_error(msg["id"], "rejected", str(exc))
+        connection.send_error(msg["id"], "rejected", _error_text(hass, connection, exc))
     except Exception as exc:
         _LOGGER.error("[HACA apply_field_fix] %s: %s", entity_id, exc)
-        connection.send_error(msg["id"], "apply_error", str(exc))
+        connection.send_error(msg["id"], "apply_error", _error_text(hass, connection, exc))
 
 
 @websocket_api.websocket_command(
@@ -1442,7 +1456,7 @@ async def handle_chat(
     conv_id  = msg.get("conversation_id")
 
     if not user_msg:
-        connection.send_error(msg["id"], "empty_message", "Empty message")
+        _refuse(hass, connection, msg, "empty_message", "empty_message")
         return
 
     # Tous les agents disponibles — préféré en premier
@@ -1547,7 +1561,7 @@ async def handle_get_options(
     """Retourne les options courantes de l'intégration HACA."""
     entry, _ = _get_entry_data(hass)
     if not entry:
-        connection.send_error(msg["id"], "no_entry", "No H.A.C.A entry found")
+        _refuse(hass, connection, msg, "no_entry", "not_ready")
         return
     opts = dict(entry.options)
     connection.send_result(msg["id"], {"options": opts})
@@ -1570,12 +1584,12 @@ async def handle_save_options(
     # Rate-limit: prevent spamming config writes
     user_id = connection.user.id if connection.user else "anon"
     if _rate_limited(f"save_options:{user_id}"):
-        connection.send_error(msg["id"], "rate_limited", "Too many requests — please wait a moment")
+        _refuse(hass, connection, msg, "rate_limited", "rate_limited")
         return
 
     entry, _ = _get_entry_data(hass)
     if not entry:
-        connection.send_error(msg["id"], "no_entry", "No H.A.C.A entry found")
+        _refuse(hass, connection, msg, "no_entry", "not_ready")
         return
 
     new_options = dict(entry.options)
@@ -1732,7 +1746,7 @@ async def handle_mark_battery_replaced(
     from datetime import datetime
     entry, _ = _get_entry_data(hass)
     if not entry:
-        connection.send_error(msg["id"], "not_found", "HACA entry not found")
+        _refuse(hass, connection, msg, "not_found", "not_ready")
         return
 
     eid: str = msg["entity_id"]
@@ -1935,7 +1949,7 @@ async def handle_agent_force_report(
         from .proactive_agent import get_agent
         agent = get_agent(hass)
         if not agent:
-            connection.send_error(msg["id"], "no_agent", "Agent not running")
+            _refuse(hass, connection, msg, "no_agent", "no_agent")
             return
         # Reset last report date pour forcer l'envoi
         entries = hass.config_entries.async_entries(DOMAIN)
@@ -2028,7 +2042,7 @@ async def handle_get_battery_predictions(
     try:
         entry, coord = _get_coordinator(hass)
         if not coord:
-            connection.send_error(msg["id"], "no_entry", "No H.A.C.A entry found")
+            _refuse(hass, connection, msg, "no_entry", "not_ready")
             return
         data = coord.data or {}
         connection.send_result(msg["id"], {
@@ -2096,9 +2110,7 @@ async def handle_get_report_url(
         resolve_report_path, reports_dir, msg["filename"]
     )
     if path is None:
-        connection.send_error(
-            msg["id"], "not_found", f"Report '{msg['filename']}' not found"
-        )
+        _refuse(hass, connection, msg, "not_found", "report_not_found", filename=msg["filename"])
         return
 
     try:
@@ -2135,7 +2147,7 @@ async def handle_get_area_complexity(
     try:
         entry, coord = _get_coordinator(hass)
         if not coord:
-            connection.send_error(msg["id"], "no_entry", "No H.A.C.A entry found")
+            _refuse(hass, connection, msg, "no_entry", "not_ready")
             return
         data = coord.data or {}
         connection.send_result(msg["id"], data.get("area_complexity", {}))
@@ -2157,7 +2169,7 @@ async def handle_get_redundancy(
     try:
         entry, coord = _get_coordinator(hass)
         if not coord:
-            connection.send_error(msg["id"], "no_entry", "No H.A.C.A entry found")
+            _refuse(hass, connection, msg, "no_entry", "not_ready")
             return
         data = coord.data or {}
         connection.send_result(msg["id"], data.get("redundancy", {}))
@@ -2179,7 +2191,7 @@ async def handle_get_recorder_impact(
     try:
         entry, coord = _get_coordinator(hass)
         if not coord:
-            connection.send_error(msg["id"], "no_entry", "No H.A.C.A entry found")
+            _refuse(hass, connection, msg, "no_entry", "not_ready")
             return
         data = coord.data or {}
         connection.send_result(msg["id"], data.get("recorder_impact", {}))
@@ -2201,11 +2213,11 @@ async def handle_get_integrations(
     try:
         entry, entry_data = _get_entry_data(hass)
         if not entry_data:
-            connection.send_error(msg["id"], "no_entry", "No H.A.C.A entry found")
+            _refuse(hass, connection, msg, "no_entry", "not_ready")
             return
         analyzer = entry_data.get("integration_analyzer")
         if not analyzer:
-            connection.send_error(msg["id"], "not_available", "Integration analyzer not available")
+            _refuse(hass, connection, msg, "not_available", "unavailable")
             return
         result = await analyzer.async_analyze()
         connection.send_result(msg["id"], result)
@@ -2240,13 +2252,13 @@ async def handle_get_history_diff(
     try:
         entries = hass.config_entries.async_entries(DOMAIN)
         if not entries:
-            connection.send_error(msg["id"], "no_entry", "No H.A.C.A entry found")
+            _refuse(hass, connection, msg, "no_entry", "not_ready")
             return
         entry = entries[0]
         coord_data = hass.data.get(DOMAIN, {}).get(entry.entry_id, {})
         history_manager = coord_data.get("history_manager")
         if not history_manager:
-            connection.send_result(msg["id"], {"diff": None, "error": "history_not_available"})
+            _refuse(hass, connection, msg, "no_history", "unavailable")
             return
 
         history = await history_manager.async_get_history(limit=365)
@@ -2255,7 +2267,7 @@ async def handle_get_history_diff(
         # Find target and predecessor
         target = next((h for h in history if h.get("ts") == target_ts), None)
         if not target:
-            connection.send_error(msg["id"], "not_found", f"Scan {target_ts} not found")
+            _refuse(hass, connection, msg, "not_found", "scan_not_found")
             return
 
         target_idx = history.index(target)
@@ -2329,7 +2341,7 @@ async def handle_ignore_issue(
 
     _entry, data = _get_entry_data(hass)
     if not data:
-        connection.send_error(msg["id"], "not_ready", "HACA not initialized")
+        _refuse(hass, connection, msg, "not_ready", "not_ready")
         return
 
     try:
@@ -2381,7 +2393,7 @@ async def handle_unignore_issue(
 
     _entry, data = _get_entry_data(hass)
     if not data:
-        connection.send_error(msg["id"], "not_ready", "HACA not initialized")
+        _refuse(hass, connection, msg, "not_ready", "not_ready")
         return
     try:
         removed = await data["issue_ignores"].async_unignore(msg["ignore_key"])
@@ -2406,7 +2418,7 @@ async def handle_list_ignored(
     """Every ignored issue, those the last scan did not find included."""
     _entry, data = _get_entry_data(hass)
     if not data:
-        connection.send_error(msg["id"], "not_ready", "HACA not initialized")
+        _refuse(hass, connection, msg, "not_ready", "not_ready")
         return
     try:
         ignored = await data["issue_ignores"].async_list(data["coordinator"].data or {})
@@ -2437,7 +2449,7 @@ async def handle_list_ignore_sources(
 
     _entry, data = _get_entry_data(hass)
     if not data:
-        connection.send_error(msg["id"], "not_ready", "HACA not initialized")
+        _refuse(hass, connection, msg, "not_ready", "not_ready")
         return
 
     def _off_automations() -> list[dict[str, str]]:
@@ -2542,9 +2554,9 @@ async def handle_xray_node(
     try:
         xray = await _async_xray(hass)
         if xray is None:
-            connection.send_error(msg["id"], "not_ready", "No scan has run yet")
+            _refuse(hass, connection, msg, "not_ready", "no_scan")
         elif (found := await hass.async_add_executor_job(xray.node, msg["node"])) is None:
-            connection.send_error(msg["id"], "not_found", "Not in the results of the last scan")
+            _refuse(hass, connection, msg, "not_found", "not_in_scan")
         else:
             connection.send_result(msg["id"], found)
     except Exception as exc:

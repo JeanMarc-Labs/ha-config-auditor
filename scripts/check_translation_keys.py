@@ -3,21 +3,20 @@
 
 The panel reads its strings through ``t('config.foo')``, which resolves to
 ``panel.config.foo`` in the ``locale/`` files. Keys accumulate: a feature is
-dropped, its strings stay behind in all 13 files. This walks the ``panel``
-subtree of ``locale/en.json`` and reports every key that appears in no source
-file.
+dropped, its strings stay behind in all 13 files. This walks
+``locale/en.json``, the ``panel`` subtree and the sections the server and the
+cards read, and reports every key that appears in no source file.
 
-Only the ``panel`` subtree is scanned, not the server-side sections beside it,
-which ``_ts()`` reads. ``translations/`` is left out too: Home Assistant itself
-reads it, so absence from our sources proves nothing there.
+``translations/`` is left out: Home Assistant itself reads it, so absence from
+our sources proves nothing there.
 
-A key counts as referenced when any of three traces appears in the sources: its
-full dotted path, its last segment as a bare word, or its parent path. The
-third rule is what covers keys assembled at runtime — ``compliance.js`` writes
-``t(`diag_prompts.proposed.${proposedKey}`)``, so the parent
-``diag_prompts.proposed`` is the only literal trace those keys leave. The three
-together make the report deliberately conservative: anything it flags has no
-literal trace at all.
+A key counts as referenced when any of four traces appears in the sources: its
+full dotted path, its last segment as a bare word, its parent path, or the
+beginning of its last segment in a string that goes on with a value. The last
+two cover keys assembled at runtime — ``compliance.js`` writes
+``t(`diag_prompts.proposed.${proposedKey}`)``, and ``yaml_writer.py`` writes
+``f"rejected_{domain}"``. Together they make the report deliberately
+conservative: anything it flags has no literal trace at all.
 
 Usage::
 
@@ -69,9 +68,9 @@ def source_files() -> list[Path]:
 
 
 def find_dead_keys() -> tuple[list[str], int, int]:
-    """Return (dead keys, total panel keys, files scanned)."""
+    """Return (dead keys, total keys, files scanned)."""
     en = json.loads((LOCALE / "en.json").read_text(encoding="utf-8"))
-    keys = iter_keys(en.get("panel", {}))
+    keys = iter_keys(en)
 
     files = source_files()
     corpus = "\n".join(p.read_text(encoding="utf-8") for p in files)
@@ -80,11 +79,13 @@ def find_dead_keys() -> tuple[list[str], int, int]:
     # bare identifier.
     dotted = set(re.findall(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+", corpus))
     words = set(re.findall(r"[A-Za-z_]\w*", corpus))
+    begun = tuple(set(re.findall(r"""["'`.](\w+_)\$?\{""", corpus)))
 
     dead = []
     for key in keys:
-        parent, _, segment = key.rpartition(".")
-        if key in dotted or segment in words or (parent and parent in dotted):
+        path = key.removeprefix("panel.")  # as t() is given it
+        parent, _, segment = path.rpartition(".")
+        if path in dotted or segment in words or parent in dotted or segment.startswith(begun):
             continue
         dead.append(key)
     return sorted(dead), len(keys), len(files)
@@ -99,7 +100,7 @@ def main() -> int:
     args = parser.parse_args()
 
     dead, total, scanned = find_dead_keys()
-    print(f"{total} panel keys in locale/en.json, {scanned} source files scanned")
+    print(f"{total} keys in locale/en.json, {scanned} source files scanned")
     if not dead:
         print("No dead keys.")
         return 0
@@ -107,7 +108,7 @@ def main() -> int:
     print(f"\n{len(dead)} key(s) referenced nowhere "
           f"(~{len(dead) * 13} strings across the 13 language files):\n")
     for key in dead:
-        print(f"  panel.{key}")
+        print(f"  {key}")
     return 0 if args.list else 1
 
 

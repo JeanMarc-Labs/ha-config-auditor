@@ -49,6 +49,7 @@ import shutil
 from typing import Any, Callable, NamedTuple
 
 from .const import BACKUP_DIR
+from .translation_utils import with_text
 from .yaml_sources import iter_domain_files
 
 _LOGGER = logging.getLogger(__name__)
@@ -508,7 +509,10 @@ def _config_relative(config_dir: str, source: str) -> str:
                 return os.path.relpath(path, root)
         except ValueError:  # another drive, on Windows
             continue
-    raise ValueError(f"{source} is outside the config directory {config_dir}")
+    raise with_text(
+        ValueError(f"{source} is outside the config directory {config_dir}"),
+        "outside_config", file=source,
+    )
 
 
 def create_backup(config_dir: str, source: str) -> str:
@@ -519,7 +523,9 @@ def create_backup(config_dir: str, source: str) -> str:
     the config dir.
     """
     if not os.path.isfile(source):
-        raise FileNotFoundError(f"nothing to back up at {source}")
+        raise with_text(
+            FileNotFoundError(f"nothing to back up at {source}"), "file_gone", file=source
+        )
     folder = os.path.join(
         os.path.abspath(config_dir), BACKUP_DIR, FILE_SNAPSHOT_DIR,
         _config_relative(config_dir, source),
@@ -856,8 +862,11 @@ async def async_check_entry(
     """
     error = await async_validation_error(hass, domain, yaml, entry, key)
     if error is not None:
-        raise RejectedByHomeAssistant(
-            f"Home Assistant rejects this {domain}, so nothing was written: {error}"
+        raise with_text(
+            RejectedByHomeAssistant(
+                f"Home Assistant rejects this {domain}, so nothing was written: {error}"
+            ),
+            f"rejected_{domain}", error=error,
         )
 
 
@@ -895,9 +904,12 @@ async def async_write_and_reload(
             # The file did not exist before this call, so there is no earlier
             # state to put back. It is left on disk for the user to inspect —
             # deleting it would throw away what they asked to create.
-            raise RuntimeError(
-                f"Reload failed after creating {name}, which was left in place "
-                f"for inspection. Error: {reload_exc}"
+            raise with_text(
+                RuntimeError(
+                    f"Reload failed after creating {name}, which was left in place "
+                    f"for inspection. Error: {reload_exc}"
+                ),
+                "reload_failed_new", file=name, error=reload_exc,
             ) from reload_exc
 
         def _rollback() -> None:
@@ -911,9 +923,12 @@ async def async_write_and_reload(
             )
         except Exception:
             pass  # Best-effort rollback reload
-        raise RuntimeError(
-            f"Reload failed after writing {name} — file restored to original. "
-            f"Error: {reload_exc}"
+        raise with_text(
+            RuntimeError(
+                f"Reload failed after writing {name} — file restored to original. "
+                f"Error: {reload_exc}"
+            ),
+            "reload_failed", file=name, error=reload_exc,
         ) from reload_exc
     return backup
 

@@ -197,11 +197,11 @@ class TestSafeEditAndReload:
             "write_back takes the snapshot the rollback restores"
         assert "_rollback" in code, \
             "async_write_and_reload must restore the file when the reload fails"
-        # Not just "a RuntimeError somewhere": the function already raises one on
+        # Not just "an exception somewhere": the function already raises one on
         # the no-snapshot branch, so the raise has to be looked for after the
         # rollback — otherwise a silent `return` there would pass.
         after_rollback = code.rsplit("_rollback)", 1)[-1]
-        assert "raise RuntimeError" in after_rollback, \
+        assert "raise with_text(" in after_rollback, \
             "async_write_and_reload must raise after rolling back, not report success"
 
 

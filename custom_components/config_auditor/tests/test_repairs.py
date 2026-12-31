@@ -283,17 +283,17 @@ class TestPlaceholders:
         assert fake_ir.created[0]["translation_placeholders"]["type"] == "Device id in trigger"
 
     @pytest.mark.asyncio
-    async def test_the_recommendation_is_appended_under_a_label(self, mock_hass, fake_ir):
+    async def test_the_recommendation_is_appended_under_a_label(self, mock_hass, fake_ir, server_texts):
         await run(mock_hass, coordinator_data(automation_issue_list=[
             issue(message="Trigger uses a device_id.", recommendation="Target the entity."),
         ]))
 
         message = fake_ir.created[0]["translation_placeholders"]["message"]
         assert message.startswith("Trigger uses a device_id.")
-        assert message.endswith("Recommendation: Target the entity.")
+        assert message.endswith("**Recommendation:** Target the entity.")
 
     @pytest.mark.asyncio
-    async def test_long_text_is_truncated(self, mock_hass, fake_ir):
+    async def test_long_text_is_truncated(self, mock_hass, fake_ir, server_texts):
         await run(mock_hass, coordinator_data(automation_issue_list=[
             issue(message="m" * 500, recommendation="r" * 500),
         ]))
@@ -383,21 +383,26 @@ class TestOldHomeAssistant:
         assert len(fake_ir.created) == 1
 
 
-# ── Readable type ────────────────────────────────────────────────────────────
+# ── The name of a type ───────────────────────────────────────────────────────
 
-class TestReadableType:
+class TestTypeName:
+    """Repairs showed "Device id in trigger" in every language until 1.9.1."""
 
-    def test_snake_case_becomes_a_sentence(self):
-        from custom_components.config_auditor.repairs import _readable_type
-        assert _readable_type("incorrect_mode_for_pattern") == "Incorrect mode for pattern"
+    @pytest.mark.asyncio
+    async def test_it_is_the_one_the_panel_shows(self, mock_hass_fr, fake_ir, server_texts):
+        await run(mock_hass_fr, coordinator_data(automation_issue_list=[
+            issue(type_="device_id_in_trigger", recommendation="Ciblez l'entité."),
+        ]))
 
-    def test_a_single_word_is_only_capitalised(self):
-        from custom_components.config_auditor.repairs import _readable_type
-        assert _readable_type("zombie") == "Zombie"
+        shown = fake_ir.created[0]["translation_placeholders"]
+        texts = json.loads((TRANSLATIONS.parent / "locale" / "fr.json").read_text(encoding="utf-8"))
+        assert shown["type"] == texts["panel"]["issue_types"]["types"]["device_id_in_trigger"]
+        assert "**Recommandation :** Ciblez l'entité." in shown["message"]
 
-    def test_an_empty_type_stays_empty(self):
-        from custom_components.config_auditor.repairs import _readable_type
-        assert _readable_type("") == ""
+    def test_a_type_without_a_name_is_made_readable(self, mock_hass, server_texts):
+        from custom_components.config_auditor.translation_utils import issue_type_name
+        assert issue_type_name(mock_hass, "brand_new_type") == "Brand new type"
+        assert issue_type_name(mock_hass, "") == ""
 
 
 # ── The option that gates the whole thing ────────────────────────────────────

@@ -27,6 +27,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import device_registry as dr
 
 from .registry_utils import iter_devices
+from .translation_utils import notification_ts
 from .yaml_sources import (
     find_unloaded_in_sources,
     find_unloaded_yaml_files,
@@ -108,16 +109,16 @@ class ComplianceAnalyzer:
         issue_type: str,
         severity: str,
         entity_id: str,
-        message: str,
+        message_key: str,
+        message_params: dict,
         alias: str | None = None,
-        message_key: str | None = None,
-        message_params: dict | None = None,
         object_id: str | None = None,
     ) -> None:
         """Ajoute une issue à la liste.
-        
-        message       : texte anglais (fallback si JS ne trouve pas la clé)
-        message_key   : clé dans compliance_messages.* pour traduction JS
+
+        message_key   : clé dans compliance_messages.* : le panel la traduit dans la
+                        langue de l'utilisateur ; ``message``, dans celle des
+                        notifications, est ce que montrent les rapports et les agents
         message_params: paramètres d'interpolation {name:..., alias:...}
         object_id     : l'id du YAML, quand entity_id est bâti sur l'alias ou sur la
                         clé — ce qui reconnaît l'objet après un renommage
@@ -128,15 +129,15 @@ class ComplianceAnalyzer:
             "category": "compliance",
             "severity": severity,
             "entity_id": entity_id,
-            "message": message,
+            "message": notification_ts(
+                self._hass, "compliance_messages", message_key, **message_params
+            ),
+            "message_key": message_key,
+            "message_params": message_params,
             "fixable": False,
         }
         if alias:
             issue["alias"] = alias
-        if message_key:
-            issue["message_key"] = message_key
-        if message_params:
-            issue["message_params"] = message_params
         if object_id:
             issue["object_id"] = object_id
         self._issues.append(issue)
@@ -180,10 +181,6 @@ class ComplianceAnalyzer:
                     issue_type="compliance_no_friendly_name",
                     severity="low",
                     entity_id=entry.entity_id,
-                    message=(
-                        f"Helper '{entry.entity_id}' has no friendly_name. "
-                        f"Add a descriptive name in Settings → Helpers."
-                    ),
                     message_key="no_friendly_name",
                     message_params={"entity_id": entry.entity_id},
                 )
@@ -194,10 +191,6 @@ class ComplianceAnalyzer:
                     issue_type="compliance_raw_entity_name",
                     severity="low",
                     entity_id=entry.entity_id,
-                    message=(
-                        f"Entity '{entry.entity_id}' has a raw entity name as "
-                        f"friendly_name: '{friendly_name}'. Replace with a readable name."
-                    ),
                     message_key="raw_entity_name",
                     message_params={"entity_id": entry.entity_id, "friendly_name": friendly_name},
                 )
@@ -247,10 +240,6 @@ class ComplianceAnalyzer:
                     severity="low",
                     entity_id=f"area.{area.id}",
                     alias=area.name,
-                    message=(
-                        f"Area '{area.name}' has no icon. "
-                        f"Add an icon in Settings → Areas."
-                    ),
                     message_key="area_no_icon",
                     message_params={"name": area.name},
                 )
@@ -309,10 +298,6 @@ class ComplianceAnalyzer:
                         severity="low",
                         entity_id=f"label.{label.label_id}",
                         alias=label_name,
-                        message=(
-                            f"Label '{label_name}' is defined "
-                            f"but not assigned to any entity, device, or automation. Assign it or delete it."
-                        ),
                         message_key="unused_label",
                         message_params={"name": label_name},
                     )
@@ -371,15 +356,6 @@ class ComplianceAnalyzer:
                     severity="medium",
                     entity_id=f"file.{rel}",
                     alias=os.path.basename(rel),
-                    message=(
-                        f"'{rel}' sits in a folder merged by '{key}:', but Home "
-                        f"Assistant only merges '*.yaml' files there — nothing in "
-                        f"that folder pulls it in either, so it is never loaded and "
-                        f"whatever it defines does not exist. Rename it to '.yaml' "
-                        f"if it should be loaded; delete it if it is a leftover. "
-                        f"If another file outside that folder '!include's it, ignore "
-                        f"this — renaming would break that include."
-                    ),
                     message_key="yaml_file_not_loaded",
                     message_params={"file": rel, "key": key},
                 )
@@ -447,10 +423,6 @@ class ComplianceAnalyzer:
                         severity="low",
                         entity_id=f"automation.{alias}",
                         alias=alias,
-                        message=(
-                            f"Automation '{alias}' has no description. "
-                            f"Add a 'description:' field to document its purpose."
-                        ),
                         message_key="automation_no_description",
                         message_params={"alias": alias},
                         object_id=yaml_id or None,
@@ -477,18 +449,17 @@ class ComplianceAnalyzer:
                     continue
                 if not auto.get("id"):
                     alias = auto.get("alias", "unnamed")
+                    shown = auto.get("alias") or notification_ts(
+                        self._hass, "analyzer", "unnamed"
+                    )
                     self._add_issue(
                         issue_id=f"compliance_auto_no_uid_{alias}",
                         issue_type="compliance_automation_no_unique_id",
                         severity="medium",
                         entity_id=f"automation.{alias}",
-                        alias=alias,
-                        message=(
-                            f"Automation '{alias}' has no 'id:' field. "
-                            f"Without a unique id, this automation cannot be edited in the HA UI."
-                        ),
+                        alias=shown,
                         message_key="automation_no_unique_id",
-                        message_params={"alias": alias},
+                        message_params={"alias": shown},
                     )
                 else:
                     # A un id : vérifier si ignorée
@@ -523,10 +494,6 @@ class ComplianceAnalyzer:
                         severity="low",
                         entity_id=entity_id,
                         alias=alias,
-                        message=(
-                            f"Script '{alias}' has no description. "
-                            f"Add a 'description:' field to document what it does."
-                        ),
                         message_key="script_no_description",
                         message_params={"alias": alias},
                         object_id=script_id,
@@ -573,10 +540,6 @@ class ComplianceAnalyzer:
                     severity="low",
                     entity_id=entity_id,
                     alias=name,
-                    message=(
-                        f"Entity '{name}' ({entity_id}) has no area assigned. "
-                        f"Assign it via Settings → Devices."
-                    ),
                     message_key="entity_no_area",
                     message_params={"name": name, "entity_id": entity_id},
                 )
@@ -587,11 +550,7 @@ class ComplianceAnalyzer:
                     issue_type="compliance_entity_no_area_bulk",
                     severity="low",
                     entity_id="entity.*",
-                    alias=f"… +{len(no_area) - MAX_INDIVIDUAL} more",
-                    message=(
-                        f"{len(no_area) - MAX_INDIVIDUAL} additional entities without area (not shown). "
-                        f"Assign areas via Settings → Devices & Services → Devices."
-                    ),
+                    alias=f"… +{len(no_area) - MAX_INDIVIDUAL}",
                     message_key="entities_no_area_bulk",
                     message_params={"count": len(no_area) - MAX_INDIVIDUAL},
                 )
@@ -638,10 +597,6 @@ class ComplianceAnalyzer:
                     severity="low",
                     entity_id=entry.entity_id,
                     alias=friendly_name,
-                    message=(
-                        f"Helper '{friendly_name}' has no icon. "
-                        f"Add an icon in Settings → Helpers."
-                    ),
                     message_key="helper_no_icon",
                     message_params={"name": friendly_name, "entity_id": entry.entity_id},
                 )
@@ -659,10 +614,6 @@ class ComplianceAnalyzer:
                     severity="low",
                     entity_id=entry.entity_id,
                     alias=friendly_name,
-                    message=(
-                        f"Helper '{friendly_name}' has no area assigned. "
-                        f"Assign it in Settings → Helpers."
-                    ),
                     message_key="helper_no_area",
                     message_params={"name": friendly_name, "entity_id": entry.entity_id},
                 )

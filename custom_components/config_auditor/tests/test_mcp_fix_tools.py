@@ -132,7 +132,7 @@ class TestApplyFix:
         assert "entity_id: switch.pump\n              state: 'off'" in text
 
     @pytest.mark.asyncio
-    async def test_a_fix_home_assistant_would_refuse_is_reported_as_not_applied(self, tmp_path):
+    async def test_a_fix_home_assistant_would_refuse_is_reported_as_not_applied(self, tmp_path, server_texts):
         setup = await _setup(tmp_path, [TRIGGER])
         with patch(
             "homeassistant.components.automation.config.async_validate_config_item",

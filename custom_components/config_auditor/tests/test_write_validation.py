@@ -346,7 +346,7 @@ class TestZombieFix:
             result = await _assistant(hass).apply_zombie_entity_fix("evier", "light.evier", "light.salon")
 
         assert result["success"] is False, result
-        assert "file restored to original" in result["error"] and "boom" in result["error"]
+        assert "was put back as it was" in result["error"] and "boom" in result["error"]
         assert (tmp_path / "automations.yaml").read_text(encoding="utf-8") == EVIER
         assert hass.services.async_call.await_count == 2, "the restored file is reloaded too"
 
@@ -357,7 +357,7 @@ class TestZombieFix:
         result = await _assistant(hass).apply_zombie_entity_fix("evier", "light.absent", "light.salon")
 
         assert result["success"] is False
-        assert "not found" in result["error"]
+        assert result["error"] == "This automation does not use light.absent."
         assert (tmp_path / "automations.yaml").read_text(encoding="utf-8") == EVIER
         assert not _reloaded(hass)
         assert _backups(tmp_path) == []
@@ -749,7 +749,7 @@ class TestFieldFix:
             await _field_fix()(hass, connection, _alias_msg("Warm"))
 
         code, message = connection.send_error.call_args.args[1:]
-        assert code == "apply_error" and "file restored to original" in message
+        assert code == "apply_error" and "was put back as it was" in message
         assert (tmp_path / "automations.yaml").read_text(encoding="utf-8") == AUTOMATIONS
 
 

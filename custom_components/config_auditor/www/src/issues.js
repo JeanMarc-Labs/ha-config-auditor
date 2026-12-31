@@ -235,7 +235,7 @@
                 <div style="font-size:12px;color:var(--secondary-text-color);margin-top:4px;display:flex;align-items:center;gap:4px;">
                     ${_icon("view-dashboard-outline", 12)}
                     <span>${this.escapeHtml(i.source_name || i.dashboard || '?')} &rsaquo; ${this.escapeHtml((i.locations || [i.location || '?']).slice(0,2).join(', '))}</span>
-                </div>` : (i.location && i.location !== '—' ? `
+                </div>` : (i.location && !['—', 'root', 'logic'].includes(i.location) ? `
                 <div style="font-size:12px;color:var(--secondary-text-color);margin-top:4px;display:flex;align-items:center;gap:4px;">
                     ${_icon("map-marker-outline", 12)}
                     <span>${this.escapeHtml(i.location)}</span>
@@ -377,14 +377,14 @@
           } else {
             const detail = (res?.errors && res.errors.length)
               ? res.errors.join('; ')
-              : (res?.message || 'unknown');
+              : (res?.message || this.t('misc.error_unknown'));
             this._showToast?.(
               this.t('actions.recorder_exclude_error') + ': ' + detail,
               'error',
             );
           }
         } catch (err) {
-          const msg = (err && (err.message || err.code || JSON.stringify(err))) || 'unknown';
+          const msg = (err && (err.message || err.code || JSON.stringify(err))) || this.t('misc.error_unknown');
           this._showToast?.(this.t('actions.recorder_exclude_error') + ': ' + msg, 'error');
         } finally {
           btn.disabled = false;

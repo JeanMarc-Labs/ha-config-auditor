@@ -17,6 +17,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 
 from .const import BACKUP_DIR
+from .translation_utils import notification_ts
 from .yaml_writer import EditTarget, roundtrip_yaml, write_back
 
 _LOGGER = logging.getLogger(__name__)
@@ -182,11 +183,12 @@ def _has_yaml_include_tag(node: Any) -> bool:
 
 def _backup_and_modify_sync(
     config_file: Path, backup_path: Path, entity_id: str,
-) -> tuple[bool, bool, str]:
+) -> tuple[bool, bool, tuple[str, dict[str, str]] | None]:
     """Synchronous worker. Runs in an executor.
 
-    Returns a tuple ``(modified, already_excluded, error)``. When ``error``
-    is non-empty, the caller must NOT proceed with config validation.
+    Returns a tuple ``(modified, already_excluded, problem)``. ``problem`` is
+    the ``recorder_exclude`` text that says why nothing was written, and its
+    parameters; with one, the caller must NOT proceed with config validation.
     """
     # Snapshot the file first — copy2 preserves mtime/perms.
     backup_path.parent.mkdir(exist_ok=True)
@@ -197,7 +199,7 @@ def _backup_and_modify_sync(
         # minimal diff as every other YAML edit HACA makes.
         yaml = roundtrip_yaml()
     except ImportError:
-        return False, False, "ruamel.yaml is not available"
+        return False, False, ("no_library", {})
 
     # Read the current file. If it is empty or missing keys we'd expect a
     # real HA configuration to have, refuse to write — an empty load is a
@@ -207,18 +209,11 @@ def _backup_and_modify_sync(
     with open(config_file, encoding="utf-8") as f:
         raw = f.read()
     if not raw.strip():
-        return False, False, (
-            "configuration.yaml is empty — refusing to write. "
-            "This usually indicates a concurrent write; please retry."
-        )
+        return False, False, ("empty_file", {})
     data = yaml.load(raw)
-    if data is None:
-        return False, False, (
-            "configuration.yaml parsed as empty — refusing to write to "
-            "avoid overwriting the file with only a recorder section."
-        )
+    # Comments alone load as None: writing would leave only a recorder section.
     if not isinstance(data, dict):
-        return False, False, "configuration.yaml root is not a YAML mapping"
+        return False, False, ("unexpected_file", {})
 
     # ── recorder ────────────────────────────────────────────────────────
     if "recorder" not in data:
@@ -231,12 +226,9 @@ def _backup_and_modify_sync(
         data["recorder"] = recorder
 
     if _has_yaml_include_tag(recorder):
-        return False, False, (
-            "recorder is loaded from an included file (!include). "
-            "Add the entity manually to that file."
-        )
+        return False, False, ("included", {"path": "recorder"})
     if not isinstance(recorder, dict):
-        return False, False, "recorder must be a YAML mapping"
+        return False, False, ("unexpected_key", {"path": "recorder"})
 
     # ── recorder.exclude ────────────────────────────────────────────────
     if "exclude" not in recorder or recorder["exclude"] is None:
@@ -244,12 +236,9 @@ def _backup_and_modify_sync(
         recorder["exclude"] = CommentedMap()
     exclude = recorder["exclude"]
     if _has_yaml_include_tag(exclude):
-        return False, False, (
-            "recorder.exclude is loaded from an included file. "
-            "Add the entity manually to that file."
-        )
+        return False, False, ("included", {"path": "recorder.exclude"})
     if not isinstance(exclude, dict):
-        return False, False, "recorder.exclude must be a YAML mapping"
+        return False, False, ("unexpected_key", {"path": "recorder.exclude"})
 
     # ── recorder.exclude.entities ───────────────────────────────────────
     if "entities" not in exclude or exclude["entities"] is None:
@@ -257,14 +246,12 @@ def _backup_and_modify_sync(
         exclude["entities"] = CommentedSeq()
     entities = exclude["entities"]
     if _has_yaml_include_tag(entities):
-        return False, False, (
-            "recorder.exclude.entities is loaded from an included file."
-        )
+        return False, False, ("included", {"path": "recorder.exclude.entities"})
     if not isinstance(entities, list):
-        return False, False, "recorder.exclude.entities must be a YAML list"
+        return False, False, ("unexpected_key", {"path": "recorder.exclude.entities"})
 
     if entity_id in entities:
-        return False, True, ""  # already excluded — no write needed
+        return False, True, None  # already excluded — no write needed
 
     entities.append(entity_id)
 
@@ -275,7 +262,7 @@ def _backup_and_modify_sync(
     # panel lists — hence `write_back` without a config_dir.
     write_back(EditTarget(str(config_file), yaml, data))
 
-    return True, False, ""
+    return True, False, None
 
 
 def _restore_sync(backup_path: Path, config_file: Path) -> None:
@@ -308,7 +295,7 @@ async def _async_check_config(hass: HomeAssistant) -> tuple[bool, list[str]]:
             return False, [str(e) for e in errors]
         return True, []
     except Exception as exc:
-        return False, [f"check_config failed: {exc}"]
+        return False, [notification_ts(hass, "recorder_exclude", "check_failed", error=exc)]
 
 
 async def async_add_entity_to_recorder_exclude(
@@ -322,17 +309,20 @@ async def async_add_entity_to_recorder_exclude(
           "success": bool,
           "already_excluded": bool,    # entity was already in the list
           "backup_path": str | None,   # absolute path of the backup we wrote
-          "message": str,              # human-readable summary (i18n at the caller)
+          "message": str,              # what happened, in the user's language
           "errors": list[str],         # validation errors, if any
           "code": str,                 # short stable code: "ok" | "already" |
                                        #   "no_config_file" | "include_used" |
                                        #   "validation_failed" | "io_error"
         }
     """
+    def _text(key: str, **params) -> str:
+        return notification_ts(hass, "recorder_exclude", key, **params)
+
     if not entity_id or "." not in entity_id:
         return {
             "success": False, "already_excluded": False,
-            "backup_path": None, "message": "Invalid entity_id",
+            "backup_path": None, "message": _text("invalid_entity"),
             "errors": [], "code": "io_error",
         }
 
@@ -341,7 +331,7 @@ async def async_add_entity_to_recorder_exclude(
         return {
             "success": False, "already_excluded": False,
             "backup_path": None,
-            "message": f"configuration.yaml not found at {config_file}",
+            "message": _text("no_file", file=config_file),
             "errors": [], "code": "no_config_file",
         }
 
@@ -367,7 +357,7 @@ async def async_add_entity_to_recorder_exclude(
     # queue here instead of racing on the file.
     async with _get_edit_lock():
         try:
-            modified, already, error = await hass.async_add_executor_job(
+            modified, already, problem = await hass.async_add_executor_job(
                 _backup_and_modify_sync, config_file, backup_path, entity_id,
             )
         except Exception as exc:
@@ -378,21 +368,23 @@ async def async_add_entity_to_recorder_exclude(
                 "message": str(exc), "errors": [str(exc)], "code": "io_error",
             }
 
-        if error:
+        if problem:
             # Edit aborted before writing; backup was still taken — that's fine,
             # users can use it to compare or roll back manually if they want.
-            code = "include_used" if "!include" in error or "included file" in error else "io_error"
+            key, params = problem
+            error = _text(key, **params)
             return {
                 "success": False, "already_excluded": False,
                 "backup_path": await _backup_path_if_written(),
-                "message": error, "errors": [error], "code": code,
+                "message": error, "errors": [error],
+                "code": "include_used" if key == "included" else "io_error",
             }
 
         if already:
             return {
                 "success": True, "already_excluded": True,
                 "backup_path": await _backup_path_if_written(),
-                "message": f"{entity_id} is already in recorder.exclude.entities",
+                "message": _text("already", entity_id=entity_id),
                 "errors": [], "code": "already",
             }
 
@@ -403,7 +395,7 @@ async def async_add_entity_to_recorder_exclude(
                 await hass.async_add_executor_job(_restore_sync, backup_path, config_file)
             except Exception as exc:
                 _LOGGER.error("[HACA] Could not restore backup: %s", exc, exc_info=True)
-                errors = errors + [f"Backup restore failed: {exc}"]
+                errors = errors + [_text("restore_failed", error=exc)]
             _LOGGER.warning(
                 "[HACA] check_config rejected the recorder edit; restored from %s. Errors: %s",
                 backup_path, "; ".join(errors),
@@ -411,7 +403,7 @@ async def async_add_entity_to_recorder_exclude(
             return {
                 "success": False, "already_excluded": False,
                 "backup_path": str(backup_path),
-                "message": "Configuration validation failed — file restored from backup.",
+                "message": _text("rejected"),
                 "errors": errors, "code": "validation_failed",
             }
 
@@ -422,6 +414,6 @@ async def async_add_entity_to_recorder_exclude(
         return {
             "success": True, "already_excluded": False,
             "backup_path": str(backup_path),
-            "message": f"{entity_id} added to recorder.exclude.entities",
+            "message": _text("added", entity_id=entity_id),
             "errors": [], "code": "ok",
         }

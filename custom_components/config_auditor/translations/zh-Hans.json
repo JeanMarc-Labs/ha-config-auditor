@@ -26,7 +26,7 @@
           "auto_fix_enabled": "启用自动修复",
           "startup_delay_seconds": "启动扫描：最长等待（秒）",
           "event_monitoring_enabled": "持续监控（事件自动扫描）",
-          "event_debounce_seconds": "事件监控防抖延迟（秒）"
+          "event_debounce_seconds": "事件后到扫描前的等待时间（秒）"
         }
       }
     }
@@ -35,75 +35,495 @@
   "entity": {
     "sensor": {
       "health_score": {
-        "name": "健康评分"
+        "name": "健康评分",
+        "state_attributes": {
+          "haca_type": {
+            "name": "类型",
+            "state": {
+              "health_score": "健康评分"
+            }
+          },
+          "status": {
+            "name": "状态",
+            "state": {
+              "excellent": "优秀",
+              "good": "良好",
+              "fair": "一般",
+              "poor": "较差",
+              "critical": "严重"
+            }
+          },
+          "color": {
+            "name": "颜色",
+            "state": {
+              "green": "绿色",
+              "blue": "蓝色",
+              "yellow": "黄色",
+              "orange": "橙色",
+              "red": "红色"
+            }
+          },
+          "score_model": {
+            "name": "计算方式的版本"
+          },
+          "last_scan": {
+            "name": "上次审计"
+          },
+          "total_issues": {
+            "name": "问题"
+          }
+        }
       },
       "automation_issues": {
-        "name": "自动化问题"
+        "name": "自动化问题",
+        "state_attributes": {
+          "haca_type": {
+            "name": "类型",
+            "state": {
+              "automation_issues": "自动化问题"
+            }
+          }
+        }
       },
       "script_issues": {
-        "name": "脚本问题"
+        "name": "脚本问题",
+        "state_attributes": {
+          "haca_type": {
+            "name": "类型",
+            "state": {
+              "script_issues": "脚本问题"
+            }
+          }
+        }
       },
       "scene_issues": {
-        "name": "场景问题"
+        "name": "场景问题",
+        "state_attributes": {
+          "haca_type": {
+            "name": "类型",
+            "state": {
+              "scene_issues": "场景问题"
+            }
+          }
+        }
       },
       "blueprint_issues": {
-        "name": "蓝图问题"
+        "name": "蓝图问题",
+        "state_attributes": {
+          "haca_type": {
+            "name": "类型",
+            "state": {
+              "blueprint_issues": "蓝图问题"
+            }
+          }
+        }
       },
       "entity_issues": {
-        "name": "实体问题"
+        "name": "实体问题",
+        "state_attributes": {
+          "haca_type": {
+            "name": "类型",
+            "state": {
+              "entity_issues": "实体问题"
+            }
+          }
+        }
       },
       "performance_issues": {
-        "name": "性能问题"
+        "name": "性能问题",
+        "state_attributes": {
+          "haca_type": {
+            "name": "类型",
+            "state": {
+              "performance_issues": "性能问题"
+            }
+          }
+        }
       },
       "security_issues": {
-        "name": "安全问题"
+        "name": "安全问题",
+        "state_attributes": {
+          "haca_type": {
+            "name": "类型",
+            "state": {
+              "security_issues": "安全问题"
+            }
+          }
+        }
       },
       "total_issues": {
-        "name": "总问题数"
+        "name": "总问题数",
+        "state_attributes": {
+          "haca_type": {
+            "name": "类型",
+            "state": {
+              "total_issues": "总问题数"
+            }
+          }
+        }
       },
       "dashboard_issues": {
-        "name": "仪表盘问题"
+        "name": "仪表板问题",
+        "state_attributes": {
+          "haca_type": {
+            "name": "类型",
+            "state": {
+              "dashboard_issues": "仪表板问题"
+            }
+          }
+        }
       },
       "helper_issues": {
-        "name": "辅助器问题"
+        "name": "辅助元素问题",
+        "state_attributes": {
+          "haca_type": {
+            "name": "类型",
+            "state": {
+              "helper_issues": "辅助元素问题"
+            }
+          }
+        }
       },
       "compliance_issues": {
-        "name": "合规问题"
+        "name": "合规问题",
+        "state_attributes": {
+          "haca_type": {
+            "name": "类型",
+            "state": {
+              "compliance_issues": "合规问题"
+            }
+          }
+        }
       },
       "battery_alerts": {
-        "name": "电池警报"
+        "name": "电池警报",
+        "state_attributes": {
+          "haca_type": {
+            "name": "类型",
+            "state": {
+              "battery_alerts": "电池警报"
+            }
+          },
+          "alert_7d": {
+            "name": "7 天内的警报"
+          },
+          "battery_count": {
+            "name": "电池"
+          },
+          "alert_entities": {
+            "name": "有警报的电池"
+          }
+        }
       },
       "recorder_orphans": {
-        "name": "Recorder 孤立条目"
+        "name": "数据库孤立条目",
+        "state_attributes": {
+          "haca_type": {
+            "name": "类型",
+            "state": {
+              "recorder_orphans": "数据库孤立条目"
+            }
+          },
+          "wasted_mb": {
+            "name": "浪费的空间 (MB)"
+          },
+          "db_available": {
+            "name": "数据库可用",
+            "state": {
+              "true": "是",
+              "false": "否"
+            }
+          }
+        }
       }
     }
   },
   "services": {
     "scan_all": {
-      "name": "扫描全部",
-      "description": "运行完整的配置审计"
+      "name": "运行完整审计",
+      "description": "检查整个配置：自动化、脚本、场景、实体、性能、安全、仪表板和合规性。"
     },
     "scan_automations": {
-      "name": "扫描自动化",
-      "description": "扫描自动化中的问题"
+      "name": "审计自动化",
+      "description": "仅检查自动化、脚本、场景和蓝图。"
     },
     "scan_entities": {
-      "name": "扫描实体",
-      "description": "扫描实体中的问题"
+      "name": "审计实体",
+      "description": "仅检查实体和辅助元素。"
     },
     "generate_report": {
       "name": "生成报告",
-      "description": "生成综合审计报告"
+      "description": "将最近一次审计的报告写入 Markdown、JSON 和 PDF 文件。"
+    },
+    "list_reports": {
+      "name": "列出报告",
+      "description": "返回已写入的审计报告。"
+    },
+    "get_report_content": {
+      "name": "读取报告",
+      "description": "返回一份报告的内容。",
+      "fields": {
+        "filename": {
+          "name": "文件名",
+          "description": "报告文件的名称。"
+        }
+      }
+    },
+    "delete_report": {
+      "name": "删除报告",
+      "description": "删除一份报告的所有格式的文件。",
+      "fields": {
+        "session_id": {
+          "name": "报告日期",
+          "description": "报告文件名中的日期和时间。"
+        }
+      }
+    },
+    "preview_device_id": {
+      "name": "预览设备引用的替换",
+      "description": "显示将设备引用替换为实体后的自动化，但不修改它。",
+      "fields": {
+        "automation_id": {
+          "name": "自动化 ID",
+          "description": "自动化的唯一 ID，与其配置中的一致。"
+        },
+        "location": {
+          "name": "位置",
+          "description": "唯一要修改的位置，例如 trigger[0] 或 action[2]。留空：整个自动化。"
+        }
+      }
     },
     "fix_device_id": {
-      "name": "修复设备ID",
-      "description": "将自动化中的 device_id 转换为 entity_id"
+      "name": "替换设备引用",
+      "description": "备份后，将自动化中的设备引用替换为实体。",
+      "fields": {
+        "automation_id": {
+          "name": "自动化 ID",
+          "description": "自动化的唯一 ID，与其配置中的一致。"
+        },
+        "location": {
+          "name": "位置",
+          "description": "唯一要修改的位置，例如 trigger[0] 或 action[2]。留空：整个自动化。"
+        },
+        "dry_run": {
+          "name": "模拟",
+          "description": "显示结果，但不做任何修改。"
+        }
+      }
+    },
+    "preview_mode": {
+      "name": "预览运行模式的更改",
+      "description": "显示使用另一种运行模式的自动化，但不修改它。",
+      "fields": {
+        "automation_id": {
+          "name": "自动化 ID",
+          "description": "自动化的唯一 ID，与其配置中的一致。"
+        },
+        "mode": {
+          "name": "运行模式",
+          "description": "自动化正在运行时再次被触发会怎样。"
+        }
+      }
+    },
+    "fix_mode": {
+      "name": "更改运行模式",
+      "description": "备份后，更改自动化的运行模式。",
+      "fields": {
+        "automation_id": {
+          "name": "自动化 ID",
+          "description": "自动化的唯一 ID，与其配置中的一致。"
+        },
+        "mode": {
+          "name": "运行模式",
+          "description": "自动化正在运行时再次被触发会怎样。"
+        },
+        "dry_run": {
+          "name": "模拟",
+          "description": "显示结果，但不做任何修改。"
+        }
+      }
+    },
+    "preview_template": {
+      "name": "预览模板的替换",
+      "description": "显示将简单模板条件替换为状态条件后的自动化，但不修改它。",
+      "fields": {
+        "automation_id": {
+          "name": "自动化 ID",
+          "description": "自动化的唯一 ID，与其配置中的一致。"
+        }
+      }
+    },
+    "fix_template": {
+      "name": "替换简单模板",
+      "description": "备份后，将自动化中的简单模板条件替换为状态条件。",
+      "fields": {
+        "automation_id": {
+          "name": "自动化 ID",
+          "description": "自动化的唯一 ID，与其配置中的一致。"
+        },
+        "dry_run": {
+          "name": "模拟",
+          "description": "显示结果，但不做任何修改。"
+        }
+      }
+    },
+    "suggest_description_ai": {
+      "name": "建议描述",
+      "description": "请 AI 为自动化或脚本撰写描述。",
+      "fields": {
+        "entity_id": {
+          "name": "自动化或脚本",
+          "description": "相关的自动化或脚本。"
+        }
+      }
+    },
+    "fix_description": {
+      "name": "写入描述",
+      "description": "备份后，写入自动化或脚本的描述。",
+      "fields": {
+        "entity_id": {
+          "name": "自动化或脚本",
+          "description": "相关的自动化或脚本。"
+        },
+        "description": {
+          "name": "描述",
+          "description": "要写入的文字。"
+        }
+      }
+    },
+    "list_backups": {
+      "name": "列出备份",
+      "description": "返回 H.A.C.A 为所修改文件创建的备份，最新的在前。"
+    },
+    "create_backup": {
+      "name": "创建备份",
+      "description": "为自动化文件创建备份。"
+    },
+    "restore_backup": {
+      "name": "恢复备份",
+      "description": "先备份当前文件，再用所选备份替换它。",
+      "fields": {
+        "backup_path": {
+          "name": "备份",
+          "description": "备份文件的完整路径。"
+        }
+      }
+    },
+    "delete_backup": {
+      "name": "删除备份",
+      "description": "删除 H.A.C.A 创建的备份。",
+      "fields": {
+        "backup_path": {
+          "name": "备份",
+          "description": "备份文件的完整路径。"
+        }
+      }
+    },
+    "purge_ghosts": {
+      "name": "删除孤立实体",
+      "description": "从 Home Assistant 中删除其集成已不存在的实体。",
+      "fields": {
+        "dry_run": {
+          "name": "模拟",
+          "description": "显示结果，但不做任何修改。"
+        }
+      }
+    },
+    "apply_zombie_fix": {
+      "name": "替换缺失的实体",
+      "description": "备份后，替换或移除自动化中已不存在的实体。",
+      "fields": {
+        "automation_id": {
+          "name": "自动化 ID",
+          "description": "自动化的唯一 ID，与其配置中的一致。"
+        },
+        "old_entity_id": {
+          "name": "缺失的实体",
+          "description": "已不存在的实体。"
+        },
+        "new_entity_id": {
+          "name": "新实体",
+          "description": "用来代替的实体。留空：移除该引用。"
+        }
+      }
+    },
+    "get_fuzzy_suggestions": {
+      "name": "查找相似实体",
+      "description": "返回名称与缺失实体相近的现有实体。",
+      "fields": {
+        "entity_id": {
+          "name": "缺失的实体",
+          "description": "已不存在的实体。"
+        }
+      }
+    },
+    "explain_issue_ai": {
+      "name": "解释问题",
+      "description": "请 AI 解释审计发现的问题。",
+      "fields": {
+        "issue": {
+          "name": "问题",
+          "description": "审计报告的问题。"
+        }
+      }
+    },
+    "analyze_complexity_ai": {
+      "name": "简化复杂的自动化",
+      "description": "询问 AI 如何简化自动化或脚本。",
+      "fields": {
+        "row": {
+          "name": "自动化或脚本",
+          "description": "它在复杂度表格中的行。"
+        }
+      }
+    },
+    "optimize_automation": {
+      "name": "建议优化",
+      "description": "请 AI 提供自动化的更好版本，但不修改它。",
+      "fields": {
+        "entity_id": {
+          "name": "自动化",
+          "description": "相关的自动化。"
+        },
+        "issues": {
+          "name": "问题",
+          "description": "需要考虑的自动化问题。"
+        },
+        "complexity_scores": {
+          "name": "复杂度",
+          "description": "该自动化在复杂度表格中的行。"
+        }
+      }
+    },
+    "apply_optimization": {
+      "name": "应用优化",
+      "description": "备份后，写入自动化的新版本。",
+      "fields": {
+        "entity_id": {
+          "name": "自动化",
+          "description": "相关的自动化。"
+        },
+        "new_yaml": {
+          "name": "新版本",
+          "description": "自动化的完整配置（YAML）。"
+        }
+      }
     }
   },
   "issues": {
     "generic_high_issue": {
       "title": "HACA：{type} — {entity}",
       "description": "{message}\n\n打开 HACA 面板查看详情和可用的修复。"
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "single": "单点",
+        "restart": "重启",
+        "queued": "排队",
+        "parallel": "并行"
+      }
     }
   }
 }
