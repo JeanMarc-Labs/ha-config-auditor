@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from awesomeversion import AwesomeVersion, AwesomeVersionException, AwesomeVersionStrategy
 from homeassistant.const import __version__ as HA_VERSION
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
@@ -45,6 +46,47 @@ _HACS_CATEGORY_TO_TYPE = {
     "appdaemon": TYPE_HACS,
     "netdaemon": TYPE_HACS,
 }
+
+
+def _plain(version: Any) -> str:
+    """``v1.8.3``, the name of a release, as ``1.8.3``, what a manifest says."""
+    text = str(version or "")
+    return text[1:] if text[:1] in "vV" and text[1:2].isdigit() else text
+
+
+def _is_newer(left: str, right: str) -> bool | None:
+    """Whether ``left`` is newer than ``right``, or None when nothing tells."""
+    try:
+        first, second = AwesomeVersion(left), AwesomeVersion(right)
+        # 2025.1.0 is not newer than 1.2.0: the author changed the way they count.
+        if (first.strategy is AwesomeVersionStrategy.CALVER) != (second.strategy is AwesomeVersionStrategy.CALVER):
+            return None
+        return bool(first > second)
+    except AwesomeVersionException:  # a commit, a branch, nothing at all
+        return None
+
+
+def _versions(manifest_version: Any, store: dict[str, Any]) -> dict[str, Any]:
+    """What is installed, and what the store offers over it.
+
+    The store knows what it downloaded itself, not the files copied over it since.
+    A manifest newer than its record can only come from such a copy, so it is the
+    one to believe. An older one proves nothing: many authors forget to raise it.
+
+    ``recorded_version`` is filled when the store offers an update that is not
+    newer than the files: it would replace them, maybe by an older version.
+    """
+    files, recorded, offered = (
+        _plain(version) for version in (manifest_version, store.get("installed_version"), store.get("available_version")))
+    copied = bool(_is_newer(files, recorded))
+    update = bool(store.get("update_available"))
+    backwards = copied and update and _is_newer(offered, files) is False
+    return {
+        "version": files if copied else recorded or files,
+        "available_version": offered,
+        "update_available": update and not backwards,
+        "recorded_version": recorded if backwards else "",
+    }
 
 
 def _marketplace_repos(hass: HomeAssistant) -> dict[str, dict[str, Any]] | None:
@@ -288,7 +330,6 @@ class IntegrationAnalyzer:
         for domain, manifest in custom_domains.items():
             seen_domains.add(domain)
             name = manifest.get("name", domain)
-            version = manifest.get("version", "")
             doc_url = manifest.get("documentation", "")
 
             # Check if HACS knows about this
@@ -343,9 +384,7 @@ class IntegrationAnalyzer:
                 "domain": domain,
                 "name": name,
                 "type": itype,
-                "version": hacs_info.get("installed_version") or version,
-                "available_version": hacs_info.get("available_version", ""),
-                "update_available": hacs_info.get("update_available", False),
+                **_versions(manifest.get("version"), hacs_info),
                 "in_use": in_use,
                 "disabled": disabled,
                 "disabled_by": disabled_by,
@@ -373,9 +412,7 @@ class IntegrationAnalyzer:
                 "domain": domain or name,
                 "name": hacs_info.get("title") or name,
                 "type": itype,
-                "version": hacs_info.get("installed_version", ""),
-                "available_version": hacs_info.get("available_version", ""),
-                "update_available": hacs_info.get("update_available", False),
+                **_versions(None, hacs_info),
                 "in_use": True,  # HACS themes/cards are used if installed
                 "entity_count": 0,
                 "config_entries": 0,

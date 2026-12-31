@@ -1319,6 +1319,7 @@
       "error": "Fout bij laden integraties",
       "run_scan_first": "Klik op het tabblad Integraties om uw integraties te scannen.",
       "no_marketplace": "De Marketplace en HACS konden geen van beide worden gelezen — kaarten, thema's en updates worden niet getoond.",
+      "older_offered": "{store}: versie {recorded} geregistreerd, maar de geïnstalleerde bestanden zijn van {files}. De aangeboden update ({offered}) zou ze vervangen.",
       "search_placeholder": "Integraties zoeken...",
       "sort_name": "Sorteren op naam",
       "sort_type": "Sorteren op type",

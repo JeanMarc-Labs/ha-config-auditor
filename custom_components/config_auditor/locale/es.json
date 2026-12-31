@@ -1319,6 +1319,7 @@
       "error": "Error al cargar integraciones",
       "run_scan_first": "Haga clic en la pestaña Integraciones para analizar sus integraciones.",
       "no_marketplace": "No se ha podido leer ni el Marketplace ni HACS — no se muestran las tarjetas, los temas ni las actualizaciones.",
+      "older_offered": "{store}: consta la versión {recorded}, pero los archivos instalados son de la {files}. La actualización propuesta ({offered}) los sustituiría.",
       "search_placeholder": "Buscar integraciones...",
       "sort_name": "Ordenar por nombre",
       "sort_type": "Ordenar por tipo",

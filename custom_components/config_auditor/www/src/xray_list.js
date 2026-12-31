@@ -143,14 +143,18 @@
     this._focusXrayItem(root, this._xrayAt);
   }
 
+  // Anywhere on a line: opens it with its sheet, or closes it. The arrow leaves
+  // the sheet as it is.
   _onXrayTreeClick(root, event) {
     const line = event.target.closest('[role="treeitem"]');
     if (!line) return;
     this._xrayAt = line.dataset.path;
     this._placeXrayTab(root);
     const key = line.querySelector('.xray-row').dataset.xray;
-    if (key && !event.target.closest('.xray-fold')) this._openXraySheet(key);
-    else if (line.hasAttribute('aria-expanded')) this._foldXrayItem(root, line, line.getAttribute('aria-expanded') !== 'true');
+    const expanded = line.getAttribute('aria-expanded'); // null when it holds nothing
+    const arrow = event.target.closest('.xray-fold');
+    if (expanded) this._foldXrayItem(root, line, expanded === 'false');
+    if (key && expanded !== 'true' && !arrow) this._openXraySheet(key);
   }
 
   // The keys of a tree, as everywhere: up and down from line to line, right

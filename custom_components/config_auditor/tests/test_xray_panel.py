@@ -689,11 +689,16 @@ class TestTheList:
             return [went, names(), other];""") == [
             ["area:Salon", "device:Lost"], ["Ground", "Salon", "xray.no_floor", "xray.no_area", "Lost", "xray.services"], []]
 
-    def test_a_click_opens_the_sheet_and_the_arrow_folds(self):
+    def test_a_click_anywhere_on_a_line_opens_it_with_its_sheet(self):
+        """The arrow alone folds without a sheet, and closing a line opens none."""
         assert self._run("""
-            draw(); click('area:Salon'); click('area:Salon', true); click('services');
-            return [went, names()];""") == [
-            ["area:Salon"], ["Ground", "Salon", "Lamp", "Relay", "xray.no_floor", "Shed", "xray.no_area", "xray.services", "Weather"]]
+            draw(); const found = [], look = (...how) => { click(...how); found.push([names().length, went.splice(0)]); };
+            look('area:Salon'); look('area:Salon'); look('area:Salon', true); look('area:Salon', true); look('services');
+            look('area:Shed'); look('area:Shed/device:Mower'); asked[0].resolve(holds(bulb)); await later();
+            look('area:Shed/device:Mower/light.bulb'); look('area:Shed/device:Mower');
+            return found;""") == [
+            [8, ["area:Salon"]], [6, []], [8, []], [6, []], [7, []],
+            [8, ["area:Shed"]], [8, ["device:Mower"]], [9, ["light.bulb"]], [8, []]]
 
     def test_an_issue_opens_the_lines_that_lead_to_its_object(self):
         assert self._run("""

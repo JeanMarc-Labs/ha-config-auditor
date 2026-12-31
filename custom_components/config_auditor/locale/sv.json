@@ -1319,6 +1319,7 @@
       "error": "Fel vid laddning av integrationer",
       "run_scan_first": "Klicka på fliken Integrationer för att skanna dina integrationer.",
       "no_marketplace": "Varken Marketplace eller HACS kunde läsas — kort, teman och uppdateringar visas inte.",
+      "older_offered": "{store}: version {recorded} är registrerad, men de installerade filerna är {files}. Den erbjudna uppdateringen ({offered}) skulle ersätta dem.",
       "search_placeholder": "Sök integrationer...",
       "sort_name": "Sortera efter namn",
       "sort_type": "Sortera efter typ",

@@ -1319,6 +1319,7 @@
       "error": "Błąd ładowania integracji",
       "run_scan_first": "Kliknij kartę Integracje, aby przeskanować integracje.",
       "no_marketplace": "Nie udało się odczytać ani Marketplace, ani HACS — karty, motywy i aktualizacje nie są pokazywane.",
+      "older_offered": "{store}: zapisana wersja to {recorded}, ale zainstalowane pliki mają wersję {files}. Proponowana aktualizacja ({offered}) zastąpiłaby je.",
       "search_placeholder": "Szukaj integracji...",
       "sort_name": "Sortuj wg nazwy",
       "sort_type": "Sortuj wg typu",

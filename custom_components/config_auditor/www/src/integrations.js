@@ -32,6 +32,11 @@
     return this._integrationsData?.store === 'hacs' ? 'HACS' : 'Marketplace';
   }
 
+  // A commit is shown as it is.
+  _versionText(version) {
+    return /^\d+(\.|$)/.test(version) ? `v${version}` : version;
+  }
+
   _renderIntegrationsShell(container) {
     if (!container || !this._integrationsData) return;
     const data = this._integrationsData;
@@ -208,7 +213,13 @@
           ? `<span style="font-size:9px;background:var(--success-color,#4caf50);color:white;border-radius:4px;padding:2px 7px;font-weight:600;">${t('integrations.in_use')}</span>`
           : `<span style="font-size:9px;background:var(--error-color,#ef5350);color:white;border-radius:4px;padding:2px 7px;font-weight:600;">${t('integrations.unused')}</span>`;
         const updateBadge = i.update_available
-          ? `<span style="font-size:9px;background:var(--warning-color,#ff9800);color:white;border-radius:4px;padding:2px 7px;font-weight:600;">${_icon('arrow-up-circle',9)} ${esc(i.available_version)}</span>`
+          ? `<span style="font-size:9px;background:var(--warning-color,#ff9800);color:white;border-radius:4px;padding:2px 7px;font-weight:600;">${_icon('arrow-up-circle',9)} ${esc(this._versionText(i.available_version))}</span>`
+          : '';
+        // Files copied by hand over what the store installed: the update it offers is not one.
+        const olderNote = i.recorded_version
+          ? `<div style="font-size:11px;margin-top:4px;display:flex;align-items:flex-start;gap:4px;">${_icon('information-outline',12)}<span>${esc(t('integrations.older_offered', {
+              store: this._integrationsStore(), recorded: i.recorded_version, files: i.version, offered: i.available_version,
+            }))}</span></div>`
           : '';
         const isOrphan = (i.entity_count > 0 && i.config_entries === 0 && !i.in_use);
         const orphanBadge = isOrphan
@@ -243,10 +254,11 @@
             </div>
             <div style="font-size:11px;color:var(--secondary-text-color);margin-top:2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="font-family:monospace;">${esc(i.domain)}</span>
-              ${i.version ? `<span>v${esc(i.version)}</span>` : ''}
+              ${i.version ? `<span>${esc(this._versionText(i.version))}</span>` : ''}
               ${i.entity_count ? `<span>${_icon('counter',10)} ${i.entity_count} ${t('integrations.entities')}</span>` : ''}
               ${ageTxt ? `<span>${_icon('calendar-outline',10)} ${esc(ageTxt)}</span>` : ''}
             </div>
+            ${olderNote}
           </div>
           <div style="display:flex;gap:6px;flex-shrink:0;align-items:center;flex-wrap:wrap;">
             ${docLink}
