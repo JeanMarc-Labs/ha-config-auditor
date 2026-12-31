@@ -76,7 +76,7 @@ Open an issue with the `enhancement` label, describing:
 ### Workflow
 
 1. **Fork** the repository on GitHub
-2. **Create a branch** from `main`:
+2. **Create a branch** from `master`:
    ```bash
    git checkout -b feat/feature-name
    # or
@@ -85,7 +85,7 @@ Open an issue with the `enhancement` label, describing:
 3. **Develop** following the conventions below
 4. **Test**: all existing tests must pass
 5. **Commit** with clear messages (see convention below)
-6. **Push** and open a Pull Request targeting `main`
+6. **Push** and open a Pull Request targeting `master`
 
 ### Commit convention
 

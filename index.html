@@ -968,6 +968,11 @@
       display: block;
     }
 
+    .section-desc a,
+    .admonition a {
+      color: var(--orange);
+    }
+
     /* ═══════════════════════════════════════════════════
    RESPONSIVE
 ═══════════════════════════════════════════════════ */
@@ -1040,19 +1045,23 @@
         <span class="accent">Home Assistant Config Auditor</span>
       </h1>
       <p class="hero-sub">
-        Auditez, détectez et corrigez automatiquement les problèmes de votre configuration Home Assistant. Sans effort.
+        Votre configuration Home Assistant, vérifiée en continu : ce qui est cassé, ce qui va l'être, et comment le corriger. Depuis un panneau dans la barre latérale.
       </p>
       <div class="hero-badges">
-        <span class="badge badge-ver">v1.5.2</span>
-        <span class="badge badge-iot">local_polling</span>
+        <span class="badge badge-ver">v1.9.1</span>
+        <span class="badge badge-iot">90 vérifications</span>
+        <span class="badge badge-iot">13 langues</span>
         <span class="badge badge-lic">MIT License</span>
       </div>
       <div class="hero-cta">
-        <a href="https://jeanmarc-labs.github.io/docs-haca/documentation.html" class="btn btn-primary">
+        <a href="documentation.html" class="btn btn-primary">
           ⚡ Documentation
         </a>
         <a href="https://github.com/JeanMarc-Labs/ha-config-auditor" class="btn btn-ghost" target="_blank">
           ⬡ GitHub
+        </a>
+        <a href="HACA_ROADMAP.html" class="btn btn-ghost">
+          🧭 Feuille de route
         </a>
       </div>
       <div class="scroll-hint">
@@ -1063,137 +1072,92 @@
 
     <hr class="divider">
 
-    <!-- FEATURES -->
     <section class="section">
       <div class="section-label">// Fonctionnalités</div>
       <h2 class="section-title">Tout ce dont vous avez besoin<br><span>dans un seul panneau</span></h2>
-      <p class="section-desc">H.A.C.A analyse en continu votre installation et intervient là où c'est nécessaire, sans
-        vous déranger.</p>
+      <p class="section-desc">H.A.C.A lit votre configuration, vous dit ce qui ne va pas, et vous montre chaque changement avant de l'écrire.</p>
 
       <div class="feature-grid">
         <div class="feature-card">
+          <span class="feature-icon">🩺</span>
+          <h3>Radiographie <span style="font-size:0.65rem;background:rgba(255,107,53,0.15);color:#ff6b35;padding:1px 7px;border-radius:99px;font-family:var(--mono)">v1.9.1</span></h3>
+          <p>La maison pièce par pièce, avec ses problèmes dessus. Pour chaque appareil : ce qui l'utilise, et ce qui casse sans lui.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🔁</span>
+          <h3>Remplacer un appareil <span style="font-size:0.65rem;background:rgba(255,107,53,0.15);color:#ff6b35;padding:1px 7px;border-radius:99px;font-family:var(--mono)">v1.9.1</span></h3>
+          <p>Un nouvel appareil prend la place d'un ancien : noms, automatisations, tableaux de bord et historique. Aperçu avant, annulation après.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🗂️</span>
+          <h3>Graphe de dépendances <span style="font-size:0.65rem;background:rgba(255,107,53,0.15);color:#ff6b35;padding:1px 7px;border-radius:99px;font-family:var(--mono)">v1.9.1</span></h3>
+          <p>Qui est lié à quoi, en images. Fonctionne sans Internet, un clic ouvre la fiche de l'objet, exports CSV et Markdown.</p>
+        </div>
+        <div class="feature-card">
           <span class="feature-icon">🔍</span>
           <h3>Audit continu</h3>
-          <p>Scan automatique toutes les 60 min. Score de santé en temps réel. Aucune action requise.</p>
+          <p>Au démarrage, toutes les heures et après chaque modification. Les problèmes graves arrivent aussi dans les Réparations.</p>
         </div>
         <div class="feature-card">
           <span class="feature-icon">⚡</span>
-          <h3>Corrections 1-clic</h3>
-          <p>Prévisualisation avant/après. Application directe. Backup automatique avant chaque modification.</p>
+          <h3>Corrections en 1 clic</h3>
+          <p>Vous voyez le YAML avant et après. Le fichier est copié, et se restaure depuis le panneau.</p>
         </div>
         <div class="feature-card">
-          <span class="feature-icon">🤖</span>
-          <h3>IA intégrée</h3>
-          <p>Explication des issues, suggestions de descriptions, optimisation d'automatisations complexes avec votre
-            LLM HA.</p>
+          <span class="feature-icon">🙈</span>
+          <h3>Ignorer</h3>
+          <p>Un problème, une entité, une pièce ou un étage, pour toujours ou jusqu'à une date. Il ne compte plus nulle part.</p>
         </div>
         <div class="feature-card">
           <span class="feature-icon">📊</span>
-          <h3>Historique & Tendances</h3>
-          <p>Suivi de l'évolution du score. Graphique sparkline. Rapports PDF, Markdown et JSON exportables.</p>
+          <h3>Historique &amp; rapports</h3>
+          <p>La courbe du score, ce qui a changé entre deux scans, et des rapports PDF, Markdown et JSON.</p>
         </div>
         <div class="feature-card">
           <span class="feature-icon">🔋</span>
-          <h3>Moniteur batteries</h3>
-          <p>Surveillance de toutes les entités batterie. Alertes configurables. Capteurs exposés dans HA.</p>
+          <h3>Batteries</h3>
+          <p>Tous les niveaux, et la date à laquelle chaque pile sera vide. Alerte 7 jours avant.</p>
         </div>
         <div class="feature-card">
           <span class="feature-icon">🗄️</span>
-          <h3>Recorder DB</h3>
-          <p>Détection des entités orphelines dans la base de données. Purge sélective sécurisée.</p>
+          <h3>Base de données</h3>
+          <p>Les restes d'entités supprimées, et les automatisations qui écrivent le plus, avec le bloc d'exclusion à copier.</p>
         </div>
         <div class="feature-card">
-          <span class="feature-icon">🛡️</span>
-          <h3>Sécurité</h3>
-          <p>Détection de secrets en clair, données sensibles exposées, configurations vulnérables.</p>
+          <span class="feature-icon">🔄</span>
+          <h3>Doublons</h3>
+          <p>Les automatisations qui font double emploi, et celles qu'une fonction native remplacerait.</p>
         </div>
         <div class="feature-card">
           <span class="feature-icon">🗺️</span>
-          <h3>Carte de dépendances</h3>
-          <p>Visualisation graphique des liens entre entités, automations et scripts.</p>
+          <h3>Carte des zones</h3>
+          <p>Les pièces où se concentrent vos automatisations les plus compliquées.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🔌</span>
+          <h3>Intégrations</h3>
+          <p>Versions et mises à jour des intégrations, cartes et thèmes, et ce que rien n'utilise.</p>
         </div>
         <div class="feature-card">
           <span class="feature-icon">✅</span>
           <h3>Conformité</h3>
-          <p>Audit des métadonnées : noms lisibles, zones manquantes, labels inutilisés, helpers sans description.
-            Corrections IA intégrées.</p>
-        </div>
-        <div class="feature-card">
-          <span class="feature-icon">🧩</span>
-          <h3>Helpers</h3>
-          <p>Onglet dédié à tous vos helpers (input_boolean, timer, counter…) avec détection des helpers jamais utilisés
-            dans vos automations.</p>
+          <p>Les noms, pièces, icônes et descriptions qui manquent. Listés, sans peser sur le score.</p>
         </div>
         <div class="feature-card">
           <span class="feature-icon">💬</span>
           <h3>Chat IA</h3>
-          <p>Assistant conversationnel conscient de votre score, des issues critiques et de votre configuration.
-            Accessible depuis le panneau IA.</p>
+          <p>Posez vos questions sur votre configuration, à l'IA que vous avez déjà dans Home Assistant.</p>
         </div>
         <div class="feature-card">
           <span class="feature-icon">🔗</span>
           <h3>Serveur MCP</h3>
-          <p>Protocole MCP intégré pour exposer les outils H.A.C.A aux agents IA externes (Claude Desktop, Cursor…).
-            Token configurable.</p>
-        </div>
-        <div class="feature-card">
-          <span class="feature-icon">📜</span>
-          <h3>Graphe de scripts</h3>
-          <p>Analyse des chaînes d'appel : détection de cycles, profondeur > 3 niveaux, scripts orphelins, candidats
-            blueprint.</p>
-        </div>
-        <div class="feature-card">
-          <span class="feature-icon">👥</span>
-          <h3>Analyseur de groupes</h3>
-          <p>Détection des groupes vides, références manquantes, entités toutes unavailable, imbrications excessives (>
-            2 niveaux).</p>
-        </div>
-        <div class="feature-card">
-          <span class="feature-icon">🗺️</span>
-          <h3>Complexité des zones <span
-              style="font-size:0.65rem;background:rgba(255,107,53,0.15);color:#ff6b35;padding:1px 7px;border-radius:99px;font-family:var(--mono)">v1.5</span>
-          </h3>
-          <p>Heatmap interactive de la complexité par zone. Score composite (entités, automations, scripts). Suggestions
-            de fusion et de découpage automatiques.</p>
-        </div>
-        <div class="feature-card">
-          <span class="feature-icon">🔄</span>
-          <h3>Analyseur de redondances <span
-              style="font-size:0.65rem;background:rgba(255,107,53,0.15);color:#ff6b35;padding:1px 7px;border-radius:99px;font-family:var(--mono)">v1.5</span>
-          </h3>
-          <p>Détecte les chevauchements logiques entre automations, les candidates à la blueprintisation (≥3 identiques)
-            et les remplaçables par des fonctionnalités HA natives.</p>
-        </div>
-        <div class="feature-card">
-          <span class="feature-icon">🔮</span>
-          <h3>Prédicteur de batteries <span
-              style="font-size:0.65rem;background:rgba(255,107,53,0.15);color:#ff6b35;padding:1px 7px;border-radius:99px;font-family:var(--mono)">v1.5</span>
-          </h3>
-          <p>Régression linéaire sur l'historique HA. Dates de remplacement estimées. Alertes 7 jours en avance. Export
-            CSV complet.</p>
-        </div>
-        <div class="feature-card">
-          <span class="feature-icon">📉</span>
-          <h3>Impact Recorder <span
-              style="font-size:0.65rem;background:rgba(255,107,53,0.15);color:#ff6b35;padding:1px 7px;border-radius:99px;font-family:var(--mono)">v1.5</span>
-          </h3>
-          <p>Classement des entités les plus lourdes pour SQLite : écritures/jour, Mo/an. Génère un bloc
-            <code>recorder: exclude:</code> YAML prêt à copier-coller.
-          </p>
-        </div>
-        <div class="feature-card">
-          <span class="feature-icon">🌍</span>
-          <h3>13 langues</h3>
-          <p>Interface disponible en FR, EN, DE, ES, IT, NL, PT, PL, DA, SV, RU, JA et ZH. Label
-            <code>haca_ignore</code> pour exclure des entités.
-          </p>
+          <p>61 outils pour Claude, Cursor, VS Code, n8n et huit autres agents. Éteint par défaut.</p>
         </div>
       </div>
     </section>
 
     <hr class="divider">
 
-    <!-- SCORE -->
     <section class="section">
       <div class="section-label">// Score de santé</div>
       <h2 class="section-title">Un indicateur unique<br><span>pour tout mesurer</span></h2>
@@ -1208,37 +1172,116 @@
         <div class="score-table">
           <div class="score-row">
             <div class="score-dot" style="background:#4ade80"></div>
-            <strong>90–100 — Excellent</strong>
-            <span>Configuration propre, aucun problème majeur</span>
+            <strong>Rapporté à votre installation</strong>
+            <span>Dix problèmes ne pèsent pas pareil sur 50 et sur 2000 entités</span>
           </div>
           <div class="score-row">
             <div class="score-dot" style="background:#a3e635"></div>
-            <strong>75–89 — Bon</strong>
-            <span>Quelques optimisations possibles</span>
+            <strong>Par où commencer</strong>
+            <span>Les cinq corrections qui le font le plus monter, nommées sous le score</span>
           </div>
           <div class="score-row">
             <div class="score-dot" style="background:#fb923c"></div>
-            <strong>50–74 — Attention</strong>
-            <span>Problèmes à traiter rapidement</span>
+            <strong>Ce qui est grave se voit</strong>
+            <span>Un mot de passe en clair ou une entité disparue encore utilisée le plafonnent</span>
           </div>
           <div class="score-row">
-            <div class="score-dot" style="background:#f87171"></div>
-            <strong>0–49 — Critique</strong>
-            <span>Intervention recommandée</span>
+            <div class="score-dot" style="background:#a78bfa"></div>
+            <strong>Ce qui est cosmétique est gratuit</strong>
+            <span>Noms, icônes et descriptions manquants sont listés, sans coûter de points</span>
           </div>
         </div>
       </div>
 
       <div class="admonition adm-tip">
         <span class="admonition-icon">💡</span>
-        <div>Le score est exposé comme capteur HA (<code>sensor.haca_health_score</code>) — utilisez-le dans vos
-          dashboards Lovelace ou automatisations d'alerte.</div>
+        <div>Le score est aussi un capteur, <code>sensor.h_a_c_a_health_score</code>, et une carte à poser sur vos tableaux de bord.</div>
       </div>
     </section>
 
     <hr class="divider">
 
-    <!-- INSTALLATION -->
+    <section class="section">
+      <div class="section-label">// Vérifications</div>
+      <h2 class="section-title">90 vérifications, <span>8 familles</span></h2>
+      <p class="section-desc">Chacune s'éteint d'un clic. La <a href="documentation.html#ref-issues">liste complète</a> dit ce que chacune signifie.</p>
+
+      <div class="feature-grid" style="grid-template-columns: repeat(auto-fit, minmax(230px, 1fr))">
+        <div class="feature-card">
+          <span class="feature-icon">🤖</span>
+          <h3>Automatisations <span style="color:var(--text-dim);font-weight:400">(27)</span></h3>
+          <p>Appareil nommé par son identifiant, action inconnue, doublon, automatisation qui ne se déclenche plus.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">📜</span>
+          <h3>Scripts &amp; scènes <span style="color:var(--text-dim);font-weight:400">(10)</span></h3>
+          <p>Scripts qui s'appellent en boucle, script vide, scène en double.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">📦</span>
+          <h3>Entités &amp; groupes <span style="color:var(--text-dim);font-weight:400">(11)</span></h3>
+          <p>Entité disparue encore utilisée, indisponible, muette depuis 7 jours, groupe vide.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🧩</span>
+          <h3>Entrées &amp; modèles <span style="color:var(--text-dim);font-weight:400">(16)</span></h3>
+          <p>Minuteur jamais démarré, plage incohérente, modèle qui ne prévoit pas l'indisponibilité.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">⚡</span>
+          <h3>Performance <span style="color:var(--text-dim);font-weight:400">(7)</span></h3>
+          <p>Modèle qui relit toutes les entités, automatisation qui se relance elle-même, entité bruyante.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🛡️</span>
+          <h3>Sécurité <span style="color:var(--text-dim);font-weight:400">(2)</span></h3>
+          <p>Mot de passe ou clé en clair, notification qui contient un secret.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">📐</span>
+          <h3>Blueprints &amp; tableaux de bord <span style="color:var(--text-dim);font-weight:400">(5)</span></h3>
+          <p>Blueprint introuvable, valeur oubliée, carte qui affiche une entité disparue.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">✅</span>
+          <h3>Conformité <span style="color:var(--text-dim);font-weight:400">(12)</span></h3>
+          <p>Fichier YAML jamais chargé, automatisation sans identifiant, entité sans pièce.</p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <section class="section">
+      <div class="section-label">// Sécurité et vie privée</div>
+      <h2 class="section-title">Rien ne sort <span>sans votre accord</span></h2>
+
+      <div class="feature-grid" style="grid-template-columns: repeat(auto-fit, minmax(230px, 1fr))">
+        <div class="feature-card">
+          <span class="feature-icon">🏠</span>
+          <h3>Tout se passe chez vous</h3>
+          <p>L'audit et les corrections tournent dans votre Home Assistant, sans compte ni service extérieur.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🔒</span>
+          <h3>Réservé aux administrateurs</h3>
+          <p>Le panneau, ses commandes, les actions et les rapports refusent les autres comptes.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">💾</span>
+          <h3>Une copie avant chaque écriture</h3>
+          <p>Le fichier est copié, le nouveau contenu vérifié, et l'ancien remis si le rechargement échoue.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🤖</span>
+          <h3>L'IA est un choix</h3>
+          <p>Celle que vous avez configurée, locale ou non. Le serveur MCP et l'agent proactif sont éteints au départ.</p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
     <section class="section">
       <div class="section-label">// Installation</div>
       <h2 class="section-title">Prêt en <span>5 minutes</span></h2>
@@ -1247,657 +1290,45 @@
         <div class="install-step">
           <div class="step-bubble">1</div>
           <div class="install-step-body">
-            <h3>Installer HACS</h3>
-            <p>Si HACS n'est pas encore installé, rendez-vous sur <strong>hacs.xyz</strong> et suivez le guide officiel.
-              HACS est le gestionnaire de composants communautaires pour Home Assistant.</p>
+            <h3>Ajouter le dépôt</h3>
+            <p><strong>Paramètres → Marketplace → Ajouter depuis un lien</strong><br><code>https://github.com/JeanMarc-Labs/ha-config-auditor</code></p>
           </div>
         </div>
         <div class="install-step">
           <div class="step-bubble">2</div>
           <div class="install-step-body">
-            <h3>Ajouter le dépôt personnalisé</h3>
-            <p><strong>HACS → Intégrations → ⋮ → Dépôts personnalisés</strong><br>
-              URL : <code>https://github.com/JeanMarc-Labs/ha-config-auditor</code><br>
-              Catégorie : <em>Intégration</em></p>
+            <h3>Installer H.A.C.A</h3>
+            <p>Ouvrez <strong>H.A.C.A</strong> dans la liste, puis <em>Installer</em>.</p>
           </div>
         </div>
         <div class="install-step">
           <div class="step-bubble">3</div>
           <div class="install-step-body">
-            <h3>Installer H.A.C.A</h3>
-            <p>Recherchez <strong>H.A.C.A</strong> dans la liste HACS, cliquez <em>Télécharger</em>, puis
-              <strong>redémarrez Home Assistant</strong>.
-            </p>
+            <h3>Redémarrer Home Assistant</h3>
+            <p><strong>Paramètres → Système → Redémarrer</strong>. Un redémarrage complet est nécessaire.</p>
           </div>
         </div>
         <div class="install-step">
           <div class="step-bubble">4</div>
           <div class="install-step-body">
-            <h3>Configurer l'intégration</h3>
-            <p><strong>Paramètres → Appareils & Services → + Ajouter → H.A.C.A</strong><br>
-              Suivez le wizard. Le panneau H.A.C.A apparaît dans votre sidebar. ✅</p>
+            <h3>Ajouter l'intégration</h3>
+            <p><strong>Paramètres → Appareils &amp; Services → + Ajouter une intégration → H.A.C.A</strong><br>Le panneau apparaît dans la barre latérale, et le premier scan se lance.</p>
           </div>
         </div>
       </div>
 
       <div class="admonition adm-note">
         <span class="admonition-icon">📁</span>
-        <div><strong>Installation manuelle :</strong> Copiez le dossier <code>custom_components/config_auditor/</code>
-          dans <code>/config/custom_components/</code> et redémarrez HA.</div>
+        <div><strong>Avant Home Assistant 2026.11 :</strong> passez par HACS, <em>⋮ → Dépôts personnalisés</em>, avec la même adresse et la catégorie <em>Intégration</em>. L'installation manuelle est décrite dans la <a href="documentation.html#install">documentation</a>.</div>
       </div>
     </section>
 
     <hr class="divider">
 
-    <!-- ISSUES REFERENCE -->
-    <section class="section">
-      <div class="section-label">// Référence issues</div>
-      <h2 class="section-title">Issues détectées par <span>catégorie</span></h2>
-
-      <div class="tab-nav">
-        <button class="tab-btn active" onclick="showTab('fr','auto')">🤖 Automatisations</button>
-        <button class="tab-btn" onclick="showTab('fr','entity')">📦 Entités</button>
-        <button class="tab-btn" onclick="showTab('fr','perf')">⚡ Performance</button>
-        <button class="tab-btn" onclick="showTab('fr','sec')">🛡️ Sécurité</button>
-        <button class="tab-btn" onclick="showTab('fr','scripts')">📜 Scripts</button>
-        <button class="tab-btn" onclick="showTab('fr','scenes')">🎬 Scènes</button>
-        <button class="tab-btn" onclick="showTab('fr','groups')">👥 Groupes</button>
-        <button class="tab-btn" onclick="showTab('fr','compliance')">✅ Conformité</button>
-        <button class="tab-btn" onclick="showTab('fr','areas')">🗺️ Zones</button>
-        <button class="tab-btn" onclick="showTab('fr','redundancy')">🔄 Redondances</button>
-      </div>
-
-      <div id="fr-tab-auto" class="tab-panel active">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Sévérité</th>
-                <th>Correction</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>device_id_in_trigger</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-auto">Auto</span></td>
-                <td>Déclencheur utilise device_id — fragile au remplacement matériel</td>
-              </tr>
-              <tr>
-                <td><code>device_id_in_action</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-auto">Auto</span></td>
-                <td>Action utilise device_id directement</td>
-              </tr>
-              <tr>
-                <td><code>device_id_in_target</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-auto">Auto</span></td>
-                <td>target.device_id au lieu de target.entity_id</td>
-              </tr>
-              <tr>
-                <td><code>incorrect_mode_motion_single</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-auto">Auto</span></td>
-                <td>Mode single sur automation mouvement/lumière</td>
-              </tr>
-              <tr>
-                <td><code>duplicate_automation</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Automation identique à une autre</td>
-              </tr>
-              <tr>
-                <td><code>ghost_automation</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Automation jamais déclenchée</td>
-              </tr>
-              <tr>
-                <td><code>template_simple_state</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-auto">Auto</span></td>
-                <td>Template remplaçable par condition native</td>
-              </tr>
-              <tr>
-                <td><code>no_alias</code> / <code>no_description</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-ai">IA</span></td>
-                <td>Automatisation sans nom ou description</td>
-              </tr>
-              <tr>
-                <td><code>high_complexity_actions</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-ai">IA</span></td>
-                <td>Score de complexité élevé — refactoring suggéré</td>
-              </tr>
-              <tr>
-                <td><code>potential_self_loop</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Boucle de déclenchement potentielle</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="fr-tab-entity" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Sévérité</th>
-                <th>Correction</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>unavailable_entity</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Entité en état unavailable</td>
-              </tr>
-              <tr>
-                <td><code>stale_entity</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Entité sans changement d'état depuis longtemps</td>
-              </tr>
-              <tr>
-                <td><code>broken_device_reference</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-auto">Auto</span></td>
-                <td>Référence à un appareil inexistant</td>
-              </tr>
-              <tr>
-                <td><code>zombie_entity</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-auto">Auto</span></td>
-                <td>Entité dans le registre mais sans intégration active</td>
-              </tr>
-              <tr>
-                <td><code>ghost_registry_entry</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Entrée de registre fantôme</td>
-              </tr>
-              <tr>
-                <td><code>unknown_area_reference</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Référence à une zone inconnue</td>
-              </tr>
-              <tr>
-                <td><code>disabled_but_referenced</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Entité désactivée mais utilisée dans une automation</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="fr-tab-perf" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Sévérité</th>
-                <th>Correction</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>expensive_template_states_all</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Template utilisant states.all — très coûteux</td>
-              </tr>
-              <tr>
-                <td><code>template_time_check</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Vérification horaire coûteuse en template</td>
-              </tr>
-              <tr>
-                <td><code>high_parallel_max</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>max_exceeded élevé en mode parallel</td>
-              </tr>
-              <tr>
-                <td><code>excessive_delay</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Délai &gt; 1h dans une action</td>
-              </tr>
-              <tr>
-                <td><code>template_numeric_comparison</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Comparaison numérique inefficace en template</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="fr-tab-sec" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Sévérité</th>
-                <th>Correction</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>hardcoded_secret</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Secret codé en dur dans un fichier YAML</td>
-              </tr>
-              <tr>
-                <td><code>sensitive_data_exposure</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Données sensibles exposées en clair</td>
-              </tr>
-              <tr>
-                <td><code>missing_state_class</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>state_class manquant sur un capteur numérique</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="fr-tab-scripts" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Sévérité</th>
-                <th>Correction</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>script_cycle_detected</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Cycle détecté dans les appels de scripts</td>
-              </tr>
-              <tr>
-                <td><code>script_call_depth_exceeded</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Chaîne d'appel de scripts > 3 niveaux de profondeur</td>
-              </tr>
-              <tr>
-                <td><code>script_single_in_loop</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-auto">Auto</span></td>
-                <td>Script en mode single appelé en boucle</td>
-              </tr>
-              <tr>
-                <td><code>orphan_script</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Script jamais référencé par une automation</td>
-              </tr>
-              <tr>
-                <td><code>blueprint_candidate</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-ai">IA</span></td>
-                <td>Script appelé par plus de 3 automations — candidat blueprint</td>
-              </tr>
-              <tr>
-                <td><code>empty_script</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Script sans aucune action définie</td>
-              </tr>
-              <tr>
-                <td><code>unused_input_helper</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Helper d'entrée jamais utilisé dans une automation ou un script</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="fr-tab-scenes" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Sévérité</th>
-                <th>Correction</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>scene_unavailable_entity</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Scène référençant une entité unavailable</td>
-              </tr>
-              <tr>
-                <td><code>scene_never_activated</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Scène non activée depuis plus de 90 jours</td>
-              </tr>
-              <tr>
-                <td><code>scene_duplicate</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Scènes en double avec les mêmes entités et états</td>
-              </tr>
-              <tr>
-                <td><code>empty_scene</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Scène sans aucune entité définie</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="fr-tab-groups" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Sévérité</th>
-                <th>Correction</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>group_empty</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Groupe sans aucun membre</td>
-              </tr>
-              <tr>
-                <td><code>group_missing_entity</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Groupe référençant une entité inexistante</td>
-              </tr>
-              <tr>
-                <td><code>group_all_unavailable</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Toutes les entités membres du groupe sont unavailable</td>
-              </tr>
-              <tr>
-                <td><code>group_nesting_exceeded</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Groupes imbriqués sur plus de 2 niveaux</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="fr-tab-compliance" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Sévérité</th>
-                <th>Correction</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>compliance_entity_no_name</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-ai">IA</span></td>
-                <td>Entité sans nom lisible (utilise l'entity_id brut)</td>
-              </tr>
-              <tr>
-                <td><code>compliance_entity_no_area</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-ai">IA</span></td>
-                <td>Entité sans zone assignée</td>
-              </tr>
-              <tr>
-                <td><code>compliance_area_no_icon</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Zone sans icône définie</td>
-              </tr>
-              <tr>
-                <td><code>compliance_helper_no_icon</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Helper sans icône définie</td>
-              </tr>
-              <tr>
-                <td><code>compliance_helper_no_area</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Helper sans zone assignée</td>
-              </tr>
-              <tr>
-                <td><code>compliance_unused_label</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manuel</span></td>
-                <td>Label créé mais non assigné à aucun élément</td>
-              </tr>
-              <tr>
-                <td><code>compliance_automation_no_unique_id</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-ai">IA</span></td>
-                <td>Automation sans unique_id — non éditable via l'UI</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="fr-tab-areas" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Sévérité</th>
-                <th>Correction</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>area_high_complexity</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-ai">IA</span></td>
-                <td>Zone dépassant le seuil de complexité composite (entités + automations + scripts)</td>
-              </tr>
-              <tr>
-                <td><code>area_split_suggested</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-ai">IA</span></td>
-                <td>Zone trop large — suggestion de découpage en sous-zones logiques</td>
-              </tr>
-              <tr>
-                <td><code>area_merge_suggested</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-ai">IA</span></td>
-                <td>Zones similaires peu peuplées — suggestion de fusion</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="fr-tab-redundancy" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Sévérité</th>
-                <th>Correction</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>redundancy_overlap</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-ai">IA</span></td>
-                <td>Chevauchement logique entre deux automations (mêmes déclencheurs, actions similaires)</td>
-              </tr>
-              <tr>
-                <td><code>redundancy_blueprint_candidate</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-ai">IA</span></td>
-                <td>≥3 automations structurellement identiques — candidate à la blueprintisation</td>
-              </tr>
-              <tr>
-                <td><code>redundancy_native_ha</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-ai">IA</span></td>
-                <td>Automation remplaçable par une fonctionnalité HA native (adaptive_lighting, schedule…)</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <hr class="divider">
     <section class="section">
       <div class="section-label">// Pour les contributeurs</div>
-      <h2 class="section-title">Architecture <span>modulaire</span></h2>
-      <p class="section-desc">H.A.C.A est construit sur une architecture de modules indépendants facilitant les
-        contributions.</p>
-
-      <div class="arch-grid">
-        <div class="arch-card">
-          <div class="arch-file">__init__.py</div>
-          <div class="arch-desc">Point d'entrée, setup et enregistrement des services</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">automation_analyzer.py</div>
-          <div class="arch-desc">Analyse des automations, scripts et scènes</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">entity_analyzer.py</div>
-          <div class="arch-desc">Détection des entités problématiques</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">performance_analyzer.py</div>
-          <div class="arch-desc">Analyse des patterns coûteux en performance</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">security_analyzer.py</div>
-          <div class="arch-desc">Détection des vulnérabilités de configuration</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">refactoring_assistant.py</div>
-          <div class="arch-desc">Corrections automatiques + preview diff</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">conversation.py</div>
-          <div class="arch-desc">Intégration IA avec fallback multi-providers</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">battery_monitor.py</div>
-          <div class="arch-desc">Surveillance des niveaux de batterie</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">recorder_analyzer.py</div>
-          <div class="arch-desc">Analyse de la base de données recorder</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">history_manager.py</div>
-          <div class="arch-desc">Persistance de l'historique des scans</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">websocket.py</div>
-          <div class="arch-desc">Handlers WebSocket panel ↔ backend</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">www/haca-panel.&lt;hash&gt;.js</div>
-          <div class="arch-desc">Panel Lovelace complet (vanilla JS)</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">compliance_analyzer.py</div>
-          <div class="arch-desc">Audit métadonnées (noms, zones, labels, helpers)</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">script_graph_analyzer.py</div>
-          <div class="arch-desc">Analyse graphe de scripts : cycles, profondeur, orphelins</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">group_analyzer.py</div>
-          <div class="arch-desc">Détection groupes vides, cassés et imbriqués</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">battery_predictor.py</div>
-          <div class="arch-desc">Régression linéaire batterie — prédiction dates + alertes 7j (v1.5)</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">area_complexity_analyzer.py</div>
-          <div class="arch-desc">Score complexité par zone, heatmap, suggestions fusion/découpage (v1.5)</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">redundancy_analyzer.py</div>
-          <div class="arch-desc">Overlaps logiques, blueprints (≥3), remplacement natifs HA (v1.5)</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">recorder_impact_analyzer.py</div>
-          <div class="arch-desc">Impact SQLite writes/day + MB/year, génération YAML exclude (v1.5)</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">llm_api.py</div>
-          <div class="arch-desc">LLM API natif HA — enregistre HACA comme provider IA pour Mistral/Gemini/Llama (v1.5.2)
-          </div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">mcp_server.py</div>
-          <div class="arch-desc">Serveur MCP — 65 outils, TOOL_HANDLERS registry (v1.5.2)</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">translation_utils.py</div>
-          <div class="arch-desc">Système i18n 13 langues avec cache de traduction</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">event_monitor.py</div>
-          <div class="arch-desc">Déclenchement automatique des scans sur événements HA</div>
-        </div>
-      </div>
+      <h2 class="section-title">Un projet <span>ouvert</span></h2>
+      <p class="section-desc">Un bug, une idée, une traduction ? <a href="https://github.com/JeanMarc-Labs/ha-config-auditor/issues" target="_blank">Ouvrez un ticket</a>. Pour le code, l'<a href="documentation.html#arch">architecture</a> et le <a href="documentation.html#devguide">guide développeur</a> sont dans la documentation.</p>
 
       <div class="code-block" style="margin-top:2rem">
         <div class="code-header">
@@ -1908,19 +1339,15 @@
           </div>
           <span class="code-lang">bash · Contribuer</span>
         </div>
-        <pre><span class="cm"># Fork + clone</span>
+        <pre><span class="cm"># Copier le dépôt</span>
 git clone https://github.com/VOTRE-COMPTE/ha-config-auditor
 cd ha-config-auditor
 
-<span class="cm"># Installer les dépendances de test</span>
-pip install pytest pytest-asyncio homeassistant
+<span class="cm"># Installer les dépendances de test (Python 3.14)</span>
+pip install -r requirements_test.txt
 
-<span class="cm"># Lancer les tests</span>
-cd custom_components/config_auditor
-python -m pytest tests/ -v
-
-<span class="cm"># Format de commit</span>
-git commit -m <span class="st">"fix(analyzer): handle edge case in template detection"</span></pre>
+<span class="cm"># Lancer les 2172 tests</span>
+python -m pytest custom_components/config_auditor/tests -q</pre>
       </div>
     </section>
 
@@ -1940,19 +1367,23 @@ git commit -m <span class="st">"fix(analyzer): handle edge case in template dete
         <span class="accent">Home Assistant Config Auditor</span>
       </h1>
       <p class="hero-sub">
-        Audit, detect and automatically fix issues in your Home Assistant configuration. No effort required.
+        Your Home Assistant configuration, checked continuously: what is broken, what will be, and how to fix it. From a panel in the sidebar.
       </p>
       <div class="hero-badges">
-        <span class="badge badge-ver">v1.5.2</span>
-        <span class="badge badge-iot">local_polling</span>
+        <span class="badge badge-ver">v1.9.1</span>
+        <span class="badge badge-iot">90 checks</span>
+        <span class="badge badge-iot">13 languages</span>
         <span class="badge badge-lic">MIT License</span>
       </div>
       <div class="hero-cta">
-        <a href="https://jeanmarc-labs.github.io/docs-haca/documentation.html" class="btn btn-primary">
+        <a href="documentation.html" class="btn btn-primary">
           ⚡ Documentation
         </a>
         <a href="https://github.com/JeanMarc-Labs/ha-config-auditor" class="btn btn-ghost" target="_blank">
           ⬡ GitHub
+        </a>
+        <a href="HACA_ROADMAP.html" class="btn btn-ghost">
+          🧭 Roadmap
         </a>
       </div>
       <div class="scroll-hint">
@@ -1963,134 +1394,95 @@ git commit -m <span class="st">"fix(analyzer): handle edge case in template dete
 
     <hr class="divider">
 
-    <!-- FEATURES -->
     <section class="section">
       <div class="section-label">// Features</div>
       <h2 class="section-title">Everything you need<br><span>in a single panel</span></h2>
-      <p class="section-desc">H.A.C.A continuously analyzes your installation and acts where needed — quietly in the
-        background.</p>
+      <p class="section-desc">H.A.C.A reads your configuration, tells you what is wrong, and shows you each change before writing it.</p>
 
       <div class="feature-grid">
         <div class="feature-card">
+          <span class="feature-icon">🩺</span>
+          <h3>X-ray <span style="font-size:0.65rem;background:rgba(255,107,53,0.15);color:#ff6b35;padding:1px 7px;border-radius:99px;font-family:var(--mono)">v1.9.1</span></h3>
+          <p>The house area by area, with its issues on it. For any device: what uses it, and what breaks without it.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🔁</span>
+          <h3>Replacing a device <span style="font-size:0.65rem;background:rgba(255,107,53,0.15);color:#ff6b35;padding:1px 7px;border-radius:99px;font-family:var(--mono)">v1.9.1</span></h3>
+          <p>A new device takes the place of an old one: names, automations, dashboards and history. Preview first, undo afterwards.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🗂️</span>
+          <h3>Dependency graph <span style="font-size:0.65rem;background:rgba(255,107,53,0.15);color:#ff6b35;padding:1px 7px;border-radius:99px;font-family:var(--mono)">v1.9.1</span></h3>
+          <p>What is linked to what, in pictures. Works without the Internet, a click opens the sheet of the object, CSV and Markdown exports.</p>
+        </div>
+        <div class="feature-card">
           <span class="feature-icon">🔍</span>
-          <h3>Continuous Audit</h3>
-          <p>Automatic scan every 60 min. Real-time health score. No action required.</p>
+          <h3>Continuous audit</h3>
+          <p>At startup, every hour and after each change. The serious issues also land in Repairs.</p>
         </div>
         <div class="feature-card">
           <span class="feature-icon">⚡</span>
-          <h3>1-Click Fixes</h3>
-          <p>Before/after preview. Direct application. Automatic YAML backup before any change.</p>
+          <h3>1-click fixes</h3>
+          <p>You see the YAML before and after. The file is copied, and can be restored from the panel.</p>
         </div>
         <div class="feature-card">
-          <span class="feature-icon">🤖</span>
-          <h3>Built-in AI</h3>
-          <p>Issue explanations, description suggestions, complex automation optimization with your HA LLM.</p>
+          <span class="feature-icon">🙈</span>
+          <h3>Ignoring</h3>
+          <p>One issue, an entity, an area or a floor, for good or until a date. It no longer counts anywhere.</p>
         </div>
         <div class="feature-card">
           <span class="feature-icon">📊</span>
-          <h3>History & Trends</h3>
-          <p>Track score evolution over time. Sparkline chart. Export reports as PDF, Markdown or JSON.</p>
+          <h3>History &amp; reports</h3>
+          <p>The curve of the score, what changed between two scans, and PDF, Markdown and JSON reports.</p>
         </div>
         <div class="feature-card">
           <span class="feature-icon">🔋</span>
-          <h3>Battery Monitor</h3>
-          <p>Monitor all battery entities. Configurable alerts. Sensors exposed in HA.</p>
+          <h3>Batteries</h3>
+          <p>Every level, and the date each battery will be empty. Alert 7 days ahead.</p>
         </div>
         <div class="feature-card">
           <span class="feature-icon">🗄️</span>
-          <h3>Recorder DB</h3>
-          <p>Detect orphan entities in the database. Safe selective purge.</p>
+          <h3>Database</h3>
+          <p>The leftovers of removed entities, and the automations that write the most, with the exclusion block to copy.</p>
         </div>
         <div class="feature-card">
-          <span class="feature-icon">🛡️</span>
-          <h3>Security</h3>
-          <p>Hardcoded secrets, exposed sensitive data, and vulnerable configurations detection.</p>
+          <span class="feature-icon">🔄</span>
+          <h3>Duplicates</h3>
+          <p>The automations that do the same job twice, and those a native feature would replace.</p>
         </div>
         <div class="feature-card">
           <span class="feature-icon">🗺️</span>
-          <h3>Dependency Map</h3>
-          <p>Visual graph of links between entities, automations and scripts.</p>
+          <h3>Area map</h3>
+          <p>The areas that gather your most complicated automations.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🔌</span>
+          <h3>Integrations</h3>
+          <p>Versions and updates of the integrations, cards and themes, and what nothing uses.</p>
         </div>
         <div class="feature-card">
           <span class="feature-icon">✅</span>
           <h3>Compliance</h3>
-          <p>Metadata audit: friendly names, missing areas, unused labels, helpers without description. AI-powered fixes
-            included.</p>
-        </div>
-        <div class="feature-card">
-          <span class="feature-icon">🧩</span>
-          <h3>Helpers</h3>
-          <p>Dedicated tab for all your input helpers (input_boolean, timer, counter…) with detection of helpers never
-            used in automations.</p>
+          <p>The names, areas, icons and descriptions that are missing. Listed, without weighing on the score.</p>
         </div>
         <div class="feature-card">
           <span class="feature-icon">💬</span>
           <h3>AI Chat</h3>
-          <p>Conversational assistant aware of your health score, critical issues and HA configuration. Available from
-            the AI panel.</p>
+          <p>Ask your questions about your configuration, to the AI you already have in Home Assistant.</p>
         </div>
         <div class="feature-card">
           <span class="feature-icon">🔗</span>
-          <h3>MCP Server</h3>
-          <p>Built-in Model Context Protocol server exposing H.A.C.A tools to external AI agents (Claude Desktop,
-            Cursor…).</p>
-        </div>
-        <div class="feature-card">
-          <span class="feature-icon">📜</span>
-          <h3>Script Graph</h3>
-          <p>Call chain analysis: cycle detection, depth > 3 levels, orphaned scripts, blueprint candidate detection.
-          </p>
-        </div>
-        <div class="feature-card">
-          <span class="feature-icon">👥</span>
-          <h3>Group Analyzer</h3>
-          <p>Detects empty groups, missing references, all-unavailable member entities, nested groups exceeding 2
-            levels.</p>
-        </div>
-        <div class="feature-card">
-          <span class="feature-icon">🗺️</span>
-          <h3>Area Complexity <span
-              style="font-size:0.65rem;background:rgba(255,107,53,0.15);color:#ff6b35;padding:1px 7px;border-radius:99px;font-family:var(--mono)">v1.5</span>
-          </h3>
-          <p>Interactive complexity heatmap per area. Composite score. Automatic merge and split suggestions via AI
-            Chat.</p>
-        </div>
-        <div class="feature-card">
-          <span class="feature-icon">🔄</span>
-          <h3>Redundancy Analyzer <span
-              style="font-size:0.65rem;background:rgba(255,107,53,0.15);color:#ff6b35;padding:1px 7px;border-radius:99px;font-family:var(--mono)">v1.5</span>
-          </h3>
-          <p>Detects logical overlaps, blueprint candidates (≥3 identical automations) and automations replaceable by
-            native HA features.</p>
-        </div>
-        <div class="feature-card">
-          <span class="feature-icon">🔮</span>
-          <h3>Battery Predictions <span
-              style="font-size:0.65rem;background:rgba(255,107,53,0.15);color:#ff6b35;padding:1px 7px;border-radius:99px;font-family:var(--mono)">v1.5</span>
-          </h3>
-          <p>Linear regression on HA history. Estimated replacement dates. 7-day advance alerts. Full CSV export.</p>
-        </div>
-        <div class="feature-card">
-          <span class="feature-icon">📉</span>
-          <h3>Recorder Impact <span
-              style="font-size:0.65rem;background:rgba(255,107,53,0.15);color:#ff6b35;padding:1px 7px;border-radius:99px;font-family:var(--mono)">v1.5</span>
-          </h3>
-          <p>Ranked by writes/day and MB/year. Generates a copy-paste-ready <code>recorder: exclude:</code> YAML block.
-          </p>
-        </div>
-        <div class="feature-card">
-          <span class="feature-icon">🌍</span>
-          <h3>13 Languages</h3>
-          <p>Interface available in FR, EN, DE, ES, IT, NL, PT, PL, DA, SV, RU, JA and ZH. Use <code>haca_ignore</code>
-            label to exclude entities.</p>
+          <h3>MCP server</h3>
+          <p>61 tools for Claude, Cursor, VS Code, n8n and eight other agents. Off by default.</p>
         </div>
       </div>
     </section>
 
     <hr class="divider">
+
     <section class="section">
-      <div class="section-label">// Health Score</div>
-      <h2 class="section-title">One metric to<br><span>measure everything</span></h2>
+      <div class="section-label">// Health score</div>
+      <h2 class="section-title">One indicator<br><span>to measure it all</span></h2>
 
       <div class="score-section">
         <div class="score-ring">
@@ -2102,37 +1494,116 @@ git commit -m <span class="st">"fix(analyzer): handle edge case in template dete
         <div class="score-table">
           <div class="score-row">
             <div class="score-dot" style="background:#4ade80"></div>
-            <strong>90–100 — Excellent</strong>
-            <span>Clean config, no major issues</span>
+            <strong>Relative to your installation</strong>
+            <span>Ten issues do not weigh the same on 50 and on 2000 entities</span>
           </div>
           <div class="score-row">
             <div class="score-dot" style="background:#a3e635"></div>
-            <strong>75–89 — Good</strong>
-            <span>A few optimizations possible</span>
+            <strong>Where to start</strong>
+            <span>The five fixes that raise it the most, named under the score</span>
           </div>
           <div class="score-row">
             <div class="score-dot" style="background:#fb923c"></div>
-            <strong>50–74 — Warning</strong>
-            <span>Issues to address soon</span>
+            <strong>What is serious shows</strong>
+            <span>A plain-text password or a missing entity still in use caps it</span>
           </div>
           <div class="score-row">
-            <div class="score-dot" style="background:#f87171"></div>
-            <strong>0–49 — Critical</strong>
-            <span>Immediate action recommended</span>
+            <div class="score-dot" style="background:#a78bfa"></div>
+            <strong>What is cosmetic is free</strong>
+            <span>Missing names, icons and descriptions are listed, at no cost</span>
           </div>
         </div>
       </div>
 
       <div class="admonition adm-tip">
         <span class="admonition-icon">💡</span>
-        <div>The score is exposed as an HA sensor (<code>sensor.haca_health_score</code>) — use it in Lovelace
-          dashboards or alert automations.</div>
+        <div>The score is also a sensor, <code>sensor.h_a_c_a_health_score</code>, and a card to put on your dashboards.</div>
       </div>
     </section>
 
     <hr class="divider">
 
-    <!-- INSTALLATION -->
+    <section class="section">
+      <div class="section-label">// Checks</div>
+      <h2 class="section-title">90 checks, <span>8 families</span></h2>
+      <p class="section-desc">Each can be turned off in one click. The <a href="documentation.html#ref-issues">full list</a> says what each one means.</p>
+
+      <div class="feature-grid" style="grid-template-columns: repeat(auto-fit, minmax(230px, 1fr))">
+        <div class="feature-card">
+          <span class="feature-icon">🤖</span>
+          <h3>Automations <span style="color:var(--text-dim);font-weight:400">(27)</span></h3>
+          <p>Device named by its id, unknown action, duplicate, automation that no longer triggers.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">📜</span>
+          <h3>Scripts &amp; scenes <span style="color:var(--text-dim);font-weight:400">(10)</span></h3>
+          <p>Scripts that call each other in a loop, empty script, duplicate scene.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">📦</span>
+          <h3>Entities &amp; groups <span style="color:var(--text-dim);font-weight:400">(11)</span></h3>
+          <p>Missing entity still in use, unavailable, silent for 7 days, empty group.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🧩</span>
+          <h3>Helpers &amp; templates <span style="color:var(--text-dim);font-weight:400">(16)</span></h3>
+          <p>Timer never started, range that makes no sense, template not ready for unavailability.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">⚡</span>
+          <h3>Performance <span style="color:var(--text-dim);font-weight:400">(7)</span></h3>
+          <p>Template that reads every entity, automation that starts itself again, noisy entity.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🛡️</span>
+          <h3>Security <span style="color:var(--text-dim);font-weight:400">(2)</span></h3>
+          <p>Plain-text password or key, notification that holds a secret.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">📐</span>
+          <h3>Blueprints &amp; dashboards <span style="color:var(--text-dim);font-weight:400">(5)</span></h3>
+          <p>Missing blueprint, forgotten value, card that shows a missing entity.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">✅</span>
+          <h3>Compliance <span style="color:var(--text-dim);font-weight:400">(12)</span></h3>
+          <p>YAML file never loaded, automation with no id, entity with no area.</p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <section class="section">
+      <div class="section-label">// Security and privacy</div>
+      <h2 class="section-title">Nothing leaves <span>without your say</span></h2>
+
+      <div class="feature-grid" style="grid-template-columns: repeat(auto-fit, minmax(230px, 1fr))">
+        <div class="feature-card">
+          <span class="feature-icon">🏠</span>
+          <h3>It all happens at home</h3>
+          <p>The audit and the fixes run in your Home Assistant, with no account or outside service.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🔒</span>
+          <h3>For administrators only</h3>
+          <p>The panel, its commands, the actions and the reports refuse the other accounts.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">💾</span>
+          <h3>A copy before each write</h3>
+          <p>The file is copied, the new content checked, and the old one put back if the reload fails.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🤖</span>
+          <h3>AI is a choice</h3>
+          <p>The one you have set up, local or not. The MCP server and the proactive agent are off to begin with.</p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
     <section class="section">
       <div class="section-label">// Installation</div>
       <h2 class="section-title">Ready in <span>5 minutes</span></h2>
@@ -2141,646 +1612,45 @@ git commit -m <span class="st">"fix(analyzer): handle edge case in template dete
         <div class="install-step">
           <div class="step-bubble">1</div>
           <div class="install-step-body">
-            <h3>Install HACS</h3>
-            <p>If HACS isn't installed yet, visit <strong>hacs.xyz</strong> and follow the official guide. HACS is the
-              community store for Home Assistant components.</p>
+            <h3>Add the repository</h3>
+            <p><strong>Settings → Marketplace → Add from link</strong><br><code>https://github.com/JeanMarc-Labs/ha-config-auditor</code></p>
           </div>
         </div>
         <div class="install-step">
           <div class="step-bubble">2</div>
           <div class="install-step-body">
-            <h3>Add the custom repository</h3>
-            <p><strong>HACS → Integrations → ⋮ → Custom repositories</strong><br>
-              URL: <code>https://github.com/JeanMarc-Labs/ha-config-auditor</code><br>
-              Category: <em>Integration</em></p>
+            <h3>Install H.A.C.A</h3>
+            <p>Open <strong>H.A.C.A</strong> in the list, then <em>Install</em>.</p>
           </div>
         </div>
         <div class="install-step">
           <div class="step-bubble">3</div>
           <div class="install-step-body">
-            <h3>Install H.A.C.A</h3>
-            <p>Find <strong>H.A.C.A</strong> in the HACS list, click <em>Download</em>, then <strong>restart Home
-                Assistant</strong>.</p>
+            <h3>Restart Home Assistant</h3>
+            <p><strong>Settings → System → Restart</strong>. A full restart is needed.</p>
           </div>
         </div>
         <div class="install-step">
           <div class="step-bubble">4</div>
           <div class="install-step-body">
-            <h3>Configure the integration</h3>
-            <p><strong>Settings → Devices & Services → + Add Integration → H.A.C.A</strong><br>
-              Follow the wizard. The H.A.C.A panel appears in your sidebar. ✅</p>
+            <h3>Add the integration</h3>
+            <p><strong>Settings → Devices &amp; Services → + Add Integration → H.A.C.A</strong><br>The panel appears in the sidebar, and the first scan starts.</p>
           </div>
         </div>
       </div>
 
       <div class="admonition adm-note">
         <span class="admonition-icon">📁</span>
-        <div><strong>Manual install:</strong> Copy the <code>custom_components/config_auditor/</code> folder to
-          <code>/config/custom_components/</code> and restart HA.
-        </div>
+        <div><strong>Before Home Assistant 2026.11:</strong> use HACS, <em>⋮ → Custom repositories</em>, with the same address and the <em>Integration</em> category. The manual installation is in the <a href="documentation.html#install">documentation</a>.</div>
       </div>
     </section>
 
     <hr class="divider">
 
-    <!-- ISSUES REFERENCE -->
     <section class="section">
-      <div class="section-label">// Issue Reference</div>
-      <h2 class="section-title">Issues detected<br><span>by category</span></h2>
-
-      <div class="tab-nav">
-        <button class="tab-btn active" onclick="showTab('en','auto')">🤖 Automations</button>
-        <button class="tab-btn" onclick="showTab('en','entity')">📦 Entities</button>
-        <button class="tab-btn" onclick="showTab('en','perf')">⚡ Performance</button>
-        <button class="tab-btn" onclick="showTab('en','sec')">🛡️ Security</button>
-        <button class="tab-btn" onclick="showTab('en','scripts')">📜 Scripts</button>
-        <button class="tab-btn" onclick="showTab('en','scenes')">🎬 Scenes</button>
-        <button class="tab-btn" onclick="showTab('en','groups')">👥 Groups</button>
-        <button class="tab-btn" onclick="showTab('en','compliance')">✅ Compliance</button>
-        <button class="tab-btn" onclick="showTab('en','areas')">🗺️ Areas</button>
-        <button class="tab-btn" onclick="showTab('en','redundancy')">🔄 Redundancies</button>
-      </div>
-
-      <div id="en-tab-auto" class="tab-panel active">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Severity</th>
-                <th>Fix</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>device_id_in_trigger</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-auto">Auto</span></td>
-                <td>Trigger uses device_id — breaks on hardware replacement</td>
-              </tr>
-              <tr>
-                <td><code>device_id_in_action</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-auto">Auto</span></td>
-                <td>Action uses device_id directly</td>
-              </tr>
-              <tr>
-                <td><code>device_id_in_target</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-auto">Auto</span></td>
-                <td>target.device_id instead of target.entity_id</td>
-              </tr>
-              <tr>
-                <td><code>incorrect_mode_motion_single</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-auto">Auto</span></td>
-                <td>single mode on motion/light automation</td>
-              </tr>
-              <tr>
-                <td><code>duplicate_automation</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Identical to another automation</td>
-              </tr>
-              <tr>
-                <td><code>ghost_automation</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Automation that was never triggered</td>
-              </tr>
-              <tr>
-                <td><code>template_simple_state</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-auto">Auto</span></td>
-                <td>Template replaceable by native condition</td>
-              </tr>
-              <tr>
-                <td><code>no_alias</code> / <code>no_description</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-ai">AI</span></td>
-                <td>Automation without name or description</td>
-              </tr>
-              <tr>
-                <td><code>high_complexity_actions</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-ai">AI</span></td>
-                <td>High complexity score — refactoring suggested</td>
-              </tr>
-              <tr>
-                <td><code>potential_self_loop</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Potential self-triggering loop</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="en-tab-entity" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Severity</th>
-                <th>Fix</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>unavailable_entity</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Entity in unavailable state</td>
-              </tr>
-              <tr>
-                <td><code>stale_entity</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Entity with no state change for too long</td>
-              </tr>
-              <tr>
-                <td><code>broken_device_reference</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-auto">Auto</span></td>
-                <td>Reference to a nonexistent device</td>
-              </tr>
-              <tr>
-                <td><code>zombie_entity</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-auto">Auto</span></td>
-                <td>Entity in registry with no active integration</td>
-              </tr>
-              <tr>
-                <td><code>ghost_registry_entry</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Ghost registry entry</td>
-              </tr>
-              <tr>
-                <td><code>disabled_but_referenced</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Entity disabled but used in an automation</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="en-tab-perf" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Severity</th>
-                <th>Fix</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>expensive_template_states_all</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Template using states.all — very expensive</td>
-              </tr>
-              <tr>
-                <td><code>template_time_check</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Costly hourly time check in template</td>
-              </tr>
-              <tr>
-                <td><code>excessive_delay</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Delay &gt; 1 hour in an action</td>
-              </tr>
-              <tr>
-                <td><code>template_numeric_comparison</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Inefficient numeric comparison in template</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="en-tab-sec" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Severity</th>
-                <th>Fix</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>hardcoded_secret</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Secret hardcoded in a YAML file</td>
-              </tr>
-              <tr>
-                <td><code>sensitive_data_exposure</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Sensitive data exposed in plaintext</td>
-              </tr>
-              <tr>
-                <td><code>missing_state_class</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Missing state_class on a numeric sensor</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="en-tab-scripts" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Severity</th>
-                <th>Fix</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>script_cycle_detected</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Cycle detected in script call chain</td>
-              </tr>
-              <tr>
-                <td><code>script_call_depth_exceeded</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Script call chain depth exceeds 3 levels</td>
-              </tr>
-              <tr>
-                <td><code>script_single_in_loop</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-auto">Auto</span></td>
-                <td>Script in single mode called in a loop</td>
-              </tr>
-              <tr>
-                <td><code>orphan_script</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Script never referenced by any automation</td>
-              </tr>
-              <tr>
-                <td><code>blueprint_candidate</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-ai">AI</span></td>
-                <td>Script called by more than 3 automations — blueprint candidate</td>
-              </tr>
-              <tr>
-                <td><code>empty_script</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Script with no actions defined</td>
-              </tr>
-              <tr>
-                <td><code>unused_input_helper</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Input helper never used in any automation or script</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="en-tab-scenes" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Severity</th>
-                <th>Fix</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>scene_unavailable_entity</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Scene references an unavailable entity</td>
-              </tr>
-              <tr>
-                <td><code>scene_never_activated</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Scene not activated in the last 90 days</td>
-              </tr>
-              <tr>
-                <td><code>scene_duplicate</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Duplicate scenes with the same entity fingerprint</td>
-              </tr>
-              <tr>
-                <td><code>empty_scene</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Scene with no entities defined</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="en-tab-groups" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Severity</th>
-                <th>Fix</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>group_empty</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Group has no members</td>
-              </tr>
-              <tr>
-                <td><code>group_missing_entity</code></td>
-                <td><span class="sev sev-high">● HIGH</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Group references a non-existent entity</td>
-              </tr>
-              <tr>
-                <td><code>group_all_unavailable</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>All group member entities are unavailable</td>
-              </tr>
-              <tr>
-                <td><code>group_nesting_exceeded</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Nested groups exceeding 2 levels of depth</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="en-tab-compliance" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Severity</th>
-                <th>Fix</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>compliance_entity_no_name</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-ai">AI</span></td>
-                <td>Entity without a friendly name (using raw entity_id)</td>
-              </tr>
-              <tr>
-                <td><code>compliance_entity_no_area</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-ai">AI</span></td>
-                <td>Entity without an assigned area</td>
-              </tr>
-              <tr>
-                <td><code>compliance_area_no_icon</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Area without an icon defined</td>
-              </tr>
-              <tr>
-                <td><code>compliance_helper_no_icon</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Helper without an icon defined</td>
-              </tr>
-              <tr>
-                <td><code>compliance_helper_no_area</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Helper without an assigned area</td>
-              </tr>
-              <tr>
-                <td><code>compliance_unused_label</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-none">Manual</span></td>
-                <td>Label created but not assigned to any element</td>
-              </tr>
-              <tr>
-                <td><code>compliance_automation_no_unique_id</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-ai">AI</span></td>
-                <td>Automation without unique_id — not editable via UI</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="en-tab-areas" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Severity</th>
-                <th>Fix</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>area_high_complexity</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-ai">AI</span></td>
-                <td>Area exceeding composite complexity threshold (entities + automations + scripts)</td>
-              </tr>
-              <tr>
-                <td><code>area_split_suggested</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-ai">AI</span></td>
-                <td>Area too large — suggestion to split into logical sub-areas</td>
-              </tr>
-              <tr>
-                <td><code>area_merge_suggested</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-ai">AI</span></td>
-                <td>Similar low-entity areas — merge suggestion to simplify structure</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="en-tab-redundancy" class="tab-panel">
-        <div class="issue-table-wrap">
-          <table class="issue-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Severity</th>
-                <th>Fix</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>redundancy_overlap</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-ai">AI</span></td>
-                <td>Logical overlap: two automations share the same triggers and similar actions</td>
-              </tr>
-              <tr>
-                <td><code>redundancy_blueprint_candidate</code></td>
-                <td><span class="sev sev-medium">● MED</span></td>
-                <td><span class="fix-badge fix-ai">AI</span></td>
-                <td>≥3 structurally identical automations — ideal blueprint candidate</td>
-              </tr>
-              <tr>
-                <td><code>redundancy_native_ha</code></td>
-                <td><span class="sev sev-low">● LOW</span></td>
-                <td><span class="fix-badge fix-ai">AI</span></td>
-                <td>Automation replaceable by a native HA feature (adaptive_lighting, schedule…)</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <hr class="divider">
-
-    <!-- ARCHITECTURE EN -->
-    <section class="section">
-      <div class="section-label">// Contributing</div>
-      <h2 class="section-title">Modular <span>architecture</span></h2>
-      <p class="section-desc">H.A.C.A is built on independent modules to make contributions easy.</p>
-
-      <div class="arch-grid">
-        <div class="arch-card">
-          <div class="arch-file">__init__.py</div>
-          <div class="arch-desc">Entry point, setup and service registration</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">automation_analyzer.py</div>
-          <div class="arch-desc">Analyzes automations, scripts and scenes</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">entity_analyzer.py</div>
-          <div class="arch-desc">Detects problematic entities</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">performance_analyzer.py</div>
-          <div class="arch-desc">Finds expensive performance patterns</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">security_analyzer.py</div>
-          <div class="arch-desc">Detects configuration vulnerabilities</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">refactoring_assistant.py</div>
-          <div class="arch-desc">Auto-fixes + diff preview</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">conversation.py</div>
-          <div class="arch-desc">AI integration with multi-provider fallback</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">battery_monitor.py</div>
-          <div class="arch-desc">Battery level monitoring</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">recorder_analyzer.py</div>
-          <div class="arch-desc">Recorder database analysis</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">history_manager.py</div>
-          <div class="arch-desc">Scan history persistence</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">websocket.py</div>
-          <div class="arch-desc">WebSocket handlers panel ↔ backend</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">www/haca-panel.&lt;hash&gt;.js</div>
-          <div class="arch-desc">Full Lovelace panel (vanilla JS)</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">compliance_analyzer.py</div>
-          <div class="arch-desc">Metadata audit (names, areas, labels, helpers)</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">script_graph_analyzer.py</div>
-          <div class="arch-desc">Script graph analysis: cycles, depth, orphans</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">group_analyzer.py</div>
-          <div class="arch-desc">Detects empty, broken and over-nested groups</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">battery_predictor.py</div>
-          <div class="arch-desc">Battery linear regression — date prediction + 7-day alerts (v1.5)</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">area_complexity_analyzer.py</div>
-          <div class="arch-desc">Per-area complexity score, heatmap, merge/split suggestions (v1.5)</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">redundancy_analyzer.py</div>
-          <div class="arch-desc">Logical overlaps, blueprints (≥3), native HA replacement (v1.5)</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">recorder_impact_analyzer.py</div>
-          <div class="arch-desc">SQLite impact writes/day + MB/year, YAML exclude (v1.5)</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">llm_api.py</div>
-          <div class="arch-desc">Native HA LLM API — registers HACA as AI provider for Mistral/Gemini/Llama (v1.5.2)
-          </div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">mcp_server.py</div>
-          <div class="arch-desc">MCP server — 65 tools, TOOL_HANDLERS registry (v1.5.2)</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">translation_utils.py</div>
-          <div class="arch-desc">13-language i18n system with translation cache</div>
-        </div>
-        <div class="arch-card">
-          <div class="arch-file">event_monitor.py</div>
-          <div class="arch-desc">Auto-triggers scans on HA config change events</div>
-        </div>
-      </div>
+      <div class="section-label">// For contributors</div>
+      <h2 class="section-title">An <span>open</span> project</h2>
+      <p class="section-desc">A bug, an idea, a translation? <a href="https://github.com/JeanMarc-Labs/ha-config-auditor/issues" target="_blank">Open an issue</a>. For the code, the <a href="documentation.html#arch">architecture</a> and the <a href="documentation.html#devguide">developer guide</a> are in the documentation.</p>
 
       <div class="code-block" style="margin-top:2rem">
         <div class="code-header">
@@ -2791,19 +1661,15 @@ git commit -m <span class="st">"fix(analyzer): handle edge case in template dete
           </div>
           <span class="code-lang">bash · Contributing</span>
         </div>
-        <pre><span class="cm"># Fork + clone</span>
+        <pre><span class="cm"># Copy the repository</span>
 git clone https://github.com/YOUR-ACCOUNT/ha-config-auditor
 cd ha-config-auditor
 
-<span class="cm"># Install test dependencies</span>
-pip install pytest pytest-asyncio homeassistant
+<span class="cm"># Install the test dependencies (Python 3.14)</span>
+pip install -r requirements_test.txt
 
-<span class="cm"># Run tests</span>
-cd custom_components/config_auditor
-python -m pytest tests/ -v
-
-<span class="cm"># Commit format</span>
-git commit -m <span class="st">"fix(analyzer): handle edge case in template detection"</span></pre>
+<span class="cm"># Run the 2172 tests</span>
+python -m pytest custom_components/config_auditor/tests -q</pre>
       </div>
     </section>
 
@@ -2815,14 +1681,13 @@ git commit -m <span class="st">"fix(analyzer): handle edge case in template dete
   <footer>
     <div class="footer-logo">H.A.C.A</div>
     <div class="footer-links">
+      <a href="documentation.html">Documentation</a>
+      <a href="HACA_ROADMAP.html">Roadmap</a>
       <a href="https://github.com/JeanMarc-Labs/ha-config-auditor" target="_blank">GitHub</a>
+      <a href="https://github.com/JeanMarc-Labs/ha-config-auditor/releases" target="_blank">Releases</a>
       <a href="https://github.com/JeanMarc-Labs/ha-config-auditor/issues" target="_blank">Issues</a>
-      <a href="https://community.home-assistant.io" target="_blank">HA Community</a>
-      <a href="https://hacs.xyz" target="_blank">HACS</a>
-      <a href="fr/installation.html">Documentation FR</a>
-      <a href="en/installation.html">Documentation EN</a>
     </div>
-    <div class="footer-copy">MIT License · H.A.C.A v1.5.2 · Made with ❤️ for the HA Community</div>
+    <div class="footer-copy">MIT License · H.A.C.A v1.9.1 · Made with ❤️ for the HA Community</div>
   </footer>
 
   <script>
@@ -2834,25 +1699,6 @@ git commit -m <span class="st">"fix(analyzer): handle edge case in template dete
       document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
       document.documentElement.lang = lang;
       localStorage.setItem('haca-lang', lang);
-      // Reset to first tab in new language
-      showTab(lang, 'auto');
-    }
-
-    // ── Tab panels ───────────────────────────────────────────────
-    function showTab(lang, tab) {
-      const prefix = lang + '-tab-';
-      document.querySelectorAll(`[id^="${prefix}"]`).forEach(p => p.classList.remove('active'));
-      const el = document.getElementById(prefix + tab);
-      if (el) el.classList.add('active');
-
-      // Update tab buttons in current lang section
-      const section = document.getElementById('lang-' + lang);
-      if (!section) return;
-      section.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      const tabs = { auto: 0, entity: 1, perf: 2, sec: 3, scripts: 4, scenes: 5, groups: 6, compliance: 7, areas: 8, redundancy: 9 };
-      const idx = tabs[tab];
-      const btns = section.querySelectorAll('.tab-btn');
-      if (btns[idx]) btns[idx].classList.add('active');
     }
 
     // ── Restore language preference ──────────────────────────────
